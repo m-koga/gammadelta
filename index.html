@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.3.1">
+<meta name="version" content="0.4.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -67,6 +67,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
 .panel h3 { font-size: 15px; margin: 0 0 6px; }
+.panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }
+.panel-controls input, .panel-controls select { font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; width: 90px; }
+.panel-controls select { width: auto; }
+.panel-controls label[hidden] { display: none; }
 .panel canvas { width: 100%; height: 300px; display: block; }
 .panel canvas.short { height: 200px; margin-top: 6px; }
 .panel[hidden] { display: none; }
@@ -150,6 +154,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <h3 data-i18n>Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
+    <section class="panel" id="panel-norms">
+      <h3 data-i18n>Norms and singular values</h3>
+      <div class="panel-controls">
+        <label><span data-i18n>System</span> <select id="normSys"></select></label>
+        <label><span data-i18n>SVD at ω₀ (rad/s)</span> <input type="number" id="normW0" step="any" min="0"></label>
+        <label id="normThetaRow"><span data-i18n>Input direction θ (deg)</span> <input type="number" id="normTheta" step="5"></label>
+      </div>
+      <canvas id="normPlot"></canvas>
+      <div id="normInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -176,6 +190,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.4.0",
+      d: "2026-12-24",
+      en: [
+        "The panel Norms and singular values: the singular values over frequency of G, L, S, T or KS, its H∞ norm with its frequency (and the largest value on the grid of the plot), its H2 norm, the singular value decomposition at a chosen frequency ω₀ with the principal directions, the condition number, and for two inputs the gain in an input direction θ.",
+        "A 2 × 2 example plant, the distillation column; a multivariable plant is controlled by the same PID controller (or weights) on each channel, and its step responses show every output."
+      ],
+      ja: [
+        "パネル「ノルムと特異値」：G・L・S・T・KS の特異値の周波数応答，H∞ ノルムとその周波数（と図の周波数での最大値），H2 ノルム，指定した周波数 ω₀ での特異値分解と主方向，条件数，2 入力のときは入力の方向 θ のゲイン。",
+        "2 × 2 の例「蒸留塔」を加えた。多入出力の制御対象は各チャンネルに同じ PID 制御器（または重み）をつけて制御し，ステップ応答にはすべての出力を描く。"
+      ]
+    },
     {
       v: "0.3.1",
       d: "2026-12-24",
@@ -285,6 +311,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Closed-loop poles": {
   "ja": "閉ループ極"
  },
+ "Complementary sensitivity T": {
+  "ja": "相補感度関数 T"
+ },
+ "Condition number σ₁/σ₂": {
+  "ja": "条件数 σ₁/σ₂"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -299,6 +331,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Derivative gain": {
   "ja": "微分ゲイン"
+ },
+ "Distillation column (2 × 2)": {
+  "ja": "蒸留塔（2 × 2）"
  },
  "End time (s)": {
   "ja": "終了時刻 (s)"
@@ -318,6 +353,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "First-order lag": {
   "ja": "1 次遅れ系"
  },
+ "For a single loop only (one input and one output)": {
+  "ja": "1 入力 1 出力のループだけ"
+ },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
@@ -327,14 +365,26 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
  },
+ "Gain in the direction θ": {
+  "ja": "方向 θ のゲイン"
+ },
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
+ "Input direction θ (deg)": {
+  "ja": "入力の方向 θ (°)"
+ },
+ "Inputs × outputs": {
+  "ja": "入力数 × 出力数"
+ },
  "Integral gain": {
   "ja": "積分ゲイン"
+ },
+ "KS (r to u)": {
+  "ja": "KS（r から u）"
  },
  "Kind": {
   "ja": "種類"
@@ -345,11 +395,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
  },
+ "Largest σ₁ on the grid of the plot": {
+  "ja": "図の周波数での σ₁ の最大値"
+ },
  "Load friction": {
   "ja": "負荷側の摩擦"
  },
  "Load inertia": {
   "ja": "負荷の慣性"
+ },
+ "Loop L = GK": {
+  "ja": "一巡伝達関数 L = GK"
  },
  "Mass": {
   "ja": "質量"
@@ -362,6 +418,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Motor inertia": {
   "ja": "モーターの慣性"
+ },
+ "Norms and singular values": {
+  "ja": "ノルムと特異値"
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
@@ -390,6 +449,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Plant": {
   "ja": "制御対象"
  },
+ "Plant G": {
+  "ja": "制御対象 G"
+ },
  "Plots to show": {
   "ja": "表示する図"
  },
@@ -404,6 +466,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
+ },
+ "SVD at ω₀ (rad/s)": {
+  "ja": "特異値分解の ω₀ (rad/s)"
+ },
+ "Sensitivity S": {
+  "ja": "感度関数 S"
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
@@ -420,6 +488,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Simulation": {
   "ja": "シミュレーション"
  },
+ "Singular values (dB)": {
+  "ja": "特異値 (dB)"
+ },
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
@@ -428,6 +499,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Stiffness": {
   "ja": "ばね定数"
+ },
+ "System": {
+  "ja": "系"
  },
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
@@ -905,14 +979,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var singularValues = (A) => svd(A).s;
   function csvd(A) {
     const m = rows(A.re), n = cols(A.re);
-    if (!m || !n) return { s: [], u: { re: [], im: [] }, v: { re: [], im: [] } };
-    const d = svd(realForm(A)), k = Math.min(m, n), col = (M, j) => M.map((r) => r[j]);
-    const U0 = col(d.U, 0), V0 = col(d.V, 0);
-    return {
-      s: Array.from({ length: k }, (_, i) => d.s[2 * i]),
-      u: { re: U0.slice(0, m), im: U0.slice(m) },
-      v: { re: V0.slice(0, n), im: V0.slice(n) }
-    };
+    if (!m || !n) return { s: [], u: { re: [], im: [] }, v: { re: [], im: [] }, U: [], V: [] };
+    const d = svd(realForm(A)), k = Math.min(m, n), col = (M, j) => M.map((r) => r[j]), cvec = (x, len) => ({ re: x.slice(0, len), im: x.slice(len) });
+    const U = Array.from({ length: k }, (_, i) => cvec(col(d.U, 2 * i), m)), V = Array.from({ length: k }, (_, i) => cvec(col(d.V, 2 * i), n));
+    return { s: Array.from({ length: k }, (_, i) => d.s[2 * i]), u: U[0], v: V[0], U, V };
   }
   var csigmaMax = (A) => rows(A.re) && cols(A.re) ? svd(realForm(A)).s[0] : 0;
 
@@ -1650,6 +1720,34 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { key: "k", sym: "k", name: "Stiffness", def: 4, min: 0, max: 1e6 }
       ],
       sys: (p) => tf([1], [p.m, p.c, p.k])
+    },
+    distill: {
+      // T: Distillation column (2 × 2)
+      name: "Distillation column (2 × 2)",
+      params: [
+        // T: Time constant
+        { key: "tau", sym: "τ", name: "Time constant", def: 75, min: 1e-6, max: 1e6 }
+      ],
+      // G(s) = 1/(τs + 1) [[87.8, −86.4], [108.2, −109.6]] (the LV model of Skogestad and Postlethwaite): two
+      // states, x' = −x/τ + M u/τ, y = x
+      sys: (p) => ss(
+        [
+          [-1 / p.tau, 0],
+          [0, -1 / p.tau]
+        ],
+        [
+          [87.8 / p.tau, -86.4 / p.tau],
+          [108.2 / p.tau, -109.6 / p.tau]
+        ],
+        [
+          [1, 0],
+          [0, 1]
+        ],
+        [
+          [0, 0],
+          [0, 0]
+        ]
+      )
     }
   };
   var isModel = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(MODELS, x);
@@ -1695,6 +1793,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(state_exports, {
     CTRL_KINDS: () => CTRL_KINDS,
     MAX_FACTORS: () => MAX_FACTORS,
+    NORM_SYSTEMS: () => NORM_SYSTEMS,
     PANEL_IDS: () => PANEL_IDS,
     S: () => S,
     defaultState: () => defaultState,
@@ -1702,7 +1801,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     setState: () => setState
   });
   var MAX_FACTORS = 8;
-  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "results"];
+  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "results"];
+  var NORM_SYSTEMS = ["G", "L", "S", "T", "KS"];
   var CTRL_KINDS = ["pid", "mixsyn"];
   function defaultState() {
     return {
@@ -1714,6 +1814,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       gammaFactor: 1.1,
       tEnd: 1,
       vary: { on: false, key: "JL", factors: [0.5, 2] },
+      norm: { sys: "G", w0: 1, theta: 0 },
       panels: [...PANEL_IDS]
     };
   }
@@ -1744,6 +1845,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         const f = v.factors.filter((x) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= 1e6).slice(0, MAX_FACTORS);
         if (f.length) st.vary.factors = f;
       }
+    }
+    if (o.norm && typeof o.norm === "object") {
+      const n = o.norm;
+      if (NORM_SYSTEMS.includes(n.sys)) st.norm.sys = n.sys;
+      if (typeof n.w0 === "number" && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
+      if (typeof n.theta === "number" && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
     }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
@@ -1909,6 +2016,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(analysis_exports, {
     analyze: () => analyze,
     logspace: () => logspace,
+    normInfo: () => normInfo,
     samples: () => samples
   });
   var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
@@ -1922,19 +2030,54 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     const w = Math.max(0, ...poles.map((z) => Math.abs(z.im)));
     return Math.min(5e3, Math.max(500, Math.ceil(tEnd * w / (2 * Math.PI) * 20)));
   }
+  function normInfo(H, sys, w, w0, theta) {
+    const k = Math.min(H.m, H.p), svs = w.map((x) => csvd(freq(H, x)).s), stable = isStable(H), hn = stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, F0 = freq(H, w0), d = csvd(F0);
+    let dirGain = null;
+    if (H.m === 2) {
+      const c = Math.cos(theta * Math.PI / 180), s = Math.sin(theta * Math.PI / 180);
+      dirGain = Math.sqrt(
+        F0.re.reduce((acc, r, i) => acc + (r[0] * c + r[1] * s) ** 2 + (F0.im[i][0] * c + F0.im[i][1] * s) ** 2, 0)
+      );
+    }
+    const rot = (v, c, sn) => ({
+      re: v.re.map((x, i) => x * c + v.im[i] * sn),
+      im: v.im.map((y, i) => y * c - v.re[i] * sn)
+    });
+    d.V.forEach((v, i) => {
+      let j = 0;
+      v.re.forEach((x, l) => Math.hypot(x, v.im[l]) > Math.hypot(v.re[j], v.im[j]) + 1e-12 ? j = l : 0);
+      const phi = Math.atan2(v.im[j], v.re[j]), c = Math.cos(phi), sn = Math.sin(phi);
+      d.V[i] = rot(v, c, sn);
+      d.U[i] = rot(d.U[i], c, sn);
+    });
+    return {
+      sys,
+      m: H.m,
+      p: H.p,
+      sv: Array.from({ length: k }, (_, i) => svs.map((v) => v[i])),
+      hinf: hn.norm,
+      hinfFreq: hn.freq,
+      h2: stable ? h2norm(H) : Infinity,
+      w0,
+      svd: { s: d.s, U: d.U, V: d.V },
+      dirGain
+    };
+  }
   var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
   function analyze(st = S) {
     const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w);
     let K, hinf = null, error = null;
-    if (st.ctrl === "pid") K = pid(st.pid);
+    const diag = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a2, h) => append(a2, h), H);
+    const WSd = diag(WS, G.p), WTd = diag(WT, G.p), Wud = diag(Wu, G.m);
+    if (st.ctrl === "pid") K = diag(pid(st.pid), G.p);
     else
       try {
-        const r = hinfsyn(mixsynPlant(G, WS, Wu, WT), { factor: st.gammaFactor });
+        const r = hinfsyn(mixsynPlant(G, WSd, Wud, WTd), { factor: st.gammaFactor });
         K = r.K;
         hinf = { gammaOpt: r.gammaOpt, gamma: r.gamma, achieved: r.achieved, steps: r.steps.length };
       } catch (e) {
         error = e.message;
-        K = pid({ kp: 0, ki: 0, kd: 0, tau: 1 });
+        K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
       }
     const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
     const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x)));
@@ -1951,7 +2094,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
       return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
     }) : [], N = samples(st.tEnd, [poles, ...loops.map((l) => l.poles)].flat());
-    const step = stable ? stepResponse(T2, st.tEnd, N) : null, u = stable ? stepResponse(KS, st.tEnd, N).y[0] : null;
+    const step = stable ? stepResponse(T2, st.tEnd, N) : null, us = stable ? stepResponse(KS, st.tEnd, N).y : null;
     const variants = loops.map(({ factor, value: value2, lv, poles: pv }) => ({
       factor,
       value: value2,
@@ -1962,11 +2105,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       S: g(lv.S),
       T: g(lv.T)
     }));
-    const Lw = logspace(a, b, 2e3).map((x) => freq(L, x));
+    const siso = L.m === 1 && L.p === 1, Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [];
     return {
-      margins: margins(L, a - 2, b + 2),
-      phaseL: unwrappedPhase(L, w),
+      margins: siso ? margins(L, a - 2, b + 2) : null,
+      phaseL: siso ? unwrappedPhase(L, w) : [],
       nyquist: { re: Lw.map((F) => F.re[0][0]), im: Lw.map((F) => F.im[0][0]) },
+      norm: normInfo({ G, L, S: S2, T: T2, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
       variants,
       G,
       K,
@@ -1978,15 +2122,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       poles,
       w,
       gain: gain2,
-      step: step && u ? { t: step.t, y: step.y[0], u } : null,
+      step: step && us ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) } : null,
       stepTimes: Array.from({ length: N + 1 }, (_, k) => k * st.tEnd / N),
       hinf,
       norms: {
         S: stable ? norm(S2) : Infinity,
         T: stable ? norm(T2) : Infinity,
-        WSS: stable ? norm(series(S2, WS)) : Infinity,
-        WTT: stable ? norm(series(T2, WT)) : Infinity,
-        WuKS: stable ? norm(series(KS, Wu)) : Infinity
+        WSS: stable ? norm(series(S2, WSd)) : Infinity,
+        WTT: stable ? norm(series(T2, WTd)) : Infinity,
+        WuKS: stable ? norm(series(KS, Wud)) : Infinity
       },
       error
     };
@@ -2156,6 +2300,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     let lx = L + 8;
     const ly = Tp + 12;
     for (const s of o.series) {
+      if (!s.label) continue;
       const tw = g.measureText(s.label).width;
       if (lx + 28 + tw > L + pw) break;
       g.strokeStyle = s.color;
@@ -2179,6 +2324,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     initSettings: () => initSettings,
     parseFactors: () => parseFactors
   });
+  var NORM_NAMES = {
+    G: "Plant G",
+    L: "Loop L = GK",
+    S: "Sensitivity S",
+    T: "Complementary sensitivity T",
+    KS: "KS (r to u)"
+  };
   var CTRL_NAMES = {
     pid: "PID controller",
     mixsyn: "H∞ mixed sensitivity"
@@ -2250,6 +2402,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("varyFactors").value = S.vary.factors.join(", ");
     $("varyBox").hidden = !S.vary.on;
     $("gammaFactor").value = String(S.gammaFactor);
+    const ns = $("normSys");
+    ns.replaceChildren(
+      ...NORM_SYSTEMS.map((k) => {
+        const o = el("option", "", T(NORM_NAMES[k]));
+        o.value = k;
+        return o;
+      })
+    );
+    ns.value = S.norm.sys;
+    $("normW0").value = String(S.norm.w0);
+    $("normTheta").value = String(S.norm.theta);
     $("tEnd").value = String(S.tEnd);
   }
   function initSettings() {
@@ -2274,6 +2437,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     });
     num2("gammaFactor", 1, 100, (v) => S.gammaFactor = v);
+    num2("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
+    num2("normTheta", -360, 360, (v) => S.norm.theta = v);
+    $("normSys").addEventListener("change", (e) => {
+      const v = e.target.value;
+      if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;
+      hooks.update();
+    });
     $("varyOn").addEventListener("change", (e) => {
       S.vary.on = e.target.checked;
       $("varyBox").hidden = !S.vary.on;
@@ -2298,6 +2468,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var views_exports = {};
   __export(views_exports, {
     complexText: () => complexText,
+    drawNorms: () => drawNorms,
     drawPanels: () => drawPanels,
     num: () => num,
     showResults: () => showResults
@@ -2317,12 +2488,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     return r.phaseL[k - 1] + t * (r.phaseL[k] - r.phaseL[k - 1]);
   }
   function drawNyquist(r) {
+    const cv = $("nyquistPlot");
+    if (!r.margins) return clearPlot(cv, T("For a single loop only (one input and one output)"));
     const { re, im } = r.nyquist, circle = (cx, rad) => {
       const t = Array.from({ length: 121 }, (_, i) => 2 * Math.PI * i / 120);
       return { x: t.map((a) => cx + rad * Math.cos(a)), y: t.map((a) => rad * Math.sin(a)) };
     }, unit = circle(0, 1), vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
     const span = 2.4;
-    drawPlot($("nyquistPlot"), {
+    drawPlot(cv, {
       xlabel: "Re L(jω)",
       ylabel: "Im L(jω)",
       xlim: [-4.6, 3.4],
@@ -2335,6 +2508,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: [-1], y: [0], color: COLORS.T, label: "−1", dots: true }
       ]
     });
+  }
+  function clearPlot(cv, note) {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d");
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = "#6b6478";
+    g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+    g.textAlign = "center";
+    g.fillText(note, W / 2, H / 2);
   }
   function drawPanels(r) {
     const g = r.gain, xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
@@ -2377,16 +2562,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       ]
     });
     const m = r.margins;
-    drawPlot($("phasePlot"), {
-      xlog: true,
-      xlabel: xl,
-      ylabel: T("Phase (deg)"),
-      series: [
-        { x: r.w, y: r.phaseL, color: COLORS.L, label: "∠L" },
-        { x: r.w, y: r.w.map(() => -180), color: "#b9b0c9", label: "−180°", width: 1 },
-        ...Number.isFinite(m.wgc) ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T("gain crossover"), dots: true }] : []
-      ]
-    });
+    if (!m) clearPlot($("phasePlot"), T("For a single loop only (one input and one output)"));
+    else
+      drawPlot($("phasePlot"), {
+        xlog: true,
+        xlabel: xl,
+        ylabel: T("Phase (deg)"),
+        series: [
+          { x: r.w, y: r.phaseL, color: COLORS.L, label: "∠L" },
+          { x: r.w, y: r.w.map(() => -180), color: "#b9b0c9", label: "−180°", width: 1 },
+          ...Number.isFinite(m.wgc) ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T("gain crossover"), dots: true }] : []
+        ]
+      });
     drawNyquist(r);
     const cv = $("stepPlot"), tt = r.step?.t ?? r.stepTimes, vs = r.variants.map((v, i) => ({
       x: tt,
@@ -2396,13 +2583,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       width: 1.4
     }));
     if (r.step || vs.length) {
-      const ok = [...r.step ? [r.step.y] : [], ...r.variants.filter((v) => v.stable).map((v) => v.y)].flat(), lo = Math.min(0, ...ok), hi = Math.max(1, ...ok), span = hi - lo;
+      const ok = [...r.step ? r.step.ys : [], ...r.variants.filter((v) => v.stable).map((v) => v.y)].flat(), lo = Math.min(0, ...ok), hi = Math.max(1, ...ok), span = hi - lo;
       drawPlot(cv, {
         xlabel: T("Time t (s)"),
         ylabel: T("Output y"),
         ylim: [lo - 0.1 * span, hi + 0.1 * span + (r.variants.some((v) => !v.stable) ? span : 0)],
         series: [
-          ...r.step ? [{ x: tt, y: r.step.y, color: COLORS.y, label: "y" }] : [],
+          ...r.step ? r.step.ys.map((y, i) => ({
+            x: tt,
+            y,
+            color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
+            label: r.step.ys.length > 1 ? `y${i + 1}` : "y"
+          })) : [],
           { x: tt, y: tt.map(() => 1), color: COLORS.r, label: "r", dash: [6, 4], width: 1.2 },
           ...vs
         ]
@@ -2434,11 +2626,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     row("‖W_T T‖∞", num(r.norms.WTT));
     row("‖W_u KS‖∞", num(r.norms.WuKS));
     const m = r.margins, at = (w) => Number.isFinite(w) ? ` (ω = ${num(w)})` : "";
-    row(T("Gain margin"), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : "∞");
-    row(T("Phase margin"), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : "∞");
-    row(T("Vector margin 1/‖S‖∞"), `${num(m.vm)}${at(m.wvm)}`);
+    if (m) {
+      row(T("Gain margin"), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : "∞");
+      row(T("Phase margin"), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : "∞");
+      row(T("Vector margin 1/‖S‖∞"), `${num(m.vm)}${at(m.wvm)}`);
+    } else row(T("Vector margin 1/‖S‖∞"), num(1 / r.norms.S));
     row(T("Order of the controller"), String(r.K.n));
-    if (r.step) row(T("Peak of |u| in the step response"), num(Math.max(...r.step.u.map(Math.abs))));
+    if (r.step) row(T("Peak of |u| in the step response"), num(r.step.uPeak));
     const worst = r.poles.length ? Math.max(...r.poles.map((z) => z.re)) : -Infinity;
     if (r.poles.length) {
       row(T("Largest real part of the closed-loop poles"), num(worst));
@@ -2462,6 +2656,55 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     }
     box.replaceChildren(...items);
   }
+  function drawNorms(r) {
+    const n = r.norm, dbs = n.sv.map((v) => v.map((x) => 20 * Math.log10(x))), hinfDb = 20 * Math.log10(n.hinf), all = dbs.flat().filter(Number.isFinite), hi = Math.min(120, Math.ceil(Math.max(...all, Number.isFinite(hinfDb) ? hinfDb : -Infinity) / 10) * 10 + 10), lo = Math.max(hi - 140, Math.floor(Math.min(...all) / 10) * 10);
+    drawPlot($("normPlot"), {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: T("Singular values (dB)"),
+      ylim: [lo, hi],
+      series: [
+        ...dbs.map((y, i) => ({
+          x: r.w,
+          y,
+          color: i ? VARY_COLORS[i % VARY_COLORS.length] : COLORS.L,
+          label: dbs.length > 1 ? `σ${"₁₂₃₄₅₆₇₈₉"[i] ?? i + 1}` : "|·|"
+        })),
+        ...Number.isFinite(hinfDb) ? [
+          { x: r.w, y: r.w.map(() => hinfDb), color: COLORS.T, label: "‖·‖∞", dash: [6, 4], width: 1.2 },
+          { x: [n.hinfFreq], y: [hinfDb], color: COLORS.T, label: "", dots: true }
+        ] : [],
+        { x: n.svd.s.map(() => n.w0), y: n.svd.s.map((x) => 20 * Math.log10(x)), color: COLORS.S, label: "ω₀", dots: true }
+      ]
+    });
+    const box = $("normInfo"), table = el("table"), row = (k, v) => {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v", v));
+      table.append(tr);
+    }, vec = (v) => "[" + v.re.map((re, i) => {
+      const im = v.im[i], mag = Math.hypot(re, im);
+      return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num(re, 3) : `${num(mag, 3)}∠${num(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
+    }).join(", ") + "]";
+    row(T("Inputs × outputs"), `${n.m} × ${n.p}`);
+    row(
+      "‖·‖∞",
+      Number.isFinite(n.hinf) ? `${num(n.hinf)} (${num(20 * Math.log10(n.hinf))} dB, ω = ${num(n.hinfFreq)})` : "∞"
+    );
+    row(T("Largest σ₁ on the grid of the plot"), num(Math.max(...n.sv[0].filter(Number.isFinite)), 6));
+    row("‖·‖₂", num(n.h2));
+    n.svd.s.forEach((sv, i) => {
+      const k = "₁₂₃₄₅₆₇₈₉"[i] ?? String(i + 1);
+      row(`σ${k}(ω₀)`, num(sv));
+      if (n.svd.s.length > 1 || n.m > 1) {
+        row(`v${k}`, vec(n.svd.V[i]));
+        row(`u${k}`, vec(n.svd.U[i]));
+      }
+    });
+    if (n.svd.s.length > 1) row(T("Condition number σ₁/σ₂"), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
+    if (n.dirGain !== null) row(T("Gain in the direction θ"), num(n.dirGain));
+    box.replaceChildren(table);
+    $("normThetaRow").hidden = n.m !== 2;
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -2481,6 +2724,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     lastResult = analyze(S);
     applyPanels();
     drawPanels(lastResult);
+    drawNorms(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -2490,6 +2734,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   function redraw() {
     if (lastResult) {
       drawPanels(lastResult);
+      drawNorms(lastResult);
       showResults(lastResult);
     }
   }
@@ -2506,6 +2751,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     loop: "Bode diagram of the open loop",
     nyquist: "Nyquist plot",
     step: "Step response",
+    norms: "Norms and singular values",
     results: "Results"
   };
   function dropdown(btnId, listId) {

@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.4.0',
+    d: '2026-12-24',
+    en: [
+      'The panel Norms and singular values: the singular values over frequency of G, L, S, T or KS, its H∞ norm with its frequency (and the largest value on the grid of the plot), its H2 norm, the singular value decomposition at a chosen frequency ω₀ with the principal directions, the condition number, and for two inputs the gain in an input direction θ.',
+      'A 2 × 2 example plant, the distillation column; a multivariable plant is controlled by the same PID controller (or weights) on each channel, and its step responses show every output.',
+    ],
+    ja: [
+      'パネル「ノルムと特異値」：G・L・S・T・KS の特異値の周波数応答，H∞ ノルムとその周波数（と図の周波数での最大値），H2 ノルム，指定した周波数 ω₀ での特異値分解と主方向，条件数，2 入力のときは入力の方向 θ のゲイン。',
+      '2 × 2 の例「蒸留塔」を加えた。多入出力の制御対象は各チャンネルに同じ PID 制御器（または重み）をつけて制御し，ステップ応答にはすべての出力を描く。',
+    ],
+  },
+  {
     v: '0.3.1',
     d: '2026-12-24',
     en: ['Fix: the Nyquist plot is drawn on a finer grid, so that its loop near a resonance is smooth.'],

@@ -8,8 +8,11 @@ import { defaults, isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type ModelKey, ty
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
-export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'results'] as const;
+export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'results'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
+/** The systems whose norms the panel Norms and singular values shows */
+export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS'] as const;
+export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of controller */
 export const CTRL_KINDS = ['pid', 'mixsyn'] as const;
 export type CtrlKind = (typeof CTRL_KINDS)[number];
@@ -28,6 +31,8 @@ export interface State {
   /** a parameter of the plant varied by factors, with the controller of the nominal plant: on, the key of the
    *  parameter, the factors */
   vary: { on: boolean; key: string; factors: number[] };
+  /** the panel Norms and singular values: the system, the frequency of the SVD (rad/s), the input direction (deg) */
+  norm: { sys: NormSys; w0: number; theta: number };
   panels: PanelId[];
 }
 
@@ -41,6 +46,7 @@ export function defaultState(): State {
     gammaFactor: 1.1,
     tEnd: 1,
     vary: { on: false, key: 'JL', factors: [0.5, 2] },
+    norm: { sys: 'G', w0: 1, theta: 0 },
     panels: [...PANEL_IDS],
   };
 }
@@ -79,6 +85,12 @@ export function readState(src: unknown): State {
         .slice(0, MAX_FACTORS);
       if (f.length) st.vary.factors = f as number[];
     }
+  }
+  if (o.norm && typeof o.norm === 'object') {
+    const n = o.norm as Record<string, unknown>;
+    if (NORM_SYSTEMS.includes(n.sys as NormSys)) st.norm.sys = n.sys as NormSys;
+    if (typeof n.w0 === 'number' && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
+    if (typeof n.theta === 'number' && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

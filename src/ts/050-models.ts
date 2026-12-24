@@ -88,6 +88,35 @@ export const MODELS = {
     ],
     sys: p => tf([1], [p.m, p.c, p.k]),
   },
+  distill: {
+    // T: Distillation column (2 × 2)
+    name: 'Distillation column (2 × 2)',
+    params: [
+      // T: Time constant
+      { key: 'tau', sym: 'τ', name: 'Time constant', def: 75, min: 1e-6, max: 1e6 },
+    ],
+    // G(s) = 1/(τs + 1) [[87.8, −86.4], [108.2, −109.6]] (the LV model of Skogestad and Postlethwaite): two
+    // states, x' = −x/τ + M u/τ, y = x
+    sys: p =>
+      ss(
+        [
+          [-1 / p.tau, 0],
+          [0, -1 / p.tau],
+        ],
+        [
+          [87.8 / p.tau, -86.4 / p.tau],
+          [108.2 / p.tau, -109.6 / p.tau],
+        ],
+        [
+          [1, 0],
+          [0, 1],
+        ],
+        [
+          [0, 0],
+          [0, 0],
+        ],
+      ),
+  },
 } satisfies Record<string, Model>;
 export type ModelKey = keyof typeof MODELS;
 export const isModel = (x: unknown): x is ModelKey =>

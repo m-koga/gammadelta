@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panels: plots and the table of results ================= */
 import { T } from './020-i18n.ts';
+import type { CVec } from './032-svd.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
@@ -37,6 +38,8 @@ function phaseAt(r: Result, w: number): number {
 /** The Nyquist plot of L: ω > 0 and its mirror image ω < 0, the point −1, the unit circle and the circle of the
  *  vector margin around −1 */
 function drawNyquist(r: Result) {
+  const cv = $<HTMLCanvasElement>('nyquistPlot');
+  if (!r.margins) return clearPlot(cv, T('For a single loop only (one input and one output)'));
   const { re, im } = r.nyquist,
     circle = (cx: number, rad: number) => {
       const t = Array.from({ length: 121 }, (_, i) => (2 * Math.PI * i) / 120);
@@ -46,7 +49,7 @@ function drawNyquist(r: Result) {
     vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
   // the view: around −1, wide enough for the unit circle; the plot outside it is cut (an aspect near 1.6 : 1)
   const span = 2.4;
-  drawPlot($<HTMLCanvasElement>('nyquistPlot'), {
+  drawPlot(cv, {
     xlabel: 'Re L(jω)',
     ylabel: 'Im L(jω)',
     xlim: [-4.6, 3.4],
@@ -59,6 +62,22 @@ function drawNyquist(r: Result) {
       { x: [-1], y: [0], color: COLORS.T, label: '−1', dots: true },
     ],
   });
+}
+
+/** Clears a plot and writes a short note in its middle */
+function clearPlot(cv: HTMLCanvasElement, note: string) {
+  const dpr = window.devicePixelRatio || 1,
+    W = cv.clientWidth || 600,
+    H = cv.clientHeight || 300;
+  cv.width = Math.round(W * dpr);
+  cv.height = Math.round(H * dpr);
+  const g = cv.getContext('2d');
+  if (!g) return;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#6b6478';
+  g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+  g.textAlign = 'center';
+  g.fillText(note, W / 2, H / 2);
 }
 
 /** Draws the plots of the results */
@@ -113,18 +132,20 @@ export function drawPanels(r: Result) {
   });
   // the phase of L, with the line −180° and the gain crossover
   const m = r.margins;
-  drawPlot($<HTMLCanvasElement>('phasePlot'), {
-    xlog: true,
-    xlabel: xl,
-    ylabel: T('Phase (deg)'),
-    series: [
-      { x: r.w, y: r.phaseL, color: COLORS.L, label: '∠L' },
-      { x: r.w, y: r.w.map(() => -180), color: '#b9b0c9', label: '−180°', width: 1 },
-      ...(Number.isFinite(m.wgc)
-        ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T('gain crossover'), dots: true }]
-        : []),
-    ],
-  });
+  if (!m) clearPlot($<HTMLCanvasElement>('phasePlot'), T('For a single loop only (one input and one output)'));
+  else
+    drawPlot($<HTMLCanvasElement>('phasePlot'), {
+      xlog: true,
+      xlabel: xl,
+      ylabel: T('Phase (deg)'),
+      series: [
+        { x: r.w, y: r.phaseL, color: COLORS.L, label: '∠L' },
+        { x: r.w, y: r.w.map(() => -180), color: '#b9b0c9', label: '−180°', width: 1 },
+        ...(Number.isFinite(m.wgc)
+          ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T('gain crossover'), dots: true }]
+          : []),
+      ],
+    });
   drawNyquist(r);
   const cv = $<HTMLCanvasElement>('stepPlot'),
     tt = r.step?.t ?? r.stepTimes,
@@ -137,7 +158,7 @@ export function drawPanels(r: Result) {
     }));
   if (r.step || vs.length) {
     // the range of the stable responses (an unstable one is cut at three times it)
-    const ok = [...(r.step ? [r.step.y] : []), ...r.variants.filter(v => v.stable).map(v => v.y)].flat(),
+    const ok = [...(r.step ? r.step.ys : []), ...r.variants.filter(v => v.stable).map(v => v.y)].flat(),
       lo = Math.min(0, ...ok),
       hi = Math.max(1, ...ok),
       span = hi - lo;
@@ -146,7 +167,14 @@ export function drawPanels(r: Result) {
       ylabel: T('Output y'),
       ylim: [lo - 0.1 * span, hi + 0.1 * span + (r.variants.some(v => !v.stable) ? span : 0)],
       series: [
-        ...(r.step ? [{ x: tt, y: r.step.y, color: COLORS.y, label: 'y' }] : []),
+        ...(r.step
+          ? r.step.ys.map((y, i) => ({
+              x: tt,
+              y,
+              color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
+              label: r.step!.ys.length > 1 ? `y${i + 1}` : 'y',
+            }))
+          : []),
         { x: tt, y: tt.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
         ...vs,
       ],
@@ -189,11 +217,13 @@ export function showResults(r: Result) {
   row('‖W_u KS‖∞', num(r.norms.WuKS));
   const m = r.margins,
     at = (w: number) => (Number.isFinite(w) ? ` (ω = ${num(w)})` : '');
-  row(T('Gain margin'), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : '∞');
-  row(T('Phase margin'), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : '∞');
-  row(T('Vector margin 1/‖S‖∞'), `${num(m.vm)}${at(m.wvm)}`);
+  if (m) {
+    row(T('Gain margin'), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : '∞');
+    row(T('Phase margin'), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : '∞');
+    row(T('Vector margin 1/‖S‖∞'), `${num(m.vm)}${at(m.wvm)}`);
+  } else row(T('Vector margin 1/‖S‖∞'), num(1 / r.norms.S));
   row(T('Order of the controller'), String(r.K.n));
-  if (r.step) row(T('Peak of |u| in the step response'), num(Math.max(...r.step.u.map(Math.abs))));
+  if (r.step) row(T('Peak of |u| in the step response'), num(r.step.uPeak));
   const worst = r.poles.length ? Math.max(...r.poles.map(z => z.re)) : -Infinity;
   if (r.poles.length) {
     row(T('Largest real part of the closed-loop poles'), num(worst));
@@ -220,4 +250,75 @@ export function showResults(r: Result) {
     items.push(el('h4', '', T('The plant with the parameter varied')), vt);
   }
   box.replaceChildren(...items);
+}
+
+/** The panel Norms and singular values: the singular values of the chosen system over frequency (dB), its H∞ norm
+ *  at its frequency and the frequency of the SVD; the table of the norms, the SVD and the gain in a direction */
+export function drawNorms(r: Result) {
+  const n = r.norm,
+    dbs = n.sv.map(v => v.map(x => 20 * Math.log10(x))),
+    hinfDb = 20 * Math.log10(n.hinf),
+    all = dbs.flat().filter(Number.isFinite),
+    hi = Math.min(120, Math.ceil(Math.max(...all, Number.isFinite(hinfDb) ? hinfDb : -Infinity) / 10) * 10 + 10),
+    lo = Math.max(hi - 140, Math.floor(Math.min(...all) / 10) * 10);
+  drawPlot($<HTMLCanvasElement>('normPlot'), {
+    xlog: true,
+    xlabel: T('Frequency ω (rad/s)'),
+    ylabel: T('Singular values (dB)'),
+    ylim: [lo, hi],
+    series: [
+      ...dbs.map((y, i) => ({
+        x: r.w,
+        y,
+        color: i ? VARY_COLORS[i % VARY_COLORS.length] : COLORS.L,
+        label: dbs.length > 1 ? `σ${'₁₂₃₄₅₆₇₈₉'[i] ?? i + 1}` : '|·|',
+      })),
+      ...(Number.isFinite(hinfDb)
+        ? [
+            { x: r.w, y: r.w.map(() => hinfDb), color: COLORS.T, label: '‖·‖∞', dash: [6, 4], width: 1.2 },
+            { x: [n.hinfFreq], y: [hinfDb], color: COLORS.T, label: '', dots: true },
+          ]
+        : []),
+      { x: n.svd.s.map(() => n.w0), y: n.svd.s.map(x => 20 * Math.log10(x)), color: COLORS.S, label: 'ω₀', dots: true },
+    ],
+  });
+  const box = $('normInfo'),
+    table = el('table'),
+    row = (k: string, v: string) => {
+      const tr = el('tr');
+      tr.append(el('td', '', k), el('td', 'v', v));
+      table.append(tr);
+    },
+    vec = (v: CVec) =>
+      '[' +
+      v.re
+        .map((re, i) => {
+          const im = v.im[i],
+            mag = Math.hypot(re, im);
+          return Math.abs(im) < 1e-9 * Math.max(1e-300, mag)
+            ? num(re, 3)
+            : `${num(mag, 3)}∠${num((Math.atan2(im, re) * 180) / Math.PI, 3)}°`;
+        })
+        .join(', ') +
+      ']';
+  row(T('Inputs × outputs'), `${n.m} × ${n.p}`);
+  row(
+    '‖·‖∞',
+    Number.isFinite(n.hinf) ? `${num(n.hinf)} (${num(20 * Math.log10(n.hinf))} dB, ω = ${num(n.hinfFreq)})` : '∞',
+  );
+  // T: Largest σ₁ on the grid of the plot
+  row(T('Largest σ₁ on the grid of the plot'), num(Math.max(...n.sv[0].filter(Number.isFinite)), 6));
+  row('‖·‖₂', num(n.h2));
+  n.svd.s.forEach((sv, i) => {
+    const k = '₁₂₃₄₅₆₇₈₉'[i] ?? String(i + 1);
+    row(`σ${k}(ω₀)`, num(sv));
+    if (n.svd.s.length > 1 || n.m > 1) {
+      row(`v${k}`, vec(n.svd.V[i]));
+      row(`u${k}`, vec(n.svd.U[i]));
+    }
+  });
+  if (n.svd.s.length > 1) row(T('Condition number σ₁/σ₂'), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
+  if (n.dirGain !== null) row(T('Gain in the direction θ'), num(n.dirGain));
+  box.replaceChildren(table);
+  $('normThetaRow').hidden = n.m !== 2;
 }

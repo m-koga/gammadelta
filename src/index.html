@@ -81,6 +81,16 @@
       <h3 data-i18n>Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
+    <section class="panel" id="panel-norms">
+      <h3 data-i18n>Norms and singular values</h3>
+      <div class="panel-controls">
+        <label><span data-i18n>System</span> <select id="normSys"></select></label>
+        <label><span data-i18n>SVD at ω₀ (rad/s)</span> <input type="number" id="normW0" step="any" min="0"></label>
+        <label id="normThetaRow"><span data-i18n>Input direction θ (deg)</span> <input type="number" id="normTheta" step="5"></label>
+      </div>
+      <canvas id="normPlot"></canvas>
+      <div id="normInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>

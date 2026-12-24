@@ -73,3 +73,14 @@ test('varying a parameter of the plant', async ({ page }) => {
   await page.locator('#varyFactors').dispatchEvent('change');
   await expect(page.locator('#varyFactors')).toHaveClass(/bad/);
 });
+
+test('the panel of norms and singular values', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.selectOption('#plantSel', 'distill');
+  await expect(page.locator('#normThetaRow')).toBeVisible();
+  await expect(page.locator('#normInfo td').first()).toHaveText('入力数 × 出力数');
+  await page.selectOption('#plantSel', 'lag');
+  await expect(page.locator('#normThetaRow')).toBeHidden();
+  await page.selectOption('#normSys', 'T');
+  expect(await page.evaluate(() => (globalThis as unknown as { S: { norm: { sys: string } } }).S.norm.sys)).toBe('T');
+});

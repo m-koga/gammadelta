@@ -4,11 +4,23 @@
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
 import { isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_FACTORS, S } from './060-state.ts';
+import { CTRL_KINDS, MAX_FACTORS, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
 import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
 // T: H∞ mixed sensitivity
+// T: Plant G
+// T: Loop L = GK
+// T: Sensitivity S
+// T: Complementary sensitivity T
+// T: KS (r to u)
+const NORM_NAMES: Record<NormSys, string> = {
+  G: 'Plant G',
+  L: 'Loop L = GK',
+  S: 'Sensitivity S',
+  T: 'Complementary sensitivity T',
+  KS: 'KS (r to u)',
+};
 const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
   pid: 'PID controller',
   mixsyn: 'H∞ mixed sensitivity',
@@ -90,6 +102,17 @@ export function buildSettings() {
   $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
   $('varyBox').hidden = !S.vary.on;
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
+  const ns = $<HTMLSelectElement>('normSys');
+  ns.replaceChildren(
+    ...NORM_SYSTEMS.map(k => {
+      const o = el('option', '', T(NORM_NAMES[k]));
+      o.value = k;
+      return o;
+    }),
+  );
+  ns.value = S.norm.sys;
+  $<HTMLInputElement>('normW0').value = String(S.norm.w0);
+  $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
 }
 
@@ -119,6 +142,13 @@ export function initSettings() {
       }
     });
   num('gammaFactor', 1, 100, v => (S.gammaFactor = v));
+  num('normW0', 1e-6, 1e7, v => (S.norm.w0 = v));
+  num('normTheta', -360, 360, v => (S.norm.theta = v));
+  $<HTMLSelectElement>('normSys').addEventListener('change', e => {
+    const v = (e.target as HTMLSelectElement).value as NormSys;
+    if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;
+    hooks.update();
+  });
   $<HTMLInputElement>('varyOn').addEventListener('change', e => {
     S.vary.on = (e.target as HTMLInputElement).checked;
     $('varyBox').hidden = !S.vary.on;

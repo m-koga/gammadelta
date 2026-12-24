@@ -29,6 +29,12 @@
  "Closed-loop poles": {
   "ja": "閉ループ極"
  },
+ "Complementary sensitivity T": {
+  "ja": "相補感度関数 T"
+ },
+ "Condition number σ₁/σ₂": {
+  "ja": "条件数 σ₁/σ₂"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -43,6 +49,9 @@
  },
  "Derivative gain": {
   "ja": "微分ゲイン"
+ },
+ "Distillation column (2 × 2)": {
+  "ja": "蒸留塔（2 × 2）"
  },
  "End time (s)": {
   "ja": "終了時刻 (s)"
@@ -62,6 +71,9 @@
  "First-order lag": {
   "ja": "1 次遅れ系"
  },
+ "For a single loop only (one input and one output)": {
+  "ja": "1 入力 1 出力のループだけ"
+ },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
@@ -71,14 +83,26 @@
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
  },
+ "Gain in the direction θ": {
+  "ja": "方向 θ のゲイン"
+ },
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
+ "Input direction θ (deg)": {
+  "ja": "入力の方向 θ (°)"
+ },
+ "Inputs × outputs": {
+  "ja": "入力数 × 出力数"
+ },
  "Integral gain": {
   "ja": "積分ゲイン"
+ },
+ "KS (r to u)": {
+  "ja": "KS（r から u）"
  },
  "Kind": {
   "ja": "種類"
@@ -89,11 +113,17 @@
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
  },
+ "Largest σ₁ on the grid of the plot": {
+  "ja": "図の周波数での σ₁ の最大値"
+ },
  "Load friction": {
   "ja": "負荷側の摩擦"
  },
  "Load inertia": {
   "ja": "負荷の慣性"
+ },
+ "Loop L = GK": {
+  "ja": "一巡伝達関数 L = GK"
  },
  "Mass": {
   "ja": "質量"
@@ -106,6 +136,9 @@
  },
  "Motor inertia": {
   "ja": "モーターの慣性"
+ },
+ "Norms and singular values": {
+  "ja": "ノルムと特異値"
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
@@ -134,6 +167,9 @@
  "Plant": {
   "ja": "制御対象"
  },
+ "Plant G": {
+  "ja": "制御対象 G"
+ },
  "Plots to show": {
   "ja": "表示する図"
  },
@@ -148,6 +184,12 @@
  },
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
+ },
+ "SVD at ω₀ (rad/s)": {
+  "ja": "特異値分解の ω₀ (rad/s)"
+ },
+ "Sensitivity S": {
+  "ja": "感度関数 S"
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
@@ -164,6 +206,9 @@
  "Simulation": {
   "ja": "シミュレーション"
  },
+ "Singular values (dB)": {
+  "ja": "特異値 (dB)"
+ },
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
@@ -172,6 +217,9 @@
  },
  "Stiffness": {
   "ja": "ばね定数"
+ },
+ "System": {
+  "ja": "系"
  },
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"

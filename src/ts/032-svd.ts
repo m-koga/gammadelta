@@ -77,22 +77,25 @@ export function svd(A: Mat): SVD {
 /** The singular values of a real matrix, decreasing */
 export const singularValues = (A: Mat): number[] => svd(A).s;
 
-/** The singular values of a complex matrix, decreasing, with the first singular vectors (the principal input
- *  direction v and output direction u, with A v = σ₁ u) as complex vectors */
-export function csvd(A: CMat): { s: number[]; u: { re: number[]; im: number[] }; v: { re: number[]; im: number[] } } {
+/** A complex vector */
+export interface CVec {
+  re: number[];
+  im: number[];
+}
+/** The singular values of a complex matrix, decreasing, with the singular vectors as complex vectors: A V[i] = s[i]
+ *  U[i]; u and v are the first ones (the principal output and input directions). The SVD of the real form
+ *  [[Re, −Im], [Im, Re]] has every singular value twice; one vector of each pair gives the complex vector. */
+export function csvd(A: CMat): { s: number[]; u: CVec; v: CVec; U: CVec[]; V: CVec[] } {
   const m = rows(A.re),
     n = cols(A.re);
-  if (!m || !n) return { s: [], u: { re: [], im: [] }, v: { re: [], im: [] } };
+  if (!m || !n) return { s: [], u: { re: [], im: [] }, v: { re: [], im: [] }, U: [], V: [] };
   const d = svd(realForm(A)),
     k = Math.min(m, n),
-    col = (M: Mat, j: number) => M.map(r => r[j]);
-  const U0 = col(d.U, 0),
-    V0 = col(d.V, 0);
-  return {
-    s: Array.from({ length: k }, (_, i) => d.s[2 * i]),
-    u: { re: U0.slice(0, m), im: U0.slice(m) },
-    v: { re: V0.slice(0, n), im: V0.slice(n) },
-  };
+    col = (M: Mat, j: number) => M.map(r => r[j]),
+    cvec = (x: number[], len: number): CVec => ({ re: x.slice(0, len), im: x.slice(len) });
+  const U = Array.from({ length: k }, (_, i) => cvec(col(d.U, 2 * i), m)),
+    V = Array.from({ length: k }, (_, i) => cvec(col(d.V, 2 * i), n));
+  return { s: Array.from({ length: k }, (_, i) => d.s[2 * i]), u: U[0], v: V[0], U, V };
 }
 
 /** The largest singular value of a complex matrix */

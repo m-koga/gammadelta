@@ -89,7 +89,7 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 | Nyquist plot | Loop transfer function with the uncertainty disks and the set of models | 2, 5 |
 | $S$ and $T$ | $|S|$, $|T|$ (singular values with several inputs and outputs) with the inverse weights $1/|W_S|$, $1/|W_T|$ | 2, 6, 11 |
 | Margins | Gain, phase and vector margins ($1/\|S\|_\infty$), delay margin. Version 0.3: the three but the delay margin (in the results), the phase in the Bode diagram and the Nyquist plot (with the circle of the vector margin) | 2 |
-| Singular values and norms | Singular values against frequency, the H∞ norm and its frequency, the H2 norm, singular value decomposition and principal directions | 3, 7 |
+| Singular values and norms | Singular values against frequency, the H∞ norm and its frequency, the H2 norm, singular value decomposition and principal directions. Version 0.4: the panel Norms and singular values (G, L, S, T or KS; the SVD at ω₀, the condition number, and for two inputs the gain in a direction θ) | 3, 7 |
 | Uncertainty | Relative errors of the set of models with the weight, fitting | 4 |
 | Robust stability | The M–Δ structure, the values of $\|W_T T\|_\infty$ and others with the verdict, uncertainty disks on the Nyquist plot | 5, 7 |
 | Parametric uncertainty | Kharitonov's four polynomials and their test, the value set at each frequency with the origin | 5 |

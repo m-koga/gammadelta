@@ -12,12 +12,14 @@ import { update } from './440-update.ts';
 // T: Bode diagram of the open loop
 // T: Nyquist plot
 // T: Step response
+// T: Norms and singular values
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   sens: 'Sensitivity and complementary sensitivity',
   loop: 'Bode diagram of the open loop',
   nyquist: 'Nyquist plot',
   step: 'Step response',
+  norms: 'Norms and singular values',
   results: 'Results',
 };
 

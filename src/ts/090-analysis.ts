@@ -5,14 +5,14 @@
    controller of the weights), the loop functions L = GK, S = (1 + L)⁻¹, T = L(1 + L)⁻¹, their gains on a grid of
    frequencies, the step response from r to y and u, and the H∞ norms of the weighted functions. */
 import { eig } from './030-matrix.ts';
-import { csigmaMax } from './032-svd.ts';
-import { freq, loopFunctions, series, type SS } from './034-ss.ts';
-import { hinfnorm, isStable } from './035-norms.ts';
+import { csigmaMax, csvd, type CVec } from './032-svd.ts';
+import { append, freq, loopFunctions, series, type SS } from './034-ss.ts';
+import { h2norm, hinfnorm, isStable } from './035-norms.ts';
 import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
-import { S as SETTINGS, type State } from './060-state.ts';
+import { S as SETTINGS, type NormSys, type State } from './060-state.ts';
 
 export interface Result {
   G: SS;
@@ -26,7 +26,9 @@ export interface Result {
   poles: { re: number; im: number }[];
   w: number[];
   gain: { G: number[]; K: number[]; L: number[]; S: number[]; T: number[]; invWS: number[]; invWT: number[] };
-  step: { t: number[]; y: number[]; u: number[] } | null;
+  /** the step response from the first reference r₁: the first output y, every output ys, the first input u, and the
+   *  largest |u| of every input */
+  step: { t: number[]; y: number[]; ys: number[][]; u: number[]; uPeak: number } | null;
   /** the times of the step responses */
   stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
@@ -35,14 +37,33 @@ export interface Result {
   norms: { S: number; T: number; WSS: number; WTT: number; WuKS: number };
   /** an error of the design, if any (the results are then those of K = 0) */
   error: string | null;
+  /** the norms and singular values of the system chosen in the panel Norms and singular values */
+  norm: NormInfo;
   /** the plant with a parameter varied by each factor, with the same controller K */
   variants: Variant[];
-  /** the stability margins of the loop L */
-  margins: Margins;
+  /** the stability margins of the loop L (null for a multivariable loop) */
+  margins: Margins | null;
   /** the phase of L in degrees (unwrapped) on the frequencies w, and L(jω) on a finer grid of the same range, for
    *  the Bode and Nyquist plots */
   phaseL: number[];
   nyquist: { re: number[]; im: number[] };
+}
+export interface NormInfo {
+  /** the system (G, L, S, T or KS), its numbers of inputs and outputs */
+  sys: NormSys;
+  m: number;
+  p: number;
+  /** every singular value on the frequencies w (sv[i][k]: the i-th largest at w[k]) */
+  sv: number[][];
+  /** the H∞ norm and its frequency (Infinity when the system is unstable), the H2 norm */
+  hinf: number;
+  hinfFreq: number;
+  h2: number;
+  /** the singular value decomposition at the frequency w0: G(jw0) V[i] = s[i] U[i] */
+  w0: number;
+  svd: { s: number[]; U: CVec[]; V: CVec[] };
+  /** for two inputs: the gain |G(jw0) v| in the direction v = [cos θ; sin θ] */
+  dirGain: number | null;
 }
 export interface Variant {
   factor: number;
@@ -77,6 +98,52 @@ export function samples(tEnd: number, poles: { re: number; im: number }[]): numb
   return Math.min(5000, Math.max(500, Math.ceil(((tEnd * w) / (2 * Math.PI)) * 20)));
 }
 
+/** The norms and singular values of a system on the frequencies w, its SVD at w0 and its gain in the direction θ
+ *  (degrees) of its two inputs */
+export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: number): NormInfo {
+  const k = Math.min(H.m, H.p),
+    svs = w.map(x => csvd(freq(H, x)).s),
+    stable = isStable(H),
+    hn = stable ? hinfnorm(H) : { norm: Infinity, freq: NaN },
+    F0 = freq(H, w0),
+    d = csvd(F0);
+  let dirGain: number | null = null;
+  if (H.m === 2) {
+    const c = Math.cos((theta * Math.PI) / 180),
+      s = Math.sin((theta * Math.PI) / 180);
+    dirGain = Math.sqrt(
+      F0.re.reduce((acc, r, i) => acc + (r[0] * c + r[1] * s) ** 2 + (F0.im[i][0] * c + F0.im[i][1] * s) ** 2, 0),
+    );
+  }
+  // a pair of singular vectors is unique up to a common factor e^{jφ}: the one whose largest input component is real
+  // and positive
+  const rot = (v: CVec, c: number, sn: number): CVec => ({
+    re: v.re.map((x, i) => x * c + v.im[i] * sn),
+    im: v.im.map((y, i) => y * c - v.re[i] * sn),
+  });
+  d.V.forEach((v, i) => {
+    let j = 0;
+    v.re.forEach((x, l) => (Math.hypot(x, v.im[l]) > Math.hypot(v.re[j], v.im[j]) + 1e-12 ? (j = l) : 0));
+    const phi = Math.atan2(v.im[j], v.re[j]),
+      c = Math.cos(phi),
+      sn = Math.sin(phi);
+    d.V[i] = rot(v, c, sn);
+    d.U[i] = rot(d.U[i], c, sn);
+  });
+  return {
+    sys,
+    m: H.m,
+    p: H.p,
+    sv: Array.from({ length: k }, (_, i) => svs.map(v => v[i])),
+    hinf: hn.norm,
+    hinfFreq: hn.freq,
+    h2: stable ? h2norm(H) : Infinity,
+    w0,
+    svd: { s: d.s, U: d.U, V: d.V },
+    dirGain,
+  };
+}
+
 const norm = (G: SS) => (isStable(G) ? hinfnorm(G).norm : Infinity);
 
 /** The results of a state */
@@ -88,15 +155,20 @@ export function analyze(st: State = SETTINGS): Result {
   let K: SS,
     hinf: Result['hinf'] = null,
     error: string | null = null;
-  if (st.ctrl === 'pid') K = pid(st.pid);
+  // a multivariable plant: the same PID controller or weight on each channel (a diagonal controller or weight)
+  const diag = (H: SS, k: number) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
+  const WSd = diag(WS, G.p),
+    WTd = diag(WT, G.p),
+    Wud = diag(Wu, G.m);
+  if (st.ctrl === 'pid') K = diag(pid(st.pid), G.p);
   else
     try {
-      const r = hinfsyn(mixsynPlant(G, WS, Wu, WT), { factor: st.gammaFactor });
+      const r = hinfsyn(mixsynPlant(G, WSd, Wud, WTd), { factor: st.gammaFactor });
       K = r.K;
       hinf = { gammaOpt: r.gammaOpt, gamma: r.gamma, achieved: r.achieved, steps: r.steps.length };
     } catch (e) {
       error = (e as Error).message;
-      K = pid({ kp: 0, ki: 0, kd: 0, tau: 1 });
+      K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
     }
   const { S, T, KS } = loopFunctions(G, K),
     L = series(K, G),
@@ -127,7 +199,7 @@ export function analyze(st: State = SETTINGS): Result {
         : [],
     N = samples(st.tEnd, [poles, ...loops.map(l => l.poles)].flat());
   const step = stable ? stepResponse(T, st.tEnd, N) : null,
-    u = stable ? stepResponse(KS, st.tEnd, N).y[0] : null;
+    us = stable ? stepResponse(KS, st.tEnd, N).y : null;
   // the plant with the varied parameter, the same controller
   const variants: Variant[] = loops.map(({ factor, value, lv, poles: pv }) => ({
     factor,
@@ -140,11 +212,13 @@ export function analyze(st: State = SETTINGS): Result {
     T: g(lv.T),
   }));
   // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
-  const Lw = logspace(a, b, 2000).map(x => freq(L, x));
+  const siso = L.m === 1 && L.p === 1,
+    Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [];
   return {
-    margins: margins(L, a - 2, b + 2),
-    phaseL: unwrappedPhase(L, w),
+    margins: siso ? margins(L, a - 2, b + 2) : null,
+    phaseL: siso ? unwrappedPhase(L, w) : [],
     nyquist: { re: Lw.map(F => F.re[0][0]), im: Lw.map(F => F.im[0][0]) },
+    norm: normInfo({ G, L, S, T, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
     variants,
     G,
     K,
@@ -156,15 +230,18 @@ export function analyze(st: State = SETTINGS): Result {
     poles,
     w,
     gain,
-    step: step && u ? { t: step.t, y: step.y[0], u } : null,
+    step:
+      step && us
+        ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) }
+        : null,
     stepTimes: Array.from({ length: N + 1 }, (_, k) => (k * st.tEnd) / N),
     hinf,
     norms: {
       S: stable ? norm(S) : Infinity,
       T: stable ? norm(T) : Infinity,
-      WSS: stable ? norm(series(S, WS)) : Infinity,
-      WTT: stable ? norm(series(T, WT)) : Infinity,
-      WuKS: stable ? norm(series(KS, Wu)) : Infinity,
+      WSS: stable ? norm(series(S, WSd)) : Infinity,
+      WTT: stable ? norm(series(T, WTd)) : Infinity,
+      WuKS: stable ? norm(series(KS, Wud)) : Infinity,
     },
     error,
   };

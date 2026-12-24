@@ -47,8 +47,8 @@ test('the results carry the margins: vector margin = 1/||S||inf', () => {
   st.ctrl = 'pid';
   st.pid = { kp: 0.2, ki: 1, kd: 0, tau: 0.001 };
   const r = analyze(st);
-  assert.ok(Math.abs(r.margins.vm - 1 / r.norms.S) < 1e-6);
+  assert.ok(Math.abs(r.margins!.vm - 1 / r.norms.S) < 1e-6);
   // the motor speed with a PI controller: the phase never reaches -180 degrees
-  assert.equal(r.margins.gm, Infinity);
+  assert.equal(r.margins!.gm, Infinity);
   assert.equal(r.nyquist.re.length, 2000);
 });

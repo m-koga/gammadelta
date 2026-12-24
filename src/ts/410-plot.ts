@@ -161,6 +161,7 @@ export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
   let lx = L + 8;
   const ly = Tp + 12;
   for (const s of o.series) {
+    if (!s.label) continue;
     const tw = g.measureText(s.label).width;
     if (lx + 28 + tw > L + pw) break;
     g.strokeStyle = s.color;
