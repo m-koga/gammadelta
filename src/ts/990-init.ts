@@ -5,17 +5,23 @@
 import { LANG } from './020-i18n.ts';
 import { readState, setState } from './060-state.ts';
 import { readHash } from './080-scenario.ts';
-import { initSettings } from './420-settings.ts';
+import { buildSettings, initSettings } from './420-settings.ts';
 import { redraw, STATE_KEY, update } from './440-update.ts';
 import { initMenus } from './450-menus.ts';
 import { initLanguage, setLang } from './460-language.ts';
 import { initChangeLog } from './482-change-log.ts';
 
+// the page has been set up (a scenario opened later draws itself)
+let initialized = false;
 /** Opens the scenario of a link (the part after '#'); also used by the textbook's tools */
 export function loadScenarioFromURL(hash = location.hash) {
   const { state, lang } = readHash(hash);
   if (state) setState(state);
   if (lang) setLang(lang, false);
+  if (state && initialized) {
+    buildSettings();
+    update();
+  }
   return !!state;
 }
 
@@ -31,12 +37,13 @@ if (typeof document !== 'undefined' && document.getElementById('settings')) {
     } catch (e) {}
   setLang(LANG, false);
   update();
+  initialized = true;
   let t = 0;
   window.addEventListener('resize', () => {
     clearTimeout(t);
     t = window.setTimeout(redraw, 100);
   });
   window.addEventListener('hashchange', () => {
-    if (loadScenarioFromURL()) update();
+    loadScenarioFromURL();
   });
 }

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.1.0">
+<meta name="version" content="0.1.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -160,6 +160,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.1.1",
+      d: "2026-12-24",
+      en: [
+        "Development: loadScenarioFromURL draws the scenario it opens; node scripts/build-core.ts --out <file> builds the computing layer for the textbook's tools."
+      ],
+      ja: [
+        "開発：loadScenarioFromURL が開いたシナリオを描くようにした。node scripts/build-core.ts --out <file> で教科書のツールのために計算の層を作れるようにした。"
+      ]
+    },
     {
       v: "0.1.0",
       d: "2026-12-24",
@@ -2263,10 +2273,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(init_exports, {
     loadScenarioFromURL: () => loadScenarioFromURL
   });
+  var initialized = false;
   function loadScenarioFromURL(hash = location.hash) {
     const { state, lang } = readHash(hash);
     if (state) setState(state);
     if (lang) setLang(lang, false);
+    if (state && initialized) {
+      buildSettings();
+      update();
+    }
     return !!state;
   }
   if (typeof document !== "undefined" && document.getElementById("settings")) {
@@ -2282,13 +2297,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     setLang(LANG, false);
     update();
+    initialized = true;
     let t = 0;
     window.addEventListener("resize", () => {
       clearTimeout(t);
       t = window.setTimeout(redraw, 100);
     });
     window.addEventListener("hashchange", () => {
-      if (loadScenarioFromURL()) update();
+      loadScenarioFromURL();
     });
   }
 

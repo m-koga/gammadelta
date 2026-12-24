@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.1.1',
+    d: '2026-12-24',
+    en: [
+      "Development: loadScenarioFromURL draws the scenario it opens; node scripts/build-core.ts --out <file> builds the computing layer for the textbook's tools.",
+    ],
+    ja: [
+      '開発：loadScenarioFromURL が開いたシナリオを描くようにした。node scripts/build-core.ts --out <file> で教科書のツールのために計算の層を作れるようにした。',
+    ],
+  },
+  {
     v: '0.1.0',
     d: '2026-12-24',
     en: [
