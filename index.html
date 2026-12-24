@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.3.0">
+<meta name="version" content="0.3.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -176,6 +176,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.3.1",
+      d: "2026-12-24",
+      en: ["Fix: the Nyquist plot is drawn on a finer grid, so that its loop near a resonance is smooth."],
+      ja: ["修正：ナイキスト線図を細かい周波数で描き，共振の近くのループが滑らかになるようにした。"]
+    },
     {
       v: "0.3.0",
       d: "2026-12-24",
@@ -1956,7 +1962,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       S: g(lv.S),
       T: g(lv.T)
     }));
-    const Lw = w.map((x) => freq(L, x));
+    const Lw = logspace(a, b, 2e3).map((x) => freq(L, x));
     return {
       margins: margins(L, a - 2, b + 2),
       phaseL: unwrappedPhase(L, w),

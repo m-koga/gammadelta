@@ -50,5 +50,5 @@ test('the results carry the margins: vector margin = 1/||S||inf', () => {
   assert.ok(Math.abs(r.margins.vm - 1 / r.norms.S) < 1e-6);
   // the motor speed with a PI controller: the phase never reaches -180 degrees
   assert.equal(r.margins.gm, Infinity);
-  assert.equal(r.nyquist.re.length, r.w.length);
+  assert.equal(r.nyquist.re.length, 2000);
 });

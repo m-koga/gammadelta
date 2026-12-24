@@ -12,6 +12,12 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.3.1',
+    d: '2026-12-24',
+    en: ['Fix: the Nyquist plot is drawn on a finer grid, so that its loop near a resonance is smooth.'],
+    ja: ['修正：ナイキスト線図を細かい周波数で描き，共振の近くのループが滑らかになるようにした。'],
+  },
+  {
     v: '0.3.0',
     d: '2026-12-24',
     en: [

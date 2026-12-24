@@ -39,7 +39,8 @@ export interface Result {
   variants: Variant[];
   /** the stability margins of the loop L */
   margins: Margins;
-  /** the phase of L in degrees (unwrapped) and L(jω) itself on the frequencies w, for the Bode and Nyquist plots */
+  /** the phase of L in degrees (unwrapped) on the frequencies w, and L(jω) on a finer grid of the same range, for
+   *  the Bode and Nyquist plots */
   phaseL: number[];
   nyquist: { re: number[]; im: number[] };
 }
@@ -138,7 +139,8 @@ export function analyze(st: State = SETTINGS): Result {
     S: g(lv.S),
     T: g(lv.T),
   }));
-  const Lw = w.map(x => freq(L, x));
+  // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
+  const Lw = logspace(a, b, 2000).map(x => freq(L, x));
   return {
     margins: margins(L, a - 2, b + 2),
     phaseL: unwrappedPhase(L, w),
