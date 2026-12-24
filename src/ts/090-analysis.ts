@@ -26,12 +26,29 @@ export interface Result {
   w: number[];
   gain: { G: number[]; K: number[]; L: number[]; S: number[]; T: number[]; invWS: number[]; invWT: number[] };
   step: { t: number[]; y: number[]; u: number[] } | null;
+  /** the times of the step responses */
+  stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
   hinf: { gammaOpt: number; gamma: number; achieved: number; steps: number } | null;
   /** H∞ norms (Infinity when the loop is unstable) */
   norms: { S: number; T: number; WSS: number; WTT: number; WuKS: number };
   /** an error of the design, if any (the results are then those of K = 0) */
   error: string | null;
+  /** the plant with a parameter varied by each factor, with the same controller K */
+  variants: Variant[];
+}
+export interface Variant {
+  factor: number;
+  /** the value of the parameter */
+  value: number;
+  stable: boolean;
+  /** the poles of the closed loop and the largest real part */
+  poles: { re: number; im: number }[];
+  maxRe: number;
+  /** the step response from r to y, the gains of S and T */
+  y: number[];
+  S: number[];
+  T: number[];
 }
 
 /** Logarithmically spaced frequencies from 10^a to 10^b */
@@ -45,6 +62,12 @@ function range(G: SS, corners: number[]): [number, number] {
   const lo = Math.floor(Math.log10(Math.min(...mags)) - 1.5),
     hi = Math.ceil(Math.log10(Math.max(...mags)) + 1.5);
   return [Math.max(-4, lo), Math.min(7, Math.max(hi, lo + 3))];
+}
+
+/** The number of samples of a step response to tEnd: 20 a period of the fastest oscillating pole, from 500 to 5000 */
+export function samples(tEnd: number, poles: { re: number; im: number }[]): number {
+  const w = Math.max(0, ...poles.map(z => Math.abs(z.im)));
+  return Math.min(5000, Math.max(500, Math.ceil(((tEnd * w) / (2 * Math.PI)) * 20)));
 }
 
 const norm = (G: SS) => (isStable(G) ? hinfnorm(G).norm : Infinity);
@@ -84,9 +107,33 @@ export function analyze(st: State = SETTINGS): Result {
     invWS: g(WS).map(x => 1 / x),
     invWT: g(WT).map(x => 1 / x),
   };
-  const step = stable ? stepResponse(T, st.tEnd) : null,
-    u = stable ? stepResponse(KS, st.tEnd).y[0] : null;
+  // the variants first: the samples of the step responses follow the fastest oscillation of every closed loop
+  const params = st.p[st.plant],
+    vkey = st.vary.key,
+    loops =
+      st.vary.on && vkey in params
+        ? st.vary.factors.map(factor => {
+            const value = params[vkey] * factor,
+              lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
+            return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+          })
+        : [],
+    N = samples(st.tEnd, [poles, ...loops.map(l => l.poles)].flat());
+  const step = stable ? stepResponse(T, st.tEnd, N) : null,
+    u = stable ? stepResponse(KS, st.tEnd, N).y[0] : null;
+  // the plant with the varied parameter, the same controller
+  const variants: Variant[] = loops.map(({ factor, value, lv, poles: pv }) => ({
+    factor,
+    value,
+    stable: isStable(lv.T),
+    poles: pv,
+    maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
+    y: stepResponse(lv.T, st.tEnd, N).y[0],
+    S: g(lv.S),
+    T: g(lv.T),
+  }));
   return {
+    variants,
     G,
     K,
     L,
@@ -98,6 +145,7 @@ export function analyze(st: State = SETTINGS): Result {
     w,
     gain,
     step: step && u ? { t: step.t, y: step.y[0], u } : null,
+    stepTimes: Array.from({ length: N + 1 }, (_, k) => (k * st.tEnd) / N),
     hinf,
     norms: {
       S: stable ? norm(S) : Infinity,

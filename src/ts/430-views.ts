@@ -7,6 +7,8 @@ import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 
 const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
+/** The colours of the varied plants */
+const VARY_COLORS = ['#e08a1e', '#2e9d6a', '#b0368f', '#5b8bd9', '#8c6d1f', '#d9452b', '#5a5a5a', '#7a49c7'];
 const COLORS = { S: '#2a6fdb', T: '#d9452b', G: '#8a829a', K: '#6d47a8', L: '#1f1a2b', y: '#2a6fdb', r: '#8a829a' };
 /** The number as the panels write it */
 export const num = (x: number, digits = 4): string =>
@@ -43,6 +45,20 @@ export function drawPanels(r: Result) {
       { x: r.w, y: t, color: COLORS.T, label: '|T|' },
       { x: r.w, y: ws, color: COLORS.S, label: '1/|W_S|', dash: [6, 4], width: 1.4 },
       { x: r.w, y: wt, color: COLORS.T, label: '1/|W_T|', dash: [6, 4], width: 1.4 },
+      // the varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
+      ...r.variants.flatMap((v, i) =>
+        v.stable
+          ? [
+              {
+                x: r.w,
+                y: dB(v.S),
+                color: VARY_COLORS[i % VARY_COLORS.length],
+                label: `|S| ×${v.factor}`,
+                width: 1.2,
+              },
+            ]
+          : [],
+      ),
     ],
   });
   const gg = dB(g.G),
@@ -60,21 +76,44 @@ export function drawPanels(r: Result) {
       { x: r.w, y: r.w.map(() => 0), color: '#b9b0c9', label: '0 dB', width: 1 },
     ],
   });
-  const cv = $<HTMLCanvasElement>('stepPlot');
-  if (r.step)
+  const cv = $<HTMLCanvasElement>('stepPlot'),
+    tt = r.step?.t ?? r.stepTimes,
+    vs = r.variants.map((v, i) => ({
+      x: tt,
+      y: v.y,
+      color: VARY_COLORS[i % VARY_COLORS.length],
+      label: `y ×${v.factor}`,
+      width: 1.4,
+    }));
+  if (r.step || vs.length) {
+    // the range of the stable responses (an unstable one is cut at three times it)
+    const ok = [...(r.step ? [r.step.y] : []), ...r.variants.filter(v => v.stable).map(v => v.y)].flat(),
+      lo = Math.min(0, ...ok),
+      hi = Math.max(1, ...ok),
+      span = hi - lo;
     drawPlot(cv, {
       xlabel: T('Time t (s)'),
       ylabel: T('Output y'),
+      ylim: [lo - 0.1 * span, hi + 0.1 * span + (r.variants.some(v => !v.stable) ? span : 0)],
       series: [
-        { x: r.step.t, y: r.step.y, color: COLORS.y, label: 'y' },
-        { x: r.step.t, y: r.step.t.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
+        ...(r.step ? [{ x: tt, y: r.step.y, color: COLORS.y, label: 'y' }] : []),
+        { x: tt, y: tt.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
+        ...vs,
       ],
     });
-  else {
+  } else {
     const c = cv.getContext('2d');
     c?.clearRect(0, 0, cv.width, cv.height);
   }
 }
+
+/** The most closed-loop poles listed in the results */
+const MAX_POLES_SHOWN = 8;
+/** A complex number as the panels write it (a ± bj) */
+export const complexText = (z: { re: number; im: number }): string =>
+  Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re))
+    ? num(z.re)
+    : `${num(z.re)} ${z.im < 0 ? '−' : '+'} ${num(Math.abs(z.im))}j`;
 
 /** The table of results */
 export function showResults(r: Result) {
@@ -101,7 +140,29 @@ export function showResults(r: Result) {
   row(T('Order of the controller'), String(r.K.n));
   if (r.step) row(T('Peak of |u| in the step response'), num(Math.max(...r.step.u.map(Math.abs))));
   const worst = r.poles.length ? Math.max(...r.poles.map(z => z.re)) : -Infinity;
-  if (r.poles.length) row(T('Largest real part of the closed-loop poles'), num(worst));
+  if (r.poles.length) {
+    row(T('Largest real part of the closed-loop poles'), num(worst));
+    if (r.poles.length <= MAX_POLES_SHOWN) row(T('Closed-loop poles'), r.poles.map(complexText).join(', '), 'poles');
+  }
   items.push(table);
+  if (r.variants.length) {
+    const vt = el('table', 'variants'),
+      head = el('tr');
+    // T: Factor
+    // T: Closed loop
+    // T: Largest real part of the poles
+    for (const h of ['Factor', 'Closed loop', 'Largest real part of the poles']) head.append(el('th', '', T(h)));
+    vt.append(head);
+    for (const v of r.variants) {
+      const tr = el('tr');
+      tr.append(
+        el('td', 'v', `×${v.factor} (${num(v.value)})`),
+        el('td', 'v ' + (v.stable ? 'ok' : 'err'), v.stable ? T('stable') : T('unstable')),
+        el('td', 'v', num(v.maxRe)),
+      );
+      vt.append(tr);
+    }
+    items.push(el('h4', '', T('The plant with the parameter varied')), vt);
+  }
   box.replaceChildren(...items);
 }

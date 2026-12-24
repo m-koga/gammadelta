@@ -23,6 +23,9 @@
  "Closed loop": {
   "ja": "閉ループ"
  },
+ "Closed-loop poles": {
+  "ja": "閉ループ極"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -43,6 +46,12 @@
  },
  "Example": {
   "ja": "例"
+ },
+ "Factor": {
+  "ja": "倍率"
+ },
+ "Factors": {
+  "ja": "倍率"
  },
  "File": {
   "ja": "ファイル"
@@ -70,6 +79,9 @@
  },
  "Largest real part of the closed-loop poles": {
   "ja": "閉ループ極の実部の最大値"
+ },
+ "Largest real part of the poles": {
+  "ja": "極の実部の最大値"
  },
  "Load friction": {
   "ja": "負荷側の摩擦"
@@ -100,6 +112,9 @@
  },
  "PID controller": {
   "ja": "PID 制御器"
+ },
+ "Parameter": {
+  "ja": "パラメータ"
  },
  "Peak of |u| in the step response": {
   "ja": "ステップ応答の |u| の最大値"
@@ -149,11 +164,17 @@
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
  },
+ "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
+  "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
+ },
  "The link could not be copied.": {
   "ja": "リンクをコピーできませんでした。"
  },
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
+ },
+ "The plant with the parameter varied": {
+  "ja": "パラメータを変えた制御対象"
  },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
@@ -169,6 +190,9 @@
  },
  "Two-inertia system (motor speed)": {
   "ja": "2 慣性系（モーター側の速度）"
+ },
+ "Vary a parameter of the plant": {
+  "ja": "制御対象のパラメータを変える"
  },
  "Weight on u": {
   "ja": "u の重み"

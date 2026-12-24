@@ -4,7 +4,7 @@
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
 import { isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, S } from './060-state.ts';
+import { CTRL_KINDS, MAX_FACTORS, S } from './060-state.ts';
 import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
@@ -40,6 +40,13 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
   );
 }
 
+/** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
+export function parseFactors(text: string): number[] | null {
+  const parts = text.split(/[\s,]+/).filter(Boolean),
+    f = parts.map(Number);
+  return f.length && f.length <= MAX_FACTORS && f.every(x => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
+}
+
 /** Builds the settings panel from S (again after a change of the language or of the whole state) */
 export function buildSettings() {
   const ps = $<HTMLSelectElement>('plantSel');
@@ -68,6 +75,20 @@ export function buildSettings() {
   $('mixNote').textContent = T(
     'Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.',
   );
+  const vk = $<HTMLSelectElement>('varyKey'),
+    ps2 = MODELS[S.plant].params;
+  vk.replaceChildren(
+    ...ps2.map(p => {
+      const o = el('option', '', `${T(p.name)} ${p.sym}`);
+      o.value = p.key;
+      return o;
+    }),
+  );
+  if (!ps2.some(p => p.key === S.vary.key)) S.vary.key = ps2[0].key;
+  vk.value = S.vary.key;
+  $<HTMLInputElement>('varyOn').checked = S.vary.on;
+  $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
+  $('varyBox').hidden = !S.vary.on;
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
 }
@@ -98,5 +119,23 @@ export function initSettings() {
       }
     });
   num('gammaFactor', 1, 100, v => (S.gammaFactor = v));
+  $<HTMLInputElement>('varyOn').addEventListener('change', e => {
+    S.vary.on = (e.target as HTMLInputElement).checked;
+    $('varyBox').hidden = !S.vary.on;
+    hooks.update();
+  });
+  $<HTMLSelectElement>('varyKey').addEventListener('change', e => {
+    S.vary.key = (e.target as HTMLSelectElement).value;
+    hooks.update();
+  });
+  $<HTMLInputElement>('varyFactors').addEventListener('change', e => {
+    const inp = e.target as HTMLInputElement,
+      f = parseFactors(inp.value);
+    inp.classList.toggle('bad', !f);
+    if (f) {
+      S.vary.factors = f;
+      hooks.update();
+    }
+  });
   num('tEnd', 1e-3, 1e4, v => (S.tEnd = v));
 }

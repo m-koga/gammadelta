@@ -5,6 +5,8 @@
    (080). readState() checks a saved or linked object and keeps only valid values. */
 import { defaults, isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type ModelKey, type Param } from './050-models.ts';
 
+/** The most factors of a varied parameter */
+export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
 export const PANEL_IDS = ['sens', 'loop', 'step', 'results'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -23,6 +25,9 @@ export interface State {
   gammaFactor: number;
   /** the end of the step response (s) */
   tEnd: number;
+  /** a parameter of the plant varied by factors, with the controller of the nominal plant: on, the key of the
+   *  parameter, the factors */
+  vary: { on: boolean; key: string; factors: number[] };
   panels: PanelId[];
 }
 
@@ -35,6 +40,7 @@ export function defaultState(): State {
     w: defaults(WEIGHT_PARAMS),
     gammaFactor: 1.1,
     tEnd: 1,
+    vary: { on: false, key: 'JL', factors: [0.5, 2] },
     panels: [...PANEL_IDS],
   };
 }
@@ -63,6 +69,17 @@ export function readState(src: unknown): State {
   readParams(WEIGHT_PARAMS, o.w, st.w);
   if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
   if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
+  if (o.vary && typeof o.vary === 'object') {
+    const v = o.vary as Record<string, unknown>;
+    if (typeof v.on === 'boolean') st.vary.on = v.on;
+    if (typeof v.key === 'string' && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
+    if (Array.isArray(v.factors)) {
+      const f = v.factors
+        .filter(x => typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= 1e6)
+        .slice(0, MAX_FACTORS);
+      if (f.length) st.vary.factors = f as number[];
+    }
+  }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;
 }

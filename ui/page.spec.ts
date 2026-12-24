@@ -59,3 +59,16 @@ test('a link opens its scenario', async ({ page }) => {
   await expect(page.locator('#plantSel')).toHaveValue('msd');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+test('varying a parameter of the plant', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#varyBox')).toBeHidden();
+  await page.locator('#varyOn').check();
+  await page.selectOption('#varyKey', 'JL');
+  await page.locator('#varyFactors').fill('0.5, 2');
+  await page.locator('#varyFactors').dispatchEvent('change');
+  await expect(page.locator('#results table.variants tr')).toHaveCount(3);
+  await page.locator('#varyFactors').fill('0, x');
+  await page.locator('#varyFactors').dispatchEvent('change');
+  await expect(page.locator('#varyFactors')).toHaveClass(/bad/);
+});

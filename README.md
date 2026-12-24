@@ -4,11 +4,12 @@
 
 A simulator for a course of robust control that runs in the browser as one HTML page (`index.html`, no installation). It is the third of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and [LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), and the app of the textbook *Hands-On Robust Control*. The name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty.
 
-## Features (version 0.1)
+## Features (version 0.2)
 
 - **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, and a mass-spring-damper system, with their parameters.
 - **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
 - **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the gains of $G$, $K$ and $L = GK$; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the order of the controller).
+- **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
 The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), balanced truncation and Kharitonov's theorem. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).

@@ -55,6 +55,12 @@
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
+      <label class="row check"><input type="checkbox" id="varyOn"><span data-i18n>Vary a parameter of the plant</span></label>
+      <div id="varyBox">
+        <label class="row wide"><span data-i18n>Parameter</span><select id="varyKey"></select></label>
+        <label class="row"><span data-i18n>Factors</span><input type="text" id="varyFactors" spellcheck="false"></label>
+        <p class="note" data-i18n>The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.</p>
+      </div>
     </section>
   </aside>
   <div id="panels" class="panels">

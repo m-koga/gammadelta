@@ -12,6 +12,20 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.2.0',
+    d: '2026-12-24',
+    en: [
+      'Vary a parameter of the plant (Simulation): the plant with one parameter multiplied by each factor, with the controller of the nominal plant; their step responses and |S| are drawn over the nominal ones, and the results list whether each closed loop is stable.',
+      'The results list the closed-loop poles.',
+      'The step responses are sampled finely enough for the fastest oscillation of the closed loops.',
+    ],
+    ja: [
+      '制御対象のパラメータを変える（シミュレーション）：1 つのパラメータを各倍率で変えた制御対象に，公称の制御対象の制御器をつなぐ。ステップ応答と |S| を公称のものに重ねて描き，結果に各閉ループが安定かを示す。',
+      '結果に閉ループ極を示すようにした。',
+      'ステップ応答のサンプル数を，閉ループの最も速い振動に合わせて決めるようにした。',
+    ],
+  },
+  {
     v: '0.1.1',
     d: '2026-12-24',
     en: [

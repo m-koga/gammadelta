@@ -69,3 +69,26 @@ test('the PID controller of the two-inertia system', () => {
   const r2 = analyze(st);
   assert.ok(Math.abs(r2.step!.y.at(-1)! - 1) < 1e-3);
 });
+
+test('a varied parameter keeps the nominal controller', () => {
+  const st = defaultState();
+  st.vary = { on: true, key: 'JL', factors: [0.5, 1, 2] };
+  const r = analyze(st);
+  assert.equal(r.variants.length, 3);
+  // the factor 1 is the nominal loop
+  assert.ok(r.variants[1].stable);
+  assert.ok(Math.abs(r.variants[1].maxRe - Math.max(...r.poles.map(z => z.re))) < 1e-9);
+  assert.equal(r.variants[0].value, 0.01);
+  // the H∞ controller of the nominal two-inertia system (W_T above the resonance) is not robust to J_L
+  assert.ok(!r.variants[0].stable && !r.variants[2].stable);
+  // a PI controller of the motor speed is
+  st.ctrl = 'pid';
+  assert.ok(analyze(st).variants.every(v => v.stable));
+  // the samples follow the fastest oscillation
+  assert.ok(r.stepTimes.length - 1 >= 500 && r.variants[0].y.length === r.stepTimes.length);
+});
+
+test('readState of a varied parameter', () => {
+  const st = readState({ vary: { on: true, key: 'k', factors: [0.5, -1, 'x', 3] } });
+  assert.deepEqual(st.vary, { on: true, key: 'k', factors: [0.5, 3] });
+});

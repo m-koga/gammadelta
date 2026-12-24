@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.1.1">
+<meta name="version" content="0.2.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -59,6 +59,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .scard, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .scard h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
 .row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+.row.check { grid-template-columns: auto 1fr; justify-content: start; }
 .row.wide { grid-template-columns: 70px 1fr; }
 .row input, .row select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
@@ -71,6 +72,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .results table { border-collapse: collapse; font-size: 14px; width: 100%; }
 .results td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .results td.v { font-family: 'JetBrains Mono', monospace; text-align: right; }
+.results h4 { font-size: 14px; margin: 12px 0 4px; }
+.results th { font-size: 12px; color: var(--muted); text-align: right; font-weight: 500; padding: 4px 6px; }
+.results td.poles { font-size: 12px; text-align: right; }
 .results .err { color: var(--warn); font-size: 13px; }
 .results .ok { color: #1b6e3a; }
 @media (max-width: 860px) {
@@ -119,6 +123,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
+      <label class="row check"><input type="checkbox" id="varyOn"><span data-i18n>Vary a parameter of the plant</span></label>
+      <div id="varyBox">
+        <label class="row wide"><span data-i18n>Parameter</span><select id="varyKey"></select></label>
+        <label class="row"><span data-i18n>Factors</span><input type="text" id="varyFactors" spellcheck="false"></label>
+        <p class="note" data-i18n>The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.</p>
+      </div>
     </section>
   </aside>
   <div id="panels" class="panels">
@@ -160,6 +170,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.2.0",
+      d: "2026-12-24",
+      en: [
+        "Vary a parameter of the plant (Simulation): the plant with one parameter multiplied by each factor, with the controller of the nominal plant; their step responses and |S| are drawn over the nominal ones, and the results list whether each closed loop is stable.",
+        "The results list the closed-loop poles.",
+        "The step responses are sampled finely enough for the fastest oscillation of the closed loops."
+      ],
+      ja: [
+        "制御対象のパラメータを変える（シミュレーション）：1 つのパラメータを各倍率で変えた制御対象に，公称の制御対象の制御器をつなぐ。ステップ応答と |S| を公称のものに重ねて描き，結果に各閉ループが安定かを示す。",
+        "結果に閉ループ極を示すようにした。",
+        "ステップ応答のサンプル数を，閉ループの最も速い振動に合わせて決めるようにした。"
+      ]
+    },
     {
       v: "0.1.1",
       d: "2026-12-24",
@@ -229,6 +253,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Closed loop": {
   "ja": "閉ループ"
  },
+ "Closed-loop poles": {
+  "ja": "閉ループ極"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -249,6 +276,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Example": {
   "ja": "例"
+ },
+ "Factor": {
+  "ja": "倍率"
+ },
+ "Factors": {
+  "ja": "倍率"
  },
  "File": {
   "ja": "ファイル"
@@ -276,6 +309,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Largest real part of the closed-loop poles": {
   "ja": "閉ループ極の実部の最大値"
+ },
+ "Largest real part of the poles": {
+  "ja": "極の実部の最大値"
  },
  "Load friction": {
   "ja": "負荷側の摩擦"
@@ -306,6 +342,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "PID controller": {
   "ja": "PID 制御器"
+ },
+ "Parameter": {
+  "ja": "パラメータ"
  },
  "Peak of |u| in the step response": {
   "ja": "ステップ応答の |u| の最大値"
@@ -355,11 +394,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
  },
+ "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
+  "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
+ },
  "The link could not be copied.": {
   "ja": "リンクをコピーできませんでした。"
  },
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
+ },
+ "The plant with the parameter varied": {
+  "ja": "パラメータを変えた制御対象"
  },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
@@ -375,6 +420,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Two-inertia system (motor speed)": {
   "ja": "2 慣性系（モーター側の速度）"
+ },
+ "Vary a parameter of the plant": {
+  "ja": "制御対象のパラメータを変える"
  },
  "Weight on u": {
   "ja": "u の重み"
@@ -1599,12 +1647,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var state_exports = {};
   __export(state_exports, {
     CTRL_KINDS: () => CTRL_KINDS,
+    MAX_FACTORS: () => MAX_FACTORS,
     PANEL_IDS: () => PANEL_IDS,
     S: () => S,
     defaultState: () => defaultState,
     readState: () => readState,
     setState: () => setState
   });
+  var MAX_FACTORS = 8;
   var PANEL_IDS = ["sens", "loop", "step", "results"];
   var CTRL_KINDS = ["pid", "mixsyn"];
   function defaultState() {
@@ -1616,6 +1666,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       w: defaults(WEIGHT_PARAMS),
       gammaFactor: 1.1,
       tEnd: 1,
+      vary: { on: false, key: "JL", factors: [0.5, 2] },
       panels: [...PANEL_IDS]
     };
   }
@@ -1638,6 +1689,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     readParams(WEIGHT_PARAMS, o.w, st.w);
     if (typeof o.gammaFactor === "number" && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
     if (typeof o.tEnd === "number" && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
+    if (o.vary && typeof o.vary === "object") {
+      const v = o.vary;
+      if (typeof v.on === "boolean") st.vary.on = v.on;
+      if (typeof v.key === "string" && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
+      if (Array.isArray(v.factors)) {
+        const f = v.factors.filter((x) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= 1e6).slice(0, MAX_FACTORS);
+        if (f.length) st.vary.factors = f;
+      }
+    }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
   }
@@ -1709,7 +1769,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var analysis_exports = {};
   __export(analysis_exports, {
     analyze: () => analyze,
-    logspace: () => logspace
+    logspace: () => logspace,
+    samples: () => samples
   });
   var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
   function range(G, corners) {
@@ -1717,6 +1778,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     if (!mags.length) return [-2, 3];
     const lo = Math.floor(Math.log10(Math.min(...mags)) - 1.5), hi = Math.ceil(Math.log10(Math.max(...mags)) + 1.5);
     return [Math.max(-4, lo), Math.min(7, Math.max(hi, lo + 3))];
+  }
+  function samples(tEnd, poles) {
+    const w = Math.max(0, ...poles.map((z) => Math.abs(z.im)));
+    return Math.min(5e3, Math.max(500, Math.ceil(tEnd * w / (2 * Math.PI) * 20)));
   }
   var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
   function analyze(st = S) {
@@ -1743,8 +1808,23 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       invWS: g(WS).map((x) => 1 / x),
       invWT: g(WT).map((x) => 1 / x)
     };
-    const step = stable ? stepResponse(T2, st.tEnd) : null, u = stable ? stepResponse(KS, st.tEnd).y[0] : null;
+    const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
+      const value = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
+      return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+    }) : [], N = samples(st.tEnd, [poles, ...loops.map((l) => l.poles)].flat());
+    const step = stable ? stepResponse(T2, st.tEnd, N) : null, u = stable ? stepResponse(KS, st.tEnd, N).y[0] : null;
+    const variants = loops.map(({ factor, value, lv, poles: pv }) => ({
+      factor,
+      value,
+      stable: isStable(lv.T),
+      poles: pv,
+      maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
+      y: stepResponse(lv.T, st.tEnd, N).y[0],
+      S: g(lv.S),
+      T: g(lv.T)
+    }));
     return {
+      variants,
       G,
       K,
       L,
@@ -1756,6 +1836,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       w,
       gain: gain2,
       step: step && u ? { t: step.t, y: step.y[0], u } : null,
+      stepTimes: Array.from({ length: N + 1 }, (_, k) => k * st.tEnd / N),
       hinf,
       norms: {
         S: stable ? norm(S2) : Infinity,
@@ -1942,7 +2023,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var settings_exports = {};
   __export(settings_exports, {
     buildSettings: () => buildSettings,
-    initSettings: () => initSettings
+    initSettings: () => initSettings,
+    parseFactors: () => parseFactors
   });
   var CTRL_NAMES = {
     pid: "PID controller",
@@ -1969,6 +2051,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         return row;
       })
     );
+  }
+  function parseFactors(text) {
+    const parts = text.split(/[\s,]+/).filter(Boolean), f = parts.map(Number);
+    return f.length && f.length <= MAX_FACTORS && f.every((x) => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
   }
   function buildSettings() {
     const ps = $("plantSel");
@@ -1997,6 +2083,19 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("mixNote").textContent = T(
       "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ."
     );
+    const vk = $("varyKey"), ps2 = MODELS[S.plant].params;
+    vk.replaceChildren(
+      ...ps2.map((p) => {
+        const o = el("option", "", `${T(p.name)} ${p.sym}`);
+        o.value = p.key;
+        return o;
+      })
+    );
+    if (!ps2.some((p) => p.key === S.vary.key)) S.vary.key = ps2[0].key;
+    vk.value = S.vary.key;
+    $("varyOn").checked = S.vary.on;
+    $("varyFactors").value = S.vary.factors.join(", ");
+    $("varyBox").hidden = !S.vary.on;
     $("gammaFactor").value = String(S.gammaFactor);
     $("tEnd").value = String(S.tEnd);
   }
@@ -2022,17 +2121,36 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     });
     num2("gammaFactor", 1, 100, (v) => S.gammaFactor = v);
+    $("varyOn").addEventListener("change", (e) => {
+      S.vary.on = e.target.checked;
+      $("varyBox").hidden = !S.vary.on;
+      hooks.update();
+    });
+    $("varyKey").addEventListener("change", (e) => {
+      S.vary.key = e.target.value;
+      hooks.update();
+    });
+    $("varyFactors").addEventListener("change", (e) => {
+      const inp = e.target, f = parseFactors(inp.value);
+      inp.classList.toggle("bad", !f);
+      if (f) {
+        S.vary.factors = f;
+        hooks.update();
+      }
+    });
     num2("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
   }
 
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
+    complexText: () => complexText,
     drawPanels: () => drawPanels,
     num: () => num,
     showResults: () => showResults
   });
   var dB = (v) => v.map((x) => 20 * Math.log10(x));
+  var VARY_COLORS = ["#e08a1e", "#2e9d6a", "#b0368f", "#5b8bd9", "#8c6d1f", "#d9452b", "#5a5a5a", "#7a49c7"];
   var COLORS = { S: "#2a6fdb", T: "#d9452b", G: "#8a829a", K: "#6d47a8", L: "#1f1a2b", y: "#2a6fdb", r: "#8a829a" };
   var num = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
   function dbRange(...vs) {
@@ -2051,7 +2169,19 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: s, color: COLORS.S, label: "|S|" },
         { x: r.w, y: t, color: COLORS.T, label: "|T|" },
         { x: r.w, y: ws, color: COLORS.S, label: "1/|W_S|", dash: [6, 4], width: 1.4 },
-        { x: r.w, y: wt, color: COLORS.T, label: "1/|W_T|", dash: [6, 4], width: 1.4 }
+        { x: r.w, y: wt, color: COLORS.T, label: "1/|W_T|", dash: [6, 4], width: 1.4 },
+        // the varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
+        ...r.variants.flatMap(
+          (v, i) => v.stable ? [
+            {
+              x: r.w,
+              y: dB(v.S),
+              color: VARY_COLORS[i % VARY_COLORS.length],
+              label: `|S| ×${v.factor}`,
+              width: 1.2
+            }
+          ] : []
+        )
       ]
     });
     const gg = dB(g.G), gk = dB(g.K), gl = dB(g.L);
@@ -2067,21 +2197,32 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 }
       ]
     });
-    const cv = $("stepPlot");
-    if (r.step)
+    const cv = $("stepPlot"), tt = r.step?.t ?? r.stepTimes, vs = r.variants.map((v, i) => ({
+      x: tt,
+      y: v.y,
+      color: VARY_COLORS[i % VARY_COLORS.length],
+      label: `y ×${v.factor}`,
+      width: 1.4
+    }));
+    if (r.step || vs.length) {
+      const ok = [...r.step ? [r.step.y] : [], ...r.variants.filter((v) => v.stable).map((v) => v.y)].flat(), lo = Math.min(0, ...ok), hi = Math.max(1, ...ok), span = hi - lo;
       drawPlot(cv, {
         xlabel: T("Time t (s)"),
         ylabel: T("Output y"),
+        ylim: [lo - 0.1 * span, hi + 0.1 * span + (r.variants.some((v) => !v.stable) ? span : 0)],
         series: [
-          { x: r.step.t, y: r.step.y, color: COLORS.y, label: "y" },
-          { x: r.step.t, y: r.step.t.map(() => 1), color: COLORS.r, label: "r", dash: [6, 4], width: 1.2 }
+          ...r.step ? [{ x: tt, y: r.step.y, color: COLORS.y, label: "y" }] : [],
+          { x: tt, y: tt.map(() => 1), color: COLORS.r, label: "r", dash: [6, 4], width: 1.2 },
+          ...vs
         ]
       });
-    else {
+    } else {
       const c = cv.getContext("2d");
       c?.clearRect(0, 0, cv.width, cv.height);
     }
   }
+  var MAX_POLES_SHOWN = 8;
+  var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num(z.re) : `${num(z.re)} ${z.im < 0 ? "−" : "+"} ${num(Math.abs(z.im))}j`;
   function showResults(r) {
     const box = $("results"), table = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
@@ -2104,8 +2245,26 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     row(T("Order of the controller"), String(r.K.n));
     if (r.step) row(T("Peak of |u| in the step response"), num(Math.max(...r.step.u.map(Math.abs))));
     const worst = r.poles.length ? Math.max(...r.poles.map((z) => z.re)) : -Infinity;
-    if (r.poles.length) row(T("Largest real part of the closed-loop poles"), num(worst));
+    if (r.poles.length) {
+      row(T("Largest real part of the closed-loop poles"), num(worst));
+      if (r.poles.length <= MAX_POLES_SHOWN) row(T("Closed-loop poles"), r.poles.map(complexText).join(", "), "poles");
+    }
     items.push(table);
+    if (r.variants.length) {
+      const vt = el("table", "variants"), head = el("tr");
+      for (const h of ["Factor", "Closed loop", "Largest real part of the poles"]) head.append(el("th", "", T(h)));
+      vt.append(head);
+      for (const v of r.variants) {
+        const tr = el("tr");
+        tr.append(
+          el("td", "v", `×${v.factor} (${num(v.value)})`),
+          el("td", "v " + (v.stable ? "ok" : "err"), v.stable ? T("stable") : T("unstable")),
+          el("td", "v", num(v.maxRe))
+        );
+        vt.append(tr);
+      }
+      items.push(el("h4", "", T("The plant with the parameter varied")), vt);
+    }
     box.replaceChildren(...items);
   }
 
