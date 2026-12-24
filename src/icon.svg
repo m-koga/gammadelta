@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<!-- SPDX-License-Identifier: Apache-2.0. Copyright 2026 Masanobu Koga -->
+<!-- GammaDelta icon: gamma (the bound of the H∞ norm) and Delta (the uncertainty), over a gain curve that stays
+     under its bound. Strokes only (no font); the build puts it into the page -->
+<defs>
+<linearGradient id="gd-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2a7a"/><stop offset="1" stop-color="#22123d"/></linearGradient>
+</defs>
+<rect width="64" height="64" rx="14" fill="url(#gd-bg)"/>
+<path d="M6 17H58" stroke="#8f74c4" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+<path d="M6 44C16 44 20 22 27 22C33 22 35 46 58 52" fill="none" stroke="#f0b44c" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 26C11 25 13 27 15 33L19 46M15 33L22 25M19 46L18 55"/>
+<path d="M33 52L45 24L57 52Z"/>
+</g>
+</svg>

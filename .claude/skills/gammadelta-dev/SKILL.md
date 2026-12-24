@@ -1,0 +1,57 @@
+---
+name: gammadelta-dev
+description: Use when changing, testing or releasing the GammaDelta (Robust Control Simulator) web app (GitHub m-koga/gammadelta): features, UI, refactors, tests, version bump and republish. This copy in the repository is the authoritative one.
+---
+
+# GammaDelta（ロバスト制御シミュレーター）の開発
+
+> **開発者（メンテナー）用。** Claude Code がこのリポジトリで作業するときに読む手順書（日本語）。LambdaPhi の手順書（`m-koga/lambdaphi` の `.claude/skills/lambdaphi-dev/SKILL.md`）と同じ考え方。
+
+- リポジトリ：`m-koga/gammadelta`（公開。作業場所 `/home/claude/gammadelta`）。教科書は `m-koga/gammadelta-textbook`（非公開）。
+- 公開先：アーティファクト slug `9b3075d0-84ca-44ed-bfc8-39d36c05968b`（このアカウントの持ち物。組織への共有は開発者が claude.ai で行う）。その後 GitHub Pages。
+- アーティファクトの中ではアドレスの `#lang=…&s=…` が使えない（ビューアーの制限）。リンクを試すのは手元か GitHub Pages で行う。
+- 返答はすべて日本語。UI の文字列・コメント・テスト名は英語。
+
+## 0. 準備
+
+1. `npm ci`（Node ≥ 22.18）。ブラウザのテストは `/usr/bin/google-chrome` を使う。参照値を作り直すときだけ Python の `control` と `slycot`（`pip install --break-system-packages control slycot`）。
+2. `git status` が空であることを確かめてから `git pull --rebase`。最新の版番号は `src/ts/010-changelog.ts` の先頭で確かめる。
+3. 前回の push の CI を確かめる：`gh run list -L 3`。失敗していたら先に直す。
+
+## 1. 構成
+
+- `src/index.html`（`@@VERSION@@`、`@@COPYRIGHT@@`、`@@ICON@@`、`@@ICON_URI@@`、`/*@@CSS@@*/`、`//@@JS@@`）、`src/icon.svg`、`src/css/NNN-*.css`、`src/i18n.json`（英語をキーにした辞書）、`src/ts/NNN-*.ts`。
+- `src/ts` は ES モジュール。`scripts/build.ts` が esbuild でファイル名の順に 1 つのスクリプトにまとめ、`index.html` を作る。各ファイルは番号の小さいファイルだけを import する（`tests/structure.test.ts`）。
+  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（LambdaPhi と同じファイル）、031 複素行列、032 特異値分解、033 リアプノフ・リカッチ、034 状態空間・LFT・S と T、035 H∞・H2 ノルム、036 H∞ 設計と混合感度の一般化プラント、037 H∞ ループ整形、038 平衡化打ち切り、039 ハリトノフ、050 例の制御対象・PID・重み `MODELS`、060 設定 `S`、070 ステップ応答、080 シナリオとリンク、090 結果 `analyze()`。単体テストはこれらを直接 import する。`npm run core` がこれらを `GammaDeltaCore`（`core/`）にまとめる。
+  - ページの層：400 要素・翻訳の適用・`hooks`、410 図（canvas）、420 設定パネル、430 パネルの描画と結果の表、440 `update()`、450 メニュー、460 言語、482 更新履歴、990 起動（`loadScenarioFromURL`）。
+- 例の制御対象を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す。表に置いて後で `T()` に渡す文字列は、その前の行に `// T: …` と書く（`tests/structure.test.ts` が辞書と照らす）。
+- 数値の計算を変えたら、解析解か参照値（`tests/reference/values.json`、`npm run reference`）と比べるテストを足し、`npm run accuracy` の表を `ACCURACY.md`・`ACCURACY.ja.md` に写す。
+
+## 2. 進め方
+
+1. 今のコードを読む。表に足せるものは表に足す。
+2. 画面で確かめる：Playwright の一時スクリプト（`*.tmp.mjs`）でスクリーンショットを撮り、Read で見る。終わったら消す。
+3. テスト：単体 `tests/*.test.ts`、ブラウザ `ui/*.spec.ts`（ページのエラーで失敗する）。
+4. 版番号を上げ、更新履歴（en と ja を同じ数・同じ順）を `src/ts/010-changelog.ts` の先頭に書く。README（英語・日本語）を更新する。仕様が変わるなら `SPEC.md`・`SPEC.ja.md` も。`PLAN.md` の進み具合を更新する。
+
+## 3. 公開の手順
+
+```bash
+npm run format
+npm test              # build + typecheck + unit tests
+npm run test:ui       # Playwright
+npm run check
+npm run format:check
+git add -A && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "vX.Y.Z: <summary>
+
+Co-Authored-By: Claude <model> <noreply@anthropic.com>"
+git pull --rebase
+git -c push.negotiate=true push origin main
+```
+
+- コミットの帰属行は `Co-Authored-By: Claude …` の 1 行だけ。`Claude-Session:` 行は入れない。
+- その後、アーティファクトを更新する：`publish_files`（slug `9b3075d0-84ca-44ed-bfc8-39d36c05968b`、files `[{as:'index.html', path:'/home/claude/gammadelta/index.html'}]`、base_version は `get_artifact` で得た公開中の版、共有中なら shared_live、label `vX.Y.Z`）。
+
+## 4. 報告
+
+日本語で簡潔に：何が変わったか（版、テストの結果、公開の結果）、使い方、見つけて直した不具合。

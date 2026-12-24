@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= update(): the results of S on the page =================
+   Computes the results, draws the panels, shows or hides them, and saves the settings (localStorage). */
+import { analyze, type Result } from './090-analysis.ts';
+import { PANEL_IDS, S } from './060-state.ts';
+import { $, hooks } from './400-dom.ts';
+import { drawPanels, showResults } from './430-views.ts';
+
+/** The key under which the page keeps the settings */
+export const STATE_KEY = 'gammadelta-settings';
+/** The last results (null before the first) */
+export let lastResult: Result | null = null;
+
+/** Shows the panels chosen in S.panels */
+export function applyPanels() {
+  for (const id of PANEL_IDS) $(`panel-${id}`).hidden = !S.panels.includes(id);
+}
+/** Computes and shows the results of S */
+export function update() {
+  lastResult = analyze(S);
+  applyPanels();
+  drawPanels(lastResult);
+  showResults(lastResult);
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(S));
+  } catch (e) {}
+}
+/** Draws the plots again (after a change of the size or of the language) */
+export function redraw() {
+  if (lastResult) {
+    drawPanels(lastResult);
+    showResults(lastResult);
+  }
+}
+hooks.update = update;

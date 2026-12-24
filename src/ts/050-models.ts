@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Example plants, controllers and weights =================
+   A table: an example plant is one entry of MODELS (its parameters and its state-space model); its name and the
+   names of its parameters are translated through src/i18n.json. */
+import { ss, tf, type SS } from './034-ss.ts';
+
+/** A parameter of a table: key, symbol (TeX-free text), default, and the range accepted */
+export interface Param {
+  key: string;
+  sym: string;
+  name: string;
+  def: number;
+  min: number;
+  max: number;
+}
+export interface Model {
+  /** the name of the plant (English; translated when shown) */
+  name: string;
+  params: Param[];
+  sys: (p: Record<string, number>) => SS;
+}
+
+// the two-inertia system: motor torque u, states (ω_M, ω_L, θ_M − θ_L), output the motor or load speed
+function twoInertia(p: Record<string, number>, out: 'motor' | 'load'): SS {
+  const { JM, JL, k, c, dM, dL } = p;
+  return ss(
+    [
+      [-(c + dM) / JM, c / JM, -k / JM],
+      [c / JL, -(c + dL) / JL, k / JL],
+      [1, -1, 0],
+    ],
+    [[1 / JM], [0], [0]],
+    [out === 'motor' ? [1, 0, 0] : [0, 1, 0]],
+    [[0]],
+  );
+}
+const TWO_INERTIA: Param[] = [
+  // T: Motor inertia
+  { key: 'JM', sym: 'J_M', name: 'Motor inertia', def: 0.01, min: 1e-6, max: 1e3 },
+  // T: Load inertia
+  { key: 'JL', sym: 'J_L', name: 'Load inertia', def: 0.02, min: 1e-6, max: 1e3 },
+  // T: Shaft stiffness
+  { key: 'k', sym: 'k', name: 'Shaft stiffness', def: 10, min: 1e-6, max: 1e6 },
+  // T: Shaft damping
+  { key: 'c', sym: 'c', name: 'Shaft damping', def: 0.002, min: 0, max: 1e3 },
+  // T: Motor friction
+  { key: 'dM', sym: 'd_M', name: 'Motor friction', def: 0.02, min: 0, max: 1e3 },
+  // T: Load friction
+  { key: 'dL', sym: 'd_L', name: 'Load friction', def: 0.02, min: 0, max: 1e3 },
+];
+
+/** The example plants */
+export const MODELS = {
+  twoMotor: {
+    // T: Two-inertia system (motor speed)
+    name: 'Two-inertia system (motor speed)',
+    params: TWO_INERTIA,
+    sys: p => twoInertia(p, 'motor'),
+  },
+  twoLoad: {
+    // T: Two-inertia system (load speed)
+    name: 'Two-inertia system (load speed)',
+    params: TWO_INERTIA,
+    sys: p => twoInertia(p, 'load'),
+  },
+  lag: {
+    // T: First-order lag
+    name: 'First-order lag',
+    params: [
+      // T: Gain
+      { key: 'K', sym: 'K', name: 'Gain', def: 1, min: -1e6, max: 1e6 },
+      // T: Time constant
+      { key: 'T', sym: 'T', name: 'Time constant', def: 1, min: 1e-6, max: 1e6 },
+    ],
+    sys: p => tf([p.K], [p.T, 1]),
+  },
+  msd: {
+    // T: Mass-spring-damper
+    name: 'Mass-spring-damper',
+    params: [
+      // T: Mass
+      { key: 'm', sym: 'm', name: 'Mass', def: 1, min: 1e-6, max: 1e6 },
+      // T: Damping
+      { key: 'c', sym: 'c', name: 'Damping', def: 0.4, min: 0, max: 1e6 },
+      // T: Stiffness
+      { key: 'k', sym: 'k', name: 'Stiffness', def: 4, min: 0, max: 1e6 },
+    ],
+    sys: p => tf([1], [p.m, p.c, p.k]),
+  },
+} satisfies Record<string, Model>;
+export type ModelKey = keyof typeof MODELS;
+export const isModel = (x: unknown): x is ModelKey =>
+  typeof x === 'string' && Object.prototype.hasOwnProperty.call(MODELS, x);
+
+/** The parameters of the PID controller K(s) = K_P + K_I/s + K_D s/(τ s + 1) */
+export const PID_PARAMS: Param[] = [
+  // T: Proportional gain
+  { key: 'kp', sym: 'K_P', name: 'Proportional gain', def: 0.05, min: -1e6, max: 1e6 },
+  // T: Integral gain
+  { key: 'ki', sym: 'K_I', name: 'Integral gain', def: 0.5, min: -1e6, max: 1e6 },
+  // T: Derivative gain
+  { key: 'kd', sym: 'K_D', name: 'Derivative gain', def: 0, min: -1e6, max: 1e6 },
+  // T: Derivative filter
+  { key: 'tau', sym: 'τ', name: 'Derivative filter', def: 0.001, min: 1e-6, max: 1e3 },
+];
+/** The PID controller */
+export function pid(p: Record<string, number>): SS {
+  // K_P + K_I/s + K_D s/(τs + 1) = ((K_P τ + K_D) s² + (K_P + K_I τ) s + K_I) / (τ s² + s)
+  const { kp, ki, kd, tau } = p;
+  if (kd !== 0) return tf([kp * tau + kd, kp + ki * tau, ki], [tau, 1, 0]);
+  if (ki !== 0) return tf([kp, ki], [1, 0]);
+  return tf([kp], [1]);
+}
+
+/** The parameters of the weights of the mixed-sensitivity design:
+ *  W_S(s) = ω_B / (M s + A ω_B)  (|S| ≲ A at low frequencies, crossing 1 near ω_B, strictly proper),
+ *  W_T(s) = (s + ω_T/M_T) / (A_T s + ω_T)  (|T| ≲ M_T at low and A_T at high frequencies),
+ *  W_u = w_u (a constant on the control input) */
+export const WEIGHT_PARAMS: Param[] = [
+  // T: Bandwidth of S
+  { key: 'wb', sym: 'ω_B', name: 'Bandwidth of S', def: 5, min: 1e-4, max: 1e5 },
+  // T: Slope factor of W_S
+  { key: 'M', sym: 'M', name: 'Slope factor of W_S', def: 2, min: 1e-3, max: 1e3 },
+  // T: Bound of |S| at low frequencies
+  { key: 'A', sym: 'A', name: 'Bound of |S| at low frequencies', def: 0.01, min: 1e-6, max: 1 },
+  // T: Bandwidth of T
+  { key: 'wt', sym: 'ω_T', name: 'Bandwidth of T', def: 60, min: 1e-4, max: 1e6 },
+  // T: Bound of |T| at low frequencies
+  { key: 'MT', sym: 'M_T', name: 'Bound of |T| at low frequencies', def: 2, min: 1e-3, max: 1e3 },
+  // T: Bound of |T| at high frequencies
+  { key: 'AT', sym: 'A_T', name: 'Bound of |T| at high frequencies', def: 0.01, min: 1e-6, max: 1e3 },
+  // T: Weight on u
+  { key: 'wu', sym: 'w_u', name: 'Weight on u', def: 0.01, min: 1e-9, max: 1e6 },
+];
+export const weightS = (w: Record<string, number>): SS => tf([w.wb], [w.M, w.A * w.wb]);
+export const weightT = (w: Record<string, number>): SS => tf([1, w.wt / w.MT], [w.AT, w.wt]);
+export const weightU = (w: Record<string, number>): SS => tf([w.wu], [1]);
+
+/** The default values of a list of parameters */
+export const defaults = (ps: Param[]): Record<string, number> => Object.fromEntries(ps.map(p => [p.key, p.def]));

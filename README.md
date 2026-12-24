@@ -1,0 +1,51 @@
+# GammaDelta — Robust Control Simulator
+
+[日本語](README.ja.md)
+
+A simulator for a course of robust control that runs in the browser as one HTML page (`index.html`, no installation). It is the third of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and [LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), and the app of the textbook *Hands-On Robust Control*. The name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty.
+
+## Features (version 0.1)
+
+- **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, and a mass-spring-damper system, with their parameters.
+- **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
+- **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the gains of $G$, $K$ and $L = GK$; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the order of the controller).
+- Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
+
+The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), balanced truncation and Kharitonov's theorem. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).
+
+## Use
+
+Open `index.html` in a browser. To build it from the sources: `npm ci`, then `npm run build`.
+
+## Development
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | builds `index.html` from `src/` |
+| `npm test` | build, type check and the unit tests (`tests/*.test.ts`) |
+| `npm run test:ui` | the browser tests (`ui/*.spec.ts`, Playwright) |
+| `npm run core` | the computing layer as `core/gammadelta-core.js` (global `GammaDeltaCore`) and `.mjs` |
+| `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
+| `npm run reference` | the reference values from python-control and slycot (Python) |
+
+Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numbers; the files below 400 are the computing layer (no page), the others build the page. See `.claude/skills/gammadelta-dev/SKILL.md` (Japanese) for the details.
+
+| File | Contents |
+| --- | --- |
+| `030-matrix.ts` | matrices, eigenvalues, matrix exponential (the same file as LambdaPhi's) |
+| `031-complex.ts`, `032-svd.ts` | complex matrices; singular value decomposition (one-sided Jacobi) |
+| `033-riccati.ts` | Lyapunov and Riccati equations |
+| `034-ss.ts` | state-space models, connections, LFT, S and T |
+| `035-norms.ts` | H∞ norm (Bruinsma–Steinbuch) and H2 norm |
+| `036-hinf.ts` | H∞ synthesis (DGKF) and the generalized plant of mixed sensitivity |
+| `037-loopshaping.ts` | H∞ loop shaping |
+| `038-balred.ts` | Hankel singular values and balanced truncation |
+| `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, results |
+| `400-dom.ts` … `990-init.ts` | the page |
+
+Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
+
+## License
+
+Apache License 2.0 (`LICENSE`). Copyright 2026 Masanobu Koga (Kyushu Institute of Technology).

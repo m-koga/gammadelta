@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<!-- GammaDelta — Robust Control Simulator. Copyright © 2026 Masanobu Koga. Licensed under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="0.1.0">
+<title>GammaDelta — Robust Control Simulator</title>
+<meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
+<meta name="author" content="Masanobu Koga">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id%3D%22gd-bg%22 x1%3D%220%22 y1%3D%220%22 x2%3D%221%22 y2%3D%221%22%3E%3Cstop offset%3D%220%22 stop-color%3D%22%234a2a7a%22%2F%3E%3Cstop offset%3D%221%22 stop-color%3D%22%2322123d%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect width%3D%2264%22 height%3D%2264%22 rx%3D%2214%22 fill%3D%22url(%23gd-bg)%22%2F%3E%3Cpath d%3D%22M6 17H58%22 stroke%3D%22%238f74c4%22 stroke-width%3D%221.6%22 stroke-dasharray%3D%223 2.5%22 stroke-linecap%3D%22round%22%2F%3E%3Cpath d%3D%22M6 44C16 44 20 22 27 22C33 22 35 46 58 52%22 fill%3D%22none%22 stroke%3D%22%23f0b44c%22 stroke-width%3D%222.4%22 stroke-linecap%3D%22round%22%2F%3E%3Cg fill%3D%22none%22 stroke%3D%22%23fff%22 stroke-width%3D%224.4%22 stroke-linecap%3D%22round%22 stroke-linejoin%3D%22round%22%3E%3Cpath d%3D%22M8 26C11 25 13 27 15 33L19 46M15 33L22 25M19 46L18 55%22%2F%3E%3Cpath d%3D%22M33 52L45 24L57 52Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Base: colours, fonts, header and menu bar (deep purple) */
+:root {
+  --ink: #1f1a2b;
+  --muted: #6b6478;
+  --line: #d9d3e6;
+  --bg: #f6f4fa;
+  --card: #fff;
+  --accent: #4a2a7a;
+  --accent2: #6d47a8;
+  --warn: #b3261e;
+  font-family: 'Noto Sans JP', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+header {
+  display: flex; align-items: center; gap: 12px; padding: 6px 14px;
+  background: linear-gradient(90deg, #22123d, #4a2a7a); color: #fff;
+}
+header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex: 1; font-weight: 600; }
+.app-logo svg { width: 30px; height: 30px; display: block; }
+.app-sub { font-size: 13px; font-weight: 400; opacity: 0.85; }
+.lang-sel, .ver { font: inherit; font-size: 13px; border-radius: 6px; border: 1px solid #8f74c4; background: #2e1a4d; color: #fff; padding: 3px 8px; }
+.ver { cursor: pointer; }
+.toolbar { display: flex; align-items: center; gap: 4px; padding: 4px 10px; background: #3a2262; }
+.menu { position: relative; }
+.menu > button { font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
+.menu > button:hover, .menu > button[aria-expanded='true'] { background: #5a3a8e; }
+.mb-caret { margin-left: 4px; font-size: 11px; opacity: 0.8; }
+.menu-list { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 220px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.15); padding: 4px; }
+.menu-list button, .menu-list label { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 6px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--ink); }
+.menu-list button:hover, .menu-list label:hover { background: #efe9f8; }
+.toast { color: #fff; font-size: 13px; margin-left: 12px; opacity: 0; transition: opacity 0.3s; }
+.toast.show { opacity: 1; }
+footer { font-size: 12px; color: var(--muted); padding: 8px 14px; }
+footer a { color: var(--accent2); }
+dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 720px; width: 92vw; }
+dialog h2 { margin-top: 0; font-size: 18px; }
+#logBody { max-height: 60vh; overflow: auto; font-size: 14px; }
+#logBody h3 { font-size: 15px; margin: 12px 0 4px; }
+/* Layout: the settings on the left, the panels on the right */
+main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padding: 12px; align-items: start; }
+.settings { display: flex; flex-direction: column; gap: 10px; }
+.scard, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.scard h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+.row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
+.row.wide { grid-template-columns: 70px 1fr; }
+.row input, .row select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
+.row input.bad { border-color: var(--warn); background: #fdecea; }
+.note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
+.panel h3 { font-size: 15px; margin: 0 0 6px; }
+.panel canvas { width: 100%; height: 300px; display: block; }
+.panel[hidden] { display: none; }
+.results table { border-collapse: collapse; font-size: 14px; width: 100%; }
+.results td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.results td.v { font-family: 'JetBrains Mono', monospace; text-align: right; }
+.results .err { color: var(--warn); font-size: 13px; }
+.results .ok { color: #1b6e3a; }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+  .panels { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="app-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="gd-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2a7a"/><stop offset="1" stop-color="#22123d"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#gd-bg)"/><path d="M6 17H58" stroke="#8f74c4" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round"/><path d="M6 44C16 44 20 22 27 22C33 22 35 46 58 52" fill="none" stroke="#f0b44c" stroke-width="2.4" stroke-linecap="round"/><g fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26C11 25 13 27 15 33L19 46M15 33L22 25M19 46L18 55"/><path d="M33 52L45 24L57 52Z"/></g></svg></span><span class="app-name">GammaDelta</span><span class="app-sub" data-i18n>Robust Control Simulator</span></h1>
+  <select id="langSel" class="lang-sel" aria-label="Language / 言語"></select>
+  <button type="button" class="ver" id="ver" data-i18n-title="Show the change log"></button>
+</header>
+<nav class="toolbar" aria-label="Toolbar">
+  <div class="menu" id="fileMenu">
+    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><span data-i18n>File</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="fileMenuList" role="menu" hidden>
+      <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
+      <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
+    </div>
+  </div>
+  <div class="menu" id="plotMenu">
+    <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><span data-i18n>Plots to show</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="plotMenuList" role="menu" hidden></div>
+  </div>
+  <span class="toast" id="toast" role="status" aria-live="polite"></span>
+</nav>
+<main>
+  <aside id="settings" class="settings" aria-label="Settings">
+    <section class="scard" id="plantCard">
+      <h2 data-i18n>Plant</h2>
+      <label class="row wide"><span data-i18n>Example</span><select id="plantSel"></select></label>
+      <div id="plantParams" class="params"></div>
+    </section>
+    <section class="scard" id="ctrlCard">
+      <h2 data-i18n>Controller</h2>
+      <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
+      <div id="pidParams" class="params"></div>
+      <div id="mixParams">
+        <p class="note" id="mixNote"></p>
+        <div id="weightParams" class="params"></div>
+        <label class="row"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="1" max="100"></label>
+      </div>
+    </section>
+    <section class="scard" id="simCard">
+      <h2 data-i18n>Simulation</h2>
+      <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
+    </section>
+  </aside>
+  <div id="panels" class="panels">
+    <section class="panel" id="panel-sens">
+      <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
+      <canvas id="sensPlot"></canvas>
+    </section>
+    <section class="panel" id="panel-loop">
+      <h3 data-i18n>Open-loop gains</h3>
+      <canvas id="loopPlot"></canvas>
+    </section>
+    <section class="panel" id="panel-step">
+      <h3 data-i18n>Step response</h3>
+      <canvas id="stepPlot"></canvas>
+    </section>
+    <section class="panel" id="panel-results">
+      <h3 data-i18n>Results</h3>
+      <div id="results" class="results"></div>
+    </section>
+  </div>
+</main>
+<dialog id="logDialog">
+  <h2 data-i18n>Change log</h2>
+  <div id="logBody"></div>
+  <form method="dialog"><button data-i18n>Close</button></form>
+</dialog>
+<footer>Copyright © 2026 Masanobu Koga · <a href="https://github.com/m-koga/gammadelta">GitHub</a> · Apache-2.0</footer>
+<script>
+(() => {
+  var __defProp = Object.defineProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // src/ts/010-changelog.ts
+  var changelog_exports = {};
+  __export(changelog_exports, {
+    CHANGELOG: () => CHANGELOG
+  });
+  var CHANGELOG = [
+    {
+      v: "0.1.0",
+      d: "2026-12-24",
+      en: [
+        "First version: the two-inertia system (motor or load speed) and other example plants, a PID controller or an H∞ mixed-sensitivity controller from the weights W_S, W_u and W_T, the gains of S and T with the bounds 1/|W_S| and 1/|W_T|, the gains of G, K and L, the step response, and the H∞ norms of the weighted functions.",
+        "Development: the computing layer (singular values, Riccati equations, H∞ and H2 norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov) checked against python-control and SLICOT (ACCURACY.md)."
+      ],
+      ja: [
+        "最初の版：2 慣性系（モーター側または負荷側の速度）などの例の制御対象，PID 制御器または重み W_S・W_u・W_T からの H∞ 混合感度の制御器，S と T のゲインと上限 1/|W_S|・1/|W_T|，G・K・L のゲイン，ステップ応答，重み付きの関数の H∞ ノルム。",
+        "開発：計算の層（特異値，リカッチ方程式，H∞・H2 ノルム，H∞ 設計，H∞ ループ整形，平衡化打ち切り，ハリトノフ）を作り，python-control と SLICOT と比べた（ACCURACY.md）。"
+      ]
+    }
+  ];
+
+  // src/ts/015-languages.ts
+  var languages_exports = {};
+  __export(languages_exports, {
+    LANGUAGES: () => LANGUAGES
+  });
+  var LANGUAGES = {
+    ja: { tag: "ja", name: "日本語", font: '"Noto Sans JP",sans-serif' },
+    en: { tag: "en", name: "English", font: '"Noto Sans JP",sans-serif' }
+  };
+
+  // src/ts/020-i18n.ts
+  var i18n_exports = {};
+  __export(i18n_exports, {
+    I18N: () => I18N,
+    LANG: () => LANG,
+    LANG_KEY: () => LANG_KEY,
+    T: () => T,
+    isLang: () => isLang,
+    setLangCode: () => setLangCode
+  });
+  var I18N = {
+ "Bandwidth of S": {
+  "ja": "S の帯域"
+ },
+ "Bandwidth of T": {
+  "ja": "T の帯域"
+ },
+ "Bound of |S| at low frequencies": {
+  "ja": "低周波での |S| の上限"
+ },
+ "Bound of |T| at high frequencies": {
+  "ja": "高周波での |T| の上限"
+ },
+ "Bound of |T| at low frequencies": {
+  "ja": "低周波での |T| の上限"
+ },
+ "Change log": {
+  "ja": "更新履歴"
+ },
+ "Close": {
+  "ja": "閉じる"
+ },
+ "Closed loop": {
+  "ja": "閉ループ"
+ },
+ "Controller": {
+  "ja": "制御器"
+ },
+ "Copy link": {
+  "ja": "リンクをコピー"
+ },
+ "Damping": {
+  "ja": "減衰係数"
+ },
+ "Derivative filter": {
+  "ja": "微分のフィルタ"
+ },
+ "Derivative gain": {
+  "ja": "微分ゲイン"
+ },
+ "End time (s)": {
+  "ja": "終了時刻 (s)"
+ },
+ "Example": {
+  "ja": "例"
+ },
+ "File": {
+  "ja": "ファイル"
+ },
+ "First-order lag": {
+  "ja": "1 次遅れ系"
+ },
+ "Frequency ω (rad/s)": {
+  "ja": "周波数 ω (rad/s)"
+ },
+ "Gain": {
+  "ja": "ゲイン"
+ },
+ "Gain (dB)": {
+  "ja": "ゲイン (dB)"
+ },
+ "H∞ mixed sensitivity": {
+  "ja": "H∞ 混合感度"
+ },
+ "Integral gain": {
+  "ja": "積分ゲイン"
+ },
+ "Kind": {
+  "ja": "種類"
+ },
+ "Largest real part of the closed-loop poles": {
+  "ja": "閉ループ極の実部の最大値"
+ },
+ "Load friction": {
+  "ja": "負荷側の摩擦"
+ },
+ "Load inertia": {
+  "ja": "負荷の慣性"
+ },
+ "Mass": {
+  "ja": "質量"
+ },
+ "Mass-spring-damper": {
+  "ja": "ばね・質量・ダンパ系"
+ },
+ "Motor friction": {
+  "ja": "モーター側の摩擦"
+ },
+ "Motor inertia": {
+  "ja": "モーターの慣性"
+ },
+ "Open-loop gains": {
+  "ja": "開ループのゲイン"
+ },
+ "Order of the controller": {
+  "ja": "制御器の次数"
+ },
+ "Output y": {
+  "ja": "出力 y"
+ },
+ "PID controller": {
+  "ja": "PID 制御器"
+ },
+ "Peak of |u| in the step response": {
+  "ja": "ステップ応答の |u| の最大値"
+ },
+ "Plant": {
+  "ja": "制御対象"
+ },
+ "Plots to show": {
+  "ja": "表示する図"
+ },
+ "Proportional gain": {
+  "ja": "比例ゲイン"
+ },
+ "Reset to defaults": {
+  "ja": "既定値に戻す"
+ },
+ "Results": {
+  "ja": "結果"
+ },
+ "Robust Control Simulator": {
+  "ja": "ロバスト制御シミュレーター"
+ },
+ "Sensitivity and complementary sensitivity": {
+  "ja": "感度関数と相補感度関数"
+ },
+ "Shaft damping": {
+  "ja": "軸の減衰"
+ },
+ "Shaft stiffness": {
+  "ja": "軸のばね定数"
+ },
+ "Show the change log": {
+  "ja": "更新履歴を表示"
+ },
+ "Simulation": {
+  "ja": "シミュレーション"
+ },
+ "Slope factor of W_S": {
+  "ja": "W_S の傾きの係数"
+ },
+ "Step response": {
+  "ja": "ステップ応答"
+ },
+ "Stiffness": {
+  "ja": "ばね定数"
+ },
+ "The H∞ design failed: {msg}": {
+  "ja": "H∞ 設計に失敗しました：{msg}"
+ },
+ "The link could not be copied.": {
+  "ja": "リンクをコピーできませんでした。"
+ },
+ "The link was copied.": {
+  "ja": "リンクをコピーしました。"
+ },
+ "The settings were reset.": {
+  "ja": "設定を既定値に戻しました。"
+ },
+ "Time constant": {
+  "ja": "時定数"
+ },
+ "Time t (s)": {
+  "ja": "時間 t (s)"
+ },
+ "Two-inertia system (load speed)": {
+  "ja": "2 慣性系（負荷側の速度）"
+ },
+ "Two-inertia system (motor speed)": {
+  "ja": "2 慣性系（モーター側の速度）"
+ },
+ "Weight on u": {
+  "ja": "u の重み"
+ },
+ "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
+  "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ },
+ "stable": {
+  "ja": "安定"
+ },
+ "unstable": {
+  "ja": "不安定"
+ },
+ "γ / γ_opt": {
+  "ja": "γ / γ_opt"
+ },
+ "γ of the controller": {
+  "ja": "制御器の γ"
+ }
+};
+  var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
+  var LANG_KEY = "gammadelta-lang";
+  function detectLang() {
+    try {
+      const sv = globalThis.localStorage?.getItem(LANG_KEY);
+      if (isLang(sv)) return sv;
+    } catch (e) {
+    }
+    const nav = globalThis.navigator, list = nav ? nav.languages?.length ? nav.languages : [nav.language || "en"] : ["en"];
+    for (const x of list) {
+      const p = String(x).toLowerCase().split("-")[0];
+      if (isLang(p)) return p;
+    }
+    return "en";
+  }
+  var LANG = detectLang();
+  function setLangCode(l) {
+    LANG = l;
+  }
+  function T(k, vars) {
+    let s = k;
+    if (LANG !== "en") {
+      const t = typeof I18N === "object" ? I18N[k]?.[LANG] : void 0;
+      if (t) s = t;
+    }
+    if (vars) s = s.replace(/\{(\w+)\}/g, (m, n) => n in vars ? String(vars[n]) : m);
+    return s;
+  }
+
+  // src/ts/030-matrix.ts
+  var matrix_exports = {};
+  __export(matrix_exports, {
+    add: () => add,
+    affine: () => affine,
+    clone: () => clone,
+    cols: () => cols,
+    eig: () => eig,
+    eigenvector: () => eigenvector,
+    expm: () => expm,
+    eye: () => eye,
+    inv: () => inv,
+    mul: () => mul,
+    mulVec: () => mulVec,
+    part: () => part,
+    rows: () => rows,
+    scale: () => scale,
+    solve: () => solve,
+    sub: () => sub,
+    transpose: () => transpose,
+    zeros: () => zeros
+  });
+  var zeros = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0));
+  var eye = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, j) => +(i === j)));
+  var clone = (A) => A.map((r) => r.slice());
+  var rows = (A) => A.length;
+  var cols = (A) => A.length ? A[0].length : 0;
+  var add = (A, B) => A.map((r, i) => r.map((x, j) => x + B[i][j]));
+  var sub = (A, B) => A.map((r, i) => r.map((x, j) => x - B[i][j]));
+  var scale = (A, k) => A.map((r) => r.map((x) => x * k));
+  var transpose = (A) => Array.from({ length: cols(A) }, (_, j) => A.map((r) => r[j]));
+  function mul(A, B) {
+    const n = rows(A), m = cols(B), p = cols(A), C = zeros(n, m);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < p; k++) {
+        const a = A[i][k];
+        if (a !== 0) for (let j = 0; j < m; j++) C[i][j] += a * B[k][j];
+      }
+    return C;
+  }
+  var mulVec = (A, x) => A.map((r) => r.reduce((s, a, j) => s + a * x[j], 0));
+  var affine = (A, x, B, u) => A.map((r, i) => r.reduce((s, a, j) => s + a * x[j], 0) + B[i].reduce((s, b, j) => s + b * u[j], 0));
+  var norm1 = (A) => Array.from({ length: cols(A) }, (_, j) => A.reduce((s, r) => s + Math.abs(r[j]), 0)).reduce(
+    (a, b) => Math.max(a, b),
+    0
+  );
+  var part = (A, r0, r1, c0, c1) => A.slice(r0, r1).map((r) => r.slice(c0, c1));
+  function solve(A, B) {
+    const n = rows(A), a = clone(A), x = clone(B), m = cols(B), scaleA = norm1(A) || 1;
+    for (let k = 0; k < n; k++) {
+      let p = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
+      if (Math.abs(a[p][k]) <= 1e-14 * scaleA) throw new Error("singular matrix");
+      if (p !== k) {
+        [a[p], a[k]] = [a[k], a[p]];
+        [x[p], x[k]] = [x[k], x[p]];
+      }
+      for (let i = k + 1; i < n; i++) {
+        const f = a[i][k] / a[k][k];
+        if (f === 0) continue;
+        for (let j = k; j < n; j++) a[i][j] -= f * a[k][j];
+        for (let j = 0; j < m; j++) x[i][j] -= f * x[k][j];
+      }
+    }
+    for (let k = n - 1; k >= 0; k--)
+      for (let j = 0; j < m; j++) {
+        let s = x[k][j];
+        for (let i = k + 1; i < n; i++) s -= a[k][i] * x[i][j];
+        x[k][j] = s / a[k][k];
+      }
+    return x;
+  }
+  var inv = (A) => solve(A, eye(rows(A)));
+  function expm(A) {
+    const n = rows(A);
+    if (!n) return [];
+    const nrm = norm1(A), s = nrm > 0.5 ? Math.ceil(Math.log2(nrm / 0.5)) : 0, X = scale(A, 2 ** -s), q = 6;
+    let c = 1, Xk = eye(n), N = eye(n), D = eye(n);
+    for (let k = 1; k <= q; k++) {
+      c = c * (q - k + 1) / (k * (2 * q - k + 1));
+      Xk = mul(Xk, X);
+      N = add(N, scale(Xk, c));
+      D = add(D, scale(Xk, k % 2 ? -c : c));
+    }
+    let F = solve(D, N);
+    for (let k = 0; k < s; k++) F = mul(F, F);
+    return F;
+  }
+  function eig(A) {
+    const n = rows(A);
+    if (!n) return [];
+    const a = [[]];
+    for (let i = 0; i < n; i++) a.push([0, ...A[i]]);
+    balance(a, n);
+    hessenberg(a, n);
+    for (let i = 3; i <= n; i++) for (let j = 1; j <= i - 2; j++) a[i][j] = 0;
+    const wr = new Array(n + 1).fill(0), wi = new Array(n + 1).fill(0);
+    hqr(a, n, wr, wi);
+    const out = [];
+    for (let i = 1; i <= n; i++) out.push({ re: wr[i] + 0, im: wi[i] + 0 });
+    return out.sort((x, y) => y.re - x.re || y.im - x.im);
+  }
+  function balance(a, n) {
+    const RADIX = 2, sqrdx = RADIX * RADIX;
+    let last = false;
+    while (!last) {
+      last = true;
+      for (let i = 1; i <= n; i++) {
+        let r = 0, c = 0;
+        for (let j = 1; j <= n; j++)
+          if (j !== i) {
+            c += Math.abs(a[j][i]);
+            r += Math.abs(a[i][j]);
+          }
+        if (c && r) {
+          let g = r / RADIX, f = 1;
+          const s = c + r;
+          while (c < g) {
+            f *= RADIX;
+            c *= sqrdx;
+          }
+          g = r * RADIX;
+          while (c > g) {
+            f /= RADIX;
+            c /= sqrdx;
+          }
+          if ((c + r) / f < 0.95 * s) {
+            last = false;
+            g = 1 / f;
+            for (let j = 1; j <= n; j++) a[i][j] *= g;
+            for (let j = 1; j <= n; j++) a[j][i] *= f;
+          }
+        }
+      }
+    }
+  }
+  function hessenberg(a, n) {
+    for (let m = 2; m < n; m++) {
+      let x = 0, i = m;
+      for (let j = m; j <= n; j++)
+        if (Math.abs(a[j][m - 1]) > Math.abs(x)) {
+          x = a[j][m - 1];
+          i = j;
+        }
+      if (i !== m) {
+        for (let j = m - 1; j <= n; j++) [a[i][j], a[m][j]] = [a[m][j], a[i][j]];
+        for (let j = 1; j <= n; j++) [a[j][i], a[j][m]] = [a[j][m], a[j][i]];
+      }
+      if (x)
+        for (i = m + 1; i <= n; i++) {
+          let y = a[i][m - 1];
+          if (y !== 0) {
+            y /= x;
+            a[i][m - 1] = y;
+            for (let j = m; j <= n; j++) a[i][j] -= y * a[m][j];
+            for (let j = 1; j <= n; j++) a[j][m] += y * a[j][i];
+          }
+        }
+    }
+  }
+  var sign = (a, b) => b >= 0 ? Math.abs(a) : -Math.abs(a);
+  function francisStep(a, l, nn, x, y, w) {
+    let m, p = 0, q = 0, r = 0, z;
+    for (m = nn - 2; m >= l; m--) {
+      z = a[m][m];
+      r = x - z;
+      const s0 = y - z;
+      p = (r * s0 - w) / a[m + 1][m] + a[m][m + 1];
+      q = a[m + 1][m + 1] - z - r - s0;
+      r = a[m + 2][m + 1];
+      const s = Math.abs(p) + Math.abs(q) + Math.abs(r);
+      p /= s;
+      q /= s;
+      r /= s;
+      if (m === l) break;
+      const u = Math.abs(a[m][m - 1]) * (Math.abs(q) + Math.abs(r)), v = Math.abs(p) * (Math.abs(a[m - 1][m - 1]) + Math.abs(z) + Math.abs(a[m + 1][m + 1]));
+      if (u + v === v) break;
+    }
+    for (let i = m + 2; i <= nn; i++) {
+      a[i][i - 2] = 0;
+      if (i !== m + 2) a[i][i - 3] = 0;
+    }
+    for (let k = m; k <= nn - 1; k++) {
+      if (k !== m) {
+        p = a[k][k - 1];
+        q = a[k + 1][k - 1];
+        r = 0;
+        if (k !== nn - 1) r = a[k + 2][k - 1];
+        if ((x = Math.abs(p) + Math.abs(q) + Math.abs(r)) !== 0) {
+          p /= x;
+          q /= x;
+          r /= x;
+        }
+      }
+      const s = sign(Math.sqrt(p * p + q * q + r * r), p);
+      if (s !== 0) {
+        if (k === m) {
+          if (l !== m) a[k][k - 1] = -a[k][k - 1];
+        } else a[k][k - 1] = -s * x;
+        p += s;
+        x = p / s;
+        y = q / s;
+        z = r / s;
+        q /= p;
+        r /= p;
+        for (let j = k; j <= nn; j++) {
+          p = a[k][j] + q * a[k + 1][j];
+          if (k !== nn - 1) {
+            p += r * a[k + 2][j];
+            a[k + 2][j] -= p * z;
+          }
+          a[k + 1][j] -= p * y;
+          a[k][j] -= p * x;
+        }
+        const mmin = nn < k + 3 ? nn : k + 3;
+        for (let i = l; i <= mmin; i++) {
+          p = x * a[i][k] + y * a[i][k + 1];
+          if (k !== nn - 1) {
+            p += z * a[i][k + 2];
+            a[i][k + 2] -= p * r;
+          }
+          a[i][k + 1] -= p * q;
+          a[i][k] -= p;
+        }
+      }
+    }
+  }
+  function hqr(a, n, wr, wi) {
+    let anorm = 0;
+    for (let i = 1; i <= n; i++) for (let j = Math.max(i - 1, 1); j <= n; j++) anorm += Math.abs(a[i][j]);
+    let nn = n, t = 0;
+    while (nn >= 1) {
+      let its = 0, l;
+      do {
+        for (l = nn; l >= 2; l--) {
+          let s = Math.abs(a[l - 1][l - 1]) + Math.abs(a[l][l]);
+          if (s === 0) s = anorm;
+          if (Math.abs(a[l][l - 1]) + s === s) {
+            a[l][l - 1] = 0;
+            break;
+          }
+        }
+        let x = a[nn][nn];
+        if (l === nn) {
+          wr[nn] = x + t;
+          wi[nn--] = 0;
+        } else {
+          let y = a[nn - 1][nn - 1], w = a[nn][nn - 1] * a[nn - 1][nn];
+          if (l === nn - 1) {
+            const p = 0.5 * (y - x), q = p * p + w;
+            let z = Math.sqrt(Math.abs(q));
+            x += t;
+            if (q >= 0) {
+              z = p + sign(z, p);
+              wr[nn - 1] = wr[nn] = x + z;
+              if (z) wr[nn] = x - w / z;
+              wi[nn - 1] = wi[nn] = 0;
+            } else {
+              wr[nn - 1] = wr[nn] = x + p;
+              wi[nn - 1] = -(wi[nn] = z);
+            }
+            nn -= 2;
+          } else {
+            if (its === 60) throw new Error("the eigenvalues did not converge");
+            if (its === 10 || its === 20) {
+              t += x;
+              for (let i = 1; i <= nn; i++) a[i][i] -= x;
+              const s = Math.abs(a[nn][nn - 1]) + Math.abs(a[nn - 1][nn - 2]);
+              y = x = 0.75 * s;
+              w = -0.4375 * s * s;
+            }
+            ++its;
+            francisStep(a, l, nn, x, y, w);
+          }
+        }
+      } while (l < nn - 1);
+    }
+  }
+  function eigenvector(A, lam) {
+    const n = rows(A), base = 1e-9 * (norm1(A) + Math.abs(lam) + 1);
+    let v = [];
+    for (const delta of [base, base * 1e3, base * 1e6]) {
+      const M = A.map((r, i) => r.map((x, j) => x - (i === j ? lam + delta : 0)));
+      v = Array.from({ length: n }, (_, i) => 1 + i / n);
+      try {
+        for (let k = 0; k < 4; k++) {
+          v = solve(
+            M,
+            v.map((x) => [x])
+          ).map((r) => r[0]);
+          const len = Math.hypot(...v);
+          v = v.map((x) => x / len);
+        }
+        break;
+      } catch {
+        continue;
+      }
+    }
+    const big = v.reduce((b, x) => Math.abs(x) > Math.abs(b) ? x : b, 0);
+    return v.map((x) => (big < 0 ? -x : x) + 0);
+  }
+
+  // src/ts/031-complex.ts
+  var complex_exports = {};
+  __export(complex_exports, {
+    cabs: () => cabs,
+    cadd: () => cadd,
+    cmat: () => cmat,
+    cmul: () => cmul,
+    cscale: () => cscale,
+    csolve: () => csolve,
+    csub: () => csub,
+    ctrans: () => ctrans,
+    realForm: () => realForm
+  });
+  var cmat = (re, im = zeros(rows(re), cols(re))) => ({ re, im });
+  var cadd = (A, B) => ({ re: add(A.re, B.re), im: add(A.im, B.im) });
+  var csub = (A, B) => ({ re: sub(A.re, B.re), im: sub(A.im, B.im) });
+  var cscale = (A, k) => ({ re: scale(A.re, k), im: scale(A.im, k) });
+  var cmul = (A, B) => ({
+    re: sub(mul(A.re, B.re), mul(A.im, B.im)),
+    im: add(mul(A.re, B.im), mul(A.im, B.re))
+  });
+  var ctrans = (A) => ({ re: transpose(A.re), im: scale(transpose(A.im), -1) });
+  var realForm = (A) => [
+    ...A.re.map((r, i) => [...r, ...A.im[i].map((x) => -x)]),
+    ...A.im.map((r, i) => [...r, ...A.re[i]])
+  ];
+  function csolve(A, B) {
+    const n = rows(A.re), X = solve(realForm(A), [...B.re, ...B.im]);
+    return { re: X.slice(0, n), im: X.slice(n) };
+  }
+  var cabs = (A) => A.re.map((r, i) => r.map((x, j) => Math.hypot(x, A.im[i][j])));
+
+  // src/ts/032-svd.ts
+  var svd_exports = {};
+  __export(svd_exports, {
+    csigmaMax: () => csigmaMax,
+    csvd: () => csvd,
+    singularValues: () => singularValues,
+    svd: () => svd
+  });
+  function tall(A) {
+    const m = rows(A), n = cols(A), W = A.map((r) => r.slice()), V = eye(n);
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0;
+      for (let p = 0; p < n - 1; p++)
+        for (let q = p + 1; q < n; q++) {
+          let a = 0, b = 0, c = 0;
+          for (let i = 0; i < m; i++) {
+            a += W[i][p] * W[i][p];
+            b += W[i][q] * W[i][q];
+            c += W[i][p] * W[i][q];
+          }
+          if (c === 0 || Math.abs(c) <= 1e-15 * Math.sqrt(a * b)) continue;
+          off = Math.max(off, Math.abs(c) / Math.sqrt(a * b));
+          const z = (b - a) / (2 * c), t = Math.sign(z || 1) / (Math.abs(z) + Math.sqrt(1 + z * z)), cs = 1 / Math.sqrt(1 + t * t), sn = cs * t;
+          for (let i = 0; i < m; i++) {
+            const x = W[i][p], y = W[i][q];
+            W[i][p] = cs * x - sn * y;
+            W[i][q] = sn * x + cs * y;
+          }
+          for (let i = 0; i < n; i++) {
+            const x = V[i][p], y = V[i][q];
+            V[i][p] = cs * x - sn * y;
+            V[i][q] = sn * x + cs * y;
+          }
+        }
+      if (off < 1e-15) break;
+    }
+    const norms = Array.from({ length: n }, (_, j) => Math.sqrt(W.reduce((s, r) => s + r[j] * r[j], 0))), order = norms.map((_, j) => j).sort((x, y) => norms[y] - norms[x]);
+    return {
+      U: W.map((r) => order.map((j) => norms[j] > 0 ? r[j] / norms[j] : 0)),
+      s: order.map((j) => norms[j]),
+      V: V.map((r) => order.map((j) => r[j]))
+    };
+  }
+  function svd(A) {
+    if (!rows(A) || !cols(A)) return { U: [], s: [], V: [] };
+    if (rows(A) >= cols(A)) return tall(A);
+    const t = tall(transpose(A));
+    return { U: t.V, s: t.s, V: t.U };
+  }
+  var singularValues = (A) => svd(A).s;
+  function csvd(A) {
+    const m = rows(A.re), n = cols(A.re);
+    if (!m || !n) return { s: [], u: { re: [], im: [] }, v: { re: [], im: [] } };
+    const d = svd(realForm(A)), k = Math.min(m, n), col = (M, j) => M.map((r) => r[j]);
+    const U0 = col(d.U, 0), V0 = col(d.V, 0);
+    return {
+      s: Array.from({ length: k }, (_, i) => d.s[2 * i]),
+      u: { re: U0.slice(0, m), im: U0.slice(m) },
+      v: { re: V0.slice(0, n), im: V0.slice(n) }
+    };
+  }
+  var csigmaMax = (A) => rows(A.re) && cols(A.re) ? svd(realForm(A)).s[0] : 0;
+
+  // src/ts/033-riccati.ts
+  var riccati_exports = {};
+  __export(riccati_exports, {
+    care: () => care,
+    ctrbGramian: () => ctrbGramian,
+    lyap: () => lyap,
+    minEig: () => minEig,
+    normF: () => normF,
+    obsvGramian: () => obsvGramian,
+    ric: () => ric,
+    ricResidual: () => ricResidual,
+    spectralAbscissa: () => spectralAbscissa,
+    sym: () => sym
+  });
+  var sym = (M) => M.map((r, i) => r.map((x, j) => (x + M[j][i]) / 2));
+  var normF = (M) => Math.sqrt(M.reduce((s, r) => s + r.reduce((t, x) => t + x * x, 0), 0));
+  var finite = (M) => M.every((r) => r.every(Number.isFinite));
+  function logAbsDet(M) {
+    const a = M.map((r) => r.slice()), n = rows(a);
+    let s = 0;
+    for (let k = 0; k < n; k++) {
+      let p = k;
+      for (let i = k + 1; i < n; i++) if (Math.abs(a[i][k]) > Math.abs(a[p][k])) p = i;
+      if (a[p][k] === 0) return -Infinity;
+      [a[k], a[p]] = [a[p], a[k]];
+      s += Math.log(Math.abs(a[k][k]));
+      for (let i = k + 1; i < n; i++) {
+        const f = a[i][k] / a[k][k];
+        for (let j = k; j < n; j++) a[i][j] -= f * a[k][j];
+      }
+    }
+    return s;
+  }
+  function lyap(F, M) {
+    const n = rows(F), N = n * n, big = Array.from({ length: N }, () => new Array(N).fill(0));
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const r = i * n + j;
+        for (let k = 0; k < n; k++) {
+          big[r][k * n + j] += F[k][i];
+          big[r][i * n + k] += F[k][j];
+        }
+      }
+    const x = solve(
+      big,
+      M.flat().map((v) => [-v])
+    );
+    const X = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, j) => x[i * n + j][0]));
+    return M.every((r, i) => r.every((v, j) => v === M[j][i])) ? sym(X) : X;
+  }
+  var ctrbGramian = (A, B) => lyap(transpose(A), mul(B, transpose(B)));
+  var obsvGramian = (A, C) => lyap(A, mul(transpose(C), C));
+  var spectralAbscissa = (A) => rows(A) ? Math.max(...eig(A).map((z) => z.re)) : -Infinity;
+  var ricResidual = (A, R, Q, X) => add(sub(add(mul(transpose(A), X), mul(X, A)), mul(mul(X, R), X)), Q);
+  function ric(A, R, Q) {
+    const n = rows(A);
+    if (!n) return [];
+    const d = new Array(n).fill(1);
+    let At = A.map((r) => r.slice()), Rt = R.map((r) => r.slice()), Qt = Q.map((r) => r.slice());
+    for (let sweep = 0; sweep < 20; sweep++) {
+      let changed = false;
+      for (let i = 0; i < n; i++) {
+        let r = 0, c = 0;
+        for (let j = 0; j < n; j++) {
+          if (j !== i) {
+            r += Math.abs(At[i][j]);
+            c += Math.abs(At[j][i]);
+          }
+          r += Math.abs(Rt[i][j]);
+          c += Math.abs(Qt[j][i]);
+        }
+        if (!(r > 0 && c > 0)) continue;
+        let f = 1;
+        while (c * f * f < r / 4) f *= 2;
+        while (c * f * f > r * 4) f /= 2;
+        if (f === 1) continue;
+        changed = true;
+        d[i] *= f;
+        for (let j = 0; j < n; j++) {
+          At[j][i] *= f;
+          At[i][j] /= f;
+          Rt[i][j] /= f;
+          Rt[j][i] /= f;
+          Qt[i][j] *= f;
+          Qt[j][i] *= f;
+        }
+      }
+      if (!changed) break;
+    }
+    const nR = normF(Rt), nQ = normF(Qt), s = nR > 0 && nQ > 0 ? Math.sqrt(nQ / nR) : 1;
+    const Xh = ricBalanced(At, scale(Rt, s), scale(Qt, 1 / s));
+    if (!Xh) return null;
+    const X = Xh.map((r, i) => r.map((x, j) => s * x / (d[i] * d[j])));
+    return ricChecked(A, R, Q, X);
+  }
+  function ricChecked(A, R, Q, X) {
+    const big = Math.max(1, normF(X), normF(Q), normF(A) * normF(X), normF(X) * normF(R) * normF(X));
+    if (normF(ricResidual(A, R, Q, X)) > 1e-6 * big) return null;
+    if (spectralAbscissa(sub(A, mul(R, X))) >= 0) return null;
+    return X;
+  }
+  function ricBalanced(A, R, Q) {
+    const n = rows(A);
+    const H = [
+      ...A.map((r, i) => [...r, ...R[i].map((x) => -x)]),
+      ...Q.map((r, i) => [...r.map((x) => -x), ...A.map((row) => -row[i])])
+    ];
+    const scaleH = Math.max(1, normF(H));
+    if (eig(H).some((z) => Math.abs(z.re) < 1e-9 * scaleH)) return null;
+    let Z = H;
+    for (let it = 0; it < 100; it++) {
+      let Zi;
+      try {
+        Zi = solve(Z, eye(2 * n));
+      } catch {
+        return null;
+      }
+      const ld = logAbsDet(Z), c = Number.isFinite(ld) ? Math.exp(-ld / (2 * n)) : 1, next = scale(add(scale(Z, c), scale(Zi, 1 / c)), 0.5);
+      if (!finite(next)) return null;
+      const d = normF(sub(next, Z)) / Math.max(1, normF(next));
+      Z = next;
+      if (d < 1e-13) break;
+    }
+    const W = (i0, j0) => Z.slice(i0, i0 + n).map((r) => r.slice(j0, j0 + n)), I = eye(n), M = [...W(0, n), ...add(W(n, n), I)], Nn = [...scale(add(W(0, 0), I), -1), ...scale(W(n, 0), -1)], Mt = transpose(M);
+    let X;
+    try {
+      X = sym(solve(mul(Mt, M), mul(Mt, Nn)));
+    } catch {
+      return null;
+    }
+    if (!finite(X)) return null;
+    for (let k = 0; k < 3; k++) {
+      const F = sub(A, mul(R, X));
+      if (spectralAbscissa(F) >= 0) break;
+      let next;
+      try {
+        next = sym(lyap(F, add(mul(mul(X, R), X), Q)));
+      } catch {
+        break;
+      }
+      if (!finite(next)) break;
+      const d = normF(sub(next, X)) / Math.max(1, normF(next));
+      X = next;
+      if (d < 1e-15) break;
+    }
+    return X;
+  }
+  var care = (A, B, Q, R) => ric(A, mul(mul(B, solve(R, eye(rows(R)))), transpose(B)), Q);
+  var minEig = (X) => rows(X) ? Math.min(...eig(sym(X)).map((z) => z.re)) : 0;
+
+  // src/ts/034-ss.ts
+  var ss_exports = {};
+  __export(ss_exports, {
+    append: () => append,
+    beside: () => beside,
+    blocks: () => blocks,
+    freq: () => freq,
+    gain: () => gain,
+    lft: () => lft,
+    loopFunctions: () => loopFunctions,
+    parallel: () => parallel,
+    scaled: () => scaled,
+    series: () => series,
+    ss: () => ss,
+    stack: () => stack,
+    tf: () => tf,
+    tfMatrix: () => tfMatrix
+  });
+  function ss(A, B, C, D) {
+    const n = rows(A), m = n ? cols(B) : cols(D), p = n ? rows(C) : rows(D);
+    if (n && (rows(B) !== n || cols(A) !== n || cols(C) !== n)) throw new Error("ss: the sizes of A, B and C differ");
+    if (rows(D) !== p || cols(D) !== m) throw new Error("ss: the size of D differs");
+    return { A, B: n ? B : [], C: n ? C : zeros(p, 0), D, n, m, p };
+  }
+  var gain = (D) => ({ A: [], B: [], C: zeros(rows(D), 0), D, n: 0, m: cols(D), p: rows(D) });
+  var blk = (X, xr, xc, Y, yr, yc) => [
+    ...Array.from({ length: xr }, (_, i) => [...X[i], ...new Array(yc).fill(0)]),
+    ...Array.from({ length: yr }, (_, i) => [...new Array(xc).fill(0), ...Y[i]])
+  ];
+  var hcat = (X, Y, r) => Array.from({ length: r }, (_, i) => [...X[i] ?? [], ...Y[i] ?? []]);
+  var mulz = (X, Y, r, c) => rows(Y) === 0 ? zeros(r, c) : mul(X, Y);
+  function tf(num2, den) {
+    let d = den.slice();
+    while (d.length > 1 && d[0] === 0) d = d.slice(1);
+    if (!d.length || d[0] === 0) throw new Error("tf: the denominator is zero");
+    let nm = num2.slice();
+    while (nm.length > 1 && nm[0] === 0) nm = nm.slice(1);
+    const n = d.length - 1;
+    if (nm.length > d.length) throw new Error("tf: not proper");
+    const a = d.map((x) => x / d[0]), b = [...new Array(d.length - nm.length).fill(0), ...nm.map((x) => x / d[0])], D0 = b[0];
+    if (!n) return gain([[D0]]);
+    const A = zeros(n, n);
+    for (let i = 0; i < n - 1; i++) A[i][i + 1] = 1;
+    for (let j = 0; j < n; j++) A[n - 1][j] = -a[n - j];
+    const B = zeros(n, 1);
+    B[n - 1][0] = 1;
+    const C = [Array.from({ length: n }, (_, j) => b[n - j] - D0 * a[n - j])];
+    return ss(A, B, C, [[D0]]);
+  }
+  function series(G1, G2) {
+    if (G1.p !== G2.m) throw new Error("series: the sizes do not match");
+    const n = G1.n + G2.n;
+    return {
+      A: [...hcat(G1.A, zeros(G1.n, G2.n), G1.n), ...hcat(mulz(G2.B, G1.C, G2.n, G1.n), G2.A, G2.n)],
+      B: [...G1.B, ...mulz(G2.B, G1.D, G2.n, G1.m)],
+      C: hcat(mulz(G2.D, G1.C, G2.p, G1.n), G2.C, G2.p),
+      D: mul(G2.D, G1.D),
+      n,
+      m: G1.m,
+      p: G2.p
+    };
+  }
+  function parallel(G1, G2) {
+    if (G1.m !== G2.m || G1.p !== G2.p) throw new Error("parallel: the sizes do not match");
+    return {
+      A: blk(G1.A, G1.n, G1.n, G2.A, G2.n, G2.n),
+      B: [...G1.B, ...G2.B],
+      C: hcat(G1.C, G2.C, G1.p),
+      D: add(G1.D, G2.D),
+      n: G1.n + G2.n,
+      m: G1.m,
+      p: G1.p
+    };
+  }
+  var append = (G1, G2) => ({
+    A: blk(G1.A, G1.n, G1.n, G2.A, G2.n, G2.n),
+    B: blk(G1.B, G1.n, G1.m, G2.B, G2.n, G2.m),
+    C: blk(G1.C, G1.p, G1.n, G2.C, G2.p, G2.n),
+    D: blk(G1.D, G1.p, G1.m, G2.D, G2.p, G2.m),
+    n: G1.n + G2.n,
+    m: G1.m + G2.m,
+    p: G1.p + G2.p
+  });
+  var stack = (G1, G2) => {
+    if (G1.m !== G2.m) throw new Error("stack: the inputs differ");
+    return {
+      A: blk(G1.A, G1.n, G1.n, G2.A, G2.n, G2.n),
+      B: [...G1.B, ...G2.B],
+      C: blk(G1.C, G1.p, G1.n, G2.C, G2.p, G2.n),
+      D: [...G1.D, ...G2.D],
+      n: G1.n + G2.n,
+      m: G1.m,
+      p: G1.p + G2.p
+    };
+  };
+  var beside = (G1, G2) => {
+    if (G1.p !== G2.p) throw new Error("beside: the outputs differ");
+    return {
+      A: blk(G1.A, G1.n, G1.n, G2.A, G2.n, G2.n),
+      B: blk(G1.B, G1.n, G1.m, G2.B, G2.n, G2.m),
+      C: hcat(G1.C, G2.C, G1.p),
+      D: hcat(G1.D, G2.D, G1.p),
+      n: G1.n + G2.n,
+      m: G1.m + G2.m,
+      p: G1.p
+    };
+  };
+  function tfMatrix(entries) {
+    const p = entries.length, m = entries[0].length;
+    let G = null;
+    for (let j = 0; j < m; j++) {
+      let col = null;
+      for (let i = 0; i < p; i++) {
+        const g = tf(...entries[i][j]);
+        col = col ? stack(col, g) : g;
+      }
+      G = G ? beside(G, col) : col;
+    }
+    return G;
+  }
+  var scaled = (G, k) => ({ ...G, C: scale(G.C, k), D: scale(G.D, k) });
+  function freq(G, w) {
+    if (!G.n) return cmat(G.D);
+    const X = csolve({ re: scale(G.A, -1), im: scale(eye(G.n), w) }, cmat(G.B));
+    const Y = cmul(cmat(G.C), X);
+    return { re: add(Y.re, G.D), im: Y.im };
+  }
+  function blocks(P) {
+    const { A, B, C, D, n, m, p } = P.sys, nw = m - P.nu, nz = p - P.ny, part2 = (M, r0, r1, c0, c1) => M.slice(r0, r1).map((r) => r.slice(c0, c1));
+    return {
+      A,
+      B1: part2(B, 0, n, 0, nw),
+      B2: part2(B, 0, n, nw, m),
+      C1: part2(C, 0, nz, 0, n),
+      C2: part2(C, nz, p, 0, n),
+      D11: part2(D, 0, nz, 0, nw),
+      D12: part2(D, 0, nz, nw, m),
+      D21: part2(D, nz, p, 0, nw),
+      D22: part2(D, nz, p, nw, m),
+      n,
+      nw,
+      nu: P.nu,
+      nz,
+      ny: P.ny
+    };
+  }
+  function lft(P, K) {
+    const b = blocks(P);
+    if (K.m !== b.ny || K.p !== b.nu) throw new Error("lft: the controller does not fit the plant");
+    const nk = K.n;
+    const M = solve(sub(eye(b.nu), mul(K.D, b.D22)), eye(b.nu)), Ux = mul(M, mulz(K.D, b.C2, b.nu, b.n)), Uk = mulz(M, K.C, b.nu, nk), Uw = mul(M, mul(K.D, b.D21)), Yx = add(b.C2, mulz(b.D22, Ux, b.ny, b.n)), Yk = mulz(b.D22, Uk, b.ny, nk), Yw = add(b.D21, mul(b.D22, Uw));
+    const A = [
+      ...hcat(add(b.A, mulz(b.B2, Ux, b.n, b.n)), mulz(b.B2, Uk, b.n, nk), b.n),
+      ...hcat(mulz(K.B, Yx, nk, b.n), add(K.A, mulz(K.B, Yk, nk, nk)), nk)
+    ], B = [...add(b.B1, mulz(b.B2, Uw, b.n, b.nw)), ...mulz(K.B, Yw, nk, b.nw)], C = hcat(add(b.C1, mulz(b.D12, Ux, b.nz, b.n)), mulz(b.D12, Uk, b.nz, nk), b.nz), D = add(b.D11, mul(b.D12, Uw));
+    return { A, B, C, D, n: b.n + nk, m: b.nw, p: b.nz };
+  }
+  function loopFunctions(G, K) {
+    const p = G.p, m = G.m, P = (outs) => {
+      const Ip = eye(p), rowS = { C: scale(G.C, -1), D: [...Ip.map((r, i) => [...r, ...G.D[i].map((x) => -x)])] }, rowT = { C: G.C, D: G.D.map((r) => [...new Array(p).fill(0), ...r]) }, rowU = { C: zeros(m, G.n), D: eye(m).map((r) => [...new Array(p).fill(0), ...r]) }, z = outs === "S" ? rowS : outs === "T" ? rowT : rowU;
+      return {
+        sys: {
+          A: G.A,
+          B: G.A.map((_, i) => [...new Array(p).fill(0), ...G.B[i]]),
+          C: [...z.C, ...rowS.C],
+          D: [...z.D, ...rowS.D],
+          n: G.n,
+          m: p + m,
+          p: z.D.length + p
+        },
+        nu: m,
+        ny: p
+      };
+    };
+    return { S: lft(P("S"), K), T: lft(P("T"), K), KS: lft(P("KS"), K) };
+  }
+
+  // src/ts/035-norms.ts
+  var norms_exports = {};
+  __export(norms_exports, {
+    h2norm: () => h2norm,
+    hinfnorm: () => hinfnorm,
+    isStable: () => isStable,
+    sigmaMax: () => sigmaMax
+  });
+  var isStable = (G) => !G.n || spectralAbscissa(G.A) < 0;
+  function h2norm(G) {
+    if (G.D.some((r) => r.some((x) => x !== 0)) || !isStable(G)) return Infinity;
+    if (!G.n) return 0;
+    const W = ctrbGramian(G.A, G.B), M = mul(mul(G.C, W), transpose(G.C));
+    return Math.sqrt(
+      Math.max(
+        0,
+        M.reduce((s, r, i) => s + r[i], 0)
+      )
+    );
+  }
+  var sigmaMax = (G, w) => csigmaMax(freq(G, w));
+  function hinfnorm(G, tol = 1e-9) {
+    const sD = G.m && G.p ? singularValues(G.D)[0] : 0;
+    if (!G.n) return { norm: sD, freq: Infinity };
+    const poles = eig(G.A), big = Math.max(1, ...poles.map((z) => Math.hypot(z.re, z.im)));
+    if (poles.some((z) => Math.abs(z.re) < 1e-12 * big)) return { norm: Infinity, freq: 0 };
+    let best = sD, wBest = Infinity;
+    const tryW = (w) => {
+      const s = sigmaMax(G, w);
+      if (s > best) {
+        best = s;
+        wBest = w;
+      }
+    };
+    tryW(0);
+    for (const z of poles) {
+      tryW(Math.abs(z.im));
+      tryW(Math.hypot(z.re, z.im));
+    }
+    if (best === 0) return { norm: 0, freq: 0 };
+    const { A, B, C, D } = G;
+    for (let it = 0; it < 60; it++) {
+      const g = (1 + 2 * tol) * best, R = sub(mul(transpose(D), D), scale(eye(G.m), g * g)), S2 = sub(mul(D, transpose(D)), scale(eye(G.p), g * g)), Ri = solve(R, eye(G.m)), Si = solve(S2, eye(G.p)), A11 = sub(A, mul(mul(B, Ri), mul(transpose(D), C))), A12 = scale(mul(mul(B, Ri), transpose(B)), -g), A21 = scale(mul(mul(transpose(C), Si), C), g), A22 = add(scale(transpose(A), -1), mul(mul(transpose(C), D), mul(Ri, transpose(B)))), H = [...A11.map((r, i) => [...r, ...A12[i]]), ...A21.map((r, i) => [...r, ...A22[i]])];
+      const ev = eig(H), hs = Math.max(1, ...ev.map((z) => Math.hypot(z.re, z.im))), ws = ev.filter((z) => z.im >= 0 && Math.abs(z.re) < 1e-7 * hs).map((z) => z.im).sort((a, b) => a - b);
+      if (!ws.length) break;
+      const before = best;
+      if (ws.length === 1) tryW(ws[0]);
+      for (let i = 0; i + 1 < ws.length; i++) tryW((ws[i] + ws[i + 1]) / 2);
+      if (best <= before * (1 + tol)) {
+        for (const w of ws) tryW(w);
+        break;
+      }
+    }
+    return { norm: best, freq: wBest };
+  }
+
+  // src/ts/036-hinf.ts
+  var hinf_exports = {};
+  __export(hinf_exports, {
+    chol: () => chol,
+    hinfController: () => hinfController,
+    hinfLevel: () => hinfLevel,
+    hinfsyn: () => hinfsyn,
+    mixsynPlant: () => mixsynPlant
+  });
+  function chol(M) {
+    const n = rows(M), L = zeros(n, n);
+    for (let j = 0; j < n; j++) {
+      let d = M[j][j];
+      for (let k = 0; k < j; k++) d -= L[j][k] * L[j][k];
+      if (!(d > 1e-14 * Math.max(1, Math.abs(M[j][j])))) return null;
+      L[j][j] = Math.sqrt(d);
+      for (let i = j + 1; i < n; i++) {
+        let s = M[i][j];
+        for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k];
+        L[i][j] = s / L[j][j];
+      }
+    }
+    return L;
+  }
+  function scaledProblem(P) {
+    const b = blocks(P), big = Math.max(1, normF(b.D12), normF(b.D21));
+    if (b.D11.some((r) => r.some((x) => Math.abs(x) > 1e-12 * big)))
+      throw new Error("H∞ synthesis: D11 must be zero (a plant with D11 ≠ 0 is not handled yet)");
+    const Lu = chol(mul(transpose(b.D12), b.D12));
+    if (!Lu) throw new Error("H∞ synthesis: D12 must have full column rank");
+    const Ly = chol(mul(b.D21, transpose(b.D21)));
+    if (!Ly) throw new Error("H∞ synthesis: D21 must have full row rank");
+    const Tu = transpose(solve(Lu, eye(b.nu))), Ty = solve(Ly, eye(b.ny));
+    return {
+      ...b,
+      Tu,
+      Ty,
+      B2: mul(b.B2, Tu),
+      D12: mul(b.D12, Tu),
+      C2: mul(Ty, b.C2),
+      D21: mul(Ty, b.D21)
+    };
+  }
+  function level(q, gamma) {
+    const g2 = gamma * gamma, { A, B1, B2, C1, C2, D12, D21, n } = q, tB = (M) => transpose(M);
+    const Ax = sub(A, mul(mul(B2, tB(D12)), C1)), Rx = sub(mul(B2, tB(B2)), scale(mul(B1, tB(B1)), 1 / g2)), Qx = mul(mul(tB(C1), sub(eye(rows(D12)), mul(D12, tB(D12)))), C1);
+    const X = ric(Ax, Rx, Qx);
+    if (!X) return { gamma, ok: false, reason: "X" };
+    const Ay = sub(A, mul(mul(B1, tB(D21)), C2)), Ry = sub(mul(tB(C2), C2), scale(mul(tB(C1), C1), 1 / g2)), Qy = mul(mul(B1, sub(eye(q.nw), mul(tB(D21), D21))), tB(B1));
+    const Y = ric(tB(Ay), Ry, Qy);
+    if (!Y) return { gamma, ok: false, reason: "Y", X };
+    const tol = 1e-9 * Math.max(1, normF(X), normF(Y));
+    if (n && minEig(X) < -tol) return { gamma, ok: false, reason: "Xpsd", X, Y };
+    if (n && minEig(Y) < -tol) return { gamma, ok: false, reason: "Ypsd", X, Y };
+    const rho = n ? Math.max(...eig(mul(X, Y)).map((z) => Math.hypot(z.re, z.im))) : 0;
+    if (rho >= g2 * (1 - 1e-9)) return { gamma, ok: false, reason: "coupling", X, Y, rho };
+    return { gamma, ok: true, X, Y, rho };
+  }
+  var hinfLevel = (P, gamma) => level(scaledProblem(P), gamma);
+  function hinfController(P, gamma) {
+    const q = scaledProblem(P), t = level(q, gamma);
+    if (!t.ok || !t.X || !t.Y) throw new Error(`H∞ synthesis: no controller for γ = ${gamma}`);
+    const g2 = gamma * gamma, { A, B1, B2, C1, C2, D12, D21, n } = q, X = t.X, Y = t.Y, tB = (M) => transpose(M);
+    const F = scale(add(mul(tB(B2), X), mul(tB(D12), C1)), -1), L = scale(add(mul(Y, tB(C2)), mul(B1, tB(D21))), -1), Z = solve(sub(eye(n), scale(mul(Y, X), 1 / g2)), eye(n)), ZL = mul(Z, L);
+    let Ak = add(
+      add(add(A, scale(mul(mul(B1, tB(B1)), X), 1 / g2)), mul(B2, F)),
+      mul(ZL, add(C2, scale(mul(mul(D21, tB(B1)), X), 1 / g2)))
+    );
+    const Bk = mul(scale(ZL, -1), q.Ty), Ck = mul(q.Tu, F);
+    if (q.D22.some((r) => r.some((x) => x !== 0))) Ak = sub(Ak, mul(mul(Bk, q.D22), Ck));
+    return ss(Ak, Bk, Ck, zeros(q.nu, q.ny));
+  }
+  function hinfsyn(P, opts = {}) {
+    const q = scaledProblem(P), tol = opts.tol ?? 1e-4, steps = [];
+    const test = (g) => {
+      const t = level(q, g);
+      steps.push({ gamma: g, ok: t.ok, reason: t.reason, rho: t.rho });
+      return t.ok;
+    };
+    let hi = 1;
+    while (!test(hi)) {
+      hi *= 2;
+      if (hi > 1e9) throw new Error("H∞ synthesis: no stabilizing controller (check stabilizability and detectability)");
+    }
+    let lo = hi / 2;
+    while (lo > 1e-9 && test(lo)) {
+      hi = lo;
+      lo /= 2;
+    }
+    while ((hi - lo) / hi > tol) {
+      const mid = (lo + hi) / 2;
+      if (test(mid)) hi = mid;
+      else lo = mid;
+    }
+    let gamma = opts.gamma ?? (opts.factor ?? 1.1) * hi;
+    if (gamma < hi) gamma = hi;
+    const K = hinfController(P, gamma), CL = lft(P, K);
+    if (!isStable(CL)) throw new Error("H∞ synthesis: the closed loop is not stable");
+    return { gammaOpt: hi, gamma, K, achieved: hinfnorm(CL).norm, steps };
+  }
+  function mixsynPlant(G, WS, Wu, WT) {
+    const p = G.p, m = G.m;
+    const parts = [G, WS, Wu, WT].map((s) => s ? s.n : 0), nTot = parts.reduce((s, x) => s + x, 0), off = parts.map((_, i) => parts.slice(0, i).reduce((s, x) => s + x, 0)), A = zeros(nTot, nTot), B = zeros(nTot, p + m), put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x));
+    const eRow = { C: zeros(p, nTot), D: zeros(p, p + m) };
+    put(eRow.C, 0, off[0], G.C, -1);
+    put(eRow.D, 0, 0, eye(p));
+    put(eRow.D, 0, p, G.D, -1);
+    const yRow = { C: zeros(p, nTot), D: zeros(p, p + m) };
+    put(yRow.C, 0, off[0], G.C);
+    put(yRow.D, 0, p, G.D);
+    const uRow = { C: zeros(m, nTot), D: zeros(m, p + m) };
+    put(uRow.D, 0, p, eye(m));
+    put(A, off[0], off[0], G.A);
+    put(B, off[0], p, G.B);
+    const C = [], D = [];
+    const weight = (W, k, input) => {
+      if (!W) return;
+      if (W.m !== input.C.length) throw new Error("mixsyn: a weight does not fit the plant");
+      put(A, off[k], off[k], W.A);
+      put(A, off[k], 0, mul0(W.B, input.C, W.n));
+      put(B, off[k], 0, mul0(W.B, input.D, W.n));
+      const Cz = zeros(W.p, nTot);
+      put(Cz, 0, off[k], W.C);
+      put(Cz, 0, 0, mul(W.D, input.C));
+      C.push(...Cz);
+      D.push(...mul(W.D, input.D));
+    };
+    weight(WS, 1, eRow);
+    weight(Wu, 2, uRow);
+    weight(WT, 3, yRow);
+    C.push(...eRow.C);
+    D.push(...eRow.D);
+    return { sys: { A, B, C, D, n: nTot, m: p + m, p: D.length }, nu: m, ny: p };
+  }
+  var mul0 = (X, Y, r) => r ? mul(X, Y) : [];
+
+  // src/ts/037-loopshaping.ts
+  var loopshaping_exports = {};
+  __export(loopshaping_exports, {
+    ncfController: () => ncfController,
+    ncfMargin: () => ncfMargin,
+    ncfPlant: () => ncfPlant,
+    shapedController: () => shapedController
+  });
+  function ncfMargin(Gs) {
+    const { A, B, C, D, m, p } = Gs, Si = solve(add(eye(m), mul(transpose(D), D)), eye(m)), Ri = solve(add(eye(p), mul(D, transpose(D))), eye(p)), Ar = sub(A, mul(mul(B, Si), mul(transpose(D), C)));
+    const X = ric(Ar, mul(mul(B, Si), transpose(B)), mul(mul(transpose(C), Ri), C)), Z = ric(transpose(Ar), mul(mul(transpose(C), Ri), C), mul(mul(B, Si), transpose(B)));
+    if (!X || !Z) return null;
+    const rho = Gs.n ? Math.max(...eig(mul(X, Z)).map((z) => Math.hypot(z.re, z.im))) : 0, gammaMin = Math.sqrt(1 + rho);
+    return { gammaMin, epsMax: 1 / gammaMin, X, Z };
+  }
+  function ncfController(Gs, gammaGiven) {
+    const mg = ncfMargin(Gs);
+    if (!mg) throw new Error("loop shaping: the shaped plant has no stabilizable and detectable realization");
+    const gamma = gammaGiven ?? 1.1 * mg.gammaMin;
+    if (gamma <= mg.gammaMin) throw new Error("loop shaping: γ must be larger than γ_min");
+    const { A, B, C, D, m, n } = Gs, { X, Z } = mg, g2 = gamma * gamma, Si = solve(add(eye(m), mul(transpose(D), D)), eye(m)), F = scale(mul(Si, add(mul(transpose(D), C), mul(transpose(B), X))), -1), L = add(scale(eye(n), 1 - g2), mul(X, Z)), LtiZCt = scale(solve(transpose(L), mul(Z, transpose(C))), g2);
+    const Ak = add(add(A, mul(B, F)), mul(LtiZCt, add(C, mul(D, F)))), Bk = LtiZCt, Ck = mul(transpose(B), X), Dk = scale(transpose(D), -1);
+    return { K: ss(Ak, Bk, scale(Ck, -1), scale(Dk, -1)), gamma, gammaMin: mg.gammaMin };
+  }
+  var shapedController = (W1, K, W2) => series(series(W2, K), W1);
+  function ncfPlant(G) {
+    const { A, B, C, D, n, m, p } = G, Ip = eye(p), Im = eye(m), Z = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0));
+    const rowsY = { C, D: Ip.map((r, i) => [...r, ...D[i], ...D[i]]) }, rowsU = { C: Z(m, n), D: Im.map((r) => [...new Array(p).fill(0), ...new Array(m).fill(0), ...r]) };
+    return {
+      sys: {
+        A,
+        B: A.map((_, i) => [...new Array(p).fill(0), ...B[i], ...B[i]]),
+        C: [...rowsY.C, ...rowsU.C, ...scale(C, -1)],
+        D: [...rowsY.D, ...rowsU.D, ...scale(rowsY.D, -1)],
+        n,
+        m: p + 2 * m,
+        p: 2 * p + m
+      },
+      nu: m,
+      ny: p
+    };
+  }
+
+  // src/ts/038-balred.ts
+  var balred_exports = {};
+  __export(balred_exports, {
+    balred: () => balred,
+    hankelSV: () => hankelSV
+  });
+  function cholPsd(M) {
+    const big = Math.max(1e-300, ...M.map((r, i) => Math.abs(r[i])));
+    for (let k = 0; k < 8; k++) {
+      const eps = k ? big * 1e-14 * 10 ** (2 * k) : 0, L = chol(M.map((r, i) => r.map((x, j) => x + (i === j ? eps : 0))));
+      if (L) return L;
+    }
+    const d = svd(sym(M));
+    return d.U.map((r) => r.map((x, j) => x * Math.sqrt(Math.max(0, d.s[j]))));
+  }
+  function hankelSV(G) {
+    if (!isStable(G)) throw new Error("Hankel singular values: the system must be stable");
+    if (!G.n) return [];
+    const P = ctrbGramian(G.A, G.B), Q = obsvGramian(G.A, G.C);
+    return eig(mul(P, Q)).map((z) => Math.sqrt(Math.max(0, z.re))).sort((a, b) => b - a);
+  }
+  function balred(G, r) {
+    if (!isStable(G)) throw new Error("balanced truncation: the system must be stable");
+    const n = G.n;
+    if (r >= n) return { sys: G, hsv: hankelSV(G), bound: 0 };
+    const Lp = cholPsd(ctrbGramian(G.A, G.B)), Lq = cholPsd(obsvGramian(G.A, G.C)), d = svd(mul(transpose(Lq), Lp)), k = Math.max(0, r);
+    const isq = d.s.slice(0, k).map((s) => 1 / Math.sqrt(s)), T2 = mul(
+      Lp,
+      d.V.map((row) => row.slice(0, k).map((x, j) => x * isq[j]))
+    ), Ti = mul(
+      transpose(d.U).slice(0, k).map((row, i) => row.map((x) => x * isq[i])),
+      transpose(Lq)
+    );
+    const Ar = mul(mul(Ti, G.A), T2), Br = mul(Ti, G.B), Cr = mul(G.C, T2);
+    const bound = 2 * d.s.slice(k).reduce((s, x) => s + x, 0);
+    return {
+      sys: k ? ss(Ar, Br, Cr, G.D) : ss([], [], zeros(G.p, 0), G.D),
+      hsv: d.s,
+      bound
+    };
+  }
+
+  // src/ts/039-kharitonov.ts
+  var kharitonov_exports = {};
+  __export(kharitonov_exports, {
+    isHurwitz: () => isHurwitz,
+    kharitonov: () => kharitonov,
+    kharitonovTest: () => kharitonovTest,
+    valueSet: () => valueSet
+  });
+  function kharitonov(lo, hi) {
+    const pat = [
+      [0, 0, 1, 1],
+      [1, 1, 0, 0],
+      [0, 1, 1, 0],
+      [1, 0, 0, 1]
+    ];
+    return pat.map((p) => lo.map((l, i) => p[i % 4] ? hi[i] : l));
+  }
+  function isHurwitz(a) {
+    let c = a.slice();
+    while (c.length > 1 && c[c.length - 1] === 0) c = c.slice(0, -1);
+    const n = c.length - 1;
+    if (n < 1) return false;
+    const d = c.slice().reverse().map((x) => c[n] < 0 ? -x : x);
+    let prev = d.filter((_, i) => i % 2 === 0), cur = d.filter((_, i) => i % 2 === 1);
+    for (let row = 1; row <= n; row++) {
+      if (!(cur.length && cur[0] > 0)) return false;
+      const next = prev.slice(0, -1).map((_, i) => (cur[0] * prev[i + 1] - prev[0] * (cur[i + 1] ?? 0)) / cur[0]);
+      prev = cur;
+      cur = next;
+    }
+    return true;
+  }
+  function kharitonovTest(lo, hi) {
+    if (lo.length !== hi.length || lo.some((l, i) => l > hi[i])) throw new Error("Kharitonov: the intervals are wrong");
+    const n = lo.length - 1;
+    if (lo[n] <= 0 && hi[n] >= 0) throw new Error("Kharitonov: the leading coefficient may be zero");
+    const polys = kharitonov(lo, hi), stable = polys.map(isHurwitz);
+    return { polys, stable, robust: stable.every(Boolean) };
+  }
+  function valueSet(lo, hi, w) {
+    let reLo = 0, reHi = 0, imLo = 0, imHi = 0;
+    lo.forEach((l, i) => {
+      const mag = w ** i, sgn = i % 4 < 2 ? 1 : -1, a = l * mag * sgn, b = hi[i] * mag * sgn, [x, y] = a < b ? [a, b] : [b, a];
+      if (i % 2 === 0) {
+        reLo += x;
+        reHi += y;
+      } else {
+        imLo += x;
+        imHi += y;
+      }
+    });
+    return { re: [reLo, reHi], im: [imLo, imHi] };
+  }
+
+  // src/ts/050-models.ts
+  var models_exports = {};
+  __export(models_exports, {
+    MODELS: () => MODELS,
+    PID_PARAMS: () => PID_PARAMS,
+    WEIGHT_PARAMS: () => WEIGHT_PARAMS,
+    defaults: () => defaults,
+    isModel: () => isModel,
+    pid: () => pid,
+    weightS: () => weightS,
+    weightT: () => weightT,
+    weightU: () => weightU
+  });
+  function twoInertia(p, out) {
+    const { JM, JL, k, c, dM, dL } = p;
+    return ss(
+      [
+        [-(c + dM) / JM, c / JM, -k / JM],
+        [c / JL, -(c + dL) / JL, k / JL],
+        [1, -1, 0]
+      ],
+      [[1 / JM], [0], [0]],
+      [out === "motor" ? [1, 0, 0] : [0, 1, 0]],
+      [[0]]
+    );
+  }
+  var TWO_INERTIA = [
+    // T: Motor inertia
+    { key: "JM", sym: "J_M", name: "Motor inertia", def: 0.01, min: 1e-6, max: 1e3 },
+    // T: Load inertia
+    { key: "JL", sym: "J_L", name: "Load inertia", def: 0.02, min: 1e-6, max: 1e3 },
+    // T: Shaft stiffness
+    { key: "k", sym: "k", name: "Shaft stiffness", def: 10, min: 1e-6, max: 1e6 },
+    // T: Shaft damping
+    { key: "c", sym: "c", name: "Shaft damping", def: 2e-3, min: 0, max: 1e3 },
+    // T: Motor friction
+    { key: "dM", sym: "d_M", name: "Motor friction", def: 0.02, min: 0, max: 1e3 },
+    // T: Load friction
+    { key: "dL", sym: "d_L", name: "Load friction", def: 0.02, min: 0, max: 1e3 }
+  ];
+  var MODELS = {
+    twoMotor: {
+      // T: Two-inertia system (motor speed)
+      name: "Two-inertia system (motor speed)",
+      params: TWO_INERTIA,
+      sys: (p) => twoInertia(p, "motor")
+    },
+    twoLoad: {
+      // T: Two-inertia system (load speed)
+      name: "Two-inertia system (load speed)",
+      params: TWO_INERTIA,
+      sys: (p) => twoInertia(p, "load")
+    },
+    lag: {
+      // T: First-order lag
+      name: "First-order lag",
+      params: [
+        // T: Gain
+        { key: "K", sym: "K", name: "Gain", def: 1, min: -1e6, max: 1e6 },
+        // T: Time constant
+        { key: "T", sym: "T", name: "Time constant", def: 1, min: 1e-6, max: 1e6 }
+      ],
+      sys: (p) => tf([p.K], [p.T, 1])
+    },
+    msd: {
+      // T: Mass-spring-damper
+      name: "Mass-spring-damper",
+      params: [
+        // T: Mass
+        { key: "m", sym: "m", name: "Mass", def: 1, min: 1e-6, max: 1e6 },
+        // T: Damping
+        { key: "c", sym: "c", name: "Damping", def: 0.4, min: 0, max: 1e6 },
+        // T: Stiffness
+        { key: "k", sym: "k", name: "Stiffness", def: 4, min: 0, max: 1e6 }
+      ],
+      sys: (p) => tf([1], [p.m, p.c, p.k])
+    }
+  };
+  var isModel = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(MODELS, x);
+  var PID_PARAMS = [
+    // T: Proportional gain
+    { key: "kp", sym: "K_P", name: "Proportional gain", def: 0.05, min: -1e6, max: 1e6 },
+    // T: Integral gain
+    { key: "ki", sym: "K_I", name: "Integral gain", def: 0.5, min: -1e6, max: 1e6 },
+    // T: Derivative gain
+    { key: "kd", sym: "K_D", name: "Derivative gain", def: 0, min: -1e6, max: 1e6 },
+    // T: Derivative filter
+    { key: "tau", sym: "τ", name: "Derivative filter", def: 1e-3, min: 1e-6, max: 1e3 }
+  ];
+  function pid(p) {
+    const { kp, ki, kd, tau } = p;
+    if (kd !== 0) return tf([kp * tau + kd, kp + ki * tau, ki], [tau, 1, 0]);
+    if (ki !== 0) return tf([kp, ki], [1, 0]);
+    return tf([kp], [1]);
+  }
+  var WEIGHT_PARAMS = [
+    // T: Bandwidth of S
+    { key: "wb", sym: "ω_B", name: "Bandwidth of S", def: 5, min: 1e-4, max: 1e5 },
+    // T: Slope factor of W_S
+    { key: "M", sym: "M", name: "Slope factor of W_S", def: 2, min: 1e-3, max: 1e3 },
+    // T: Bound of |S| at low frequencies
+    { key: "A", sym: "A", name: "Bound of |S| at low frequencies", def: 0.01, min: 1e-6, max: 1 },
+    // T: Bandwidth of T
+    { key: "wt", sym: "ω_T", name: "Bandwidth of T", def: 60, min: 1e-4, max: 1e6 },
+    // T: Bound of |T| at low frequencies
+    { key: "MT", sym: "M_T", name: "Bound of |T| at low frequencies", def: 2, min: 1e-3, max: 1e3 },
+    // T: Bound of |T| at high frequencies
+    { key: "AT", sym: "A_T", name: "Bound of |T| at high frequencies", def: 0.01, min: 1e-6, max: 1e3 },
+    // T: Weight on u
+    { key: "wu", sym: "w_u", name: "Weight on u", def: 0.01, min: 1e-9, max: 1e6 }
+  ];
+  var weightS = (w) => tf([w.wb], [w.M, w.A * w.wb]);
+  var weightT = (w) => tf([1, w.wt / w.MT], [w.AT, w.wt]);
+  var weightU = (w) => tf([w.wu], [1]);
+  var defaults = (ps) => Object.fromEntries(ps.map((p) => [p.key, p.def]));
+
+  // src/ts/060-state.ts
+  var state_exports = {};
+  __export(state_exports, {
+    CTRL_KINDS: () => CTRL_KINDS,
+    PANEL_IDS: () => PANEL_IDS,
+    S: () => S,
+    defaultState: () => defaultState,
+    readState: () => readState,
+    setState: () => setState
+  });
+  var PANEL_IDS = ["sens", "loop", "step", "results"];
+  var CTRL_KINDS = ["pid", "mixsyn"];
+  function defaultState() {
+    return {
+      plant: "twoMotor",
+      p: Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])),
+      ctrl: "mixsyn",
+      pid: defaults(PID_PARAMS),
+      w: defaults(WEIGHT_PARAMS),
+      gammaFactor: 1.1,
+      tEnd: 1,
+      panels: [...PANEL_IDS]
+    };
+  }
+  var S = defaultState();
+  var valid = (p, x) => typeof x === "number" && Number.isFinite(x) && x >= p.min && x <= p.max;
+  function readParams(ps, src, into) {
+    if (!src || typeof src !== "object") return;
+    const o = src;
+    for (const p of ps) if (valid(p, o[p.key])) into[p.key] = o[p.key];
+  }
+  function readState(src) {
+    const st = defaultState();
+    if (!src || typeof src !== "object") return st;
+    const o = src;
+    if (isModel(o.plant)) st.plant = o.plant;
+    if (o.p && typeof o.p === "object")
+      for (const [k, m] of Object.entries(MODELS)) readParams(m.params, o.p[k], st.p[k]);
+    if (CTRL_KINDS.includes(o.ctrl)) st.ctrl = o.ctrl;
+    readParams(PID_PARAMS, o.pid, st.pid);
+    readParams(WEIGHT_PARAMS, o.w, st.w);
+    if (typeof o.gammaFactor === "number" && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
+    if (typeof o.tEnd === "number" && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
+    if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
+    return st;
+  }
+  function setState(st) {
+    Object.assign(S, structuredClone(st));
+  }
+
+  // src/ts/070-response.ts
+  var response_exports = {};
+  __export(response_exports, {
+    stepResponse: () => stepResponse
+  });
+  function stepResponse(G, tEnd, N = 500, j = 0) {
+    const { n, p } = G, h = tEnd / N, t = Array.from({ length: N + 1 }, (_, k) => k * h);
+    if (!n) return { t, y: Array.from({ length: p }, (_, i) => t.map(() => G.D[i][j])) };
+    const M = Array.from(
+      { length: n + 1 },
+      (_, i) => Array.from({ length: n + 1 }, (_2, k) => i < n ? (k < n ? G.A[i][k] : G.B[i][j]) * h : 0)
+    ), E = expm(M);
+    let x = new Array(n).fill(0);
+    const y = Array.from({ length: p }, () => new Array(N + 1).fill(0));
+    for (let k = 0; k <= N; k++) {
+      for (let i = 0; i < p; i++) {
+        let s = G.D[i][j];
+        for (let l = 0; l < n; l++) s += G.C[i][l] * x[l];
+        y[i][k] = s;
+      }
+      x = x.map((_, i) => {
+        let s = E[i][n];
+        for (let l = 0; l < n; l++) s += E[i][l] * x[l];
+        return s;
+      });
+    }
+    return { t, y };
+  }
+
+  // src/ts/080-scenario.ts
+  var scenario_exports = {};
+  __export(scenario_exports, {
+    linkHash: () => linkHash,
+    readHash: () => readHash
+  });
+  var toB64url = (s) => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = "";
+    for (const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  var fromB64url = (s) => {
+    const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  };
+  var linkHash = (st, lang) => `lang=${lang}&s=${toB64url(JSON.stringify(st))}`;
+  function readHash(hash) {
+    const q = new URLSearchParams(hash.replace(/^#/, ""));
+    let state = null;
+    const s = q.get("s");
+    if (s)
+      try {
+        state = readState(JSON.parse(fromB64url(s)));
+      } catch (e) {
+        state = null;
+      }
+    const l = q.get("lang");
+    return { state, lang: isLang(l) ? l : null };
+  }
+
+  // src/ts/090-analysis.ts
+  var analysis_exports = {};
+  __export(analysis_exports, {
+    analyze: () => analyze,
+    logspace: () => logspace
+  });
+  var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
+  function range(G, corners) {
+    const mags = [...(G.n ? eig(G.A) : []).map((z) => Math.hypot(z.re, z.im)), ...corners].filter((x) => x > 1e-9);
+    if (!mags.length) return [-2, 3];
+    const lo = Math.floor(Math.log10(Math.min(...mags)) - 1.5), hi = Math.ceil(Math.log10(Math.max(...mags)) + 1.5);
+    return [Math.max(-4, lo), Math.min(7, Math.max(hi, lo + 3))];
+  }
+  var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
+  function analyze(st = S) {
+    const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w);
+    let K, hinf = null, error = null;
+    if (st.ctrl === "pid") K = pid(st.pid);
+    else
+      try {
+        const r = hinfsyn(mixsynPlant(G, WS, Wu, WT), { factor: st.gammaFactor });
+        K = r.K;
+        hinf = { gammaOpt: r.gammaOpt, gamma: r.gamma, achieved: r.achieved, steps: r.steps.length };
+      } catch (e) {
+        error = e.message;
+        K = pid({ kp: 0, ki: 0, kd: 0, tau: 1 });
+      }
+    const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
+    const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x)));
+    const gain2 = {
+      G: g(G),
+      K: g(K),
+      L: g(L),
+      S: g(S2),
+      T: g(T2),
+      invWS: g(WS).map((x) => 1 / x),
+      invWT: g(WT).map((x) => 1 / x)
+    };
+    const step = stable ? stepResponse(T2, st.tEnd) : null, u = stable ? stepResponse(KS, st.tEnd).y[0] : null;
+    return {
+      G,
+      K,
+      L,
+      S: S2,
+      T: T2,
+      KS,
+      stable,
+      poles,
+      w,
+      gain: gain2,
+      step: step && u ? { t: step.t, y: step.y[0], u } : null,
+      hinf,
+      norms: {
+        S: stable ? norm(S2) : Infinity,
+        T: stable ? norm(T2) : Infinity,
+        WSS: stable ? norm(series(S2, WS)) : Infinity,
+        WTT: stable ? norm(series(T2, WT)) : Infinity,
+        WuKS: stable ? norm(series(KS, Wu)) : Infinity
+      },
+      error
+    };
+  }
+
+  // src/ts/400-dom.ts
+  var dom_exports = {};
+  __export(dom_exports, {
+    $: () => $,
+    el: () => el,
+    hooks: () => hooks,
+    toast: () => toast,
+    translatePage: () => translatePage
+  });
+  function $(id) {
+    const e = document.getElementById(id);
+    if (!e) throw new Error(`no element #${id}`);
+    return e;
+  }
+  function el(tag, cls = "", text = "") {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  var ORIGINAL = /* @__PURE__ */ new WeakMap();
+  function translatePage(root = document) {
+    root.querySelectorAll("[data-i18n]").forEach((e) => {
+      if (!ORIGINAL.has(e)) ORIGINAL.set(e, e.textContent ?? "");
+      e.textContent = T(ORIGINAL.get(e));
+    });
+    root.querySelectorAll("[data-i18n-title]").forEach((e) => {
+      e.title = T(e.dataset.i18nTitle);
+    });
+  }
+  var toastTimer = 0;
+  function toast(text) {
+    const t = $("toast");
+    t.textContent = text;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => t.classList.remove("show"), 2500);
+  }
+  var hooks = {
+    update: () => {
+    }
+  };
+
+  // src/ts/410-plot.ts
+  var plot_exports = {};
+  __export(plot_exports, {
+    drawPlot: () => drawPlot
+  });
+  var nice = (span) => {
+    const p = 10 ** Math.floor(Math.log10(span / 5)), f = span / 5 / p;
+    return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+  };
+  var fmt = (v) => Math.abs(v) < 1e-12 ? "0" : Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3 ? v.toExponential(0) : String(+v.toPrecision(4));
+  function drawPlot(cv, o) {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const font = LANGUAGES[LANG].font, L = 58, R = 12, Tp = 10, B = 40, pw = W - L - R, ph = H - Tp - B;
+    const fx = (x) => o.xlog ? Math.log10(x) : x;
+    const xs = o.series.flatMap((s) => s.x.filter((v) => Number.isFinite(fx(v))).map(fx)), ys = o.series.flatMap((s) => s.y.filter(Number.isFinite));
+    if (!xs.length || !ys.length) return;
+    let [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = o.ylim ?? [Math.min(...ys), Math.max(...ys)];
+    if (x1 === x0) x1 = x0 + 1;
+    if (y1 - y0 < 1e-9 * Math.max(1, Math.abs(y0))) {
+      y0 -= 1;
+      y1 += 1;
+    }
+    const pad = (y1 - y0) * 0.06;
+    if (!o.ylim) {
+      y0 -= pad;
+      y1 += pad;
+    }
+    const px = (x) => L + (fx(x) - x0) / (x1 - x0) * pw, py = (y) => Tp + (y1 - y) / (y1 - y0) * ph;
+    g.font = `12px ${font}`;
+    g.strokeStyle = "#e6e1ef";
+    g.fillStyle = "#6b6478";
+    g.lineWidth = 1;
+    g.textAlign = "center";
+    g.textBaseline = "top";
+    if (o.xlog)
+      for (let d = Math.ceil(x0); d <= Math.floor(x1); d++) {
+        const X = L + (d - x0) / (x1 - x0) * pw;
+        g.beginPath();
+        g.moveTo(X, Tp);
+        g.lineTo(X, Tp + ph);
+        g.stroke();
+        g.fillText(`10${d < 0 ? "⁻" : ""}${String(Math.abs(d)).replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c])}`, X, Tp + ph + 4);
+      }
+    else {
+      const st = nice(x1 - x0);
+      for (let v = Math.ceil(x0 / st) * st; v <= x1 + 1e-9 * st; v += st) {
+        const X = px(v);
+        g.beginPath();
+        g.moveTo(X, Tp);
+        g.lineTo(X, Tp + ph);
+        g.stroke();
+        g.fillText(fmt(v), X, Tp + ph + 4);
+      }
+    }
+    const sy = nice(y1 - y0);
+    g.textAlign = "right";
+    g.textBaseline = "middle";
+    for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9 * sy; v += sy) {
+      const Y = py(v);
+      g.beginPath();
+      g.moveTo(L, Y);
+      g.lineTo(L + pw, Y);
+      g.stroke();
+      g.fillText(fmt(v), L - 4, Y);
+    }
+    g.strokeStyle = "#8a829a";
+    g.strokeRect(L, Tp, pw, ph);
+    g.fillStyle = "#1f1a2b";
+    g.textAlign = "center";
+    g.textBaseline = "bottom";
+    g.fillText(o.xlabel, L + pw / 2, H - 2);
+    g.save();
+    g.translate(12, Tp + ph / 2);
+    g.rotate(-Math.PI / 2);
+    g.textBaseline = "middle";
+    g.fillText(o.ylabel, 0, 0);
+    g.restore();
+    g.save();
+    g.beginPath();
+    g.rect(L, Tp, pw, ph);
+    g.clip();
+    for (const s of o.series) {
+      g.strokeStyle = s.color;
+      g.lineWidth = s.width ?? 2;
+      g.setLineDash(s.dash ?? []);
+      g.beginPath();
+      let pen = false;
+      s.x.forEach((x, i) => {
+        const y = s.y[i];
+        if (!Number.isFinite(y) || !Number.isFinite(fx(x))) {
+          pen = false;
+          return;
+        }
+        if (pen) g.lineTo(px(x), py(y));
+        else g.moveTo(px(x), py(y));
+        pen = true;
+      });
+      g.stroke();
+    }
+    g.restore();
+    g.setLineDash([]);
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    let lx = L + 8;
+    const ly = Tp + 12;
+    for (const s of o.series) {
+      const tw = g.measureText(s.label).width;
+      if (lx + 28 + tw > L + pw) break;
+      g.strokeStyle = s.color;
+      g.lineWidth = s.width ?? 2;
+      g.setLineDash(s.dash ?? []);
+      g.beginPath();
+      g.moveTo(lx, ly);
+      g.lineTo(lx + 20, ly);
+      g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = "#1f1a2b";
+      g.fillText(s.label, lx + 24, ly);
+      lx += 34 + tw;
+    }
+  }
+
+  // src/ts/420-settings.ts
+  var settings_exports = {};
+  __export(settings_exports, {
+    buildSettings: () => buildSettings,
+    initSettings: () => initSettings
+  });
+  var CTRL_NAMES = {
+    pid: "PID controller",
+    mixsyn: "H∞ mixed sensitivity"
+  };
+  function paramRows(box, ps, obj) {
+    box.replaceChildren(
+      ...ps.map((p) => {
+        const row = el("label", "row"), name = el("span", "", T(p.name)), inp = el("input");
+        name.append(el("span", "sym", p.sym));
+        inp.type = "number";
+        inp.step = "any";
+        inp.dataset.key = p.key;
+        inp.value = String(obj()[p.key]);
+        inp.addEventListener("change", () => {
+          const v = Number(inp.value);
+          const ok = inp.value.trim() !== "" && Number.isFinite(v) && v >= p.min && v <= p.max;
+          inp.classList.toggle("bad", !ok);
+          if (!ok) return;
+          obj()[p.key] = v;
+          hooks.update();
+        });
+        row.append(name, inp);
+        return row;
+      })
+    );
+  }
+  function buildSettings() {
+    const ps = $("plantSel");
+    ps.replaceChildren(
+      ...Object.entries(MODELS).map(([k, m]) => {
+        const o = el("option", "", T(m.name));
+        o.value = k;
+        return o;
+      })
+    );
+    ps.value = S.plant;
+    paramRows($("plantParams"), MODELS[S.plant].params, () => S.p[S.plant]);
+    const cs = $("ctrlSel");
+    cs.replaceChildren(
+      ...CTRL_KINDS.map((k) => {
+        const o = el("option", "", T(CTRL_NAMES[k]));
+        o.value = k;
+        return o;
+      })
+    );
+    cs.value = S.ctrl;
+    paramRows($("pidParams"), PID_PARAMS, () => S.pid);
+    paramRows($("weightParams"), WEIGHT_PARAMS, () => S.w);
+    $("pidParams").hidden = S.ctrl !== "pid";
+    $("mixParams").hidden = S.ctrl !== "mixsyn";
+    $("mixNote").textContent = T(
+      "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ."
+    );
+    $("gammaFactor").value = String(S.gammaFactor);
+    $("tEnd").value = String(S.tEnd);
+  }
+  function initSettings() {
+    $("plantSel").addEventListener("change", (e) => {
+      const v = e.target.value;
+      if (isModel(v)) S.plant = v;
+      buildSettings();
+      hooks.update();
+    });
+    $("ctrlSel").addEventListener("change", (e) => {
+      const v = e.target.value;
+      if (CTRL_KINDS.includes(v)) S.ctrl = v;
+      buildSettings();
+      hooks.update();
+    });
+    const num2 = (id, lo, hi, set) => $(id).addEventListener("change", (e) => {
+      const inp = e.target, v = Number(inp.value), ok = inp.value.trim() !== "" && v >= lo && v <= hi;
+      inp.classList.toggle("bad", !ok);
+      if (ok) {
+        set(v);
+        hooks.update();
+      }
+    });
+    num2("gammaFactor", 1, 100, (v) => S.gammaFactor = v);
+    num2("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
+  }
+
+  // src/ts/430-views.ts
+  var views_exports = {};
+  __export(views_exports, {
+    drawPanels: () => drawPanels,
+    num: () => num,
+    showResults: () => showResults
+  });
+  var dB = (v) => v.map((x) => 20 * Math.log10(x));
+  var COLORS = { S: "#2a6fdb", T: "#d9452b", G: "#8a829a", K: "#6d47a8", L: "#1f1a2b", y: "#2a6fdb", r: "#8a829a" };
+  var num = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
+  function dbRange(...vs) {
+    const all = vs.flat().filter(Number.isFinite), hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);
+    return [lo, hi];
+  }
+  function drawPanels(r) {
+    const g = r.gain, xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
+    const s = dB(g.S), t = dB(g.T), ws = dB(g.invWS), wt = dB(g.invWT);
+    drawPlot($("sensPlot"), {
+      xlog: true,
+      xlabel: xl,
+      ylabel: yl,
+      ylim: dbRange(s, t),
+      series: [
+        { x: r.w, y: s, color: COLORS.S, label: "|S|" },
+        { x: r.w, y: t, color: COLORS.T, label: "|T|" },
+        { x: r.w, y: ws, color: COLORS.S, label: "1/|W_S|", dash: [6, 4], width: 1.4 },
+        { x: r.w, y: wt, color: COLORS.T, label: "1/|W_T|", dash: [6, 4], width: 1.4 }
+      ]
+    });
+    const gg = dB(g.G), gk = dB(g.K), gl = dB(g.L);
+    drawPlot($("loopPlot"), {
+      xlog: true,
+      xlabel: xl,
+      ylabel: yl,
+      ylim: dbRange(gg, gk, gl),
+      series: [
+        { x: r.w, y: gg, color: COLORS.G, label: "|G|" },
+        { x: r.w, y: gk, color: COLORS.K, label: "|K|" },
+        { x: r.w, y: gl, color: COLORS.L, label: "|L| = |GK|" },
+        { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 }
+      ]
+    });
+    const cv = $("stepPlot");
+    if (r.step)
+      drawPlot(cv, {
+        xlabel: T("Time t (s)"),
+        ylabel: T("Output y"),
+        series: [
+          { x: r.step.t, y: r.step.y, color: COLORS.y, label: "y" },
+          { x: r.step.t, y: r.step.t.map(() => 1), color: COLORS.r, label: "r", dash: [6, 4], width: 1.2 }
+        ]
+      });
+    else {
+      const c = cv.getContext("2d");
+      c?.clearRect(0, 0, cv.width, cv.height);
+    }
+  }
+  function showResults(r) {
+    const box = $("results"), table = el("table"), row = (k, v, cls = "") => {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + cls, v));
+      table.append(tr);
+    };
+    const items = [];
+    if (r.error) items.push(el("p", "err", T("The H∞ design failed: {msg}", { msg: r.error })));
+    row(T("Closed loop"), r.stable ? T("stable") : T("unstable"), r.stable ? "ok" : "err");
+    if (r.hinf) {
+      row("γ_opt", num(r.hinf.gammaOpt));
+      row(T("γ of the controller"), num(r.hinf.gamma));
+      row("‖[W_S S; W_u KS; W_T T]‖∞", num(r.hinf.achieved));
+    }
+    row("‖S‖∞", num(r.norms.S));
+    row("‖T‖∞", num(r.norms.T));
+    row("‖W_S S‖∞", num(r.norms.WSS));
+    row("‖W_T T‖∞", num(r.norms.WTT));
+    row("‖W_u KS‖∞", num(r.norms.WuKS));
+    row(T("Order of the controller"), String(r.K.n));
+    if (r.step) row(T("Peak of |u| in the step response"), num(Math.max(...r.step.u.map(Math.abs))));
+    const worst = r.poles.length ? Math.max(...r.poles.map((z) => z.re)) : -Infinity;
+    if (r.poles.length) row(T("Largest real part of the closed-loop poles"), num(worst));
+    items.push(table);
+    box.replaceChildren(...items);
+  }
+
+  // src/ts/440-update.ts
+  var update_exports = {};
+  __export(update_exports, {
+    STATE_KEY: () => STATE_KEY,
+    applyPanels: () => applyPanels,
+    lastResult: () => lastResult,
+    redraw: () => redraw,
+    update: () => update
+  });
+  var STATE_KEY = "gammadelta-settings";
+  var lastResult = null;
+  function applyPanels() {
+    for (const id of PANEL_IDS) $(`panel-${id}`).hidden = !S.panels.includes(id);
+  }
+  function update() {
+    lastResult = analyze(S);
+    applyPanels();
+    drawPanels(lastResult);
+    showResults(lastResult);
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(S));
+    } catch (e) {
+    }
+  }
+  function redraw() {
+    if (lastResult) {
+      drawPanels(lastResult);
+      showResults(lastResult);
+    }
+  }
+  hooks.update = update;
+
+  // src/ts/450-menus.ts
+  var menus_exports = {};
+  __export(menus_exports, {
+    buildPlotMenu: () => buildPlotMenu,
+    initMenus: () => initMenus
+  });
+  var PANEL_NAMES = {
+    sens: "Sensitivity and complementary sensitivity",
+    loop: "Open-loop gains",
+    step: "Step response",
+    results: "Results"
+  };
+  function dropdown(btnId, listId) {
+    const btn = $(btnId), list = $(listId), close = () => {
+      list.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    };
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = list.hidden;
+      document.querySelectorAll(".menu-list").forEach((l) => l.hidden = true);
+      document.querySelectorAll(".menu > button").forEach((b) => b.setAttribute("aria-expanded", "false"));
+      list.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    list.addEventListener("click", (e) => {
+      if (e.target.closest("button")) close();
+    });
+    document.addEventListener("click", (e) => {
+      if (!list.contains(e.target)) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") close();
+    });
+  }
+  function buildPlotMenu() {
+    $("plotMenuList").replaceChildren(
+      ...PANEL_IDS.map((id) => {
+        const lab = el("label"), cb = el("input");
+        cb.type = "checkbox";
+        cb.checked = S.panels.includes(id);
+        cb.dataset.panel = id;
+        cb.addEventListener("change", () => {
+          S.panels = PANEL_IDS.filter((p) => p === id ? cb.checked : S.panels.includes(p));
+          update();
+        });
+        lab.append(cb, document.createTextNode(T(PANEL_NAMES[id])));
+        return lab;
+      })
+    );
+  }
+  function initMenus() {
+    dropdown("fileMenuBtn", "fileMenuList");
+    dropdown("plotMenuBtn", "plotMenuList");
+    $("copyLink").addEventListener("click", async () => {
+      const url = location.href.split("#")[0] + "#" + linkHash(S, LANG);
+      try {
+        await navigator.clipboard.writeText(url);
+        toast(T("The link was copied."));
+      } catch (e) {
+        toast(T("The link could not be copied."));
+      }
+    });
+    $("reset").addEventListener("click", () => {
+      setState(defaultState());
+      buildSettings();
+      buildPlotMenu();
+      update();
+      toast(T("The settings were reset."));
+    });
+  }
+
+  // src/ts/460-language.ts
+  var language_exports = {};
+  __export(language_exports, {
+    initLanguage: () => initLanguage,
+    setLang: () => setLang
+  });
+  function setLang(l, save = true) {
+    setLangCode(l);
+    document.documentElement.lang = LANGUAGES[l].tag;
+    $("langSel").value = l;
+    if (save)
+      try {
+        localStorage.setItem(LANG_KEY, l);
+      } catch (e) {
+      }
+    translatePage();
+    buildSettings();
+    buildPlotMenu();
+    redraw();
+  }
+  function initLanguage() {
+    const sel = $("langSel");
+    sel.replaceChildren(
+      ...Object.entries(LANGUAGES).map(([k, v]) => {
+        const o = el("option", "", v.name);
+        o.value = k;
+        return o;
+      })
+    );
+    sel.value = LANG;
+    sel.addEventListener("change", () => {
+      if (isLang(sel.value)) setLang(sel.value);
+    });
+  }
+
+  // src/ts/482-change-log.ts
+  var change_log_exports = {};
+  __export(change_log_exports, {
+    initChangeLog: () => initChangeLog
+  });
+  function initChangeLog() {
+    const btn = $("ver");
+    btn.textContent = "v" + CHANGELOG[0].v;
+    btn.addEventListener("click", () => {
+      $("logBody").replaceChildren(
+        ...CHANGELOG.flatMap((e) => {
+          const ul = el("ul");
+          for (const item of LANG === "ja" ? e.ja : e.en) ul.append(el("li", "", item));
+          return [el("h3", "", `v${e.v} (${e.d})`), ul];
+        })
+      );
+      $("logDialog").showModal();
+    });
+  }
+
+  // src/ts/990-init.ts
+  var init_exports = {};
+  __export(init_exports, {
+    loadScenarioFromURL: () => loadScenarioFromURL
+  });
+  function loadScenarioFromURL(hash = location.hash) {
+    const { state, lang } = readHash(hash);
+    if (state) setState(state);
+    if (lang) setLang(lang, false);
+    return !!state;
+  }
+  if (typeof document !== "undefined" && document.getElementById("settings")) {
+    initLanguage();
+    initSettings();
+    initMenus();
+    initChangeLog();
+    if (!loadScenarioFromURL())
+      try {
+        const sv = localStorage.getItem(STATE_KEY);
+        if (sv) setState(readState(JSON.parse(sv)));
+      } catch (e) {
+      }
+    setLang(LANG, false);
+    update();
+    let t = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(t);
+      t = window.setTimeout(redraw, 100);
+    });
+    window.addEventListener("hashchange", () => {
+      if (loadScenarioFromURL()) update();
+    });
+  }
+
+  // src/ts/entry.js
+  var seen = {};
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+    for (const name of Object.keys(m)) {
+      if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
+      seen[name] = file;
+      Object.defineProperty(globalThis, name, { get: () => m[name], configurable: true, enumerable: true });
+    }
+})();
+</script>
+</body>
+</html>

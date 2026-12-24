@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+// Browser tests of the page (npm run test:ui): the built index.html opened from the disk, failing on any page error
+import path from 'node:path';
+import { test as base, expect, type Page } from '@playwright/test';
+
+const PAGE = 'file://' + path.join(import.meta.dirname, '..', 'index.html');
+const test = base.extend<{ page: Page }>({
+  page: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.route(/^https?:/, r => r.abort());
+    await use(page);
+    expect(errors).toEqual([]);
+  },
+});
+const result = (page: Page) => page.evaluate(() => (globalThis as unknown as { lastResult: unknown }).lastResult);
+
+test('opens with the H∞ design of the two-inertia system', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#results td.v').first()).toHaveText('安定');
+  await expect(page.locator('#ver')).toHaveText(/^v\d+\.\d+\.\d+$/);
+  expect(await result(page)).not.toBeNull();
+});
+
+test('a change of the settings changes the results and is kept', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.selectOption('#ctrlSel', 'pid');
+  await expect(page.locator('#pidParams')).toBeVisible();
+  await page.locator('#pidParams input[data-key="kp"]').fill('0.2');
+  await page.locator('#pidParams input[data-key="kp"]').dispatchEvent('change');
+  expect(await page.evaluate(() => (globalThis as unknown as { S: { pid: { kp: number } } }).S.pid.kp)).toBe(0.2);
+  await page.reload();
+  await expect(page.locator('#ctrlSel')).toHaveValue('pid');
+  // an invalid value is marked and not used
+  await page.locator('#plantParams input[data-key="JM"]').fill('-1');
+  await page.locator('#plantParams input[data-key="JM"]').dispatchEvent('change');
+  await expect(page.locator('#plantParams input[data-key="JM"]')).toHaveClass(/bad/);
+});
+
+test('the language, the panels and the change log', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.selectOption('#langSel', 'en');
+  await expect(page.locator('#panel-sens h3')).toHaveText('Sensitivity and complementary sensitivity');
+  await page.click('#plotMenuBtn');
+  await page.locator('#plotMenuList input[data-panel="loop"]').uncheck();
+  await expect(page.locator('#panel-loop')).toBeHidden();
+  await page.click('#ver');
+  await expect(page.locator('#logDialog')).toBeVisible();
+});
+
+test('a link opens its scenario', async ({ page }) => {
+  await page.goto(PAGE);
+  const hash = await page.evaluate(() => {
+    const g = globalThis as unknown as { S: { plant: string }; linkHash: (s: unknown, l: string) => string };
+    return g.linkHash({ ...g.S, plant: 'msd' }, 'en');
+  });
+  await page.goto(PAGE + '#' + hash);
+  await expect(page.locator('#plantSel')).toHaveValue('msd');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});

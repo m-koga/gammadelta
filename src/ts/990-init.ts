@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Start-up =================
+   The settings come from the link (#lang=…&s=…), else from the storage, else the defaults. */
+import { LANG } from './020-i18n.ts';
+import { readState, setState } from './060-state.ts';
+import { readHash } from './080-scenario.ts';
+import { initSettings } from './420-settings.ts';
+import { redraw, STATE_KEY, update } from './440-update.ts';
+import { initMenus } from './450-menus.ts';
+import { initLanguage, setLang } from './460-language.ts';
+import { initChangeLog } from './482-change-log.ts';
+
+/** Opens the scenario of a link (the part after '#'); also used by the textbook's tools */
+export function loadScenarioFromURL(hash = location.hash) {
+  const { state, lang } = readHash(hash);
+  if (state) setState(state);
+  if (lang) setLang(lang, false);
+  return !!state;
+}
+
+if (typeof document !== 'undefined' && document.getElementById('settings')) {
+  initLanguage();
+  initSettings();
+  initMenus();
+  initChangeLog();
+  if (!loadScenarioFromURL())
+    try {
+      const sv = localStorage.getItem(STATE_KEY);
+      if (sv) setState(readState(JSON.parse(sv)));
+    } catch (e) {}
+  setLang(LANG, false);
+  update();
+  let t = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = window.setTimeout(redraw, 100);
+  });
+  window.addEventListener('hashchange', () => {
+    if (loadScenarioFromURL()) update();
+  });
+}
