@@ -1,0 +1,9 @@
+node_modules/
+test-results/
+playwright-report/
+core/
+coverage/
+*.tmp.mjs
+site/
+dist/
+__pycache__/

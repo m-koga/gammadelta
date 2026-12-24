@@ -1,0 +1,25 @@
+{
+  "name": "gammadelta",
+  "private": true,
+  "description": "GammaDelta — Robust Control Simulator",
+  "author": "Masanobu Koga",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p . && tsc -p tsconfig.node.json",
+    "format": "prettier --write \"src/ts/*.ts\" scripts tests",
+    "format:check": "prettier --check \"src/ts/*.ts\" scripts tests",
+    "test": "npm run typecheck && node --test \"tests/*.test.ts\"",
+    "reference": "python3 tests/reference/make.py",
+    "accuracy": "node scripts/accuracy.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.0.2"
+  }
+}

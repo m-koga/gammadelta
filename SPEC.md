@@ -124,12 +124,13 @@ Japanese and English first; after the textbook is finished, the ten languages of
 
 | Computation | Method |
 | --- | --- |
-| Matrices, eigenvalues, matrix exponential, Riccati and Lyapunov equations | LambdaPhi's computing layer (an ES module with a public API) |
+| Matrices, eigenvalues, matrix exponential | LambdaPhi's matrix layer (`030-matrix.ts`, the same file) |
+| Lyapunov and Riccati equations | Lyapunov by the Kronecker product; Riccati by the sign function of the Hamiltonian matrix balanced by a diagonal change of coordinates, refined by Newton's method (an indefinite $R$ too) |
 | Polynomials, transfer functions, basic frequency responses | SigmaOmega's computing layer |
 | Singular value decomposition | One-sided Jacobi (complex matrices too) |
-| H∞ norm | Boyd–Balakrishnan: bisection with the imaginary-axis eigenvalues of a Hamiltonian matrix (the fast version); a frequency sweep for the first lower bound |
+| H∞ norm | Bruinsma–Steinbuch (the fast version of Boyd–Balakrishnan): the lower bound is raised with the imaginary-axis eigenvalues of a Hamiltonian matrix; the first lower bound from $\omega=0,\infty$ and the frequencies of the poles |
 | H2 norm | From the controllability Gramian $W_c$: $\sqrt{\mathrm{tr}(CW_cC^{\mathsf T})}$ |
-| H∞ controller | The formulas of Doyle–Glover–Khargonekar–Francis (two Riccati equations and the coupling condition $\rho(XY)<\gamma^2$); bisection on γ for the optimum, and by default a suboptimal γ, 1.1 times the optimum. The panel shows how each condition is met |
+| H∞ controller | The formulas of Doyle–Glover–Khargonekar–Francis (two Riccati equations and the coupling condition $\rho(XY)<\gamma^2$); bisection on γ for the optimum, and by default a suboptimal γ, 1.1 times the optimum. The panel shows how each condition is met. Version 0 requires $D_{11}=0$ ($W_S$ strictly proper) and $D_{12}$ of full column rank ($W_u$ is needed when $G$ is strictly proper); $D_{22}\ne0$ is handled |
 | H∞ loop shaping | $\epsilon_{\max}$ and the central controller from the two Riccati equations of the normalized coprime factorization |
 | Balanced truncation | Cholesky factors of the Gramians and a singular value decomposition (square-root method) |
 | Kharitonov | Hurwitz test of the four polynomials; the value set at each frequency as a rectangle |

@@ -1,0 +1,19 @@
+{
+  // Type checking of the build scripts and the tests (npm run typecheck). They are ES modules run by Node.js
+  // directly (Node removes the types); the unit tests import the computing layers of src/ts directly.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["node"],
+    "module": "nodenext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "skipLibCheck": true
+  },
+  "include": ["scripts/*.ts", "tests/*.ts", "src/ts/*.ts"]
+}
