@@ -1,0 +1,147 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Masanobu Koga -->
+# GammaDelta — Robust Control Simulator: Specification
+
+English | [日本語](SPEC.ja.md)
+
+GammaDelta (Robust Control Simulator) is educational software for robust control that runs entirely in the browser. You set the plant and its uncertainty (intervals of parameters, weighted unstructured uncertainty) and design a controller; the frequency responses and singular values, the tests of robust stability and robust performance, and the time responses of the perturbed plants are computed and redrawn at once. It is the sister app of SigmaOmega (classical control) and LambdaPhi (modern control), made the same way.
+
+> This document is the specification before the app is made (version 0, 24 December 2026). Its functions come from the detailed outline of the textbook (`OUTLINE.md` of `m-koga/gammadelta-textbook`). It is revised with each version to describe what is built.
+
+## 1. Overview
+
+| Item | Description |
+| --- | --- |
+| Name | GammaDelta. Subtitle "Robust Control Simulator" (translated with the page; the name is not). From γ, the bound on the H∞ norm, and Δ, the uncertainty. Key of the browser storage and channel of the textbook's links: `gammadelta` |
+| Author | Masanobu Koga (Kyushu Institute of Technology) |
+| License | Apache License 2.0 (`LICENSE`). Every source file starts with `SPDX-License-Identifier: Apache-2.0` and the copyright line |
+| Purpose | Let students try the analysis and design of robust control systems in lectures and exercises. Used by two textbooks: the first, "Hands-On Robust Control" (`m-koga/gammadelta-textbook`), and a second, an introduction for graduate students |
+| Users | Students of robust control (after classical and modern control); teachers showing examples in lectures |
+| Use | Open one HTML file (`index.html`) in a browser. No computation on a server, no sign-in |
+| Publication | A claude.ai artifact (made by the account that keeps working on it, shared in the organization), later GitHub Pages. Source on GitHub (`m-koga/gammadelta`) |
+| Systems | Continuous-time linear time-invariant systems (transfer functions and transfer-function matrices, state space, generalized plants). Single- and multi-input multi-output (2 × 2 first). Up to 20 states (the order of the generalized plant with its weights) |
+
+Terms and symbols (as in the textbook): plant $G$, controller $K$, generalized plant $P$ (inputs $w, u$, outputs $z, y$), loop transfer function $L=GK$, sensitivity $S=(I+L)^{-1}$, complementary sensitivity $T=L(I+L)^{-1}$, uncertainty $\Delta$, weights $W_S, W_T, W_u, W_A, W_I, W_O$, bound $\gamma$ on the H∞ norm.
+
+## 2. Screen
+
+The screen is made as LambdaPhi's: from the top, the header (icon, name and subtitle, language, version and changelog), the menu bar, the band of the scenario, the settings panel on the left and the panels on the right. The arrangement of the panels, the handles ⠿, ×, ⇤ and ⧉, zooming, panning and tooltips in the plots, the narrow screens and the bottom bar on phones, and the mathematics set by MathJax are as in LambdaPhi. The colour of the menu bar differs from the two sister apps (proposal: deep purple).
+
+| Menu | Items |
+| --- | --- |
+| File | Open file, Save to file, Copy link, Name and task of the scenario, Compare & reset, Reset to defaults, Export results (time response, frequency response and singular values as CSV; block diagram as PNG and SVG; matrices of the controller and the generalized plant for MATLAB/Octave and Python) |
+| Plots to show | Time response, Animation (two-inertia system and others), Block diagram, Bode plot, Nyquist plot, Singular values, Transfer function, State equation |
+| System setup | Sections of the settings panel: Plant, Uncertainty, Controller, Weights (design specifications), Reference (input), Disturbance, Measurement noise, Actuator saturation |
+| Analysis and design | The panels of analysis and design (section 4) |
+| Exercises | Self-check exercises and design tasks, under topics numbered in the order of the textbook's chapters |
+| View settings | Arrangement of the panels, Reset the layout |
+| Help | The user manual |
+
+## 3. Setting up the system
+
+### 3.1 Plant
+
+| Kind | Description |
+| --- | --- |
+| Example systems | Two-inertia system (motor and load joined by a shaft; the speed measured on the motor's or the load's side; parameters: inertias of the motor and the load, stiffness and damping of the shaft, viscous friction), first-order lag, mass-spring-damper, first-order lag with dead time (Padé approximation), 2 × 2 systems (the linearized four-tank system, a system whose gain differs greatly with direction), cart inverted pendulum (linearized) |
+| Transfer function | Coefficients of numerator and denominator; a transfer-function matrix for several inputs and outputs |
+| State space | Matrices A, B, C, D |
+| Generalized plant | Matrices A, B₁, B₂, C₁, C₂, D₁₁, D₁₂, D₂₁, D₂₂ (second book, and further study in chapter 10) |
+
+### 3.2 Uncertainty
+
+| Kind | Description | Ch. |
+| --- | --- | --- |
+| Intervals of parameters | A lower and an upper bound for each parameter of an example system. A set of models from points of the intervals (grid, random, vertices) | 1, 4, 5 |
+| Interval polynomial | An interval for each coefficient of the characteristic polynomial (Kharitonov's test) | 5 |
+| Unstructured uncertainty | Additive $G+W_A\Delta$, multiplicative (output $(I+W_O\Delta)G$, input $G(I+W_I\Delta)$), $\|\Delta\|_\infty\le1$ | 4–7 |
+| Fitting a weight | A weight covering the relative (or additive) errors of the set of models, by its order, poles, zeros and gain; automatic fit (the smallest gain that covers) and adjustment by hand | 4 |
+
+### 3.3 Controller
+
+| Kind | Description | Ch. |
+| --- | --- | --- |
+| Classical controllers | P, PI, PID, lead and lag, notch (in series) | 2, 8, 9 |
+| Transfer function or state space | Any controller | all |
+| H∞ state feedback | One Riccati equation | 10 |
+| H∞ output feedback | Two Riccati equations for a generalized plant, bisection on γ, and a suboptimal γ to choose | 10 |
+| Mixed sensitivity | The generalized plant built from the weights $W_S, W_T, W_u$, and its H∞ design | 11, 13 |
+| H∞ loop shaping | Shaping weights (pre and post) and the robust stabilization of Glover–McFarlane, stability margin $\epsilon$ | 12, 13 |
+| Two degrees of freedom | A prefilter on the reference | 12 |
+| Decentralized and inverse-based control | For comparison with several inputs and outputs | 7, 13 |
+| Order reduction | The controller's order lowered by balanced truncation | 14 |
+| Digital control | Discretization with a zero-order hold, sampling period, update equations exported (C, Python) | 14 |
+
+### 3.4 Reference, disturbance, noise, saturation
+
+As in LambdaPhi (step, ramp, sine; where the disturbance enters; measurement noise; limit of the input).
+
+### 3.5 Design specifications
+
+Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the weights of the uncertainty), and of the time response (overshoot, settling time, limit of the input; overshoot relative to the final value).
+
+## 4. Displays and analysis
+
+| Panel | Contents | Ch. |
+| --- | --- | --- |
+| Time response | Responses of the nominal model and of the set of models together (as a band); responses with an error at the input | 1, 4, 7, 12, 13 |
+| Bode plot | Plant, controller, loop transfer function, the set of models and weights | 2, 4, 9 |
+| Nyquist plot | Loop transfer function with the uncertainty disks and the set of models | 2, 5 |
+| $S$ and $T$ | $|S|$, $|T|$ (singular values with several inputs and outputs) with the inverse weights $1/|W_S|$, $1/|W_T|$ | 2, 6, 11 |
+| Margins | Gain, phase and vector margins ($1/\|S\|_\infty$), delay margin | 2 |
+| Singular values and norms | Singular values against frequency, the H∞ norm and its frequency, the H2 norm, singular value decomposition and principal directions | 3, 7 |
+| Uncertainty | Relative errors of the set of models with the weight, fitting | 4 |
+| Robust stability | The M–Δ structure, the values of $\|W_T T\|_\infty$ and others with the verdict, uncertainty disks on the Nyquist plot | 5, 7 |
+| Parametric uncertainty | Kharitonov's four polynomials and their test, the value set at each frequency with the origin | 5 |
+| Robust performance | The three verdicts (nominal performance, robust stability, robust performance; $\| |W_S S|+|W_T T| \|_\infty$ for one input and output), against frequency | 6, 7 |
+| Limits of performance | Bode's sensitivity integral, bounds on the bandwidth from unstable zeros and poles and from dead time | 6 |
+| Several inputs and outputs | Condition number, RGA, verdicts for uncertainty at the input or the output | 7, 13 |
+| Loop shaping | Bounds for the loop transfer function, adding compensators | 9 |
+| H∞ design | The generalized plant, the steps of the iteration on γ (each condition of existence), the solutions of the Riccati equations, the controller's poles and order | 10–13 |
+| Comparing designs | Several controllers on the same set of models (frequency responses, verdicts, time responses), search for the worst case | 12, 13 |
+| Order reduction | Hankel singular values, the order kept and the error bound $2\sum\sigma_i$, comparison with the full controller | 14 |
+| Digital control | The discretized controller, sampling period and robustness, update equations | 14 |
+| Calculation steps (by hand) | The steps of the textbook's examples: H∞ norm (first and second order), Kharitonov's polynomials, conditions of robust stability, and others | 3, 5, 10 |
+
+## 5. Exercises
+
+- **Design tasks**: make a controller that meets the specifications (robust stability, nominal performance, time response) for a given set of models, graded (chapters 8 and 13, general review). The number changes the values of the task.
+- **Self-check exercises**: the calculations of the chapters (norms, conditions of robust stability, Kharitonov, RGA, a first-order H∞ state feedback, and others). The number changes the values; the answer and the steps are shown.
+
+## 6. Files and links
+
+As in LambdaPhi: the whole setting saved to and opened from a JSON file, and put in a link `#lang=…&s=…`. The textbook's Web edition opens the app in the state of an example (channel `gammadelta`, `ping`, `pong`, `open`).
+
+## 7. Languages
+
+Japanese and English first; after the textbook is finished, the ten languages of SigmaOmega and LambdaPhi. The list of languages in `src/ts/015-languages.ts`, the translations in `src/i18n.json`.
+
+## 8. User manual
+
+`docs/manual/manual.ja.md` and `manual.en.md` (made as LambdaPhi's).
+
+## 9. Numerical methods (proposal)
+
+| Computation | Method |
+| --- | --- |
+| Matrices, eigenvalues, matrix exponential, Riccati and Lyapunov equations | LambdaPhi's computing layer (an ES module with a public API) |
+| Polynomials, transfer functions, basic frequency responses | SigmaOmega's computing layer |
+| Singular value decomposition | One-sided Jacobi (complex matrices too) |
+| H∞ norm | Boyd–Balakrishnan: bisection with the imaginary-axis eigenvalues of a Hamiltonian matrix (the fast version); a frequency sweep for the first lower bound |
+| H2 norm | From the controllability Gramian $W_c$: $\sqrt{\mathrm{tr}(CW_cC^{\mathsf T})}$ |
+| H∞ controller | The formulas of Doyle–Glover–Khargonekar–Francis (two Riccati equations and the coupling condition $\rho(XY)<\gamma^2$); bisection on γ for the optimum, and by default a suboptimal γ, 1.1 times the optimum. The panel shows how each condition is met |
+| H∞ loop shaping | $\epsilon_{\max}$ and the central controller from the two Riccati equations of the normalized coprime factorization |
+| Balanced truncation | Cholesky factors of the Gramians and a singular value decomposition (square-root method) |
+| Kharitonov | Hurwitz test of the four polynomials; the value set at each frequency as a rectangle |
+| Set of models | Grid, vertices or random points of the parameters (seeded pseudo-random numbers) |
+| Time response | As in LambdaPhi (exact discretization with the matrix exponential) |
+
+The accuracy is checked against examples with exact solutions and against reference values of python-control and slycot (used only in the tests), and kept as tables in `ACCURACY.md` and `ACCURACY.ja.md`; the times of computation in `PERFORMANCE.md` and `PERFORMANCE.ja.md`.
+
+## 10. Non-functional requirements
+
+As in LambdaPhi: one HTML file; all computation and storage in the browser; no external dependency but the web fonts and MathJax (with replacements when they cannot be loaded); the same settings give the same results; operated by mouse, touch and keyboard. Keys of the browser storage start with `gammadelta-`.
+
+## 11. Development and quality assurance
+
+Made as LambdaPhi: numbered TypeScript files in `src/ts`, bundled into `index.html` by esbuild (`npm run build`); files numbered below 400 are the computing layer and never touch the page; `npm run core` gathers the computing layer into `GammaDeltaCore` for the textbook. Example systems, panels, sections of the settings, design methods, exercises and languages are added as one entry of a table. Unit tests (`tests/`), browser tests (`ui/`, Playwright), and tests of accuracy and time. The development procedure is in `.claude/skills/gammadelta-dev/SKILL.md` (copied from LambdaPhi's `lambdaphi-dev`).
