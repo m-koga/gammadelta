@@ -13,13 +13,16 @@ export interface Series {
   label: string;
   dash?: number[];
   width?: number;
+  /** draw a dot at each point (no line) */
+  dots?: boolean;
 }
 export interface PlotOptions {
   series: Series[];
   xlog?: boolean;
   xlabel: string;
   ylabel: string;
-  /** the y range; otherwise from the data */
+  /** the x and y ranges; otherwise from the data */
+  xlim?: [number, number];
   ylim?: [number, number];
 }
 
@@ -52,7 +55,7 @@ export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
   const xs = o.series.flatMap(s => s.x.filter(v => Number.isFinite(fx(v))).map(fx)),
     ys = o.series.flatMap(s => s.y.filter(Number.isFinite));
   if (!xs.length || !ys.length) return;
-  let [x0, x1] = [Math.min(...xs), Math.max(...xs)],
+  let [x0, x1] = o.xlim ? [fx(o.xlim[0]), fx(o.xlim[1])] : [Math.min(...xs), Math.max(...xs)],
     [y0, y1] = o.ylim ?? [Math.min(...ys), Math.max(...ys)];
   if (x1 === x0) x1 = x0 + 1;
   if (y1 - y0 < 1e-9 * Math.max(1, Math.abs(y0))) {
@@ -126,6 +129,16 @@ export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
     g.strokeStyle = s.color;
     g.lineWidth = s.width ?? 2;
     g.setLineDash(s.dash ?? []);
+    if (s.dots) {
+      g.fillStyle = s.color;
+      s.x.forEach((x, i) => {
+        if (!Number.isFinite(s.y[i])) return;
+        g.beginPath();
+        g.arc(px(x), py(s.y[i]), 3.5, 0, 2 * Math.PI);
+        g.fill();
+      });
+      continue;
+    }
     g.beginPath();
     let pen = false;
     s.x.forEach((x, i) => {

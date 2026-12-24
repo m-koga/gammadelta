@@ -43,6 +43,7 @@ test('the language, the panels and the change log', async ({ page }) => {
   await page.selectOption('#langSel', 'en');
   await expect(page.locator('#panel-sens h3')).toHaveText('Sensitivity and complementary sensitivity');
   await page.click('#plotMenuBtn');
+  await expect(page.locator('#panel-nyquist h3')).toHaveText('Nyquist plot');
   await page.locator('#plotMenuList input[data-panel="loop"]').uncheck();
   await expect(page.locator('#panel-loop')).toBeHidden();
   await page.click('#ver');

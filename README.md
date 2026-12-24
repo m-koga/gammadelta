@@ -4,11 +4,11 @@
 
 A simulator for a course of robust control that runs in the browser as one HTML page (`index.html`, no installation). It is the third of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and [LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), and the app of the textbook *Hands-On Robust Control*. The name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty.
 
-## Features (version 0.2)
+## Features (version 0.3)
 
 - **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, and a mass-spring-damper system, with their parameters.
 - **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
-- **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the gains of $G$, $K$ and $L = GK$; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the order of the controller).
+- **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the Bode diagram of the open loop (the gains of $G$, $K$ and $L = GK$, the phase of $L$); the Nyquist plot of $L$ with the circle of the vector margin; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the gain, phase and vector margins, the order of the controller).
 - **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
@@ -42,10 +42,10 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, results |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), results |
 | `400-dom.ts` … `990-init.ts` | the page |
 
-Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
+Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
 
 ## License
 

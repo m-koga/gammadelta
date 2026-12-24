@@ -11,6 +11,7 @@ import { hinfnorm, isStable } from './035-norms.ts';
 import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
+import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { S as SETTINGS, type State } from './060-state.ts';
 
 export interface Result {
@@ -36,6 +37,11 @@ export interface Result {
   error: string | null;
   /** the plant with a parameter varied by each factor, with the same controller K */
   variants: Variant[];
+  /** the stability margins of the loop L */
+  margins: Margins;
+  /** the phase of L in degrees (unwrapped) and L(jω) itself on the frequencies w, for the Bode and Nyquist plots */
+  phaseL: number[];
+  nyquist: { re: number[]; im: number[] };
 }
 export interface Variant {
   factor: number;
@@ -132,7 +138,11 @@ export function analyze(st: State = SETTINGS): Result {
     S: g(lv.S),
     T: g(lv.T),
   }));
+  const Lw = w.map(x => freq(L, x));
   return {
+    margins: margins(L, a - 2, b + 2),
+    phaseL: unwrappedPhase(L, w),
+    nyquist: { re: Lw.map(F => F.re[0][0]), im: Lw.map(F => F.im[0][0]) },
     variants,
     G,
     K,

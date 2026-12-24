@@ -8,7 +8,7 @@ import { defaults, isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type ModelKey, ty
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
-export const PANEL_IDS = ['sens', 'loop', 'step', 'results'] as const;
+export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'results'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 /** The kinds of controller */
 export const CTRL_KINDS = ['pid', 'mixsyn'] as const;

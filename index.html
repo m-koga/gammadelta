@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.2.0">
+<meta name="version" content="0.3.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -68,6 +68,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
 .panel h3 { font-size: 15px; margin: 0 0 6px; }
 .panel canvas { width: 100%; height: 300px; display: block; }
+.panel canvas.short { height: 200px; margin-top: 6px; }
 .panel[hidden] { display: none; }
 .results table { border-collapse: collapse; font-size: 14px; width: 100%; }
 .results td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
@@ -137,8 +138,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="sensPlot"></canvas>
     </section>
     <section class="panel" id="panel-loop">
-      <h3 data-i18n>Open-loop gains</h3>
+      <h3 data-i18n>Bode diagram of the open loop</h3>
       <canvas id="loopPlot"></canvas>
+      <canvas id="phasePlot" class="short"></canvas>
+    </section>
+    <section class="panel" id="panel-nyquist">
+      <h3 data-i18n>Nyquist plot</h3>
+      <canvas id="nyquistPlot"></canvas>
     </section>
     <section class="panel" id="panel-step">
       <h3 data-i18n>Step response</h3>
@@ -170,6 +176,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.3.0",
+      d: "2026-12-24",
+      en: [
+        "The panel Bode diagram of the open loop: the gains of G, K and L and, below, the phase of L with the gain crossover.",
+        "The panel Nyquist plot: L(jω) for positive and negative ω, the point −1, the unit circle and the circle of the vector margin.",
+        "The results give the gain margin, the phase margin and the vector margin 1/‖S‖∞, with their frequencies."
+      ],
+      ja: [
+        "パネル「開ループのボード線図」：G・K・L のゲインと，その下に L の位相とゲイン交差。",
+        "パネル「ナイキスト線図」：正と負の ω の L(jω)，点 −1，単位円，ベクトル余裕の円。",
+        "結果にゲイン余裕・位相余裕・ベクトル余裕 1/‖S‖∞ とその周波数を示すようにした。"
+      ]
+    },
     {
       v: "0.2.0",
       d: "2026-12-24",
@@ -235,6 +255,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Bandwidth of T": {
   "ja": "T の帯域"
  },
+ "Bode diagram of the open loop": {
+  "ja": "開ループのボード線図"
+ },
  "Bound of |S| at low frequencies": {
   "ja": "低周波での |S| の上限"
  },
@@ -298,6 +321,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
  },
+ "Gain margin": {
+  "ja": "ゲイン余裕"
+ },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
@@ -331,8 +357,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Motor inertia": {
   "ja": "モーターの慣性"
  },
- "Open-loop gains": {
-  "ja": "開ループのゲイン"
+ "Nyquist plot": {
+  "ja": "ナイキスト線図"
  },
  "Order of the controller": {
   "ja": "制御器の次数"
@@ -348,6 +374,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Peak of |u| in the step response": {
   "ja": "ステップ応答の |u| の最大値"
+ },
+ "Phase (deg)": {
+  "ja": "位相 (°)"
+ },
+ "Phase margin": {
+  "ja": "位相余裕"
  },
  "Plant": {
   "ja": "制御対象"
@@ -424,17 +456,26 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
  },
+ "Vector margin 1/‖S‖∞": {
+  "ja": "ベクトル余裕 1/‖S‖∞"
+ },
  "Weight on u": {
   "ja": "u の重み"
  },
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
  },
+ "gain crossover": {
+  "ja": "ゲイン交差"
+ },
  "stable": {
   "ja": "安定"
  },
  "unstable": {
   "ja": "不安定"
+ },
+ "vector margin": {
+  "ja": "ベクトル余裕"
  },
  "γ / γ_opt": {
   "ja": "γ / γ_opt"
@@ -1655,7 +1696,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     setState: () => setState
   });
   var MAX_FACTORS = 8;
-  var PANEL_IDS = ["sens", "loop", "step", "results"];
+  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "results"];
   var CTRL_KINDS = ["pid", "mixsyn"];
   function defaultState() {
     return {
@@ -1765,6 +1806,98 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     return { state, lang: isLang(l) ? l : null };
   }
 
+  // src/ts/085-margins.ts
+  var margins_exports = {};
+  __export(margins_exports, {
+    margins: () => margins,
+    unwrappedPhase: () => unwrappedPhase
+  });
+  var value = (L, w) => {
+    const F = freq(L, w);
+    return { re: F.re[0][0], im: F.im[0][0] };
+  };
+  function refine(f, a, b) {
+    let fa = f(a);
+    for (let k = 0; k < 60; k++) {
+      const m = Math.sqrt(a * b), fm = f(m);
+      if (fa * fm <= 0) b = m;
+      else {
+        a = m;
+        fa = fm;
+      }
+      if (b / a - 1 < 1e-12) break;
+    }
+    return Math.sqrt(a * b);
+  }
+  function margins(L, lo = -4, hi = 6, n = 3e3) {
+    if (L.m !== 1 || L.p !== 1) throw new Error("margins: the loop must be SISO");
+    const ws = Array.from({ length: n }, (_, i) => 10 ** (lo + (hi - lo) * i / (n - 1))), vs = ws.map((w) => value(L, w)), mag = (w) => {
+      const v = value(L, w);
+      return Math.hypot(v.re, v.im);
+    }, im = (w) => value(L, w).im;
+    let gm = Infinity, gmDb = Infinity, wpc = NaN, pm = Infinity, wgc = NaN, vm = Infinity, wvm = NaN;
+    for (let i = 0; i < n; i++) {
+      const d = Math.hypot(1 + vs[i].re, vs[i].im);
+      if (d < vm) {
+        vm = d;
+        wvm = ws[i];
+      }
+      if (i === 0) continue;
+      const a = vs[i - 1], b = vs[i];
+      if (a.im * b.im <= 0 && (a.re < 0 || b.re < 0) && !(a.im === 0 && b.im === 0)) {
+        const w = refine(im, ws[i - 1], ws[i]), v = value(L, w);
+        if (v.re < 0) {
+          const g = 1 / Math.hypot(v.re, v.im), db = 20 * Math.log10(g);
+          if (Math.abs(db) < Math.abs(gmDb)) {
+            gm = g;
+            gmDb = db;
+            wpc = w;
+          }
+        }
+      }
+      const ma = Math.hypot(a.re, a.im) - 1, mb = Math.hypot(b.re, b.im) - 1;
+      if (ma * mb <= 0 && !(ma === 0 && mb === 0)) {
+        const w = refine((x) => mag(x) - 1, ws[i - 1], ws[i]), v = value(L, w), p = 180 - Math.abs(Math.atan2(v.im, v.re) * 180 / Math.PI);
+        if (p < pm) {
+          pm = p;
+          wgc = w;
+        }
+      }
+    }
+    if (Number.isFinite(wvm)) {
+      const dist = (lw2) => {
+        const v = value(L, 10 ** lw2);
+        return Math.hypot(1 + v.re, v.im);
+      };
+      const step = (hi - lo) / (n - 1);
+      let a = Math.log10(wvm) - step, b = Math.log10(wvm) + step;
+      const g = (Math.sqrt(5) - 1) / 2;
+      for (let k = 0; k < 60; k++) {
+        const c = b - g * (b - a), d = a + g * (b - a);
+        if (dist(c) < dist(d)) b = d;
+        else a = c;
+      }
+      const lw = (a + b) / 2;
+      if (dist(lw) < vm) {
+        vm = dist(lw);
+        wvm = 10 ** lw;
+      }
+    }
+    return { gm, gmDb, wpc, pm, wgc, vm, wvm };
+  }
+  function unwrappedPhase(L, w) {
+    let prev = 0, off = 0;
+    return w.map((x, i) => {
+      const v = value(L, x), p = Math.atan2(v.im, v.re) * 180 / Math.PI;
+      if (i > 0) {
+        while (p + off - prev > 180) off -= 360;
+        while (p + off - prev < -180) off += 360;
+      }
+      prev = p + off;
+      return prev;
+    });
+  }
+
   // src/ts/090-analysis.ts
   var analysis_exports = {};
   __export(analysis_exports, {
@@ -1809,13 +1942,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       invWT: g(WT).map((x) => 1 / x)
     };
     const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
-      const value = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
-      return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
+      return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
     }) : [], N = samples(st.tEnd, [poles, ...loops.map((l) => l.poles)].flat());
     const step = stable ? stepResponse(T2, st.tEnd, N) : null, u = stable ? stepResponse(KS, st.tEnd, N).y[0] : null;
-    const variants = loops.map(({ factor, value, lv, poles: pv }) => ({
+    const variants = loops.map(({ factor, value: value2, lv, poles: pv }) => ({
       factor,
-      value,
+      value: value2,
       stable: isStable(lv.T),
       poles: pv,
       maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
@@ -1823,7 +1956,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       S: g(lv.S),
       T: g(lv.T)
     }));
+    const Lw = w.map((x) => freq(L, x));
     return {
+      margins: margins(L, a - 2, b + 2),
+      phaseL: unwrappedPhase(L, w),
+      nyquist: { re: Lw.map((F) => F.re[0][0]), im: Lw.map((F) => F.im[0][0]) },
       variants,
       G,
       K,
@@ -1913,7 +2050,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     const fx = (x) => o.xlog ? Math.log10(x) : x;
     const xs = o.series.flatMap((s) => s.x.filter((v) => Number.isFinite(fx(v))).map(fx)), ys = o.series.flatMap((s) => s.y.filter(Number.isFinite));
     if (!xs.length || !ys.length) return;
-    let [x0, x1] = [Math.min(...xs), Math.max(...xs)], [y0, y1] = o.ylim ?? [Math.min(...ys), Math.max(...ys)];
+    let [x0, x1] = o.xlim ? [fx(o.xlim[0]), fx(o.xlim[1])] : [Math.min(...xs), Math.max(...xs)], [y0, y1] = o.ylim ?? [Math.min(...ys), Math.max(...ys)];
     if (x1 === x0) x1 = x0 + 1;
     if (y1 - y0 < 1e-9 * Math.max(1, Math.abs(y0))) {
       y0 -= 1;
@@ -1982,6 +2119,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       g.strokeStyle = s.color;
       g.lineWidth = s.width ?? 2;
       g.setLineDash(s.dash ?? []);
+      if (s.dots) {
+        g.fillStyle = s.color;
+        s.x.forEach((x, i) => {
+          if (!Number.isFinite(s.y[i])) return;
+          g.beginPath();
+          g.arc(px(x), py(s.y[i]), 3.5, 0, 2 * Math.PI);
+          g.fill();
+        });
+        continue;
+      }
       g.beginPath();
       let pen = false;
       s.x.forEach((x, i) => {
@@ -2157,6 +2304,32 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     const all = vs.flat().filter(Number.isFinite), hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);
     return [lo, hi];
   }
+  function phaseAt(r, w) {
+    const k = r.w.findIndex((x) => x >= w);
+    if (k <= 0) return r.phaseL[Math.max(0, k)];
+    const t = Math.log(w / r.w[k - 1]) / Math.log(r.w[k] / r.w[k - 1]);
+    return r.phaseL[k - 1] + t * (r.phaseL[k] - r.phaseL[k - 1]);
+  }
+  function drawNyquist(r) {
+    const { re, im } = r.nyquist, circle = (cx, rad) => {
+      const t = Array.from({ length: 121 }, (_, i) => 2 * Math.PI * i / 120);
+      return { x: t.map((a) => cx + rad * Math.cos(a)), y: t.map((a) => rad * Math.sin(a)) };
+    }, unit = circle(0, 1), vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
+    const span = 2.4;
+    drawPlot($("nyquistPlot"), {
+      xlabel: "Re L(jω)",
+      ylabel: "Im L(jω)",
+      xlim: [-4.6, 3.4],
+      ylim: [-span, span],
+      series: [
+        { x: re, y: im, color: COLORS.L, label: "L(jω), ω > 0" },
+        { x: re, y: im.map((v) => -v), color: COLORS.L, label: "ω < 0", dash: [4, 3], width: 1.2 },
+        { x: unit.x, y: unit.y, color: "#b9b0c9", label: "|L| = 1", width: 1 },
+        ...vm ? [{ x: vm.x, y: vm.y, color: COLORS.S, label: T("vector margin"), dash: [6, 4], width: 1.4 }] : [],
+        { x: [-1], y: [0], color: COLORS.T, label: "−1", dots: true }
+      ]
+    });
+  }
   function drawPanels(r) {
     const g = r.gain, xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
     const s = dB(g.S), t = dB(g.T), ws = dB(g.invWS), wt = dB(g.invWT);
@@ -2197,6 +2370,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 }
       ]
     });
+    const m = r.margins;
+    drawPlot($("phasePlot"), {
+      xlog: true,
+      xlabel: xl,
+      ylabel: T("Phase (deg)"),
+      series: [
+        { x: r.w, y: r.phaseL, color: COLORS.L, label: "∠L" },
+        { x: r.w, y: r.w.map(() => -180), color: "#b9b0c9", label: "−180°", width: 1 },
+        ...Number.isFinite(m.wgc) ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T("gain crossover"), dots: true }] : []
+      ]
+    });
+    drawNyquist(r);
     const cv = $("stepPlot"), tt = r.step?.t ?? r.stepTimes, vs = r.variants.map((v, i) => ({
       x: tt,
       y: v.y,
@@ -2242,6 +2427,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     row("‖W_S S‖∞", num(r.norms.WSS));
     row("‖W_T T‖∞", num(r.norms.WTT));
     row("‖W_u KS‖∞", num(r.norms.WuKS));
+    const m = r.margins, at = (w) => Number.isFinite(w) ? ` (ω = ${num(w)})` : "";
+    row(T("Gain margin"), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : "∞");
+    row(T("Phase margin"), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : "∞");
+    row(T("Vector margin 1/‖S‖∞"), `${num(m.vm)}${at(m.wvm)}`);
     row(T("Order of the controller"), String(r.K.n));
     if (r.step) row(T("Peak of |u| in the step response"), num(Math.max(...r.step.u.map(Math.abs))));
     const worst = r.poles.length ? Math.max(...r.poles.map((z) => z.re)) : -Infinity;
@@ -2308,7 +2497,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   });
   var PANEL_NAMES = {
     sens: "Sensitivity and complementary sensitivity",
-    loop: "Open-loop gains",
+    loop: "Bode diagram of the open loop",
+    nyquist: "Nyquist plot",
     step: "Step response",
     results: "Results"
   };
@@ -2469,7 +2659,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

@@ -9,12 +9,14 @@ import { buildSettings } from './420-settings.ts';
 import { update } from './440-update.ts';
 
 // T: Sensitivity and complementary sensitivity
-// T: Open-loop gains
+// T: Bode diagram of the open loop
+// T: Nyquist plot
 // T: Step response
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   sens: 'Sensitivity and complementary sensitivity',
-  loop: 'Open-loop gains',
+  loop: 'Bode diagram of the open loop',
+  nyquist: 'Nyquist plot',
   step: 'Step response',
   results: 'Results',
 };

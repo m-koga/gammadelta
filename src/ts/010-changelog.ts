@@ -12,6 +12,20 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.3.0',
+    d: '2026-12-24',
+    en: [
+      'The panel Bode diagram of the open loop: the gains of G, K and L and, below, the phase of L with the gain crossover.',
+      'The panel Nyquist plot: L(jω) for positive and negative ω, the point −1, the unit circle and the circle of the vector margin.',
+      'The results give the gain margin, the phase margin and the vector margin 1/‖S‖∞, with their frequencies.',
+    ],
+    ja: [
+      'パネル「開ループのボード線図」：G・K・L のゲインと，その下に L の位相とゲイン交差。',
+      'パネル「ナイキスト線図」：正と負の ω の L(jω)，点 −1，単位円，ベクトル余裕の円。',
+      '結果にゲイン余裕・位相余裕・ベクトル余裕 1/‖S‖∞ とその周波数を示すようにした。',
+    ],
+  },
+  {
     v: '0.2.0',
     d: '2026-12-24',
     en: [

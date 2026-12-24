@@ -26,6 +26,41 @@ function dbRange(...vs: number[][]): [number, number] {
   return [lo, hi];
 }
 
+// the phase of L at a frequency, read from the unwrapped phase on the grid (linear in log ω)
+function phaseAt(r: Result, w: number): number {
+  const k = r.w.findIndex(x => x >= w);
+  if (k <= 0) return r.phaseL[Math.max(0, k)];
+  const t = Math.log(w / r.w[k - 1]) / Math.log(r.w[k] / r.w[k - 1]);
+  return r.phaseL[k - 1] + t * (r.phaseL[k] - r.phaseL[k - 1]);
+}
+
+/** The Nyquist plot of L: ω > 0 and its mirror image ω < 0, the point −1, the unit circle and the circle of the
+ *  vector margin around −1 */
+function drawNyquist(r: Result) {
+  const { re, im } = r.nyquist,
+    circle = (cx: number, rad: number) => {
+      const t = Array.from({ length: 121 }, (_, i) => (2 * Math.PI * i) / 120);
+      return { x: t.map(a => cx + rad * Math.cos(a)), y: t.map(a => rad * Math.sin(a)) };
+    },
+    unit = circle(0, 1),
+    vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
+  // the view: around −1, wide enough for the unit circle; the plot outside it is cut (an aspect near 1.6 : 1)
+  const span = 2.4;
+  drawPlot($<HTMLCanvasElement>('nyquistPlot'), {
+    xlabel: 'Re L(jω)',
+    ylabel: 'Im L(jω)',
+    xlim: [-4.6, 3.4],
+    ylim: [-span, span],
+    series: [
+      { x: re, y: im, color: COLORS.L, label: 'L(jω), ω > 0' },
+      { x: re, y: im.map(v => -v), color: COLORS.L, label: 'ω < 0', dash: [4, 3], width: 1.2 },
+      { x: unit.x, y: unit.y, color: '#b9b0c9', label: '|L| = 1', width: 1 },
+      ...(vm ? [{ x: vm.x, y: vm.y, color: COLORS.S, label: T('vector margin'), dash: [6, 4], width: 1.4 }] : []),
+      { x: [-1], y: [0], color: COLORS.T, label: '−1', dots: true },
+    ],
+  });
+}
+
 /** Draws the plots of the results */
 export function drawPanels(r: Result) {
   const g = r.gain,
@@ -76,6 +111,21 @@ export function drawPanels(r: Result) {
       { x: r.w, y: r.w.map(() => 0), color: '#b9b0c9', label: '0 dB', width: 1 },
     ],
   });
+  // the phase of L, with the line −180° and the gain crossover
+  const m = r.margins;
+  drawPlot($<HTMLCanvasElement>('phasePlot'), {
+    xlog: true,
+    xlabel: xl,
+    ylabel: T('Phase (deg)'),
+    series: [
+      { x: r.w, y: r.phaseL, color: COLORS.L, label: '∠L' },
+      { x: r.w, y: r.w.map(() => -180), color: '#b9b0c9', label: '−180°', width: 1 },
+      ...(Number.isFinite(m.wgc)
+        ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T('gain crossover'), dots: true }]
+        : []),
+    ],
+  });
+  drawNyquist(r);
   const cv = $<HTMLCanvasElement>('stepPlot'),
     tt = r.step?.t ?? r.stepTimes,
     vs = r.variants.map((v, i) => ({
@@ -137,6 +187,11 @@ export function showResults(r: Result) {
   row('‖W_S S‖∞', num(r.norms.WSS));
   row('‖W_T T‖∞', num(r.norms.WTT));
   row('‖W_u KS‖∞', num(r.norms.WuKS));
+  const m = r.margins,
+    at = (w: number) => (Number.isFinite(w) ? ` (ω = ${num(w)})` : '');
+  row(T('Gain margin'), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : '∞');
+  row(T('Phase margin'), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : '∞');
+  row(T('Vector margin 1/‖S‖∞'), `${num(m.vm)}${at(m.wvm)}`);
   row(T('Order of the controller'), String(r.K.n));
   if (r.step) row(T('Peak of |u| in the step response'), num(Math.max(...r.step.u.map(Math.abs))));
   const worst = r.poles.length ? Math.max(...r.poles.map(z => z.re)) : -Infinity;
