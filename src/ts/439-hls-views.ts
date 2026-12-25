@@ -119,6 +119,8 @@ export function drawCompare(r: Result) {
   // T: Worst overshoot (%)
   // T: Worst settling time (s)
   // T: Worst |u|
+  // T: Largest |y₂| (interaction)
+  // T: Worst |y₂|
   const cols = [
     'Design',
     'Overshoot (%)',
@@ -130,6 +132,7 @@ export function drawCompare(r: Result) {
     'Worst |u|',
     '‖S‖∞',
     'ε',
+    ...(r.G.p > 1 ? ['Largest |y₂| (interaction)', 'Worst |y₂|'] : []),
   ];
   for (const k of cols) head.append(el('th', '', k.includes('‖') || k === 'ε' ? k : T(k)));
   t.append(head);
@@ -153,6 +156,7 @@ export function drawCompare(r: Result) {
       cell(d.normS),
       el('td', 'v', d.eps === null ? '—' : num(d.eps, 3)),
     );
+    if (r.G.p > 1) tr.append(cell(d.cross), d.crossSet === null ? el('td', 'v', '—') : cell(d.crossSet));
     t.append(tr);
     if (d.error) {
       const er = el('tr'),
@@ -162,7 +166,13 @@ export function drawCompare(r: Result) {
       t.append(er);
     }
   });
-  const notes = [T('Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).')];
+  const notes = [
+    r.G.p > 1
+      ? T(
+          'Thick lines: the nominal plant; thin lines: the plant with the gain errors at every combination of their signs (when the gain errors are on). The responses are those of y₁ to a step of r₁.',
+        )
+      : T('Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).'),
+  ];
   if (r.compare.length && S.compare.sat > 0)
     notes.push(T('The control input is limited to |u| ≤ {u}.', { u: num(S.compare.sat) }));
   const wrap = el('div', 'scroll-x');

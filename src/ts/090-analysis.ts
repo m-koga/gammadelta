@@ -132,6 +132,10 @@ export interface CompareRow {
   normS: number;
   normT: number;
   eps: number | null;
+  /** the interaction after the step of r₁: the largest |y_j| of the other outputs, nominal and worst over the set
+   *  (0 for a single loop) */
+  cross: number;
+  crossSet: number | null;
 }
 
 export interface NormInfo {
@@ -276,6 +280,30 @@ function specsOf(
   return { nominal, set, ...checkSpecs(sp, nominal, set, perf && { np: perf.np, rs: perf.rs, rp: perf.rp }) };
 }
 
+/** The plant with gain errors e (one per channel) at its input, G(I + diag(e)), or output, (I + diag(e))G */
+export function gerrPlant(G: SS, where: 'input' | 'output', e: number[]): SS {
+  const k = where === 'input' ? G.m : G.p,
+    E = staticGain(
+      Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => (i === j ? 1 + (e[i] ?? e[e.length - 1]) : 0)),
+      ),
+    );
+  return where === 'input' ? series(E, G) : series(G, E);
+}
+/** The plants with the gain errors of the settings at every combination of their signs (±|e_i|), the corners of the
+ *  box of errors (for the comparison of designs of a multivariable plant) */
+export function gerrCorners(G: SS, where: 'input' | 'output', e: number[]): SS[] {
+  const k = where === 'input' ? G.m : G.p,
+    mag = Array.from({ length: k }, (_, i) => Math.abs(e[i] ?? e[e.length - 1]));
+  return Array.from({ length: 2 ** k }, (_, c) =>
+    gerrPlant(
+      G,
+      where,
+      mag.map((m, i) => ((c >> i) & 1 ? -m : m)),
+    ),
+  );
+}
+
 // the worst measures of the loops of a set, and how many are stable
 function worstOf(ms: StepMeasures[]): StepMeasures & { stable: number; count: number } {
   return {
@@ -310,6 +338,8 @@ function compareOf(st: State, G: SS, plants: SS[] | null, N: number): CompareRow
       normS: stable ? norm(lf.S) : Infinity,
       normT: stable ? norm(lf.T) : Infinity,
       eps: c.hls && !c.error ? c.hls.eps : null,
+      cross: nom.cross,
+      crossSet: set ? Math.max(...set.map(r => r.cross)) : null,
     };
   });
 }
@@ -342,19 +372,22 @@ export function loopStep(
   tEnd: number,
   N: number,
   umax = 0,
-): { t: number[]; y: number[]; u: number[]; m: StepMeasures } {
+): { t: number[]; y: number[]; u: number[]; m: StepMeasures; cross: number } {
   const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
   if (umax > 0 && G.m === 1 && G.p === 1) {
     const r = saturatedStep(G, K, F, tEnd, N, umax);
-    return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u) };
+    return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u), cross: 0 };
   }
   const { T, KS } = loopFunctions(G, K),
     ref = (H: SS) => (F ? series(F, H) : H),
     t = Array.from({ length: N + 1 }, (_, k) => (k * tEnd) / N);
-  if (!isStable(T)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad };
-  const y = stepResponse(ref(T), tEnd, N).y[0],
-    u = stepResponse(ref(KS), tEnd, N).y[0];
-  return { t, y, u, m: stepMeasures(t, y, u) };
+  if (!isStable(T)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad, cross: Infinity };
+  const ys = stepResponse(ref(T), tEnd, N).y,
+    y = ys[0],
+    u = stepResponse(ref(KS), tEnd, N).y[0],
+    // the interaction: the largest |y_j| of the other outputs after the step of r₁
+    cross = Math.max(0, ...ys.slice(1).flatMap(v => v.map(Math.abs)));
+  return { t, y, u, m: stepMeasures(t, y, u), cross };
 }
 
 // a multivariable plant: the same PID controller or weight on each channel (a diagonal controller or weight)
@@ -385,7 +418,11 @@ export function controllerOf(
   else if (st.ctrl === 'hinfls')
     try {
       // H∞ loop shaping: the shaped plant G W₁ with the compensator of loop shaping on every channel as W₁
-      const W1 = diag(shapeCompensator(st.shape), G.m),
+      // aligned: G(0)⁻¹ after the compensator, so that G W₁ is the compensator times I at low frequencies
+      const W1 =
+          st.align && G.m > 1 && G.m === G.p
+            ? series(diag(shapeCompensator(st.shape), G.m), staticGain(inv(G0)))
+            : diag(shapeCompensator(st.shape), G.m),
         Gs = series(W1, G),
         mg = ncfMargin(Gs);
       if (!mg) throw new Error('the shaped plant has no stabilizable and detectable realization');
@@ -482,15 +519,7 @@ export function analyze(st: State = SETTINGS): Result {
         : [],
     gerrLoop = st.gerr.on
       ? (() => {
-          const E = staticGain(
-              Array.from({ length: st.gerr.where === 'input' ? G.m : G.p }, (_, i) =>
-                Array.from({ length: st.gerr.where === 'input' ? G.m : G.p }, (_, j) =>
-                  i === j ? 1 + (st.gerr.e[i] ?? st.gerr.e[st.gerr.e.length - 1]) : 0,
-                ),
-              ),
-            ),
-            Gp = st.gerr.where === 'input' ? series(E, G) : series(G, E),
-            T = loopFunctions(Gp, K).T;
+          const T = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
           return { T, poles: T.n ? eig(T.A) : [] };
         })()
       : null,
@@ -535,7 +564,7 @@ export function analyze(st: State = SETTINGS): Result {
     robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
     interval: intervalOf(st),
     specs: specsOf(st, G, K, N, setOf, perf, Fr),
-    compare: compareOf(st, G, siso ? setOf : null, N),
+    compare: compareOf(st, G, siso ? setOf : st.gerr.on ? gerrCorners(G, st.gerr.where, st.gerr.e) : null, N),
     perf,
     variants,
     gerr: gerrLoop

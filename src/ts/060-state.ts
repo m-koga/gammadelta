@@ -52,6 +52,9 @@ export interface State {
   pid: Record<string, number>;
   /** the compensator of classical loop shaping (050: SHAPE_PARAMS) */
   shape: Record<string, number>;
+  /** the H∞ loop shaping of a multivariable plant: whether the shaping weight includes G(0)⁻¹ (W₁ = G(0)⁻¹ diag(W),
+   *  the shaped plant aligned at low frequencies) */
+  align: boolean;
   w: Record<string, number>;
   /** γ of the H∞ controller as a multiple of γ_opt (below 1: the test of a level without a controller) */
   gammaFactor: number;
@@ -96,6 +99,7 @@ export interface Design {
   ctrl: CtrlKind;
   pid: Record<string, number>;
   shape: Record<string, number>;
+  align: boolean;
   w: Record<string, number>;
   gammaFactor: number;
   pre: { wf: number; order: number };
@@ -109,6 +113,7 @@ export const designOf = (st: State, name: string): Design =>
     ctrl: st.ctrl,
     pid: st.pid,
     shape: st.shape,
+    align: st.align,
     w: st.w,
     gammaFactor: st.gammaFactor,
     pre: st.pre,
@@ -123,6 +128,7 @@ export function defaultState(): State {
     ctrl: 'mixsyn',
     pid: defaults(PID_PARAMS),
     shape: defaults(SHAPE_PARAMS),
+    align: false,
     w: defaults(WEIGHT_PARAMS),
     gammaFactor: 1.1,
     tEnd: 1,
@@ -175,6 +181,7 @@ export function readState(src: unknown): State {
   if (CTRL_KINDS.includes(o.ctrl as CtrlKind)) st.ctrl = o.ctrl as CtrlKind;
   readParams(PID_PARAMS, o.pid, st.pid);
   readParams(SHAPE_PARAMS, o.shape, st.shape);
+  if (typeof o.align === 'boolean') st.align = o.align;
   readParams(WEIGHT_PARAMS, o.w, st.w);
   if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
   if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
@@ -269,6 +276,7 @@ export function readState(src: unknown): State {
           if (CTRL_KINDS.includes(d.ctrl as CtrlKind)) x.ctrl = d.ctrl as CtrlKind;
           readParams(PID_PARAMS, d.pid, x.pid);
           readParams(SHAPE_PARAMS, d.shape, x.shape);
+          if (typeof d.align === 'boolean') x.align = d.align;
           readParams(WEIGHT_PARAMS, d.w, x.w);
           if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
             x.gammaFactor = d.gammaFactor;

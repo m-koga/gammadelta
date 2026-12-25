@@ -114,6 +114,8 @@ export function buildSettings() {
   paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
   $('shapeBox').hidden = S.ctrl !== 'shape' && S.ctrl !== 'hinfls';
   $('shapeW1Note').hidden = S.ctrl !== 'hinfls';
+  $('alignRow').hidden = S.ctrl !== 'hinfls';
+  $<HTMLInputElement>('shapeAlign').checked = S.align;
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
   $('pidParams').hidden = S.ctrl === 'mixsyn' || S.ctrl === 'shape' || S.ctrl === 'hinfls';
   // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
@@ -276,6 +278,10 @@ export function initSettings() {
   num('gammaFactor', 0.5, 100, v => (S.gammaFactor = v));
   num('preWf', 0, 1e6, v => (S.pre.wf = v));
   num('compareSat', 0, 1e6, v => (S.compare.sat = v));
+  $<HTMLInputElement>('shapeAlign').addEventListener('change', e => {
+    S.align = (e.target as HTMLInputElement).checked;
+    hooks.update();
+  });
   // the panel Comparison of designs: keep the design of the settings (the oldest goes when the list is full)
   $('keepDesign').addEventListener('click', () => {
     const items = S.compare.items,

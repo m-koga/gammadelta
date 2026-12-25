@@ -6,7 +6,7 @@
 
 ## 機能（版 0.5）
 
-- **制御対象**：2 慣性系（ねじり共振。モーター側または負荷側の速度を測る）、1 次遅れ系、ばね・質量・ダンパ系、不安定な零点をもつ 1 次遅れ系、不安定な 1 次系、2 × 2 の蒸留塔。パラメータを変えられる。
+- **制御対象**：2 慣性系（ねじり共振。モーター側または負荷側の速度を測る）、1 次遅れ系、ばね・質量・ダンパ系、不安定な零点をもつ 1 次遅れ系、不安定な 1 次系、2 × 2 の蒸留塔、2 × 2 の 4 タンク系。パラメータを変えられる。
 - **ノルムと特異値**（パネル）：$G$・$L$・$S$・$T$・$KS$ の特異値の周波数応答、H∞・H2 ノルム、指定した周波数での特異値分解と主方向・条件数、入力の方向のゲイン。
 - **制御器**：PID 制御器、または重み $W_S$・$W_u$・$W_T$ からの H∞ 混合感度の制御器（γ_opt を二分法で求め、少し上の γ で作る）。
 - **パネル**：上限 $1/|W_S|$・$1/|W_T|$ と $S$・$T$ のゲイン、開ループのボード線図（$G$・$K$・$L = GK$ のゲイン、$L$ の位相）、ベクトル余裕の円をつけた $L$ のナイキスト線図、ステップ応答、結果（安定性、γ_opt と γ、$S$・$T$ と重み付きの関数の H∞ ノルム、ゲイン余裕・位相余裕・ベクトル余裕、制御器の次数）。
@@ -58,7 +58,7 @@
 | `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、設定、ステップ応答、リンク、安定余裕（`085`）、設計仕様（`086`）、不確かさのモデル（`087`）、ロバスト安定と区間多項式（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
 | `400-dom.ts` 〜 `990-init.ts` | ページ |
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
+テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
 
 ## ライセンス
 

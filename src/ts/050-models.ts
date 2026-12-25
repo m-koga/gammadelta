@@ -145,6 +145,57 @@ export const MODELS = {
         ],
       ),
   },
+  fourtank: {
+    // T: Four-tank system (2 × 2)
+    name: 'Four-tank system (2 × 2)',
+    params: [
+      // T: Cross-section of a tank
+      { key: 'S', sym: 'S', name: 'Cross-section of a tank', def: 30, min: 1e-3, max: 1e6 },
+      // T: Cross-section of an outlet
+      { key: 'a', sym: 'a', name: 'Cross-section of an outlet', def: 0.1, min: 1e-6, max: 1e6 },
+      // T: Pump constant
+      { key: 'kp', sym: 'k', name: 'Pump constant', def: 3, min: 1e-6, max: 1e6 },
+      // T: Share of pump 1 to tank 1
+      { key: 'g1', sym: 'γ₁', name: 'Share of pump 1 to tank 1', def: 0.7, min: 0.01, max: 0.99 },
+      // T: Share of pump 2 to tank 2
+      { key: 'g2', sym: 'γ₂', name: 'Share of pump 2 to tank 2', def: 0.6, min: 0.01, max: 0.99 },
+      // T: Voltage at the operating point
+      { key: 'v0', sym: 'v₀', name: 'Voltage at the operating point', def: 5, min: 1e-3, max: 1e3 },
+    ],
+    // the linearized four-tank system of LambdaPhi (Johansson): states the levels h1 … h4 (cm, deviations; tanks 3
+    // and 4 above tanks 1 and 2), inputs the pump voltages (V), outputs the levels of the lower tanks;
+    // dh1/dt = −h1/T1 + h3/T3 + γ1 k v1/S, dh3/dt = −h3/T3 + (1 − γ2) k v2/S, T_i = (2S/c)√h_i0, c = a√(2g)
+    sys: p => {
+      const g = 981,
+        c = p.a * Math.sqrt(2 * g),
+        q = p.kp * p.v0,
+        h0 = [(p.g1 + 1 - p.g2) * q, (p.g2 + 1 - p.g1) * q, (1 - p.g2) * q, (1 - p.g1) * q].map(x => (x / c) ** 2),
+        [t1, t2, t3, t4] = h0.map(h => c / (2 * p.S * Math.sqrt(h))),
+        b = p.kp / p.S;
+      return ss(
+        [
+          [-t1, 0, t3, 0],
+          [0, -t2, 0, t4],
+          [0, 0, -t3, 0],
+          [0, 0, 0, -t4],
+        ],
+        [
+          [p.g1 * b, 0],
+          [0, p.g2 * b],
+          [0, (1 - p.g2) * b],
+          [(1 - p.g1) * b, 0],
+        ],
+        [
+          [1, 0, 0, 0],
+          [0, 1, 0, 0],
+        ],
+        [
+          [0, 0],
+          [0, 0],
+        ],
+      );
+    },
+  },
 } satisfies Record<string, Model>;
 export type ModelKey = keyof typeof MODELS;
 export const isModel = (x: unknown): x is ModelKey =>

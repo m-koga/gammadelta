@@ -104,6 +104,12 @@
  "Corner of the low-pass filter": {
   "ja": "ローパスフィルターの折点"
  },
+ "Cross-section of a tank": {
+  "ja": "タンクの断面積"
+ },
+ "Cross-section of an outlet": {
+  "ja": "出口の断面積"
+ },
  "Damping": {
   "ja": "減衰係数"
  },
@@ -169,6 +175,9 @@
  },
  "For every plant of the set too": {
   "ja": "集合のすべての制御対象でも"
+ },
+ "Four-tank system (2 × 2)": {
+  "ja": "4 タンク系（2 × 2）"
  },
  "Frequency of the notch": {
   "ja": "ノッチの周波数"
@@ -277,6 +286,9 @@
  },
  "Largest |u| ≤": {
   "ja": "|u| の最大値 ≤"
+ },
+ "Largest |y₂| (interaction)": {
+  "ja": "|y₂| の最大値（干渉）"
  },
  "Largest σ₁ on the grid of the plot": {
   "ja": "図の周波数での σ₁ の最大値"
@@ -419,6 +431,9 @@
  "Proportional gain": {
   "ja": "比例ゲイン"
  },
+ "Pump constant": {
+  "ja": "ポンプの定数"
+ },
  "Ratio of the lead (> 1) or lag (< 1)": {
   "ja": "進み（> 1）・遅れ（< 1）の比"
  },
@@ -494,11 +509,20 @@
  "Settling time ≤ (s)": {
   "ja": "整定時間 ≤ (s)"
  },
+ "Several loops: W₁ includes G(0)⁻¹ (aligned at low frequencies)": {
+  "ja": "多入出力：W₁ に G(0)⁻¹ を含める（低周波で方向をそろえる）"
+ },
  "Shaft damping": {
   "ja": "軸の減衰"
  },
  "Shaft stiffness": {
   "ja": "軸のばね定数"
+ },
+ "Share of pump 1 to tank 1": {
+  "ja": "ポンプ 1 からタンク 1 への割合"
+ },
+ "Share of pump 2 to tank 2": {
+  "ja": "ポンプ 2 からタンク 2 への割合"
  },
  "Show the change log": {
   "ja": "更新履歴を表示"
@@ -587,6 +611,9 @@
  "The weight covers the set": {
   "ja": "重みが集合を覆う"
  },
+ "Thick lines: the nominal plant; thin lines: the plant with the gain errors at every combination of their signs (when the gain errors are on). The responses are those of y₁ to a step of r₁.": {
+  "ja": "太線：公称の制御対象，細線：ゲインの誤差の符号のすべての組合せの制御対象（ゲインの誤差があるとき）。r₁ のステップに対する y₁ の応答。"
+ },
  "Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).": {
   "ja": "太線：公称の制御対象，細線：集合の制御対象（集合があるとき）。"
  },
@@ -635,6 +662,9 @@
  "Vector margin 1/‖S‖∞": {
   "ja": "ベクトル余裕 1/‖S‖∞"
  },
+ "Voltage at the operating point": {
+  "ja": "動作点の電圧"
+ },
  "Weight on u": {
   "ja": "u の重み"
  },
@@ -655,6 +685,9 @@
  },
  "Worst |u|": {
   "ja": "最悪の |u|"
+ },
+ "Worst |y₂|": {
+  "ja": "最悪の |y₂|"
  },
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"

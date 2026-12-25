@@ -12,6 +12,20 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.14.0',
+    d: '2026-12-25',
+    en: [
+      'The four-tank system (2 × 2), linearized at the operating point of the pump voltage v₀ (the model of LambdaPhi).',
+      'H∞ loop shaping of several loops: the shaping weight may include G(0)⁻¹ (W₁ = G(0)⁻¹ diag(W), the shaped plant aligned at low frequencies) instead of the diagonal weight.',
+      'The comparison of designs of a plant with several inputs and outputs is made over the plants with the gain errors at every combination of their signs (when the gain errors are on), and shows the interaction: the largest |y₂| after a step of r₁, nominal and worst.',
+    ],
+    ja: [
+      '4 タンク系（2 × 2）：ポンプの電圧 v₀ の動作点で線形化したモデル（LambdaPhi と同じ）。',
+      '多入出力の H∞ ループ整形：対角の整形の重みの代わりに，G(0)⁻¹ を含めた重み（W₁ = G(0)⁻¹ diag(W)，整形した制御対象の方向を低周波でそろえる）を選べる。',
+      '多入出力の制御対象の設計の比較を，ゲインの誤差の符号のすべての組合せの制御対象で行い（ゲインの誤差があるとき），干渉（r₁ のステップの後の |y₂| の最大値，公称と最悪）を示す。',
+    ],
+  },
+  {
     v: '0.13.0',
     d: '2026-12-25',
     en: [
