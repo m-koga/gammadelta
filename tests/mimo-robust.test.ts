@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freq } from '../src/ts/034-ss.ts';
 import { MODELS, shapeCompensator } from '../src/ts/050-models.ts';
-import { analyze, controllerOf, gerrCorners } from '../src/ts/090-analysis.ts';
+import { controllerOf } from '../src/ts/082-controller.ts';
+import { analyze, gerrCorners } from '../src/ts/090-analysis.ts';
 import { designOf, readState } from '../src/ts/060-state.ts';
 
 test('the four-tank system: the steady-state gains of the linearized model (Johansson) and its RGA', () => {

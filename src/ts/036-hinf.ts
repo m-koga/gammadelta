@@ -39,7 +39,7 @@ export function chol(M: Mat): Mat | null {
 }
 
 /** What the test of a level γ found */
-export interface Level {
+interface Level {
   gamma: number;
   ok: boolean;
   /** why it failed: no X∞, no Y∞, X∞ or Y∞ not positive semidefinite, ρ(X∞Y∞) ≥ γ² */
@@ -101,7 +101,7 @@ function level(q: Scaled, gamma: number): Level {
 export const hinfLevel = (P: Plant, gamma: number): Level => level(scaledProblem(P), gamma);
 
 /** The central controller for a level γ that passes the test (throws otherwise) */
-export function hinfController(P: Plant, gamma: number): SS {
+function hinfController(P: Plant, gamma: number): SS {
   const q = scaledProblem(P),
     t = level(q, gamma);
   if (!t.ok || !t.X || !t.Y) throw new Error(`H∞ synthesis: no controller for γ = ${gamma}`);
@@ -127,7 +127,7 @@ export function hinfController(P: Plant, gamma: number): SS {
 }
 
 /** The result of the H∞ synthesis */
-export interface HinfResult {
+interface HinfResult {
   /** the least γ, to the relative accuracy of the bisection */
   gammaOpt: number;
   /** the γ of the controller */

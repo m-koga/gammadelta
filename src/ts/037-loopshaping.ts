@@ -12,7 +12,7 @@
    negated matrices C_K, D_K). The controller then applied to G is W₁ K W₂. */
 import { eig, eye, type Mat, mul, scale, solve, sub, transpose, add } from './030-matrix.ts';
 import { ric } from './033-riccati.ts';
-import { type Plant, type SS, ss, series } from './034-ss.ts';
+import { type Plant, type SS, ss } from './034-ss.ts';
 
 /** γ_min and ε_max of a shaped plant, with X and Z (null when the plant has no stabilizable and detectable
  *  realization) */
@@ -50,9 +50,6 @@ export function ncfController(Gs: SS, gammaGiven?: number): { K: SS; gamma: numb
   // negative feedback: u = −K y with K = −(positive-feedback controller)
   return { K: ss(Ak, Bk, scale(Ck, -1), scale(Dk, -1)), gamma, gammaMin: mg.gammaMin };
 }
-
-/** The controller W₁ K W₂ applied to the plant (negative feedback) */
-export const shapedController = (W1: SS, K: SS, W2: SS): SS => series(series(W2, K), W1);
 
 /** The generalized plant whose closed loop with K (negative feedback u = −K y written as the app's u = K e, e = −y)
  *  is [I; K](I + GK)⁻¹[I G]: its H∞ norm is the γ that the controller achieves for G (inputs w₁ at the output, w₂ at

@@ -45,7 +45,7 @@ interface PanelDef {
 // T: Comparison of designs
 // T: Reduction and implementation
 // T: Results
-export const PANELS = {
+const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   block: { name: 'Block diagram', min: 300, first: true, top: true },
   step: { name: 'Step response', min: 260, first: true },

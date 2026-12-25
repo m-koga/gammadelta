@@ -3,7 +3,8 @@
 /* ================= The menu "System setup": the sections of the settings, one shown at a time =================
    As LambdaPhi: the menu lists the sections of the settings (the cards of the settings panel); only the one chosen
    (S.card, kept in links and files) is shown. */
-import { CARD_KEYS, S, type CardKey } from './060-state.ts';
+import { CARD_KEYS, type CardKey } from './059-kinds.ts';
+import { S } from './060-state.ts';
 import { $, hooks, translatePage } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';
 
@@ -32,7 +33,7 @@ export function showCard() {
   for (const b of items()) b.setAttribute('aria-checked', String(b.dataset.card === S.card));
 }
 /** Shows the section `key` of the settings */
-export function openCard(key: CardKey) {
+function openCard(key: CardKey) {
   if (S.card !== key) {
     S.card = key;
     showCard();

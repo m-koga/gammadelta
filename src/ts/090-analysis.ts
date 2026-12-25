@@ -4,16 +4,12 @@
    analyze(st) computes everything the panels show: the plant G, the controller K (PID, or the H∞ mixed-sensitivity
    controller of the weights), the loop functions L = GK, S = (1 + L)⁻¹, T = L(1 + L)⁻¹, their gains on a grid of
    frequencies, the step response from r to y and u, and the H∞ norms of the weighted functions. */
-import { eig, eye, inv } from './030-matrix.ts';
-import { cmat, csolve } from './031-complex.ts';
-import { csigmaMax, csvd, type CVec } from './032-svd.ts';
-import { append, freq, parallel, tf, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
-import { h2norm, hinfnorm, isStable } from './035-norms.ts';
-import { hinfLevel, hinfsyn, mixsynPlant } from './036-hinf.ts';
-import { minEig } from './033-riccati.ts';
-import { ncfController, ncfMargin } from './037-loopshaping.ts';
-import { balred, hankelSV } from './038-balred.ts';
-import { MODELS, pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
+import { eig } from './030-matrix.ts';
+import { csigmaMax } from './032-svd.ts';
+import { freq, gain as staticGain, loopFunctions, series, type SS } from './034-ss.ts';
+import { hinfnorm, isStable } from './035-norms.ts';
+import { MODELS, weightS, weightT, weightU } from './050-models.ts';
+import { S as SETTINGS, type Design, type State } from './060-state.ts';
 import { saturatedStep, stepResponse } from './070-response.ts';
 import { c2d, dmargins, dstep, spectralRadius } from './071-discrete.ts';
 import { mixedSensitivity, type MixResult } from './084-mixed.ts';
@@ -29,7 +25,16 @@ import {
   type RobustResult,
 } from './088-robust.ts';
 import { performance, type PerformanceResult } from './089-performance.ts';
-import { S as SETTINGS, type Design, type NormSys, type State } from './060-state.ts';
+import {
+  controllerOf,
+  diag,
+  logspace,
+  prefilter,
+  type HinfInfo,
+  type HlsInfo,
+  type Reduction,
+} from './082-controller.ts';
+import { normInfo, type NormInfo } from './083-norm-info.ts';
 
 export interface Result {
   G: SS;
@@ -52,33 +57,12 @@ export interface Result {
   /** the times of the step responses */
   stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
-  hinf: {
-    gammaOpt: number;
-    gamma: number;
-    achieved: number;
-    steps: number;
-    /** the levels tested by the bisection, in order (γ, whether a controller exists, why not, ρ(X∞Y∞)) */
-    levels: { gamma: number; ok: boolean; reason?: string; rho?: number }[];
-    /** the test at the γ of the controller: the least eigenvalues of X∞ and Y∞, ρ(X∞Y∞) and γ² (when a level
-     *  below γ_opt is asked for, its reason of failure) */
-    at: { xmin: number; ymin: number; rho: number; g2: number; ok: boolean; reason?: string };
-    /** the order and the poles of the controller */
-    order: number;
-    kpoles: { re: number; im: number }[];
-  } | null;
+  hinf: HinfInfo | null;
   /** H∞ norms (Infinity when the loop is unstable) */
   norms: { S: number; T: number; WSS: number; WTT: number; WuKS: number };
   /** the H∞ loop shaping (Glover and McFarlane): γ_min and ε_max = 1/γ_min of the shaped plant G_s = G W₁, the γ and
    *  ε = 1/γ of the controller, its order and poles, and the shaped plant */
-  hls: {
-    gammaMin: number;
-    epsMax: number;
-    gamma: number;
-    eps: number;
-    order: number;
-    kpoles: { re: number; im: number }[];
-    Gs: SS;
-  } | null;
+  hls: HlsInfo | null;
   /** the gains of the shaped loop G W₁ and of the achieved loop G K on the frequencies (H∞ loop shaping only) */
   hlsGain: { Ls: number[]; L: number[] } | null;
   /** the reduction of the controller (null for a controller that is not built, as after an error) */
@@ -135,7 +119,7 @@ export interface Result {
   phaseL: number[];
   nyquist: { re: number[]; im: number[] };
 }
-export interface CompareRow {
+interface CompareRow {
   name: string;
   ctrl: Design['ctrl'];
   error: string | null;
@@ -157,26 +141,7 @@ export interface CompareRow {
   crossSet: number | null;
 }
 
-export interface NormInfo {
-  /** the system (G, L, S, T or KS), its numbers of inputs and outputs */
-  sys: NormSys;
-  m: number;
-  p: number;
-  /** every singular value on the frequencies w (sv[i][k]: the i-th largest at w[k]) */
-  sv: number[][];
-  /** the H∞ norm and its frequency (Infinity when the system is unstable), the H2 norm */
-  hinf: number;
-  hinfFreq: number;
-  h2: number;
-  /** the relative gain array Λ = G(jw0) ∘ (G(jw0)⁻¹)ᵀ of a square system with two or more inputs (null otherwise) */
-  rga: { re: number[][]; im: number[][] } | null;
-  /** the singular value decomposition at the frequency w0: G(jw0) V[i] = s[i] U[i] */
-  w0: number;
-  svd: { s: number[]; U: CVec[]; V: CVec[] };
-  /** for two inputs: the gain |G(jw0) v| in the direction v = [cos θ; sin θ] */
-  dirGain: number | null;
-}
-export interface Variant {
+interface Variant {
   factor: number;
   /** the value of the parameter */
   value: number;
@@ -189,10 +154,6 @@ export interface Variant {
   S: number[];
   T: number[];
 }
-
-/** Logarithmically spaced frequencies from 10^a to 10^b */
-export const logspace = (a: number, b: number, n: number): number[] =>
-  Array.from({ length: n }, (_, i) => 10 ** (a + ((b - a) * i) / (n - 1)));
 
 // the range of frequencies: from the poles of G and the corners of the weights, with margins of two decades
 function range(G: SS, corners: number[]): [number, number] {
@@ -207,66 +168,6 @@ function range(G: SS, corners: number[]): [number, number] {
 export function samples(tEnd: number, poles: { re: number; im: number }[]): number {
   const w = Math.max(0, ...poles.map(z => Math.abs(z.im)));
   return Math.min(5000, Math.max(500, Math.ceil(((tEnd * w) / (2 * Math.PI)) * 20)));
-}
-
-/** The norms and singular values of a system on the frequencies w, its SVD at w0 and its gain in the direction θ
- *  (degrees) of its two inputs */
-export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: number): NormInfo {
-  const k = Math.min(H.m, H.p),
-    svs = w.map(x => csvd(freq(H, x)).s),
-    stable = isStable(H),
-    hn = stable ? hinfnorm(H) : { norm: Infinity, freq: NaN },
-    F0 = freq(H, w0),
-    d = csvd(F0);
-  let dirGain: number | null = null;
-  if (H.m === 2) {
-    const c = Math.cos((theta * Math.PI) / 180),
-      s = Math.sin((theta * Math.PI) / 180);
-    dirGain = Math.sqrt(
-      F0.re.reduce((acc, r, i) => acc + (r[0] * c + r[1] * s) ** 2 + (F0.im[i][0] * c + F0.im[i][1] * s) ** 2, 0),
-    );
-  }
-  // a pair of singular vectors is unique up to a common factor e^{jφ}: the one whose largest input component is real
-  // and positive
-  const rot = (v: CVec, c: number, sn: number): CVec => ({
-    re: v.re.map((x, i) => x * c + v.im[i] * sn),
-    im: v.im.map((y, i) => y * c - v.re[i] * sn),
-  });
-  d.V.forEach((v, i) => {
-    let j = 0;
-    v.re.forEach((x, l) => (Math.hypot(x, v.im[l]) > Math.hypot(v.re[j], v.im[j]) + 1e-12 ? (j = l) : 0));
-    const phi = Math.atan2(v.im[j], v.re[j]),
-      c = Math.cos(phi),
-      sn = Math.sin(phi);
-    d.V[i] = rot(v, c, sn);
-    d.U[i] = rot(d.U[i], c, sn);
-  });
-  let rga: NormInfo['rga'] = null;
-  if (H.m === H.p && H.m >= 2) {
-    try {
-      const X = csolve(F0, cmat(eye(H.m)));
-      // Λ_ij = G_ij (G⁻¹)_ji
-      rga = {
-        re: F0.re.map((r, i) => r.map((g, j) => g * X.re[j][i] - F0.im[i][j] * X.im[j][i])),
-        im: F0.re.map((r, i) => r.map((g, j) => g * X.im[j][i] + F0.im[i][j] * X.re[j][i])),
-      };
-    } catch (e) {
-      rga = null;
-    }
-  }
-  return {
-    rga,
-    sys,
-    m: H.m,
-    p: H.p,
-    sv: Array.from({ length: k }, (_, i) => svs.map(v => v[i])),
-    hinf: hn.norm,
-    hinfFreq: hn.freq,
-    h2: stable ? h2norm(H) : Infinity,
-    w0,
-    svd: { s: d.s, U: d.U, V: d.V },
-    dirGain,
-  };
 }
 
 // the plants of the set (a dead time by its Padé approximation of order 2)
@@ -300,7 +201,7 @@ function specsOf(
 }
 
 /** The plant with gain errors e (one per channel) at its input, G(I + diag(e)), or output, (I + diag(e))G */
-export function gerrPlant(G: SS, where: 'input' | 'output', e: number[]): SS {
+function gerrPlant(G: SS, where: 'input' | 'output', e: number[]): SS {
   const k = where === 'input' ? G.m : G.p,
     E = staticGain(
       Array.from({ length: k }, (_, i) =>
@@ -400,14 +301,6 @@ function intervalOf(st: State): IntervalResult | { error: string } {
 
 const norm = (G: SS) => (isStable(G) ? hinfnorm(G).norm : Infinity);
 
-/** The results of a state */
-/** The prefilter of the reference on p channels: 1/(s/ω_F + 1)^order, or null (ω_F = 0: none) */
-export function prefilter(pre: { wf: number; order: number }, p: number): SS | null {
-  if (!(pre.wf > 0)) return null;
-  const one = tf([1], pre.order === 2 ? [1 / pre.wf ** 2, 2 / pre.wf, 1] : [1 / pre.wf, 1]);
-  return diag(one, p);
-}
-
 /** The step response of a loop (from r₁: y₁ and u₁) and its measures, with the prefilter F and the limit umax of |u|
  *  (0: none; for a single loop only) */
 export function loopStep(
@@ -435,171 +328,9 @@ export function loopStep(
   return { t, y, u, m: stepMeasures(t, y, u), cross };
 }
 
-// a multivariable plant: the same PID controller or weight on each channel (a diagonal controller or weight)
-const diag = (H: SS, k: number) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
-
-/** The controller of a state for the plant G: the controller K (K = 0 after an error of the design), the H∞ design
- *  of mixed sensitivity, the H∞ loop shaping, and the error, if any */
-export function controllerOf(
-  st: State,
-  G: SS,
-): { K: SS; hinf: Result['hinf']; hls: Result['hls']; red: Reduction | null; error: string | null } {
-  let K: SS,
-    red: Reduction | null = null,
-    hinf: Result['hinf'] = null,
-    hls: Result['hls'] = null,
-    error: string | null = null;
-  const WSd = diag(weightS(st.w), G.p),
-    WTd = diag(weightT(st.w), G.p),
-    Wud = diag(weightU(st.w), G.m);
-  // a multivariable PID: one loop per channel, with the sign of the diagonal element of G(0) (negative feedback on
-  // each loop); the decoupler: G(0)⁻¹ after the same PID on every channel
-  const G0 = freq(G, 0).re,
-    pidLoops = () =>
-      Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce((a, h) =>
-        append(a, h),
-      );
-  if (st.ctrl === 'pid') K = pidLoops();
-  else if (st.ctrl === 'shape') K = diag(shapeCompensator(st.shape), G.p);
-  else if (st.ctrl === 'hinfls')
-    try {
-      // H∞ loop shaping: the shaped plant G W₁ with the compensator of loop shaping on every channel as W₁
-      // aligned: G(0)⁻¹ after the compensator, so that G W₁ is the compensator times I at low frequencies
-      const W1 =
-          st.align && G.m > 1 && G.m === G.p
-            ? series(diag(shapeCompensator(st.shape), G.m), staticGain(inv(G0)))
-            : diag(shapeCompensator(st.shape), G.m),
-        Gs = series(W1, G),
-        mg = ncfMargin(Gs);
-      if (!mg) throw new Error('the shaped plant has no stabilizable and detectable realization');
-      const gamma = st.gammaFactor * mg.gammaMin;
-      hls = { gammaMin: mg.gammaMin, epsMax: mg.epsMax, gamma, eps: 1 / gamma, order: 0, kpoles: [], Gs };
-      if (st.gammaFactor <= 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} ≤ γ_min`);
-      const r = ncfController(Gs, gamma),
-        rd = reduce(r.K, st.red.order, 'Kinf', G, series(W1, G), series(r.K, W1));
-      red = rd.red;
-      K = series(rd.K, W1);
-      hls.order = K.n;
-      hls.kpoles = K.n ? eig(K.A) : [];
-    } catch (e) {
-      error = (e as Error).message;
-      K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-    }
-  else if (st.ctrl === 'decouple')
-    try {
-      if (G.m !== G.p) throw new Error('the decoupler needs as many inputs as outputs');
-      K = series(diag(pid(st.pid), G.p), staticGain(inv(G0)));
-      if (!K.D.flat().every(Number.isFinite) || !K.C.flat().every(Number.isFinite)) throw new Error('G(0) is singular');
-    } catch (e) {
-      error = (e as Error).message;
-      K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-    }
-  else
-    try {
-      // a factor below 1 asks for a level below γ_opt: the test there tells why no controller exists
-      const P = mixsynPlant(G, WSd, Wud, WTd),
-        r = hinfsyn(P, { factor: Math.max(1, st.gammaFactor) }),
-        gamma = st.gammaFactor < 1 ? st.gammaFactor * r.gammaOpt : r.gamma,
-        t = hinfLevel(P, gamma);
-      hinf = {
-        gammaOpt: r.gammaOpt,
-        gamma,
-        achieved: r.achieved,
-        steps: r.steps.length,
-        levels: r.steps.map(l => ({ gamma: l.gamma, ok: l.ok, reason: l.reason, rho: l.rho })),
-        at: {
-          xmin: t.X ? minEig(t.X) : NaN,
-          ymin: t.Y ? minEig(t.Y) : NaN,
-          rho: t.rho ?? NaN,
-          g2: gamma * gamma,
-          ok: t.ok,
-          reason: t.reason,
-        },
-        order: r.K.n,
-        kpoles: r.K.n ? eig(r.K.A) : [],
-      };
-      if (st.gammaFactor < 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} < γ_opt (${t.reason})`);
-      K = r.K;
-    } catch (e) {
-      error = (e as Error).message;
-      K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-    }
-  // the other controllers are reduced as a whole (a controller with unstable poles cannot be)
-  if (st.ctrl !== 'hinfls' && !error && K.n) {
-    const rd = reduce(K, st.red.order, 'K', G, G, K);
-    red = rd.red;
-    K = rd.K;
-  }
-  return { K, hinf, hls, red, error };
-}
-
-/** The reduction of a controller: its Hankel singular values, the order kept, the bound 2 Σ σᵢ of the error and the
- *  actual error ‖K − K_r‖∞ (null without reduction), or why it cannot be reduced */
-export interface Reduction {
-  part: 'K' | 'Kinf';
-  hsv: number[];
-  full: number;
-  order: number;
-  bound: number;
-  err: number;
-  /** the largest error of the reduced part that keeps the closed loop stable for sure, 1/‖S G_s‖∞ (the small-gain
-   *  theorem for the additive error of K or K∞; G_s = G W₁ for H∞ loop shaping, G otherwise) */
-  allowed: number;
-  error: string | null;
-}
-// the balanced truncation of a controller to the order r (0 or ≥ its order: the full controller)
-// (G: the plant, Gs: the plant seen by the reduced part, Kfull: the whole controller applied to G, for the allowed
-// error)
-function reduce(K: SS, r: number, part: Reduction['part'], G: SS, Gs: SS, Kfull: SS): { K: SS; red: Reduction } {
-  const base = { part, full: K.n, order: K.n, bound: 0, err: 0, allowed: NaN };
-  if (!isStable(K)) return { K, red: { ...base, hsv: [], error: 'the controller has unstable poles' } };
-  // the loop seen by an additive error of the reduced part: (I + G K)⁻¹ G_s
-  // the peak on a grid of frequencies: S G_s may keep a cancelled pole at 0 in its realization (an integrator of W₁)
-  const { S, T } = loopFunctions(G, Kfull),
-    SGs = series(Gs, S),
-    allowed = isStable(T) ? 1 / Math.max(...logspace(-4, 6, 1500).map(w => csigmaMax(freq(SGs, w)))) : NaN;
-  let hsv: number[], b: ReturnType<typeof balred>;
-  try {
-    hsv = hankelSV(K);
-    if (!(r > 0 && r < K.n)) return { K, red: { ...base, hsv, allowed, error: null } };
-    b = balred(K, r);
-  } catch (e) {
-    // a badly scaled controller (poles far apart) whose Gramians cannot be computed
-    return { K, red: { ...base, hsv: [], allowed, error: 'the Gramians of the controller could not be computed' } };
-  }
-  const E = parallel(K, scaled(b.sys, -1)),
-    err = E.n ? hinfnorm(E).norm : 0;
-  return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
-}
-
-export function analyze(st: State = SETTINGS): Result {
-  const G = MODELS[st.plant].sys(st.p[st.plant]),
-    WS = weightS(st.w),
-    WT = weightT(st.w),
-    Wu = weightU(st.w),
-    WSd = diag(WS, G.p),
-    WTd = diag(WT, G.p),
-    Wud = diag(Wu, G.m),
-    { K, hinf, hls, red, error } = controllerOf(st, G),
-    Fr = prefilter(st.pre, G.p),
-    ref = (H: SS) => (Fr ? series(Fr, H) : H);
-  const { S, T, KS } = loopFunctions(G, K),
-    L = series(K, G),
-    poles = T.n ? eig(T.A) : [],
-    stable = isStable(T);
-  const [a, b] = range(G, st.ctrl === 'mixsyn' ? [st.w.wb, st.w.wt] : []),
-    w = logspace(a, b, 400),
-    g = (H: SS) => w.map(x => csigmaMax(freq(H, x)));
-  const gain = {
-    G: g(G),
-    K: g(K),
-    L: g(L),
-    S: g(S),
-    T: g(T),
-    invWS: g(WS).map(x => 1 / x),
-    invWT: g(WT).map(x => 1 / x),
-  };
-  // the variants first: the samples of the step responses follow the fastest oscillation of every closed loop
+// the loops of the plant with the parameter varied by each factor, and of the plant with the gain errors, with the
+// same controller K (their poles: the samples of the step responses follow the fastest oscillation of every loop)
+function otherLoops(st: State, G: SS, K: SS) {
   const params = st.p[st.plant],
     vkey = st.vary.key,
     loops =
@@ -615,33 +346,95 @@ export function analyze(st: State = SETTINGS): Result {
           const T = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
           return { T, poles: T.n ? eig(T.A) : [] };
         })()
-      : null,
-    N = samples(st.tEnd, [poles, ...loops.map(l => l.poles), ...(gerrLoop?.poles ?? [])].flat());
-  const step = stable ? stepResponse(ref(T), st.tEnd, N) : null,
-    us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null;
-  // the plant with the varied parameter, the same controller
-  const variants: Variant[] = loops.map(({ factor, value, lv, poles: pv }) => ({
-    factor,
-    value,
-    stable: isStable(lv.T),
-    poles: pv,
-    maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
-    y: stepResponse(ref(lv.T), st.tEnd, N).y[0],
-    S: g(lv.S),
-    T: g(lv.T),
-  }));
-  // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
-  const siso = L.m === 1 && L.p === 1,
+      : null;
+  return { loops, gerrLoop };
+}
+type OtherLoops = ReturnType<typeof otherLoops>;
+// the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them
+function variantsOf(o: OtherLoops, ref: (H: SS) => SS, g: (H: SS) => number[], tEnd: number, N: number) {
+  const variants: Variant[] = o.loops.map(({ factor, value, lv, poles: pv }) => ({
+      factor,
+      value,
+      stable: isStable(lv.T),
+      poles: pv,
+      maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
+      y: stepResponse(ref(lv.T), tEnd, N).y[0],
+      S: g(lv.S),
+      T: g(lv.T),
+    })),
+    l = o.gerrLoop,
+    gerr = l
+      ? {
+          stable: isStable(l.T),
+          maxRe: l.poles.length ? Math.max(...l.poles.map(z => z.re)) : -Infinity,
+          ys: stepResponse(ref(l.T), tEnd, N).y,
+        }
+      : null;
+  return { variants, gerr };
+}
+// the H∞ norms of S, T and of the weighted functions (Infinity when the loop is unstable)
+function normsOf(st: State, G: SS, lf: { S: SS; T: SS; KS: SS }, stable: boolean): Result['norms'] {
+  const n = (H: SS) => (stable ? norm(H) : Infinity);
+  return {
+    S: n(lf.S),
+    T: n(lf.T),
+    WSS: n(series(lf.S, diag(weightS(st.w), G.p))),
+    WTT: n(series(lf.T, diag(weightT(st.w), G.p))),
+    WuKS: n(series(lf.KS, diag(weightU(st.w), G.m))),
+  };
+}
+// the gains (largest singular values) of the loop functions on the frequencies w, and 1/|W_S|, 1/|W_T|
+function gainsOf(g: (H: SS) => number[], G: SS, K: SS, L: SS, S: SS, T: SS, WS: SS, WT: SS): Result['gain'] {
+  return {
+    G: g(G),
+    K: g(K),
+    L: g(L),
+    S: g(S),
+    T: g(T),
+    invWS: g(WS).map(x => 1 / x),
+    invWT: g(WT).map(x => 1 / x),
+  };
+}
+// the set of plants of a single loop and the plant with factors on its parameters
+function setOfState(st: State, G: SS) {
+  const params = st.p[st.plant],
     plantOf = (f: Record<string, number>) =>
       MODELS[st.plant].sys({
         ...params,
         ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
       }),
     uncOn = st.unc.on && G.m === 1 && G.p === 1,
-    ranges = st.unc.ranges.filter(r => r.key in params),
-    Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [];
-  const setOf = uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null;
-  const perf = siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null;
+    ranges = st.unc.ranges.filter(r => r.key in params);
+  return { plantOf, uncOn, ranges, plants: uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null };
+}
+
+export function analyze(st: State = SETTINGS): Result {
+  const G = MODELS[st.plant].sys(st.p[st.plant]),
+    WS = weightS(st.w),
+    WT = weightT(st.w),
+    { K, hinf, hls, red, error } = controllerOf(st, G),
+    Fr = prefilter(st.pre, G.p),
+    ref = (H: SS) => (Fr ? series(Fr, H) : H);
+  const { S, T, KS } = loopFunctions(G, K),
+    L = series(K, G),
+    poles = T.n ? eig(T.A) : [],
+    stable = isStable(T);
+  const [a, b] = range(G, st.ctrl === 'mixsyn' ? [st.w.wb, st.w.wt] : []),
+    w = logspace(a, b, 400),
+    g = (H: SS) => w.map(x => csigmaMax(freq(H, x))),
+    gain = gainsOf(g, G, K, L, S, T, WS, WT);
+  // the other loops first: the samples of the step responses follow the fastest oscillation of every closed loop
+  const other = otherLoops(st, G, K),
+    N = samples(st.tEnd, [poles, ...other.loops.map(l => l.poles), ...(other.gerrLoop?.poles ?? [])].flat()),
+    step = stable ? stepResponse(ref(T), st.tEnd, N) : null,
+    us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null,
+    { variants, gerr } = variantsOf(other, ref, g, st.tEnd, N);
+  // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
+  const siso = L.m === 1 && L.p === 1,
+    Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [],
+    set = setOfState(st, G),
+    u = st.unc,
+    perf = siso ? performance(G, K, WS, set.uncOn ? weightISS(u.wI) : WT, w) : null;
   return {
     margins: siso ? margins(L, a - 2, b + 2) : null,
     phaseL: siso ? unwrappedPhase(L, w) : [],
@@ -653,20 +446,14 @@ export function analyze(st: State = SETTINGS): Result {
       st.norm.w0,
       st.norm.theta,
     ),
-    unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
-    robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
+    unc: set.uncOn ? uncertainty(G, set.plantOf, set.ranges, u.n, u.delay, u.mode, u.wI, w) : null,
+    robust: set.uncOn ? robustStability(G, K, u.wI, w, set.plantOf, set.ranges, u.n, u.delay) : null,
     interval: intervalOf(st),
-    specs: specsOf(st, G, K, N, setOf, perf, Fr),
-    compare: compareOf(st, G, siso ? setOf : st.gerr.on ? gerrCorners(G, st.gerr.where, st.gerr.e) : null, N),
+    specs: specsOf(st, G, K, N, set.plants, perf, Fr),
+    compare: compareOf(st, G, siso ? set.plants : st.gerr.on ? gerrCorners(G, st.gerr.where, st.gerr.e) : null, N),
     perf,
     variants,
-    gerr: gerrLoop
-      ? {
-          stable: isStable(gerrLoop.T),
-          maxRe: gerrLoop.poles.length ? Math.max(...gerrLoop.poles.map(z => z.re)) : -Infinity,
-          ys: stepResponse(ref(gerrLoop.T), st.tEnd, N).y,
-        }
-      : null,
+    gerr,
     G,
     K,
     L,
@@ -689,16 +476,10 @@ export function analyze(st: State = SETTINGS): Result {
     hinf,
     hls,
     red,
-    disc: discOf(st, G, K, setOf),
+    disc: discOf(st, G, K, set.plants),
     hlsGain: hls ? { Ls: g(hls.Gs), L: gain.L } : null,
-    mix: mixedSensitivity(gain, KS, WS, WT, Wu, G, w),
-    norms: {
-      S: stable ? norm(S) : Infinity,
-      T: stable ? norm(T) : Infinity,
-      WSS: stable ? norm(series(S, WSd)) : Infinity,
-      WTT: stable ? norm(series(T, WTd)) : Infinity,
-      WuKS: stable ? norm(series(KS, Wud)) : Infinity,
-    },
+    mix: mixedSensitivity(gain, KS, WS, WT, weightU(st.w), G, w),
+    norms: normsOf(st, G, { S, T, KS }, stable),
     error,
   };
 }

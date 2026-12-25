@@ -5,7 +5,8 @@
    on a part (or Enter on it) goes to the input of the settings it is set by. */
 import { LANG } from './020-i18n.ts';
 import type { State } from './060-state.ts';
-import { diagramOf, partsOf } from './094-block-diagram.ts';
+import { partsOf } from './094-block-diagram.ts';
+import { diagramOf } from './098-diagram.ts';
 import { $ } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
 

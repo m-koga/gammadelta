@@ -29,7 +29,7 @@ function cholPsd(M: Mat): Mat {
 /** A diagonal similarity of a realization (x = D x̃) that makes the rows and columns of A of comparable norms
  *  (powers of 2, as the balancing before eigenvalues): the Gramians of a system with poles far apart are then
  *  computed accurately; the transfer function and the Hankel singular values do not change */
-export function scaleRealization(G: SS): SS {
+function scaleRealization(G: SS): SS {
   const n = G.n,
     d = new Array<number>(n).fill(1),
     A = G.A.map(r => r.slice());

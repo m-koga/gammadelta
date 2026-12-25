@@ -41,26 +41,8 @@ export function loopMeasures(G: SS, K: SS, tEnd: number, N: number): StepMeasure
   return stepMeasures(y.t, y.y[0], u.y[0]);
 }
 
-/** The worst measures over the plants of a set (each with the controller K), and how many of their loops are
- *  stable */
-export function setMeasures(
-  plants: SS[],
-  K: SS,
-  tEnd: number,
-  N: number,
-): StepMeasures & { stable: number; count: number } {
-  const ms = plants.map(Gk => loopMeasures(Gk, K, tEnd, N));
-  return {
-    overshoot: Math.max(...ms.map(m => m.overshoot)),
-    settling: Math.max(...ms.map(m => m.settling)),
-    umax: Math.max(...ms.map(m => m.umax)),
-    stable: ms.filter(m => Number.isFinite(m.overshoot)).length,
-    count: plants.length,
-  };
-}
-
 /** The specifications of the settings (060): a limit of 0 is not required */
-export interface Specs {
+interface Specs {
   os: number;
   ts: number;
   umax: number;

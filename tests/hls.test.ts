@@ -9,7 +9,8 @@ import { lft, loopFunctions, tf } from '../src/ts/034-ss.ts';
 import { ncfPlant } from '../src/ts/037-loopshaping.ts';
 import { MODELS } from '../src/ts/050-models.ts';
 import { saturatedStep } from '../src/ts/070-response.ts';
-import { analyze, controllerOf, loopStep, prefilter } from '../src/ts/090-analysis.ts';
+import { controllerOf, prefilter } from '../src/ts/082-controller.ts';
+import { analyze, loopStep } from '../src/ts/090-analysis.ts';
 import { designOf, readState } from '../src/ts/060-state.ts';
 
 const unc = { on: true, mode: 'mult', ranges: [{ key: 'JL', lo: 0.5, hi: 2 }], n: 5, delay: 0 };

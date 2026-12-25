@@ -42,11 +42,14 @@
 | `npm run build` | `src/` から `index.html` を作る |
 | `npm test` | ビルド、型の検査、単体テスト（`tests/*.test.ts`） |
 | `npm run test:ui` | ブラウザのテスト（`ui/*.spec.ts`、Playwright） |
+| `npm run test:all` | その両方 |
+| `npm run docs` | [MODULES.md](MODULES.md)（モジュールの地図）と `CITATION.cff` |
+| `npm run coverage` | 単体テストと、計算の層のファイルごとの網羅率（Node） |
 | `npm run core` | 計算の層を `core/gammadelta-core.js`（グローバル `GammaDeltaCore`）と `.mjs` にまとめる |
 | `npm run accuracy` | [ACCURACY.ja.md](ACCURACY.ja.md) の表 |
 | `npm run reference` | python-control と slycot から参照値を作る（Python） |
 
-ソース：`src/ts/NNN-*.ts` は番号の順につなぐ ES モジュール。400 未満が計算の層（ページに触れない）、それ以外がページ。詳しくは `.claude/skills/gammadelta-dev/SKILL.md`。
+ソース：`src/ts/NNN-*.ts` は番号の順につなぐ ES モジュール。400 未満が計算の層（ページに触れない）、それ以外がページ。[MODULES.md](MODULES.md) がその地図（層、import、export。`npm run docs` で作る）で、`tests/modules.test.ts` がその決まり（1 ファイル 600 行・1 関数 80 行まで、少ない import と export、使われない export がない）を確かめる。詳しくは `.claude/skills/gammadelta-dev/SKILL.md`。
 
 | ファイル | 内容 |
 | --- | --- |
@@ -59,14 +62,14 @@
 | `037-loopshaping.ts` | H∞ ループ整形 |
 | `038-balred.ts` | ハンケル特異値と平衡化打ち切り |
 | `039-kharitonov.ts` | ハリトノフ多項式と値集合 |
-| `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、設定、ステップ応答、リンク、安定余裕（`085`）、設計仕様（`086`）、不確かさのモデル（`087`）、ロバスト安定と区間多項式（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
+| `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、設定の種類（`059`）、設定、ステップ応答、設定の制御器（`082`）、ノルムと特異値（`083`）、リンク、安定余裕（`085`）、設計仕様（`086`）、不確かさのモデル（`087`）、ロバスト安定と区間多項式（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
 | `057-panels.ts`、`058-layout.ts` | パネルの表、行に並ぶパネルの配置（LambdaPhi と同じ） |
 | `091-tf.ts` | 状態空間表現の系の伝達関数（各要素を既約な形で。極と零点） |
 | `093-genplant.ts` | 設定の一般化プラント（不確かさの入出力を含む混合感度，または H∞ ループ整形）と部分の名前 |
-| `094-block-diagram.ts`、`095-export.ts` | ブロック線図（SVG）、書き出すファイルの文 |
-| `400-dom.ts` 〜 `990-init.ts` | ページ：メニュー（`405`、`424`、`450`、`492`）、配置とその取っ手（`488`〜`490`）、別ウィンドウ（`494`）、マニュアル（`480`） |
+| `094-block-diagram.ts` 〜 `098-diagram.ts` | ブロック線図（SVG）：部分と描画の道具（`094`）、制御器（`096`）、一般化プラント（`097`）、制御系（`098`）。書き出すファイルの文（`095`） |
+| `400-dom.ts` 〜 `990-init.ts` | ページ：設定パネルとそのイベント（`420`、`422`）、メニュー（`405`、`424`、`450`、`492`）、配置とその取っ手（`488`〜`490`）、別ウィンドウ（`494`）、マニュアル（`480`） |
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
+テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`tests/modules.test.ts`（モジュールの大きさ・import・export、MODULES.md と CITATION.cff）、`tests/genplant.test.ts`（一般化プラント）、`tests/tf.test.ts`（伝達関数）、`ui/page.spec.ts`（ページ）。
 
 ## ライセンス
 

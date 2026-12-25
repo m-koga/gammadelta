@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { csigmaMax } from '../src/ts/032-svd.ts';
 import { freq, loopFunctions, series, tf, type SS } from '../src/ts/034-ss.ts';
 import { mixedSensitivity } from '../src/ts/084-mixed.ts';
-import { analyze, logspace } from '../src/ts/090-analysis.ts';
+import { logspace } from '../src/ts/082-controller.ts';
+import { analyze } from '../src/ts/090-analysis.ts';
 import { S as SETTINGS } from '../src/ts/060-state.ts';
 
 const near = (a: number, b: number, rel = 1e-2) => Math.abs(a - b) <= rel * Math.abs(b);

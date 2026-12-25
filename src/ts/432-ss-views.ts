@@ -26,7 +26,7 @@ const named = (s: string) =>
 /** The matrix [A B; C D] of sys as a table: its rows the parts of ẋ and of the outputs, its columns the parts of x and
  *  of the inputs; a thick line between A and B and between the rows of the states and of the outputs, a thin one
  *  between the parts */
-export function ssTable(sys: SS, states: Part[], inputs: Part[], outputs: Part[]): HTMLTableElement {
+function ssTable(sys: SS, states: Part[], inputs: Part[], outputs: Part[]): HTMLTableElement {
   const big = Math.max(1e-300, ...[...sys.A, ...sys.B, ...sys.C, ...sys.D].flat().map(Math.abs)),
     cell = (x: number) => num(Math.abs(x) < 1e-12 * big ? 0 : x),
     t = el('table', 'ssm'),
@@ -149,7 +149,7 @@ function term(c: number, k: number): string {
   return k > 0 && Math.abs(a - 1) < 1e-12 ? s : num(a) + (s ? ' ' + s : '');
 }
 /** A polynomial (coefficients from the constant upwards) in HTML, the highest power first */
-export function polyHtml(a: number[]): string {
+function polyHtml(a: number[]): string {
   const ts = a
     .map((c, k) => ({ c, k }))
     .filter(t => t.c !== 0)

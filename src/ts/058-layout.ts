@@ -11,10 +11,10 @@
 import { firstRows, PANEL_IDS, type PanelId } from './057-panels.ts';
 
 /** The most panels side by side in a row */
-export const MAX_IN_ROW = 4;
+const MAX_IN_ROW = 4;
 /** The limits of the height of a drawing, of the width of the settings (px), and of the width of a panel in its row */
-export const HEIGHT = { min: 120, max: 1200 },
-  SIDE = { min: 260, max: 900, first: 340 };
+const HEIGHT = { min: 120, max: 1200 };
+const SIDE = { min: 260, max: 900, first: 340 };
 const WEIGHT = { min: 0.01, max: 6 };
 
 /** A layout: the rows of panels, the share of each panel in the width of its row (relative), the heights of the

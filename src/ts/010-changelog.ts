@@ -3,7 +3,7 @@
 /* ================= Change log =================
    The newest entry first; its version is the version of the page (scripts/build.ts). en and ja have the same number
    of items in the same order. */
-export interface ChangeEntry {
+interface ChangeEntry {
   v: string;
   d: string;
   en: string[];
@@ -11,6 +11,18 @@ export interface ChangeEntry {
 }
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
+  {
+    v: '0.23.3',
+    d: '2026-12-25',
+    en: [
+      'Development: the modules follow the rules of LambdaPhi, checked by tests/modules.test.ts: at most 600 lines a file and 80 a function, at most 14 files imported and 16 names exported (but the files named with their reason), every export used outside its file, no name exported twice. The results 090 are split into the controller 082 and the norms 083; the block diagram 094 into its parts and drawing toolkit 094, the controller 096, the generalized plant 097 and the control system 098; the settings panel into its building 420 and its events 422; the kinds of the settings 059 apart from the settings 060; the long functions into named parts; unused code removed. The page and every result stay the same (compared before and after on many settings).',
+      'Development: npm run docs makes MODULES.md (the layers, imports and exports of the modules) and CITATION.cff; npm run test:all runs both kinds of tests, npm run coverage the unit tests with the coverage of the computing layer by file; Dependabot proposes the updates of the tools once a week.',
+    ],
+    ja: [
+      '開発：モジュールを LambdaPhi と同じ決まりに合わせ，tests/modules.test.ts で確かめる：1 ファイル 600 行・1 関数 80 行まで，import するファイル 14 個・export する名前 16 個まで（理由を書いたファイルを除く），export はすべてファイルの外で使われる，同じ名前を 2 つのファイルから export しない。結果 090 から制御器 082 とノルム 083 を分け，ブロック線図 094 を部分と描画の道具 094・制御器 096・一般化プラント 097・制御系 098 に，設定パネルを組み立て 420 とイベント 422 に分け，設定の種類 059 を設定 060 から分けた。長い関数は名前のある部分に分け，使われないコードを消した。画面とすべての結果は変わらない（多くの設定で前後を比べた）。',
+      '開発：npm run docs で MODULES.md（モジュールの層，import と export）と CITATION.cff を作る。npm run test:all で両方のテスト，npm run coverage で単体テストと計算の層のファイルごとの網羅率。Dependabot が週 1 回，道具の更新を提案する。',
+    ],
+  },
   {
     v: '0.23.2',
     d: '2026-12-25',

@@ -9,7 +9,8 @@ import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { genPlantOf } from './093-genplant.ts';
-import { diagramOf, partsOf } from './094-block-diagram.ts';
+import { partsOf } from './094-block-diagram.ts';
+import { diagramOf } from './098-diagram.ts';
 import { freqCSV, type MatrixLanguage, matricesText, stepCSV } from './095-export.ts';
 import { $, hooks, toast } from './400-dom.ts';
 

@@ -24,7 +24,7 @@ export const STATE_KEY = 'gammadelta-settings';
 export let lastResult: Result | null = null;
 
 /** Shows the section of the settings of S.card and the panels chosen in S.panels (the others have the class off) */
-export function applyPanels() {
+function applyPanels() {
   showCard();
   for (const id of PANEL_IDS) $(`panel-${id}`).classList.toggle('off', !S.panels.includes(id));
 }

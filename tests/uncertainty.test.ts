@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tf } from '../src/ts/034-ss.ts';
 import { fitWeightI, setPoints, uncertainty, weightIGain } from '../src/ts/087-uncertainty.ts';
-import { analyze, logspace } from '../src/ts/090-analysis.ts';
+import { logspace } from '../src/ts/082-controller.ts';
+import { analyze } from '../src/ts/090-analysis.ts';
 import { readState } from '../src/ts/060-state.ts';
 
 const w = logspace(-2, 2, 300),

@@ -14,23 +14,18 @@ import {
   type Param,
 } from './050-models.ts';
 import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
-
-/** The most parameters of the set of plants */
-export const MAX_RANGES = 2;
-/** The most factors of a varied parameter */
-export const MAX_FACTORS = 8;
-/** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup) */
-export const CARD_KEYS = ['plant', 'controller', 'uncertainty', 'spec', 'interval', 'simulation'] as const;
-export type CardKey = (typeof CARD_KEYS)[number];
-/** The systems whose norms the panel Norms and singular values shows */
-export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
-export type NormSys = (typeof NORM_SYSTEMS)[number];
-/** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
-export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay'] as const;
-export type TaskKind = (typeof TASK_KINDS)[number];
-/** The kinds of controller */
-export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape', 'hinfls'] as const;
-export type CtrlKind = (typeof CTRL_KINDS)[number];
+import {
+  CARD_KEYS,
+  CTRL_KINDS,
+  MAX_FACTORS,
+  MAX_RANGES,
+  NORM_SYSTEMS,
+  TASK_KINDS,
+  type CardKey,
+  type CtrlKind,
+  type NormSys,
+  type TaskKind,
+} from './059-kinds.ts';
 
 export interface State {
   plant: ModelKey;
@@ -178,14 +173,145 @@ function readPre(src: unknown, into: { wf: number; order: number }) {
   if (q.order === 1 || q.order === 2) into.order = q.order;
 }
 
+// an object of a saved or linked state, or null
+const objectOf = (x: unknown): Record<string, unknown> | null =>
+  x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+// a finite number within [lo, hi]
+const within = (x: unknown, lo: number, hi: number): x is number =>
+  typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
+// a positive finite number up to max
+const positive = (x: unknown, max = 1e6): x is number =>
+  typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
+// an integer within [lo, hi]
+const integer = (x: unknown, lo: number, hi: number): x is number => Number.isInteger(x) && within(x, lo, hi);
+
+// the parameter varied by factors
+function readVary(v: Record<string, unknown>, st: State) {
+  if (typeof v.on === 'boolean') st.vary.on = v.on;
+  if (typeof v.key === 'string' && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
+  if (Array.isArray(v.factors)) {
+    const f = v.factors.filter(x => positive(x)).slice(0, MAX_FACTORS);
+    if (f.length) st.vary.factors = f as number[];
+  }
+}
+// the system of the panel Norms and singular values
+function readNorm(n: Record<string, unknown>, st: State) {
+  if (NORM_SYSTEMS.includes(n.sys as NormSys)) st.norm.sys = n.sys as NormSys;
+  if (typeof n.w0 === 'number' && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
+  if (within(n.theta, -360, 360)) st.norm.theta = n.theta;
+}
+// the set of plants and its weight
+function readUnc(u: Record<string, unknown>, st: State) {
+  if (typeof u.on === 'boolean') st.unc.on = u.on;
+  if (u.mode === 'mult' || u.mode === 'add') st.unc.mode = u.mode;
+  if (Array.isArray(u.ranges))
+    st.unc.ranges = u.ranges
+      .filter(
+        (r): r is { key: string; lo: number; hi: number } =>
+          !!r &&
+          typeof r === 'object' &&
+          typeof r.key === 'string' &&
+          /^\w{1,20}$/.test(r.key) &&
+          positive(r.lo) &&
+          positive(r.hi),
+      )
+      .slice(0, MAX_RANGES)
+      .map(r => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
+  if (integer(u.n, 2, 9)) st.unc.n = u.n;
+  if (typeof u.delay === 'number' && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
+  const wi = objectOf(u.wI);
+  if (wi) for (const k of ['r0', 'rinf', 'tau'] as const) if (positive(wi[k])) st.unc.wI[k] = wi[k];
+}
+// the design specifications
+function readSpec(sp: Record<string, unknown>, st: State) {
+  for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
+  for (const k of ['np', 'rs', 'rp', 'set'] as const) if (typeof sp[k] === 'boolean') st.spec[k] = sp[k] as boolean;
+}
+// the gain errors of the simulation
+function readGerr(g: Record<string, unknown>, st: State) {
+  if (typeof g.on === 'boolean') st.gerr.on = g.on;
+  if (g.where === 'input' || g.where === 'output') st.gerr.where = g.where;
+  if (
+    Array.isArray(g.e) &&
+    g.e.length >= 1 &&
+    g.e.length <= 4 &&
+    g.e.every(x => typeof x === 'number' && Number.isFinite(x) && x > -1 && x <= 100)
+  )
+    st.gerr.e = g.e.slice();
+}
+// the interval polynomial
+function readKh(k: Record<string, unknown>, st: State) {
+  const coeffs = (a: unknown): a is number[] =>
+    Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every(x => within(x, -1e9, 1e9));
+  if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
+    st.kh.lo = k.lo.slice();
+    st.kh.hi = k.hi.slice();
+  }
+  if (typeof k.wmax === 'number' && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
+}
+// a design kept for comparison
+function readDesign(d: Record<string, unknown>): Design {
+  const x: Design = designOf(defaultState(), typeof d.name === 'string' ? d.name.slice(0, 40) : '');
+  if (CTRL_KINDS.includes(d.ctrl as CtrlKind)) x.ctrl = d.ctrl as CtrlKind;
+  readParams(PID_PARAMS, d.pid, x.pid);
+  readParams(SHAPE_PARAMS, d.shape, x.shape);
+  if (typeof d.align === 'boolean') x.align = d.align;
+  readParams(WEIGHT_PARAMS, d.w, x.w);
+  if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100) x.gammaFactor = d.gammaFactor;
+  readPre(d.pre, x.pre);
+  const ro = objectOf(d.red)?.order;
+  if (integer(ro, 0, 100)) x.red.order = ro;
+  return x;
+}
+// the designs kept for comparison and the limit of |u|
+function readCompare(c: Record<string, unknown>, st: State) {
+  if (within(c.sat, 0, 1e6)) st.compare.sat = c.sat;
+  if (Array.isArray(c.items))
+    st.compare.items = c.items
+      .map(objectOf)
+      .filter((d): d is Record<string, unknown> => !!d)
+      .slice(0, MAX_DESIGNS)
+      .map(readDesign);
+}
+// the reduction and the digital implementation
+function readImpl(o: Record<string, unknown>, st: State) {
+  const r = objectOf(o.red)?.order;
+  if (integer(r, 0, 100)) st.red.order = r;
+  const d = objectOf(o.disc);
+  if (d && within(d.Ts, 0, 1e4)) st.disc.Ts = d.Ts;
+  if (d && (d.method === 'zoh' || d.method === 'tustin')) st.disc.method = d.method;
+}
+// the design task, the panels shown (a list of them, or 'all' as the links of the textbook give), the section of the
+// settings and the mode of the block diagram
+function readView(o: Record<string, unknown>, st: State) {
+  const t = objectOf(o.task);
+  if (t && TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
+  if (t && integer(t.n, 1, 9999)) st.task.n = t.n;
+  if (o.panels === 'all') st.panels = [...PANEL_IDS];
+  else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
+  if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
+  const bm = objectOf(o.block)?.mode;
+  if (bm === 'loop' || bm === 'plant') st.block.mode = bm;
+}
+// the sections of a state read by their readers
+const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => void][] = [
+  ['vary', readVary],
+  ['norm', readNorm],
+  ['unc', readUnc],
+  ['spec', readSpec],
+  ['gerr', readGerr],
+  ['kh', readKh],
+  ['compare', readCompare],
+];
+
 /** A state from a saved or linked object: every valid value of it over the defaults */
 export function readState(src: unknown): State {
-  const st = defaultState();
-  if (!src || typeof src !== 'object') return st;
-  const o = src as Record<string, unknown>;
+  const st = defaultState(),
+    o = objectOf(src);
+  if (!o) return st;
   if (isModel(o.plant)) st.plant = o.plant;
-  if (o.p && typeof o.p === 'object')
-    for (const [k, m] of Object.entries(MODELS)) readParams(m.params, (o.p as Record<string, unknown>)[k], st.p[k]);
+  const ps = objectOf(o.p);
+  if (ps) for (const [k, m] of Object.entries(MODELS)) readParams(m.params, ps[k], st.p[k]);
   if (CTRL_KINDS.includes(o.ctrl as CtrlKind)) st.ctrl = o.ctrl as CtrlKind;
   readParams(PID_PARAMS, o.pid, st.pid);
   readParams(SHAPE_PARAMS, o.shape, st.shape);
@@ -193,127 +319,13 @@ export function readState(src: unknown): State {
   readParams(WEIGHT_PARAMS, o.w, st.w);
   if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
   if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
-  if (o.vary && typeof o.vary === 'object') {
-    const v = o.vary as Record<string, unknown>;
-    if (typeof v.on === 'boolean') st.vary.on = v.on;
-    if (typeof v.key === 'string' && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
-    if (Array.isArray(v.factors)) {
-      const f = v.factors
-        .filter(x => typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= 1e6)
-        .slice(0, MAX_FACTORS);
-      if (f.length) st.vary.factors = f as number[];
-    }
+  readPre(o.pre, st.pre);
+  for (const [key, read] of SECTIONS) {
+    const x = objectOf(o[key]);
+    if (x) read(x, st);
   }
-  if (o.norm && typeof o.norm === 'object') {
-    const n = o.norm as Record<string, unknown>;
-    if (NORM_SYSTEMS.includes(n.sys as NormSys)) st.norm.sys = n.sys as NormSys;
-    if (typeof n.w0 === 'number' && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
-    if (typeof n.theta === 'number' && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
-  }
-  if (o.unc && typeof o.unc === 'object') {
-    const u = o.unc as Record<string, unknown>,
-      pos = (x: unknown, max = 1e6): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
-    if (typeof u.on === 'boolean') st.unc.on = u.on;
-    if (u.mode === 'mult' || u.mode === 'add') st.unc.mode = u.mode;
-    if (Array.isArray(u.ranges))
-      st.unc.ranges = u.ranges
-        .filter(
-          (r): r is { key: string; lo: number; hi: number } =>
-            !!r &&
-            typeof r === 'object' &&
-            typeof r.key === 'string' &&
-            /^\w{1,20}$/.test(r.key) &&
-            pos(r.lo) &&
-            pos(r.hi),
-        )
-        .slice(0, MAX_RANGES)
-        .map(r => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
-    if (typeof u.n === 'number' && Number.isInteger(u.n) && u.n >= 2 && u.n <= 9) st.unc.n = u.n;
-    if (typeof u.delay === 'number' && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
-    if (u.wI && typeof u.wI === 'object') {
-      const wi = u.wI as Record<string, unknown>;
-      if (pos(wi.r0)) st.unc.wI.r0 = wi.r0;
-      if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
-      if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
-    }
-  }
-  if (o.spec && typeof o.spec === 'object') {
-    const sp = o.spec as Record<string, unknown>;
-    for (const k of ['os', 'ts', 'umax'] as const) {
-      const v = sp[k];
-      if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e6) st.spec[k] = v;
-    }
-    for (const k of ['np', 'rs', 'rp', 'set'] as const) if (typeof sp[k] === 'boolean') st.spec[k] = sp[k] as boolean;
-  }
-  if (o.gerr && typeof o.gerr === 'object') {
-    const g = o.gerr as Record<string, unknown>;
-    if (typeof g.on === 'boolean') st.gerr.on = g.on;
-    if (g.where === 'input' || g.where === 'output') st.gerr.where = g.where;
-    if (
-      Array.isArray(g.e) &&
-      g.e.length >= 1 &&
-      g.e.length <= 4 &&
-      g.e.every(x => typeof x === 'number' && Number.isFinite(x) && x > -1 && x <= 100)
-    )
-      st.gerr.e = g.e.slice();
-  }
-  if (o.kh && typeof o.kh === 'object') {
-    const k = o.kh as Record<string, unknown>,
-      coeffs = (a: unknown): a is number[] =>
-        Array.isArray(a) &&
-        a.length >= 2 &&
-        a.length <= MAX_COEFFS &&
-        a.every(x => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1e9);
-    if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
-      st.kh.lo = k.lo.slice();
-      st.kh.hi = k.hi.slice();
-    }
-    if (typeof k.wmax === 'number' && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
-  }
-  if (o.pre && typeof o.pre === 'object') readPre(o.pre, st.pre);
-  if (o.compare && typeof o.compare === 'object') {
-    const c = o.compare as Record<string, unknown>;
-    if (typeof c.sat === 'number' && Number.isFinite(c.sat) && c.sat >= 0 && c.sat <= 1e6) st.compare.sat = c.sat;
-    if (Array.isArray(c.items))
-      st.compare.items = c.items
-        .filter((d): d is Record<string, unknown> => !!d && typeof d === 'object')
-        .slice(0, MAX_DESIGNS)
-        .map(d => {
-          const base = defaultState(),
-            x: Design = designOf(base, typeof d.name === 'string' ? d.name.slice(0, 40) : '');
-          if (CTRL_KINDS.includes(d.ctrl as CtrlKind)) x.ctrl = d.ctrl as CtrlKind;
-          readParams(PID_PARAMS, d.pid, x.pid);
-          readParams(SHAPE_PARAMS, d.shape, x.shape);
-          if (typeof d.align === 'boolean') x.align = d.align;
-          readParams(WEIGHT_PARAMS, d.w, x.w);
-          if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
-            x.gammaFactor = d.gammaFactor;
-          readPre(d.pre, x.pre);
-          const ro = (d.red as Record<string, unknown> | undefined)?.order;
-          if (typeof ro === 'number' && Number.isInteger(ro) && ro >= 0 && ro <= 100) x.red.order = ro;
-          return x;
-        });
-  }
-  if (o.red && typeof o.red === 'object') {
-    const r = (o.red as Record<string, unknown>).order;
-    if (typeof r === 'number' && Number.isInteger(r) && r >= 0 && r <= 100) st.red.order = r;
-  }
-  if (o.disc && typeof o.disc === 'object') {
-    const d = o.disc as Record<string, unknown>;
-    if (typeof d.Ts === 'number' && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
-    if (d.method === 'zoh' || d.method === 'tustin') st.disc.method = d.method;
-  }
-  if (o.task && typeof o.task === 'object') {
-    const t = o.task as Record<string, unknown>;
-    if (TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
-    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
-  }
-  // the panels shown: a list of them, or 'all' (as the links of the textbook give)
-  if (o.panels === 'all') st.panels = [...PANEL_IDS];
-  else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
-  if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
-  const bm = (o.block as Record<string, unknown> | undefined)?.mode;
-  if (bm === 'loop' || bm === 'plant') st.block.mode = bm;
+  readImpl(o, st);
+  readView(o, st);
   return st;
 }
 /** Copies a state into S */

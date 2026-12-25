@@ -5,7 +5,8 @@
 import { LANG } from './020-i18n.ts';
 import { readState, setState } from './060-state.ts';
 import { readHash } from './080-scenario.ts';
-import { buildSettings, initSettings } from './420-settings.ts';
+import { buildSettings } from './420-settings.ts';
+import { initSettings } from './422-settings-events.ts';
 import { redraw, STATE_KEY, update } from './440-update.ts';
 import { initFiles } from './450-files.ts';
 import { initLanguage, setLang } from './460-language.ts';

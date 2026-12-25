@@ -32,7 +32,7 @@ export function h2norm(G: SS): number {
 }
 
 /** The largest singular value of G(jω) */
-export const sigmaMax = (G: SS, w: number): number => csigmaMax(freq(G, w));
+const sigmaMax = (G: SS, w: number): number => csigmaMax(freq(G, w));
 
 /** The H∞ norm (the L∞ norm of an unstable system) and the frequency where it is reached (Infinity when it is
  *  reached as ω → ∞; then the norm is σ̄(D)); Infinity as the norm when a pole is on the imaginary axis */

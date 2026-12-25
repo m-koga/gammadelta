@@ -7,7 +7,8 @@
    presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it. */
 import { T } from './020-i18n.ts';
 import { ANALYSIS_PANELS, panelName, PANEL_IDS, PLOT_PANELS, type PanelId } from './057-panels.ts';
-import { S, TASK_KINDS } from './060-state.ts';
+import { TASK_KINDS } from './059-kinds.ts';
+import { S } from './060-state.ts';
 import { TASKS } from './092-task.ts';
 import { $, hooks, translatePage } from './400-dom.ts';
 import { emit, on } from './401-hooks.ts';
@@ -16,7 +17,7 @@ import { viewsOnPhone } from './489-phone-bar.ts';
 import { placeOnTop } from './490-panel-layout.ts';
 
 /** Shows or hides a panel (S.panels keeps the order of the page) */
-export function setPanel(id: PanelId, on: boolean) {
+function setPanel(id: PanelId, on: boolean) {
   S.panels = PANEL_IDS.filter(p => (p === id ? on : S.panels.includes(p)));
   for (const p of PANEL_IDS) $(`panel-${p}`).classList.toggle('off', !S.panels.includes(p));
   hooks.save();
@@ -54,7 +55,7 @@ function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
 }
 /** The items of the menu Exercises (again after a change of the language): the kinds of design task, the one of
  *  the settings checked */
-export function buildExerciseMenu() {
+function buildExerciseMenu() {
   const list = $('designMenuList');
   list.replaceChildren(
     Object.assign(document.createElement('div'), { className: 'menu-head', textContent: T('Design task') }),

@@ -1,0 +1,157 @@
+# Modules of GammaDelta
+
+> Made by `npm run docs` (`scripts/modules.ts`) from the files of `src/ts`: do not edit it. The rules (a file
+> imports only from files with lower numbers; the files below 400 do not touch the page; at most 600 lines a
+> file and 80 a function; at most 14 files imported and 16 names exported by a file, but the shared toolkits;
+> every export used outside its file) are checked by `tests/modules.test.ts`.
+
+## Layers
+
+An arrow goes from a layer to a layer it imports from, with the number of imports.
+
+```mermaid
+flowchart TD
+  basics["basics 010–049"]
+  model["model 050–069"]
+  computing["computing 070–399"]
+  pagebasics["page basics 400–419"]
+  page["page 420–989"]
+  startup["start-up 990–999"]
+  model -->|1| basics
+  computing -->|50| basics
+  computing -->|14| model
+  pagebasics -->|3| basics
+  pagebasics -->|1| computing
+  page -->|22| basics
+  page -->|27| model
+  page -->|25| computing
+  page -->|41| pagebasics
+  startup -->|1| basics
+  startup -->|1| model
+  startup -->|1| computing
+  startup -->|10| page
+  startup -->|1| pagebasics
+```
+
+## basics (010–049)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `010-changelog.ts` | Change log |  | 1 | 095 482 |
+| `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
+| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 25 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 19 files |
+| `031-complex.ts` | Complex matrices | 030 | 5 | 032 034 071 083 089 |
+| `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 082 083 084 090 430 |
+| `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 |
+| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 21 files |
+| `035-norms.ts` | Norms of systems | 030 032 033 034 | 3 | 036 038 082 083 086 088 089 090 |
+| `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 082 |
+| `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
+| `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 2 | 082 |
+| `039-kharitonov.ts` | Parametric uncertainty: Kharitonov's theorem |  | 4 | 088 |
+
+## model (050–069)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 090 092 093 094 420 422 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 422 440 490 492 494 |
+| `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 490 |
+| `059-kinds.ts` | The kinds of the settings |  | 10 | 060 083 092 094 420 422 424 492 |
+| `060-state.ts` | The settings S | 050 057 059 | 9 | 22 files |
+
+## computing (070–399)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `070-response.ts` | Time response | 030 034 | 2 | 086 090 |
+| `071-discrete.ts` | Discrete-time systems | 030 031 034 | 5 | 090 |
+| `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
+| `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 060 | 8 | 090 093 |
+| `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
+| `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
+| `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
+| `086-specs.ts` | Design specifications | 034 035 070 | 5 | 090 |
+| `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 7 | 088 090 422 |
+| `088-robust.ts` | Robust stability | 030 034 035 039 087 | 7 | 089 090 091 093 |
+| `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 088 | 5 | 090 091 |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 060 070 071 082 083 084 085 086 087 088 089 | 6 | 14 files |
+| `091-tf.ts` | Transfer functions of a state-space system | 030 034 088 089 | 3 | 432 |
+| `092-task.ts` | Design tasks | 034 050 059 060 090 | 6 | 420 422 434 492 |
+| `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 088 090 | 3 | 432 448 |
+| `094-block-diagram.ts` | The block diagrams: their parts and the drawing toolkit | 020 050 059 060 | 18 | 096 097 098 433 448 |
+| `095-export.ts` | The results as files | 010 030 034 090 | 4 | 448 |
+| `096-diagram-controller.ts` | The block diagram of the controller | 020 094 | 3 | 098 |
+| `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 094 | 1 | 098 |
+| `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
+
+## page basics (400–419, the page)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 5 | 23 files |
+| `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
+| `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
+| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
+| `410-plot.ts` | Plots on a canvas | 015 020 | 1 | 430 435 436 437 438 439 |
+
+## page (420–989, the page)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `420-settings.ts` | The settings panel | 020 050 059 060 092 400 | 4 | 422 450 460 990 |
+| `422-settings-events.ts` | The events of the settings panel | 050 057 059 060 087 092 400 420 | 1 | 990 |
+| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
+| `430-views.ts` | The panels: plots and the table of results | 020 032 060 090 400 410 | 10 | 432 434 435 436 437 438 439 440 |
+| `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 060 090 091 093 400 430 | 5 | 440 |
+| `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 424 | 1 | 440 |
+| `434-task-views.ts` | The panel Design task | 020 060 090 092 400 430 | 1 | 440 |
+| `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 410 430 | 4 | 440 |
+| `436-impl-views.ts` | The panel Reduction and implementation | 020 060 090 400 410 430 | 1 | 440 |
+| `437-hinf-views.ts` | The panel H∞ design | 020 090 400 410 430 | 1 | 440 |
+| `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 410 430 | 1 | 440 |
+| `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 410 430 | 2 | 440 |
+| `440-update.ts` | update(): the results of S on the page | 057 060 090 400 401 424 430 432 433 434 435 436 437 438 439 | 4 | 450 460 990 |
+| `448-export.ts` | Saving files, and the export of the results | 020 060 090 093 094 095 098 400 | 3 | 450 |
+| `450-files.ts` | The menu File: links and files (the settings in the address of the page or in a JSON file) | 020 060 080 400 405 420 440 448 | 1 | 990 |
+| `460-language.ts` | The language of the page | 015 020 400 401 405 420 440 | 2 | 990 |
+| `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
+| `482-change-log.ts` | The change log (the version button of the header) | 010 020 400 | 1 | 990 |
+| `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
+| `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 401 | 3 | 490 492 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 058 060 400 401 406 424 488 489 | 4 | 492 494 990 |
+| `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, Exercises, View settings | 020 057 059 060 092 400 401 405 489 490 | 1 | 990 |
+| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 400 401 406 424 480 490 | 1 | 990 |
+
+## start-up (990–999, the page)
+
+| File | What it holds | Imports from | Exports | Used by |
+|---|---|---|---|---|
+| `990-init.ts` | Start-up | 020 060 080 405 420 422 440 450 460 480 482 490 492 494 | 1 |  |
+
+## Elements of the page used by more than one file
+
+Every other element with an id is read and written by one file only (the ids built in the script are not listed).
+
+| Element | Files |
+|---|---|
+| `#gerrBox` | `420-settings.ts`, `422-settings-events.ts` |
+| `#khHi` | `420-settings.ts`, `422-settings-events.ts` |
+| `#khLo` | `420-settings.ts`, `422-settings-events.ts` |
+| `#panels` | `490-panel-layout.ts`, `494-panel-windows.ts` |
+| `#settings` | `490-panel-layout.ts`, `990-init.ts` |
+| `#taskKind` | `422-settings-events.ts`, `492-panel-menus.ts` |
+| `#taskNo` | `420-settings.ts`, `422-settings-events.ts`, `492-panel-menus.ts` |
+| `#taskStart` | `422-settings-events.ts`, `492-panel-menus.ts` |
+| `#uncBox` | `420-settings.ts`, `422-settings-events.ts` |
+| `#varyBox` | `420-settings.ts`, `422-settings-events.ts` |
+
+## Hooks
+
+A file tells the other files of a moment, without importing them, by running a hook of `401-hooks.ts` (`emit`); the files that act then add to it (`on`).
+
+| Hook | Run by | Added to by |
+|---|---|---|
+| `viewsChanged` | `489-phone-bar.ts`, `490-panel-layout.ts`, `492-panel-menus.ts`, `494-panel-windows.ts` | `440-update.ts` |
+| `languageChanged` | `460-language.ts` | `492-panel-menus.ts` |

@@ -42,11 +42,14 @@ Open `index.html` in a browser. To build it from the sources: `npm ci`, then `np
 | `npm run build` | builds `index.html` from `src/` |
 | `npm test` | build, type check and the unit tests (`tests/*.test.ts`) |
 | `npm run test:ui` | the browser tests (`ui/*.spec.ts`, Playwright) |
+| `npm run test:all` | both |
+| `npm run docs` | [MODULES.md](MODULES.md) (the map of the modules) and `CITATION.cff` |
+| `npm run coverage` | the unit tests with the coverage of the computing layer by file (Node) |
 | `npm run core` | the computing layer as `core/gammadelta-core.js` (global `GammaDeltaCore`) and `.mjs` |
 | `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
 | `npm run reference` | the reference values from python-control and slycot (Python) |
 
-Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numbers; the files below 400 are the computing layer (no page), the others build the page. See `.claude/skills/gammadelta-dev/SKILL.md` (Japanese) for the details.
+Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numbers; the files below 400 are the computing layer (no page), the others build the page. [MODULES.md](MODULES.md) maps them (layers, imports, exports; made by `npm run docs`), and `tests/modules.test.ts` checks their rules (at most 600 lines a file and 80 a function, few imports and exports, every export used). See `.claude/skills/gammadelta-dev/SKILL.md` (Japanese) for the details.
 
 | File | Contents |
 | --- | --- |
@@ -59,14 +62,14 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), design specifications (`086`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), robust performance and the limits (`089`), results |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, the kinds of the settings (`059`), settings, step response, the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications (`086`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), robust performance and the limits (`089`), results |
 | `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
 | `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |
-| `094-block-diagram.ts`, `095-export.ts` | the block diagram (SVG); the texts of the exported files |
-| `400-dom.ts` … `990-init.ts` | the page: the menus (`405`, `424`, `450`, `492`), the layout and its handles (`488`–`490`), the separate windows (`494`), the manual (`480`) |
+| `094-block-diagram.ts` … `098-diagram.ts` | the block diagram (SVG): its parts and drawing toolkit (`094`), the controller (`096`), the generalized plant (`097`), the control system (`098`); the texts of the exported files (`095`) |
+| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`), the menus (`405`, `424`, `450`, `492`), the layout and its handles (`488`–`490`), the separate windows (`494`), the manual (`480`) |
 
-Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/mimo.test.ts` (RGA, decoupler, gain errors), `tests/specs.test.ts` (design specifications), `tests/shape.test.ts` (loop shaping), `tests/mixed.test.ts` (evaluation of mixed sensitivity), `tests/hls.test.ts` (H∞ loop shaping, prefilter, limited input, comparison), `tests/mimo-robust.test.ts` (four-tank system, aligned weight, gain-error corners), `tests/impl.test.ts` (reduction, discretization, sampled loop), `tests/task.test.ts` (design tasks), `tests/block-diagram.test.ts` (block diagram), `tests/layout.test.ts` (layout of the panels, exported files), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
+Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/mimo.test.ts` (RGA, decoupler, gain errors), `tests/specs.test.ts` (design specifications), `tests/shape.test.ts` (loop shaping), `tests/mixed.test.ts` (evaluation of mixed sensitivity), `tests/hls.test.ts` (H∞ loop shaping, prefilter, limited input, comparison), `tests/mimo-robust.test.ts` (four-tank system, aligned weight, gain-error corners), `tests/impl.test.ts` (reduction, discretization, sampled loop), `tests/task.test.ts` (design tasks), `tests/block-diagram.test.ts` (block diagram), `tests/layout.test.ts` (layout of the panels, exported files), `tests/structure.test.ts` (module order, license lines, dictionary, build), `tests/modules.test.ts` (sizes, imports and exports of the modules, MODULES.md and CITATION.cff), `tests/genplant.test.ts` (generalized plant), `tests/tf.test.ts` (transfer functions), `ui/page.spec.ts` (the page).
 
 ## License
 

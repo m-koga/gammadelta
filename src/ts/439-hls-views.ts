@@ -109,6 +109,41 @@ export function drawCompare(r: Result) {
     ylabel: 'u',
     series: c.map((d, i) => ({ x: d.t, y: d.u, color: color(i), label: d.name })),
   });
+  box.replaceChildren(...compareTable(r, color));
+}
+// a row of the table of the designs: its name in its colour, its measures, and its error under it
+function designRow(r: Result, d: Result['compare'][number], color: string, cols: number): HTMLTableRowElement[] {
+  const tr = el('tr'),
+    name = el('td', 'v');
+  name.append(el('span', 'swatch', '■'), document.createTextNode(' ' + d.name));
+  (name.firstChild as HTMLElement).style.color = color;
+  const cell = (v: number, digits = 3, cls = '') => el('td', 'v ' + cls, Number.isFinite(v) ? num(v, digits) : '∞');
+  tr.append(
+    name,
+    cell(d.nominal.overshoot),
+    cell(d.nominal.settling),
+    cell(d.nominal.umax),
+    d.set
+      ? el('td', 'v ' + (d.set.stable === d.set.count ? 'ok' : 'err'), `${d.set.stable} / ${d.set.count}`)
+      : el('td', 'v', '—'),
+    d.set ? cell(d.set.overshoot) : el('td', 'v', '—'),
+    d.set ? cell(d.set.settling) : el('td', 'v', '—'),
+    d.set ? cell(d.set.umax) : el('td', 'v', '—'),
+    cell(d.normS),
+    el('td', 'v', d.eps === null ? '—' : num(d.eps, 3)),
+  );
+  // an interaction below 10⁻⁹ is rounding (a decoupled loop)
+  const tiny = (v: number) => (Math.abs(v) < 1e-9 ? 0 : v);
+  if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el('td', 'v', '—') : cell(tiny(d.crossSet)));
+  if (!d.error) return [tr];
+  const er = el('tr'),
+    td = el('td', 'err', d.error);
+  td.colSpan = cols;
+  er.append(td);
+  return [tr, er];
+}
+// the table of the designs (scrolled within its box) and the notes under it
+function compareTable(r: Result, color: (i: number) => string): HTMLElement[] {
   const t = el('table', 'variants'),
     head = el('tr');
   // T: Design
@@ -136,38 +171,7 @@ export function drawCompare(r: Result) {
   ];
   for (const k of cols) head.append(el('th', '', k.includes('‖') || k === 'ε' ? k : T(k)));
   t.append(head);
-  c.forEach((d, i) => {
-    const tr = el('tr'),
-      name = el('td', 'v');
-    name.append(el('span', 'swatch', '■'), document.createTextNode(' ' + d.name));
-    (name.firstChild as HTMLElement).style.color = color(i);
-    const cell = (v: number, digits = 3, cls = '') => el('td', 'v ' + cls, Number.isFinite(v) ? num(v, digits) : '∞');
-    tr.append(
-      name,
-      cell(d.nominal.overshoot),
-      cell(d.nominal.settling),
-      cell(d.nominal.umax),
-      d.set
-        ? el('td', 'v ' + (d.set.stable === d.set.count ? 'ok' : 'err'), `${d.set.stable} / ${d.set.count}`)
-        : el('td', 'v', '—'),
-      d.set ? cell(d.set.overshoot) : el('td', 'v', '—'),
-      d.set ? cell(d.set.settling) : el('td', 'v', '—'),
-      d.set ? cell(d.set.umax) : el('td', 'v', '—'),
-      cell(d.normS),
-      el('td', 'v', d.eps === null ? '—' : num(d.eps, 3)),
-    );
-    // an interaction below 10⁻⁹ is rounding (a decoupled loop)
-    const tiny = (v: number) => (Math.abs(v) < 1e-9 ? 0 : v);
-    if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el('td', 'v', '—') : cell(tiny(d.crossSet)));
-    t.append(tr);
-    if (d.error) {
-      const er = el('tr'),
-        td = el('td', 'err', d.error);
-      td.colSpan = cols.length;
-      er.append(td);
-      t.append(er);
-    }
-  });
+  r.compare.forEach((d, i) => t.append(...designRow(r, d, color(i), cols.length)));
   const notes = [
     r.G.p > 1
       ? T(
@@ -179,5 +183,5 @@ export function drawCompare(r: Result) {
     notes.push(T('The control input is limited to |u| ≤ {u}.', { u: num(S.compare.sat) }));
   const wrap = el('div', 'scroll-x');
   wrap.append(t);
-  box.replaceChildren(wrap, ...notes.map(n => el('p', 'note', n)));
+  return [wrap, ...notes.map(n => el('p', 'note', n))];
 }

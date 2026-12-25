@@ -12,7 +12,7 @@ import { update } from './440-update.ts';
 import { initExport, saveFile, viewerSaver } from './448-export.ts';
 
 /** Sets the settings to a state (a file opened, a reset): the inputs and the page made again from it */
-export function useState(st: ReturnType<typeof defaultState>) {
+function useState(st: ReturnType<typeof defaultState>) {
   setState(st);
   buildSettings();
   update();

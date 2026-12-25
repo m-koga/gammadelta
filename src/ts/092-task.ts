@@ -13,7 +13,8 @@
      lagdelay    a first-order lag with its gain in a range and a dead time (Chapters 4, 5)
    A new kind is an entry of TASKS. */
 import { MODELS, pid } from './050-models.ts';
-import { defaultState, type State, type TaskKind } from './060-state.ts';
+import { type TaskKind } from './059-kinds.ts';
+import { defaultState, type State } from './060-state.ts';
 import { type Result, analyze, loopStep, setPlants } from './090-analysis.ts';
 import type { SS } from './034-ss.ts';
 
@@ -21,7 +22,7 @@ export type TaskType = Exclude<TaskKind, 'none'>;
 
 /** A task: its kind and number, the state it starts from, its reference design, its goal and values, its
  *  specifications */
-export interface TaskDef {
+interface TaskDef {
   kind: TaskType;
   n: number;
   setup: State;
@@ -39,7 +40,7 @@ interface TaskKindDef {
 }
 
 /** A uniform pseudo-random sequence in [0, 1) with a fixed seed (mulberry32) */
-export function uniformOf(seed: number): () => number {
+function uniformOf(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -50,9 +51,9 @@ export function uniformOf(seed: number): () => number {
   };
 }
 /** x with 2 significant digits */
-export const sig2 = (x: number): number => Number(x.toPrecision(2));
+const sig2 = (x: number): number => Number(x.toPrecision(2));
 /** The smallest number of 2 significant digits not below x (x > 0) */
-export function sig2Up(x: number): number {
+function sig2Up(x: number): number {
   if (!(x > 0) || !Number.isFinite(x)) return x;
   const e = 10 ** (Math.floor(Math.log10(x)) - 1);
   return Number((Math.ceil(x / e - 1e-9) * e).toPrecision(12));

@@ -10,7 +10,7 @@ import { add, expm, eye, inv, type Mat, mul, scale, sub, eig } from './030-matri
 import { cmat, cmul, csolve, type CMat } from './031-complex.ts';
 import { ss, type SS } from './034-ss.ts';
 
-export type DiscMethod = 'zoh' | 'tustin';
+type DiscMethod = 'zoh' | 'tustin';
 
 /** The discretization of G with the period Ts */
 export function c2d(G: SS, Ts: number, method: DiscMethod): SS {

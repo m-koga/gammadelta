@@ -4,7 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tf } from '../src/ts/034-ss.ts';
-import { analyze, logspace, normInfo } from '../src/ts/090-analysis.ts';
+import { logspace } from '../src/ts/082-controller.ts';
+import { normInfo } from '../src/ts/083-norm-info.ts';
+import { analyze } from '../src/ts/090-analysis.ts';
 import { defaultState, readState } from '../src/ts/060-state.ts';
 import { MODELS } from '../src/ts/050-models.ts';
 

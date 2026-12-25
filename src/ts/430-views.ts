@@ -101,12 +101,11 @@ export function clearPlot(cv: HTMLCanvasElement, note: string) {
   g.fillText(note, W / 2, H / 2);
 }
 
-/** Draws the plots of the results */
-export function drawPanels(r: Result) {
+// the panel Sensitivity and complementary sensitivity: |S|, |T|, their bounds 1/|W_S|, 1/|W_T|, and |S| of the
+// varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
+function drawSens(r: Result, xl: string, yl: string) {
   const g = r.gain,
-    xl = T('Frequency ω (rad/s)'),
-    yl = T('Gain (dB)');
-  const s = dB(g.S),
+    s = dB(g.S),
     t = dB(g.T),
     ws = dB(g.invWS),
     wt = dB(g.invWT);
@@ -120,7 +119,6 @@ export function drawPanels(r: Result) {
       { x: r.w, y: t, color: COLORS.T, label: '|T|' },
       { x: r.w, y: ws, color: COLORS.S, label: '1/|W_S|', dash: [6, 4], width: 1.4 },
       { x: r.w, y: wt, color: COLORS.T, label: '1/|W_T|', dash: [6, 4], width: 1.4 },
-      // the varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
       ...r.variants.flatMap((v, i) =>
         v.stable
           ? [
@@ -136,7 +134,12 @@ export function drawPanels(r: Result) {
       ),
     ],
   });
-  const gg = dB(g.G),
+}
+// the panel Bode diagram of the open loop: |G|, |K|, |L| and the bounds of the loop from the weights (where they
+// apply); below, the phase of L with the line −180° and the gain crossover
+function drawLoop(r: Result, xl: string, yl: string) {
+  const g = r.gain,
+    gg = dB(g.G),
     gk = dB(g.K),
     gl = dB(g.L);
   drawPlot($<HTMLCanvasElement>('loopPlot'), {
@@ -154,7 +157,6 @@ export function drawPanels(r: Result) {
       { x: r.w, y: dB(r.bounds.high), color: COLORS.T, label: T('bound 1/(|W_T| + 1)'), dash: [6, 4], width: 1.4 },
     ],
   });
-  // the phase of L, with the line −180° and the gain crossover
   const m = r.margins;
   if (!m) clearPlot($<HTMLCanvasElement>('phasePlot'), T('For a single loop only (one input and one output)'));
   else
@@ -170,7 +172,18 @@ export function drawPanels(r: Result) {
           : []),
       ],
     });
-  drawNyquist(r);
+}
+// the outputs of the step response from r₁ (several for a multivariable plant), in the colours of the step panel
+const outputs = (ys: number[][], tt: number[], suffix = '') =>
+  ys.map((y, i) => ({
+    x: tt,
+    y,
+    color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
+    label: `${ys.length > 1 ? `y${i + 1}` : 'y'}${suffix}`,
+  }));
+// the panel Step response: y (every output), r, the varied plants and the plant with gain errors (dashed); the range
+// of the stable responses (an unstable one is cut at three times it)
+function drawStep(r: Result) {
   const cv = $<HTMLCanvasElement>('stepPlot'),
     tt = r.step?.t ?? r.stepTimes,
     vs = r.variants.map((v, i) => ({
@@ -181,7 +194,6 @@ export function drawPanels(r: Result) {
       width: 1.4,
     }));
   if (r.step || vs.length || r.gerr) {
-    // the range of the stable responses (an unstable one is cut at three times it)
     const ok = [
         ...(r.step ? r.step.ys : []),
         ...r.variants.filter(v => v.stable).map(v => v.y),
@@ -198,26 +210,11 @@ export function drawPanels(r: Result) {
         hi + 0.1 * span + (r.variants.some(v => !v.stable) || r.gerr?.stable === false ? span : 0),
       ],
       series: [
-        ...(r.step
-          ? r.step.ys.map((y, i) => ({
-              x: tt,
-              y,
-              color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
-              label: r.step!.ys.length > 1 ? `y${i + 1}` : 'y',
-            }))
-          : []),
+        ...(r.step ? outputs(r.step.ys, tt) : []),
         { x: tt, y: tt.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
         ...vs,
-        // the plant with gain errors, dashed
         ...(r.gerr
-          ? r.gerr.ys.map((y, i) => ({
-              x: tt,
-              y,
-              color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
-              label: `${r.gerr!.ys.length > 1 ? `y${i + 1}` : 'y'} ${T('(gain errors)')}`,
-              dash: [5, 3],
-              width: 1.4,
-            }))
+          ? outputs(r.gerr.ys, tt, ` ${T('(gain errors)')}`).map(o => ({ ...o, dash: [5, 3], width: 1.4 }))
           : []),
       ],
     });
@@ -225,6 +222,16 @@ export function drawPanels(r: Result) {
     const c = cv.getContext('2d');
     c?.clearRect(0, 0, cv.width, cv.height);
   }
+}
+
+/** Draws the plots of the results */
+export function drawPanels(r: Result) {
+  const xl = T('Frequency ω (rad/s)'),
+    yl = T('Gain (dB)');
+  drawSens(r, xl, yl);
+  drawLoop(r, xl, yl);
+  drawNyquist(r);
+  drawStep(r);
 }
 
 /** The most closed-loop poles listed in the results */
@@ -332,25 +339,50 @@ export function drawNorms(r: Result) {
       { x: n.svd.s.map(() => n.w0), y: n.svd.s.map(x => 20 * Math.log10(x)), color: COLORS.S, label: 'ω₀', dots: true },
     ],
   });
+  normTable(n);
+  $('normThetaRow').hidden = n.m !== 2;
+}
+// a complex vector as the table writes it: real values, or magnitudes and angles
+const vecText = (v: CVec) =>
+  '[' +
+  v.re
+    .map((re, i) => {
+      const im = v.im[i],
+        mag = Math.hypot(re, im);
+      return Math.abs(im) < 1e-9 * Math.max(1e-300, mag)
+        ? num(re, 3)
+        : `${num(mag, 3)}∠${num((Math.atan2(im, re) * 180) / Math.PI, 3)}°`;
+    })
+    .join(', ') +
+  ']';
+// the relative gain array at ω₀: real values when the imaginary parts are negligible, else magnitudes and angles
+function rgaText(g: { re: number[][]; im: number[][] }): string {
+  const real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
+  return (
+    '[' +
+    g.re
+      .map((r, i) =>
+        r
+          .map((x, j) =>
+            real
+              ? num(x, 4)
+              : `${num(Math.hypot(x, g.im[i][j]), 3)}∠${num((Math.atan2(g.im[i][j], x) * 180) / Math.PI, 3)}°`,
+          )
+          .join(', '),
+      )
+      .join('; ') +
+    ']'
+  );
+}
+// the table of the panel Norms and singular values: the norms, the SVD at ω₀, the RGA and the gain in a direction
+function normTable(n: Result['norm']) {
   const box = $('normInfo'),
     table = el('table'),
     row = (k: string, v: string) => {
       const tr = el('tr');
       tr.append(el('td', '', k), el('td', 'v', v));
       table.append(tr);
-    },
-    vec = (v: CVec) =>
-      '[' +
-      v.re
-        .map((re, i) => {
-          const im = v.im[i],
-            mag = Math.hypot(re, im);
-          return Math.abs(im) < 1e-9 * Math.max(1e-300, mag)
-            ? num(re, 3)
-            : `${num(mag, 3)}∠${num((Math.atan2(im, re) * 180) / Math.PI, 3)}°`;
-        })
-        .join(', ') +
-      ']';
+    };
   row(T('Inputs × outputs'), `${n.m} × ${n.p}`);
   row(
     '‖·‖∞',
@@ -363,35 +395,14 @@ export function drawNorms(r: Result) {
     const k = '₁₂₃₄₅₆₇₈₉'[i] ?? String(i + 1);
     row(`σ${k}(ω₀)`, num(sv));
     if (n.svd.s.length > 1 || n.m > 1) {
-      row(`v${k}`, vec(n.svd.V[i]));
-      row(`u${k}`, vec(n.svd.U[i]));
+      row(`v${k}`, vecText(n.svd.V[i]));
+      row(`u${k}`, vecText(n.svd.U[i]));
     }
   });
   if (n.svd.s.length > 1) row(T('Condition number σ₁/σ₂'), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
-  // the relative gain array at ω₀: real values when the imaginary parts are negligible, else magnitudes and angles
-  if (n.rga) {
-    const g = n.rga,
-      real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
-    row(
-      T('Relative gain array Λ(ω₀)'),
-      '[' +
-        g.re
-          .map((r, i) =>
-            r
-              .map((x, j) =>
-                real
-                  ? num(x, 4)
-                  : `${num(Math.hypot(x, g.im[i][j]), 3)}∠${num((Math.atan2(g.im[i][j], x) * 180) / Math.PI, 3)}°`,
-              )
-              .join(', '),
-          )
-          .join('; ') +
-        ']',
-    );
-  }
+  if (n.rga) row(T('Relative gain array Λ(ω₀)'), rgaText(n.rga));
   if (n.dirGain !== null) row(T('Gain in the direction θ'), num(n.dirGain));
   box.replaceChildren(table);
-  $('normThetaRow').hidden = n.m !== 2;
 }
 
 /** The panel Set of plants and weight: the gains of the plants of the set over the nominal one, and their errors

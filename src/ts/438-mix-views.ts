@@ -65,7 +65,12 @@ export function drawMix(r: Result) {
       { x: r.w, y: bound(m.invWu), color: KS_COLOR, label: 'γ/|W_u|', dash: [6, 4], width: 1.4 },
     ],
   });
-  const tb = el('table'),
+  box.replaceChildren(mixTable(r, gamma));
+}
+// the table of the evaluation of the design
+function mixTable(r: Result, gamma: number): HTMLTableElement {
+  const m = r.mix,
+    tb = el('table'),
     row = (key: string, v: string, cls = '') => {
       const tr = el('tr');
       tr.append(el('td', '', key), el('td', 'v ' + cls, v));
@@ -99,5 +104,5 @@ export function drawMix(r: Result) {
       rb.setStable === rb.setCount ? 'ok' : 'err',
     );
   }
-  box.replaceChildren(tb);
+  return tb;
 }

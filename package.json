@@ -9,13 +9,16 @@
     "build": "node scripts/build.ts",
     "core": "node scripts/build-core.ts",
     "check": "node scripts/build.ts --check",
+    "docs": "node scripts/modules.ts && node scripts/gen-docs.ts",
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",
     "format": "prettier --write \"src/ts/*.ts\" scripts tests ui playwright.config.ts",
     "format:check": "prettier --check \"src/ts/*.ts\" scripts tests ui playwright.config.ts",
     "test": "node scripts/build.ts && npm run typecheck && node --test \"tests/*.test.ts\"",
     "test:ui": "playwright test",
+    "test:all": "npm test && npm run test:ui",
     "reference": "python3 tests/reference/make.py",
-    "accuracy": "node scripts/accuracy.ts"
+    "accuracy": "node scripts/accuracy.ts",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/ts/*.ts' \"tests/*.test.ts\""
   },
   "engines": {
     "node": ">=22.18"

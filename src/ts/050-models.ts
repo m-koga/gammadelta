@@ -14,7 +14,7 @@ export interface Param {
   min: number;
   max: number;
 }
-export interface Model {
+interface Model {
   /** the name of the plant (English; translated when shown) */
   name: string;
   params: Param[];

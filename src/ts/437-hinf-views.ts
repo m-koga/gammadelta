@@ -22,7 +22,7 @@ const REASONS: Record<string, string> = {
   coupling: 'ρ(X∞Y∞) ≥ γ²',
 };
 /** The reason of a failed level, as the panel writes it */
-export const reasonText = (r?: string): string => (r && REASONS[r] ? T(REASONS[r]) : '');
+const reasonText = (r?: string): string => (r && REASONS[r] ? T(REASONS[r]) : '');
 
 /** The panel H∞ design */
 export function drawHinf(r: Result) {

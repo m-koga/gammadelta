@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.2">
+<meta name="version" content="0.23.3">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.3",
+      d: "2026-12-25",
+      en: [
+        "Development: the modules follow the rules of LambdaPhi, checked by tests/modules.test.ts: at most 600 lines a file and 80 a function, at most 14 files imported and 16 names exported (but the files named with their reason), every export used outside its file, no name exported twice. The results 090 are split into the controller 082 and the norms 083; the block diagram 094 into its parts and drawing toolkit 094, the controller 096, the generalized plant 097 and the control system 098; the settings panel into its building 420 and its events 422; the kinds of the settings 059 apart from the settings 060; the long functions into named parts; unused code removed. The page and every result stay the same (compared before and after on many settings).",
+        "Development: npm run docs makes MODULES.md (the layers, imports and exports of the modules) and CITATION.cff; npm run test:all runs both kinds of tests, npm run coverage the unit tests with the coverage of the computing layer by file; Dependabot proposes the updates of the tools once a week."
+      ],
+      ja: [
+        "開発：モジュールを LambdaPhi と同じ決まりに合わせ，tests/modules.test.ts で確かめる：1 ファイル 600 行・1 関数 80 行まで，import するファイル 14 個・export する名前 16 個まで（理由を書いたファイルを除く），export はすべてファイルの外で使われる，同じ名前を 2 つのファイルから export しない。結果 090 から制御器 082 とノルム 083 を分け，ブロック線図 094 を部分と描画の道具 094・制御器 096・一般化プラント 097・制御系 098 に，設定パネルを組み立て 420 とイベント 422 に分け，設定の種類 059 を設定 060 から分けた。長い関数は名前のある部分に分け，使われないコードを消した。画面とすべての結果は変わらない（多くの設定で前後を比べた）。",
+        "開発：npm run docs で MODULES.md（モジュールの層，import と export）と CITATION.cff を作る。npm run test:all で両方のテスト，npm run coverage で単体テストと計算の層のファイルごとの網羅率。Dependabot が週 1 回，道具の更新を提案する。"
+      ]
+    },
     {
       v: "0.23.2",
       d: "2026-12-25",
@@ -3264,25 +3276,16 @@ body.popwin.popwin-manual {
   // src/ts/031-complex.ts
   var complex_exports = {};
   __export(complex_exports, {
-    cabs: () => cabs,
-    cadd: () => cadd,
     cmat: () => cmat,
     cmul: () => cmul,
-    cscale: () => cscale,
     csolve: () => csolve,
-    csub: () => csub,
-    ctrans: () => ctrans,
     realForm: () => realForm
   });
   var cmat = (re, im = zeros(rows(re), cols(re))) => ({ re, im });
-  var cadd = (A, B) => ({ re: add(A.re, B.re), im: add(A.im, B.im) });
-  var csub = (A, B) => ({ re: sub(A.re, B.re), im: sub(A.im, B.im) });
-  var cscale = (A, k) => ({ re: scale(A.re, k), im: scale(A.im, k) });
   var cmul = (A, B) => ({
     re: sub(mul(A.re, B.re), mul(A.im, B.im)),
     im: add(mul(A.re, B.im), mul(A.im, B.re))
   });
-  var ctrans = (A) => ({ re: transpose(A.re), im: scale(transpose(A.im), -1) });
   var realForm = (A) => [
     ...A.re.map((r, i) => [...r, ...A.im[i].map((x) => -x)]),
     ...A.im.map((r, i) => [...r, ...A.re[i]])
@@ -3294,7 +3297,6 @@ body.popwin.popwin-manual {
     );
     return { re: X.slice(0, n), im: X.slice(n) };
   }
-  var cabs = (A) => A.re.map((r, i) => r.map((x, j) => Math.hypot(x, A.im[i][j])));
 
   // src/ts/032-svd.ts
   var svd_exports = {};
@@ -3687,8 +3689,7 @@ body.popwin.popwin-manual {
   __export(norms_exports, {
     h2norm: () => h2norm,
     hinfnorm: () => hinfnorm,
-    isStable: () => isStable,
-    sigmaMax: () => sigmaMax
+    isStable: () => isStable
   });
   var isStable = (G) => !G.n || spectralAbscissa(G.A) < 0;
   function h2norm(G) {
@@ -3742,7 +3743,6 @@ body.popwin.popwin-manual {
   var hinf_exports = {};
   __export(hinf_exports, {
     chol: () => chol,
-    hinfController: () => hinfController,
     hinfLevel: () => hinfLevel,
     hinfsyn: () => hinfsyn,
     mixsynPlant: () => mixsynPlant
@@ -3879,8 +3879,7 @@ body.popwin.popwin-manual {
   __export(loopshaping_exports, {
     ncfController: () => ncfController,
     ncfMargin: () => ncfMargin,
-    ncfPlant: () => ncfPlant,
-    shapedController: () => shapedController
+    ncfPlant: () => ncfPlant
   });
   function ncfMargin(Gs) {
     const { A, B, C, D, m, p } = Gs, Si = solve(add(eye(m), mul(transpose(D), D)), eye(m)), Ri = solve(add(eye(p), mul(D, transpose(D))), eye(p)), Ar = sub(A, mul(mul(B, Si), mul(transpose(D), C)));
@@ -3898,7 +3897,6 @@ body.popwin.popwin-manual {
     const Ak = add(add(A, mul(B, F)), mul(LtiZCt, add(C, mul(D, F)))), Bk = LtiZCt, Ck = mul(transpose(B), X), Dk = scale(transpose(D), -1);
     return { K: ss(Ak, Bk, scale(Ck, -1), scale(Dk, -1)), gamma, gammaMin: mg.gammaMin };
   }
-  var shapedController = (W1, K, W2) => series(series(W2, K), W1);
   function ncfPlant(G) {
     const { A, B, C, D, n, m, p } = G, Ip = eye(p), Im = eye(m), Z = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0));
     const rowsY = { C, D: Ip.map((r, i) => [...r, ...D[i], ...D[i]]) }, rowsU = { C: Z(m, n), D: Im.map((r) => [...new Array(p).fill(0), ...new Array(m).fill(0), ...r]) };
@@ -3921,8 +3919,7 @@ body.popwin.popwin-manual {
   var balred_exports = {};
   __export(balred_exports, {
     balred: () => balred,
-    hankelSV: () => hankelSV,
-    scaleRealization: () => scaleRealization
+    hankelSV: () => hankelSV
   });
   function cholPsd(M) {
     const big = Math.max(1e-300, ...M.map((r, i) => Math.abs(r[i])));
@@ -4319,7 +4316,6 @@ body.popwin.popwin-manual {
   __export(panels_exports, {
     ANALYSIS_PANELS: () => ANALYSIS_PANELS,
     FIRST_PANELS: () => FIRST_PANELS,
-    PANELS: () => PANELS,
     PANEL_IDS: () => PANEL_IDS,
     PLOT_PANELS: () => PLOT_PANELS,
     firstRows: () => firstRows,
@@ -4363,9 +4359,6 @@ body.popwin.popwin-manual {
   // src/ts/058-layout.ts
   var layout_exports = {};
   __export(layout_exports, {
-    HEIGHT: () => HEIGHT,
-    MAX_IN_ROW: () => MAX_IN_ROW,
-    SIDE: () => SIDE,
     canLeaveViews: () => canLeaveViews,
     defaultLayout: () => defaultLayout,
     layoutOf: () => layoutOf,
@@ -4527,22 +4520,15 @@ body.popwin.popwin-manual {
     return at < 0 || at >= on2.length ? l : moveUnder(l, id, at, shown2);
   }
 
-  // src/ts/060-state.ts
-  var state_exports = {};
-  __export(state_exports, {
+  // src/ts/059-kinds.ts
+  var kinds_exports = {};
+  __export(kinds_exports, {
     CARD_KEYS: () => CARD_KEYS,
     CTRL_KINDS: () => CTRL_KINDS,
-    MAX_COEFFS: () => MAX_COEFFS,
-    MAX_DESIGNS: () => MAX_DESIGNS,
     MAX_FACTORS: () => MAX_FACTORS,
     MAX_RANGES: () => MAX_RANGES,
     NORM_SYSTEMS: () => NORM_SYSTEMS,
-    S: () => S,
-    TASK_KINDS: () => TASK_KINDS,
-    defaultState: () => defaultState,
-    designOf: () => designOf,
-    readState: () => readState,
-    setState: () => setState
+    TASK_KINDS: () => TASK_KINDS
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
@@ -4550,6 +4536,18 @@ body.popwin.popwin-manual {
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
   var TASK_KINDS = ["none", "twoinertia", "lagdelay"];
   var CTRL_KINDS = ["pid", "mixsyn", "decouple", "shape", "hinfls"];
+
+  // src/ts/060-state.ts
+  var state_exports = {};
+  __export(state_exports, {
+    MAX_COEFFS: () => MAX_COEFFS,
+    MAX_DESIGNS: () => MAX_DESIGNS,
+    S: () => S,
+    defaultState: () => defaultState,
+    designOf: () => designOf,
+    readState: () => readState,
+    setState: () => setState
+  });
   var MAX_DESIGNS = 4;
   var designOf = (st, name) => structuredClone({
     name,
@@ -4610,13 +4608,105 @@ body.popwin.popwin-manual {
     if (typeof q.wf === "number" && Number.isFinite(q.wf) && q.wf >= 0 && q.wf <= 1e6) into.wf = q.wf;
     if (q.order === 1 || q.order === 2) into.order = q.order;
   }
+  var objectOf = (x) => x && typeof x === "object" ? x : null;
+  var within2 = (x, lo, hi) => typeof x === "number" && Number.isFinite(x) && x >= lo && x <= hi;
+  var positive = (x, max = 1e6) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
+  var integer = (x, lo, hi) => Number.isInteger(x) && within2(x, lo, hi);
+  function readVary(v, st) {
+    if (typeof v.on === "boolean") st.vary.on = v.on;
+    if (typeof v.key === "string" && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
+    if (Array.isArray(v.factors)) {
+      const f = v.factors.filter((x) => positive(x)).slice(0, MAX_FACTORS);
+      if (f.length) st.vary.factors = f;
+    }
+  }
+  function readNorm(n, st) {
+    if (NORM_SYSTEMS.includes(n.sys)) st.norm.sys = n.sys;
+    if (typeof n.w0 === "number" && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
+    if (within2(n.theta, -360, 360)) st.norm.theta = n.theta;
+  }
+  function readUnc(u, st) {
+    if (typeof u.on === "boolean") st.unc.on = u.on;
+    if (u.mode === "mult" || u.mode === "add") st.unc.mode = u.mode;
+    if (Array.isArray(u.ranges))
+      st.unc.ranges = u.ranges.filter(
+        (r) => !!r && typeof r === "object" && typeof r.key === "string" && /^\w{1,20}$/.test(r.key) && positive(r.lo) && positive(r.hi)
+      ).slice(0, MAX_RANGES).map((r) => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
+    if (integer(u.n, 2, 9)) st.unc.n = u.n;
+    if (typeof u.delay === "number" && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
+    const wi = objectOf(u.wI);
+    if (wi) {
+      for (const k of ["r0", "rinf", "tau"]) if (positive(wi[k])) st.unc.wI[k] = wi[k];
+    }
+  }
+  function readSpec(sp, st) {
+    for (const k of ["os", "ts", "umax"]) if (within2(sp[k], 0, 1e6)) st.spec[k] = sp[k];
+    for (const k of ["np", "rs", "rp", "set"]) if (typeof sp[k] === "boolean") st.spec[k] = sp[k];
+  }
+  function readGerr(g, st) {
+    if (typeof g.on === "boolean") st.gerr.on = g.on;
+    if (g.where === "input" || g.where === "output") st.gerr.where = g.where;
+    if (Array.isArray(g.e) && g.e.length >= 1 && g.e.length <= 4 && g.e.every((x) => typeof x === "number" && Number.isFinite(x) && x > -1 && x <= 100))
+      st.gerr.e = g.e.slice();
+  }
+  function readKh(k, st) {
+    const coeffs = (a) => Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => within2(x, -1e9, 1e9));
+    if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
+      st.kh.lo = k.lo.slice();
+      st.kh.hi = k.hi.slice();
+    }
+    if (typeof k.wmax === "number" && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
+  }
+  function readDesign(d) {
+    const x = designOf(defaultState(), typeof d.name === "string" ? d.name.slice(0, 40) : "");
+    if (CTRL_KINDS.includes(d.ctrl)) x.ctrl = d.ctrl;
+    readParams(PID_PARAMS, d.pid, x.pid);
+    readParams(SHAPE_PARAMS, d.shape, x.shape);
+    if (typeof d.align === "boolean") x.align = d.align;
+    readParams(WEIGHT_PARAMS, d.w, x.w);
+    if (typeof d.gammaFactor === "number" && d.gammaFactor >= 0.5 && d.gammaFactor <= 100) x.gammaFactor = d.gammaFactor;
+    readPre(d.pre, x.pre);
+    const ro = objectOf(d.red)?.order;
+    if (integer(ro, 0, 100)) x.red.order = ro;
+    return x;
+  }
+  function readCompare(c, st) {
+    if (within2(c.sat, 0, 1e6)) st.compare.sat = c.sat;
+    if (Array.isArray(c.items))
+      st.compare.items = c.items.map(objectOf).filter((d) => !!d).slice(0, MAX_DESIGNS).map(readDesign);
+  }
+  function readImpl(o, st) {
+    const r = objectOf(o.red)?.order;
+    if (integer(r, 0, 100)) st.red.order = r;
+    const d = objectOf(o.disc);
+    if (d && within2(d.Ts, 0, 1e4)) st.disc.Ts = d.Ts;
+    if (d && (d.method === "zoh" || d.method === "tustin")) st.disc.method = d.method;
+  }
+  function readView(o, st) {
+    const t = objectOf(o.task);
+    if (t && TASK_KINDS.includes(t.kind)) st.task.kind = t.kind;
+    if (t && integer(t.n, 1, 9999)) st.task.n = t.n;
+    if (o.panels === "all") st.panels = [...PANEL_IDS];
+    else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
+    if (CARD_KEYS.includes(o.card)) st.card = o.card;
+    const bm = objectOf(o.block)?.mode;
+    if (bm === "loop" || bm === "plant") st.block.mode = bm;
+  }
+  var SECTIONS = [
+    ["vary", readVary],
+    ["norm", readNorm],
+    ["unc", readUnc],
+    ["spec", readSpec],
+    ["gerr", readGerr],
+    ["kh", readKh],
+    ["compare", readCompare]
+  ];
   function readState(src) {
-    const st = defaultState();
-    if (!src || typeof src !== "object") return st;
-    const o = src;
+    const st = defaultState(), o = objectOf(src);
+    if (!o) return st;
     if (isModel(o.plant)) st.plant = o.plant;
-    if (o.p && typeof o.p === "object")
-      for (const [k, m] of Object.entries(MODELS)) readParams(m.params, o.p[k], st.p[k]);
+    const ps = objectOf(o.p);
+    if (ps) for (const [k, m] of Object.entries(MODELS)) readParams(m.params, ps[k], st.p[k]);
     if (CTRL_KINDS.includes(o.ctrl)) st.ctrl = o.ctrl;
     readParams(PID_PARAMS, o.pid, st.pid);
     readParams(SHAPE_PARAMS, o.shape, st.shape);
@@ -4624,100 +4714,13 @@ body.popwin.popwin-manual {
     readParams(WEIGHT_PARAMS, o.w, st.w);
     if (typeof o.gammaFactor === "number" && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
     if (typeof o.tEnd === "number" && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
-    if (o.vary && typeof o.vary === "object") {
-      const v = o.vary;
-      if (typeof v.on === "boolean") st.vary.on = v.on;
-      if (typeof v.key === "string" && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
-      if (Array.isArray(v.factors)) {
-        const f = v.factors.filter((x) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= 1e6).slice(0, MAX_FACTORS);
-        if (f.length) st.vary.factors = f;
-      }
+    readPre(o.pre, st.pre);
+    for (const [key2, read] of SECTIONS) {
+      const x = objectOf(o[key2]);
+      if (x) read(x, st);
     }
-    if (o.norm && typeof o.norm === "object") {
-      const n = o.norm;
-      if (NORM_SYSTEMS.includes(n.sys)) st.norm.sys = n.sys;
-      if (typeof n.w0 === "number" && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
-      if (typeof n.theta === "number" && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
-    }
-    if (o.unc && typeof o.unc === "object") {
-      const u = o.unc, pos = (x, max = 1e6) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
-      if (typeof u.on === "boolean") st.unc.on = u.on;
-      if (u.mode === "mult" || u.mode === "add") st.unc.mode = u.mode;
-      if (Array.isArray(u.ranges))
-        st.unc.ranges = u.ranges.filter(
-          (r) => !!r && typeof r === "object" && typeof r.key === "string" && /^\w{1,20}$/.test(r.key) && pos(r.lo) && pos(r.hi)
-        ).slice(0, MAX_RANGES).map((r) => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
-      if (typeof u.n === "number" && Number.isInteger(u.n) && u.n >= 2 && u.n <= 9) st.unc.n = u.n;
-      if (typeof u.delay === "number" && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
-      if (u.wI && typeof u.wI === "object") {
-        const wi = u.wI;
-        if (pos(wi.r0)) st.unc.wI.r0 = wi.r0;
-        if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
-        if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
-      }
-    }
-    if (o.spec && typeof o.spec === "object") {
-      const sp = o.spec;
-      for (const k of ["os", "ts", "umax"]) {
-        const v = sp[k];
-        if (typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e6) st.spec[k] = v;
-      }
-      for (const k of ["np", "rs", "rp", "set"]) if (typeof sp[k] === "boolean") st.spec[k] = sp[k];
-    }
-    if (o.gerr && typeof o.gerr === "object") {
-      const g = o.gerr;
-      if (typeof g.on === "boolean") st.gerr.on = g.on;
-      if (g.where === "input" || g.where === "output") st.gerr.where = g.where;
-      if (Array.isArray(g.e) && g.e.length >= 1 && g.e.length <= 4 && g.e.every((x) => typeof x === "number" && Number.isFinite(x) && x > -1 && x <= 100))
-        st.gerr.e = g.e.slice();
-    }
-    if (o.kh && typeof o.kh === "object") {
-      const k = o.kh, coeffs = (a) => Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => typeof x === "number" && Number.isFinite(x) && Math.abs(x) <= 1e9);
-      if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
-        st.kh.lo = k.lo.slice();
-        st.kh.hi = k.hi.slice();
-      }
-      if (typeof k.wmax === "number" && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
-    }
-    if (o.pre && typeof o.pre === "object") readPre(o.pre, st.pre);
-    if (o.compare && typeof o.compare === "object") {
-      const c = o.compare;
-      if (typeof c.sat === "number" && Number.isFinite(c.sat) && c.sat >= 0 && c.sat <= 1e6) st.compare.sat = c.sat;
-      if (Array.isArray(c.items))
-        st.compare.items = c.items.filter((d) => !!d && typeof d === "object").slice(0, MAX_DESIGNS).map((d) => {
-          const base = defaultState(), x = designOf(base, typeof d.name === "string" ? d.name.slice(0, 40) : "");
-          if (CTRL_KINDS.includes(d.ctrl)) x.ctrl = d.ctrl;
-          readParams(PID_PARAMS, d.pid, x.pid);
-          readParams(SHAPE_PARAMS, d.shape, x.shape);
-          if (typeof d.align === "boolean") x.align = d.align;
-          readParams(WEIGHT_PARAMS, d.w, x.w);
-          if (typeof d.gammaFactor === "number" && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
-            x.gammaFactor = d.gammaFactor;
-          readPre(d.pre, x.pre);
-          const ro = d.red?.order;
-          if (typeof ro === "number" && Number.isInteger(ro) && ro >= 0 && ro <= 100) x.red.order = ro;
-          return x;
-        });
-    }
-    if (o.red && typeof o.red === "object") {
-      const r = o.red.order;
-      if (typeof r === "number" && Number.isInteger(r) && r >= 0 && r <= 100) st.red.order = r;
-    }
-    if (o.disc && typeof o.disc === "object") {
-      const d = o.disc;
-      if (typeof d.Ts === "number" && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
-      if (d.method === "zoh" || d.method === "tustin") st.disc.method = d.method;
-    }
-    if (o.task && typeof o.task === "object") {
-      const t = o.task;
-      if (TASK_KINDS.includes(t.kind)) st.task.kind = t.kind;
-      if (typeof t.n === "number" && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
-    }
-    if (o.panels === "all") st.panels = [...PANEL_IDS];
-    else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
-    if (CARD_KEYS.includes(o.card)) st.card = o.card;
-    const bm = o.block?.mode;
-    if (bm === "loop" || bm === "plant") st.block.mode = bm;
+    readImpl(o, st);
+    readView(o, st);
     return st;
   }
   function setState(st) {
@@ -4885,6 +4888,161 @@ body.popwin.popwin-manual {
     return { state, lang: isLang(l) ? l : null };
   }
 
+  // src/ts/082-controller.ts
+  var controller_exports = {};
+  __export(controller_exports, {
+    controllerOf: () => controllerOf,
+    diag: () => diag,
+    logspace: () => logspace,
+    prefilter: () => prefilter
+  });
+  var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
+  var diag = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
+  function prefilter(pre, p) {
+    if (!(pre.wf > 0)) return null;
+    const one = tf([1], pre.order === 2 ? [1 / pre.wf ** 2, 2 / pre.wf, 1] : [1 / pre.wf, 1]);
+    return diag(one, p);
+  }
+  function reduce(K, r, part2, G, Gs, Kfull) {
+    const base = { part: part2, full: K.n, order: K.n, bound: 0, err: 0, allowed: NaN };
+    if (!isStable(K)) return { K, red: { ...base, hsv: [], error: "the controller has unstable poles" } };
+    const { S: S2, T: T2 } = loopFunctions(G, Kfull), SGs = series(Gs, S2), allowed = isStable(T2) ? 1 / Math.max(...logspace(-4, 6, 1500).map((w) => csigmaMax(freq(SGs, w)))) : NaN;
+    let hsv, b;
+    try {
+      hsv = hankelSV(K);
+      if (!(r > 0 && r < K.n)) return { K, red: { ...base, hsv, allowed, error: null } };
+      b = balred(K, r);
+    } catch (e) {
+      return { K, red: { ...base, hsv: [], allowed, error: "the Gramians of the controller could not be computed" } };
+    }
+    const E = parallel(K, scaled(b.sys, -1)), err = E.n ? hinfnorm(E).norm : 0;
+    return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
+  }
+  var zero = (p) => diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), p);
+  function loopShaping(st, G, G0) {
+    let hls = null;
+    try {
+      const W1 = st.align && G.m > 1 && G.m === G.p ? series(diag(shapeCompensator(st.shape), G.m), gain(inv(G0))) : diag(shapeCompensator(st.shape), G.m), Gs = series(W1, G), mg = ncfMargin(Gs);
+      if (!mg) throw new Error("the shaped plant has no stabilizable and detectable realization");
+      const gamma = st.gammaFactor * mg.gammaMin;
+      hls = { gammaMin: mg.gammaMin, epsMax: mg.epsMax, gamma, eps: 1 / gamma, order: 0, kpoles: [], Gs };
+      if (st.gammaFactor <= 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} ≤ γ_min`);
+      const r = ncfController(Gs, gamma), rd = reduce(r.K, st.red.order, "Kinf", G, series(W1, G), series(r.K, W1)), K = series(rd.K, W1);
+      hls.order = K.n;
+      hls.kpoles = K.n ? eig(K.A) : [];
+      return { K, hinf: null, hls, red: rd.red, error: null };
+    } catch (e) {
+      return { K: zero(G.p), hinf: null, hls, red: null, error: e.message };
+    }
+  }
+  function mixedSensitivityController(st, G) {
+    let hinf = null;
+    try {
+      const P = mixsynPlant(G, diag(weightS(st.w), G.p), diag(weightU(st.w), G.m), diag(weightT(st.w), G.p)), r = hinfsyn(P, { factor: Math.max(1, st.gammaFactor) }), gamma = st.gammaFactor < 1 ? st.gammaFactor * r.gammaOpt : r.gamma, t = hinfLevel(P, gamma);
+      hinf = {
+        gammaOpt: r.gammaOpt,
+        gamma,
+        achieved: r.achieved,
+        steps: r.steps.length,
+        levels: r.steps.map((l) => ({ gamma: l.gamma, ok: l.ok, reason: l.reason, rho: l.rho })),
+        at: {
+          xmin: t.X ? minEig(t.X) : NaN,
+          ymin: t.Y ? minEig(t.Y) : NaN,
+          rho: t.rho ?? NaN,
+          g2: gamma * gamma,
+          ok: t.ok,
+          reason: t.reason
+        },
+        order: r.K.n,
+        kpoles: r.K.n ? eig(r.K.A) : []
+      };
+      if (st.gammaFactor < 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} < γ_opt (${t.reason})`);
+      return { K: r.K, hinf, error: null };
+    } catch (e) {
+      return { K: zero(G.p), hinf, error: e.message };
+    }
+  }
+  function decoupler(st, G, G0) {
+    try {
+      if (G.m !== G.p) throw new Error("the decoupler needs as many inputs as outputs");
+      const K = series(diag(pid(st.pid), G.p), gain(inv(G0)));
+      if (!K.D.flat().every(Number.isFinite) || !K.C.flat().every(Number.isFinite)) throw new Error("G(0) is singular");
+      return { K, error: null };
+    } catch (e) {
+      return { K: zero(G.p), error: e.message };
+    }
+  }
+  function controllerOf(st, G) {
+    const G0 = freq(G, 0).re;
+    if (st.ctrl === "hinfls") return loopShaping(st, G, G0);
+    let c;
+    if (st.ctrl === "pid")
+      c = {
+        K: Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce(
+          (a, h) => append(a, h)
+        ),
+        error: null
+      };
+    else if (st.ctrl === "shape") c = { K: diag(shapeCompensator(st.shape), G.p), error: null };
+    else if (st.ctrl === "decouple") c = decoupler(st, G, G0);
+    else c = mixedSensitivityController(st, G);
+    let K = c.K, red = null;
+    if (!c.error && K.n) ({ K, red } = reduce(K, st.red.order, "K", G, G, K));
+    return { K, hinf: c.hinf ?? null, hls: null, red, error: c.error };
+  }
+
+  // src/ts/083-norm-info.ts
+  var norm_info_exports = {};
+  __export(norm_info_exports, {
+    normInfo: () => normInfo
+  });
+  function normInfo(H, sys, w, w0, theta) {
+    const k = Math.min(H.m, H.p), svs = w.map((x) => csvd(freq(H, x)).s), stable = isStable(H), hn = stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, F0 = freq(H, w0), d = csvd(F0);
+    let dirGain = null;
+    if (H.m === 2) {
+      const c = Math.cos(theta * Math.PI / 180), s = Math.sin(theta * Math.PI / 180);
+      dirGain = Math.sqrt(
+        F0.re.reduce((acc, r, i) => acc + (r[0] * c + r[1] * s) ** 2 + (F0.im[i][0] * c + F0.im[i][1] * s) ** 2, 0)
+      );
+    }
+    const rot = (v, c, sn) => ({
+      re: v.re.map((x, i) => x * c + v.im[i] * sn),
+      im: v.im.map((y, i) => y * c - v.re[i] * sn)
+    });
+    d.V.forEach((v, i) => {
+      let j = 0;
+      v.re.forEach((x, l) => Math.hypot(x, v.im[l]) > Math.hypot(v.re[j], v.im[j]) + 1e-12 ? j = l : 0);
+      const phi = Math.atan2(v.im[j], v.re[j]), c = Math.cos(phi), sn = Math.sin(phi);
+      d.V[i] = rot(v, c, sn);
+      d.U[i] = rot(d.U[i], c, sn);
+    });
+    let rga = null;
+    if (H.m === H.p && H.m >= 2) {
+      try {
+        const X = csolve(F0, cmat(eye(H.m)));
+        rga = {
+          re: F0.re.map((r, i) => r.map((g, j) => g * X.re[j][i] - F0.im[i][j] * X.im[j][i])),
+          im: F0.re.map((r, i) => r.map((g, j) => g * X.im[j][i] + F0.im[i][j] * X.re[j][i]))
+        };
+      } catch (e) {
+        rga = null;
+      }
+    }
+    return {
+      rga,
+      sys,
+      m: H.m,
+      p: H.p,
+      sv: Array.from({ length: k }, (_, i) => svs.map((v) => v[i])),
+      hinf: hn.norm,
+      hinfFreq: hn.freq,
+      h2: stable ? h2norm(H) : Infinity,
+      w0,
+      svd: { s: d.s, U: d.U, V: d.V },
+      dirGain
+    };
+  }
+
   // src/ts/084-mixed.ts
   var mixed_exports = {};
   __export(mixed_exports, {
@@ -5031,7 +5189,6 @@ body.popwin.popwin-manual {
   __export(specs_exports, {
     checkSpecs: () => checkSpecs,
     loopMeasures: () => loopMeasures,
-    setMeasures: () => setMeasures,
     stepMeasures: () => stepMeasures
   });
   function stepMeasures(t, y, u) {
@@ -5049,16 +5206,6 @@ body.popwin.popwin-manual {
     if (!isStable(T2)) return { overshoot: Infinity, settling: Infinity, umax: Infinity };
     const y = stepResponse(T2, tEnd, N), u = stepResponse(KS, tEnd, N);
     return stepMeasures(y.t, y.y[0], u.y[0]);
-  }
-  function setMeasures(plants, K, tEnd, N) {
-    const ms = plants.map((Gk) => loopMeasures(Gk, K, tEnd, N));
-    return {
-      overshoot: Math.max(...ms.map((m) => m.overshoot)),
-      settling: Math.max(...ms.map((m) => m.settling)),
-      umax: Math.max(...ms.map((m) => m.umax)),
-      stable: ms.filter((m) => Number.isFinite(m.overshoot)).length,
-      count: plants.length
-    };
   }
   function checkSpecs(sp, nominal, set, norms) {
     const rows2 = [];
@@ -5096,10 +5243,10 @@ body.popwin.popwin-manual {
   });
   var weightIGain = (w, x) => Math.hypot(w.r0, w.tau * x) / Math.hypot(1, w.tau / w.rinf * x);
   function setPoints(ranges, n, delay) {
-    const grid = (lo, hi) => n < 2 || lo === hi ? [lo] : Array.from({ length: n }, (_, i) => lo * (hi / lo) ** (i / (n - 1)));
+    const grid2 = (lo, hi) => n < 2 || lo === hi ? [lo] : Array.from({ length: n }, (_, i) => lo * (hi / lo) ** (i / (n - 1)));
     let pts = [{ factors: {}, theta: 0 }];
     for (const r of ranges)
-      pts = pts.flatMap((p) => grid(r.lo, r.hi).map((f) => ({ factors: { ...p.factors, [r.key]: f }, theta: 0 })));
+      pts = pts.flatMap((p) => grid2(r.lo, r.hi).map((f) => ({ factors: { ...p.factors, [r.key]: f }, theta: 0 })));
     if (delay > 0) {
       const ths = Array.from({ length: Math.max(2, n) }, (_, i) => delay * i / (Math.max(2, n) - 1));
       pts = pts.flatMap((p) => ths.map((theta) => ({ ...p, theta })));
@@ -5299,17 +5446,11 @@ body.popwin.popwin-manual {
   var analysis_exports = {};
   __export(analysis_exports, {
     analyze: () => analyze,
-    controllerOf: () => controllerOf,
     gerrCorners: () => gerrCorners,
-    gerrPlant: () => gerrPlant,
-    logspace: () => logspace,
     loopStep: () => loopStep,
-    normInfo: () => normInfo,
-    prefilter: () => prefilter,
     samples: () => samples,
     setPlants: () => setPlants
   });
-  var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
   function range(G, corners) {
     const mags = [...(G.n ? eig(G.A) : []).map((z) => Math.hypot(z.re, z.im)), ...corners].filter((x) => x > 1e-9);
     if (!mags.length) return [-2, 3];
@@ -5319,52 +5460,6 @@ body.popwin.popwin-manual {
   function samples(tEnd, poles) {
     const w = Math.max(0, ...poles.map((z) => Math.abs(z.im)));
     return Math.min(5e3, Math.max(500, Math.ceil(tEnd * w / (2 * Math.PI) * 20)));
-  }
-  function normInfo(H, sys, w, w0, theta) {
-    const k = Math.min(H.m, H.p), svs = w.map((x) => csvd(freq(H, x)).s), stable = isStable(H), hn = stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, F0 = freq(H, w0), d = csvd(F0);
-    let dirGain = null;
-    if (H.m === 2) {
-      const c = Math.cos(theta * Math.PI / 180), s = Math.sin(theta * Math.PI / 180);
-      dirGain = Math.sqrt(
-        F0.re.reduce((acc, r, i) => acc + (r[0] * c + r[1] * s) ** 2 + (F0.im[i][0] * c + F0.im[i][1] * s) ** 2, 0)
-      );
-    }
-    const rot = (v, c, sn) => ({
-      re: v.re.map((x, i) => x * c + v.im[i] * sn),
-      im: v.im.map((y, i) => y * c - v.re[i] * sn)
-    });
-    d.V.forEach((v, i) => {
-      let j = 0;
-      v.re.forEach((x, l) => Math.hypot(x, v.im[l]) > Math.hypot(v.re[j], v.im[j]) + 1e-12 ? j = l : 0);
-      const phi = Math.atan2(v.im[j], v.re[j]), c = Math.cos(phi), sn = Math.sin(phi);
-      d.V[i] = rot(v, c, sn);
-      d.U[i] = rot(d.U[i], c, sn);
-    });
-    let rga = null;
-    if (H.m === H.p && H.m >= 2) {
-      try {
-        const X = csolve(F0, cmat(eye(H.m)));
-        rga = {
-          re: F0.re.map((r, i) => r.map((g, j) => g * X.re[j][i] - F0.im[i][j] * X.im[j][i])),
-          im: F0.re.map((r, i) => r.map((g, j) => g * X.im[j][i] + F0.im[i][j] * X.re[j][i]))
-        };
-      } catch (e) {
-        rga = null;
-      }
-    }
-    return {
-      rga,
-      sys,
-      m: H.m,
-      p: H.p,
-      sv: Array.from({ length: k }, (_, i) => svs.map((v) => v[i])),
-      hinf: hn.norm,
-      hinfFreq: hn.freq,
-      h2: stable ? h2norm(H) : Infinity,
-      w0,
-      svd: { s: d.s, U: d.U, V: d.V },
-      dirGain
-    };
   }
   function setPlants(G, plantOf, ranges, n, delay) {
     return setPoints(ranges, n, delay).map((p) => {
@@ -5451,11 +5546,6 @@ body.popwin.popwin-manual {
     }
   }
   var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
-  function prefilter(pre, p) {
-    if (!(pre.wf > 0)) return null;
-    const one = tf([1], pre.order === 2 ? [1 / pre.wf ** 2, 2 / pre.wf, 1] : [1 / pre.wf, 1]);
-    return diag(one, p);
-  }
   function loopStep(G, K, F, tEnd, N, umax = 0) {
     const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
     if (umax > 0 && G.m === 1 && G.p === 1) {
@@ -5467,93 +5557,45 @@ body.popwin.popwin-manual {
     const ys = stepResponse(ref(T2), tEnd, N).y, y = ys[0], u = stepResponse(ref(KS), tEnd, N).y[0], cross = Math.max(0, ...ys.slice(1).flatMap((v) => v.map(Math.abs)));
     return { t, y, u, m: stepMeasures(t, y, u), cross };
   }
-  var diag = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
-  function controllerOf(st, G) {
-    let K, red = null, hinf = null, hls = null, error = null;
-    const WSd = diag(weightS(st.w), G.p), WTd = diag(weightT(st.w), G.p), Wud = diag(weightU(st.w), G.m);
-    const G0 = freq(G, 0).re, pidLoops = () => Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce(
-      (a, h) => append(a, h)
-    );
-    if (st.ctrl === "pid") K = pidLoops();
-    else if (st.ctrl === "shape") K = diag(shapeCompensator(st.shape), G.p);
-    else if (st.ctrl === "hinfls")
-      try {
-        const W1 = st.align && G.m > 1 && G.m === G.p ? series(diag(shapeCompensator(st.shape), G.m), gain(inv(G0))) : diag(shapeCompensator(st.shape), G.m), Gs = series(W1, G), mg = ncfMargin(Gs);
-        if (!mg) throw new Error("the shaped plant has no stabilizable and detectable realization");
-        const gamma = st.gammaFactor * mg.gammaMin;
-        hls = { gammaMin: mg.gammaMin, epsMax: mg.epsMax, gamma, eps: 1 / gamma, order: 0, kpoles: [], Gs };
-        if (st.gammaFactor <= 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} ≤ γ_min`);
-        const r = ncfController(Gs, gamma), rd = reduce(r.K, st.red.order, "Kinf", G, series(W1, G), series(r.K, W1));
-        red = rd.red;
-        K = series(rd.K, W1);
-        hls.order = K.n;
-        hls.kpoles = K.n ? eig(K.A) : [];
-      } catch (e) {
-        error = e.message;
-        K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-      }
-    else if (st.ctrl === "decouple")
-      try {
-        if (G.m !== G.p) throw new Error("the decoupler needs as many inputs as outputs");
-        K = series(diag(pid(st.pid), G.p), gain(inv(G0)));
-        if (!K.D.flat().every(Number.isFinite) || !K.C.flat().every(Number.isFinite)) throw new Error("G(0) is singular");
-      } catch (e) {
-        error = e.message;
-        K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-      }
-    else
-      try {
-        const P = mixsynPlant(G, WSd, Wud, WTd), r = hinfsyn(P, { factor: Math.max(1, st.gammaFactor) }), gamma = st.gammaFactor < 1 ? st.gammaFactor * r.gammaOpt : r.gamma, t = hinfLevel(P, gamma);
-        hinf = {
-          gammaOpt: r.gammaOpt,
-          gamma,
-          achieved: r.achieved,
-          steps: r.steps.length,
-          levels: r.steps.map((l) => ({ gamma: l.gamma, ok: l.ok, reason: l.reason, rho: l.rho })),
-          at: {
-            xmin: t.X ? minEig(t.X) : NaN,
-            ymin: t.Y ? minEig(t.Y) : NaN,
-            rho: t.rho ?? NaN,
-            g2: gamma * gamma,
-            ok: t.ok,
-            reason: t.reason
-          },
-          order: r.K.n,
-          kpoles: r.K.n ? eig(r.K.A) : []
-        };
-        if (st.gammaFactor < 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} < γ_opt (${t.reason})`);
-        K = r.K;
-      } catch (e) {
-        error = e.message;
-        K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
-      }
-    if (st.ctrl !== "hinfls" && !error && K.n) {
-      const rd = reduce(K, st.red.order, "K", G, G, K);
-      red = rd.red;
-      K = rd.K;
-    }
-    return { K, hinf, hls, red, error };
+  function otherLoops(st, G, K) {
+    const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
+      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
+      return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+    }) : [], gerrLoop = st.gerr.on ? (() => {
+      const T2 = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
+      return { T: T2, poles: T2.n ? eig(T2.A) : [] };
+    })() : null;
+    return { loops, gerrLoop };
   }
-  function reduce(K, r, part2, G, Gs, Kfull) {
-    const base = { part: part2, full: K.n, order: K.n, bound: 0, err: 0, allowed: NaN };
-    if (!isStable(K)) return { K, red: { ...base, hsv: [], error: "the controller has unstable poles" } };
-    const { S: S2, T: T2 } = loopFunctions(G, Kfull), SGs = series(Gs, S2), allowed = isStable(T2) ? 1 / Math.max(...logspace(-4, 6, 1500).map((w) => csigmaMax(freq(SGs, w)))) : NaN;
-    let hsv, b;
-    try {
-      hsv = hankelSV(K);
-      if (!(r > 0 && r < K.n)) return { K, red: { ...base, hsv, allowed, error: null } };
-      b = balred(K, r);
-    } catch (e) {
-      return { K, red: { ...base, hsv: [], allowed, error: "the Gramians of the controller could not be computed" } };
-    }
-    const E = parallel(K, scaled(b.sys, -1)), err = E.n ? hinfnorm(E).norm : 0;
-    return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
+  function variantsOf(o, ref, g, tEnd, N) {
+    const variants = o.loops.map(({ factor, value: value2, lv, poles: pv }) => ({
+      factor,
+      value: value2,
+      stable: isStable(lv.T),
+      poles: pv,
+      maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
+      y: stepResponse(ref(lv.T), tEnd, N).y[0],
+      S: g(lv.S),
+      T: g(lv.T)
+    })), l = o.gerrLoop, gerr = l ? {
+      stable: isStable(l.T),
+      maxRe: l.poles.length ? Math.max(...l.poles.map((z) => z.re)) : -Infinity,
+      ys: stepResponse(ref(l.T), tEnd, N).y
+    } : null;
+    return { variants, gerr };
   }
-  function analyze(st = S) {
-    const G = MODELS[st.plant].sys(st.p[st.plant]), WS2 = weightS(st.w), WT2 = weightT(st.w), Wu = weightU(st.w), WSd = diag(WS2, G.p), WTd = diag(WT2, G.p), Wud = diag(Wu, G.m), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
-    const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
-    const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x)));
-    const gain2 = {
+  function normsOf(st, G, lf, stable) {
+    const n = (H) => stable ? norm(H) : Infinity;
+    return {
+      S: n(lf.S),
+      T: n(lf.T),
+      WSS: n(series(lf.S, diag(weightS(st.w), G.p))),
+      WTT: n(series(lf.T, diag(weightT(st.w), G.p))),
+      WuKS: n(series(lf.KS, diag(weightU(st.w), G.m)))
+    };
+  }
+  function gainsOf(g, G, K, L, S2, T2, WS2, WT2) {
+    return {
       G: g(G),
       K: g(K),
       L: g(L),
@@ -5562,30 +5604,20 @@ body.popwin.popwin-manual {
       invWS: g(WS2).map((x) => 1 / x),
       invWT: g(WT2).map((x) => 1 / x)
     };
-    const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
-      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
-      return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
-    }) : [], gerrLoop = st.gerr.on ? (() => {
-      const T3 = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
-      return { T: T3, poles: T3.n ? eig(T3.A) : [] };
-    })() : null, N = samples(st.tEnd, [poles, ...loops.map((l) => l.poles), ...gerrLoop?.poles ?? []].flat());
-    const step = stable ? stepResponse(ref(T2), st.tEnd, N) : null, us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null;
-    const variants = loops.map(({ factor, value: value2, lv, poles: pv }) => ({
-      factor,
-      value: value2,
-      stable: isStable(lv.T),
-      poles: pv,
-      maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
-      y: stepResponse(ref(lv.T), st.tEnd, N).y[0],
-      S: g(lv.S),
-      T: g(lv.T)
-    }));
-    const siso = L.m === 1 && L.p === 1, plantOf = (f) => MODELS[st.plant].sys({
+  }
+  function setOfState(st, G) {
+    const params = st.p[st.plant], plantOf = (f) => MODELS[st.plant].sys({
       ...params,
       ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
-    }), uncOn = st.unc.on && G.m === 1 && G.p === 1, ranges = st.unc.ranges.filter((r) => r.key in params), Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [];
-    const setOf = uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null;
-    const perf = siso ? performance(G, K, WS2, uncOn ? weightISS(st.unc.wI) : WT2, w) : null;
+    }), uncOn = st.unc.on && G.m === 1 && G.p === 1, ranges = st.unc.ranges.filter((r) => r.key in params);
+    return { plantOf, uncOn, ranges, plants: uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null };
+  }
+  function analyze(st = S) {
+    const G = MODELS[st.plant].sys(st.p[st.plant]), WS2 = weightS(st.w), WT2 = weightT(st.w), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
+    const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
+    const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x))), gain2 = gainsOf(g, G, K, L, S2, T2, WS2, WT2);
+    const other = otherLoops(st, G, K), N = samples(st.tEnd, [poles, ...other.loops.map((l) => l.poles), ...other.gerrLoop?.poles ?? []].flat()), step = stable ? stepResponse(ref(T2), st.tEnd, N) : null, us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null, { variants, gerr } = variantsOf(other, ref, g, st.tEnd, N);
+    const siso = L.m === 1 && L.p === 1, Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [], set = setOfState(st, G), u = st.unc, perf = siso ? performance(G, K, WS2, set.uncOn ? weightISS(u.wI) : WT2, w) : null;
     return {
       margins: siso ? margins(L, a - 2, b + 2) : null,
       phaseL: siso ? unwrappedPhase(L, w) : [],
@@ -5597,18 +5629,14 @@ body.popwin.popwin-manual {
         st.norm.w0,
         st.norm.theta
       ),
-      unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
-      robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
+      unc: set.uncOn ? uncertainty(G, set.plantOf, set.ranges, u.n, u.delay, u.mode, u.wI, w) : null,
+      robust: set.uncOn ? robustStability(G, K, u.wI, w, set.plantOf, set.ranges, u.n, u.delay) : null,
       interval: intervalOf(st),
-      specs: specsOf(st, G, K, N, setOf, perf, Fr),
-      compare: compareOf(st, G, siso ? setOf : st.gerr.on ? gerrCorners(G, st.gerr.where, st.gerr.e) : null, N),
+      specs: specsOf(st, G, K, N, set.plants, perf, Fr),
+      compare: compareOf(st, G, siso ? set.plants : st.gerr.on ? gerrCorners(G, st.gerr.where, st.gerr.e) : null, N),
       perf,
       variants,
-      gerr: gerrLoop ? {
-        stable: isStable(gerrLoop.T),
-        maxRe: gerrLoop.poles.length ? Math.max(...gerrLoop.poles.map((z) => z.re)) : -Infinity,
-        ys: stepResponse(ref(gerrLoop.T), st.tEnd, N).y
-      } : null,
+      gerr,
       G,
       K,
       L,
@@ -5628,16 +5656,10 @@ body.popwin.popwin-manual {
       hinf,
       hls,
       red,
-      disc: discOf(st, G, K, setOf),
+      disc: discOf(st, G, K, set.plants),
       hlsGain: hls ? { Ls: g(hls.Gs), L: gain2.L } : null,
-      mix: mixedSensitivity(gain2, KS, WS2, WT2, Wu, G, w),
-      norms: {
-        S: stable ? norm(S2) : Infinity,
-        T: stable ? norm(T2) : Infinity,
-        WSS: stable ? norm(series(S2, WSd)) : Infinity,
-        WTT: stable ? norm(series(T2, WTd)) : Infinity,
-        WuKS: stable ? norm(series(KS, Wud)) : Infinity
-      },
+      mix: mixedSensitivity(gain2, KS, WS2, WT2, weightU(st.w), G, w),
+      norms: normsOf(st, G, { S: S2, T: T2, KS }, stable),
       error
     };
   }
@@ -5687,11 +5709,8 @@ body.popwin.popwin-manual {
     TASKS: () => TASKS,
     gradeTask: () => gradeTask,
     referenceDesign: () => referenceDesign,
-    sig2: () => sig2,
-    sig2Up: () => sig2Up,
     startTask: () => startTask,
-    taskOf: () => taskOf,
-    uniformOf: () => uniformOf
+    taskOf: () => taskOf
   });
   function uniformOf(seed) {
     let a = seed >>> 0;
@@ -5818,51 +5837,34 @@ body.popwin.popwin-manual {
     genPlantOf: () => genPlantOf,
     mixedPlant: () => mixedPlant
   });
-  var diag2 = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
   function mixedPlant(G, WS2, Wu, WT2, WI2) {
-    const p = G.p, m = G.m, nd = WI2 ? p : 0, ws = [WS2, Wu, WT2, ...WI2 ? [WI2] : []], sizes = [G.n, ...ws.map((W) => W.n)], n = sizes.reduce((s, x) => s + x, 0), off = sizes.map((_, i) => sizes.slice(0, i).reduce((s, x) => s + x, 0)), ni = nd + p + m, zeros2 = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0)), put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x)), times = (X, Y) => X.map((r) => Y[0].map((_, j) => r.reduce((s, x, k) => s + x * Y[k][j], 0))), A = zeros2(n, n), B = zeros2(n, ni);
-    const sig = (rows2) => ({ C: zeros2(rows2, n), D: zeros2(rows2, ni) });
+    const p = G.p, m = G.m, nd = WI2 ? p : 0, ws = [WS2, Wu, WT2, ...WI2 ? [WI2] : []], sizes = [G.n, ...ws.map((W) => W.n)], n = sizes.reduce((s, x) => s + x, 0), off = sizes.map((_, i) => sizes.slice(0, i).reduce((s, x) => s + x, 0)), ni = nd + p + m, put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x)), A = zeros(n, n), B = zeros(n, ni);
+    const sig = (rows2) => ({ C: zeros(rows2, n), D: zeros(rows2, ni) });
     const yG = sig(p);
     put(yG.C, 0, off[0], G.C);
     put(yG.D, 0, nd + p, G.D);
     const v = sig(p);
     put(v.C, 0, 0, yG.C);
     put(v.D, 0, 0, yG.D);
-    if (nd)
-      put(
-        v.D,
-        0,
-        0,
-        Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0))
-      );
+    if (nd) put(v.D, 0, 0, eye(p));
     const e = sig(p);
     put(e.C, 0, 0, v.C, -1);
     put(e.D, 0, 0, v.D, -1);
-    put(
-      e.D,
-      0,
-      nd,
-      Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0))
-    );
+    put(e.D, 0, nd, eye(p));
     const u = sig(m);
-    put(
-      u.D,
-      0,
-      nd + p,
-      Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_2, j) => i === j ? 1 : 0))
-    );
+    put(u.D, 0, nd + p, eye(m));
     put(A, off[0], off[0], G.A);
     put(B, off[0], nd + p, G.B);
     const weight = (W, k, s) => {
       if (W.n) {
         put(A, off[k], off[k], W.A);
-        put(A, off[k], 0, times(W.B, s.C));
-        put(B, off[k], 0, times(W.B, s.D));
+        put(A, off[k], 0, mul(W.B, s.C));
+        put(B, off[k], 0, mul(W.B, s.D));
       }
       const z = sig(W.p);
       if (W.n) put(z.C, 0, off[k], W.C);
-      put(z.C, 0, 0, times(W.D, s.C));
-      put(z.D, 0, 0, times(W.D, s.D));
+      put(z.C, 0, 0, mul(W.D, s.C));
+      put(z.D, 0, 0, mul(W.D, s.D));
       return z;
     };
     const zS = weight(WS2, 1, e), zu = weight(Wu, 2, u), zT = weight(WT2, 3, v), zI = WI2 ? weight(WI2, 4, yG) : null, outs = [...zI ? [zI] : [], zS, zu, zT, e];
@@ -5901,7 +5903,7 @@ body.popwin.popwin-manual {
         ]
       };
     }
-    const unc = st.unc.on && p === 1 && m === 1, WS2 = diag2(weightS(st.w), p), Wu = diag2(weightU(st.w), m), WT2 = diag2(weightT(st.w), p), WI2 = unc ? weightISS(st.unc.wI) : null, part2 = (name, size2) => ({ name, size: size2 });
+    const unc = st.unc.on && p === 1 && m === 1, WS2 = diag(weightS(st.w), p), Wu = diag(weightU(st.w), m), WT2 = diag(weightT(st.w), p), WI2 = unc ? weightISS(st.unc.wI) : null, part2 = (name, size2) => ({ name, size: size2 });
     return {
       P: mixedPlant(G, WS2, Wu, WT2, WI2),
       ncf: false,
@@ -5926,9 +5928,24 @@ body.popwin.popwin-manual {
   // src/ts/094-block-diagram.ts
   var block_diagram_exports = {};
   __export(block_diagram_exports, {
-    diagramOf: () => diagramOf,
+    BH: () => BH,
+    G0INV: () => G0INV,
+    IT: () => IT,
+    KIND_NAMES: () => KIND_NAMES,
+    MID: () => MID,
+    SMALL: () => SMALL,
+    block: () => block,
+    esc: () => esc,
+    factorsText: () => factorsText,
+    fracBlock: () => fracBlock,
     partsOf: () => partsOf,
-    textW: () => textW
+    pen: () => pen,
+    subText: () => subText,
+    sumPoint: () => sumPoint,
+    supText: () => supText,
+    textBlock: () => textBlock,
+    textW: () => textW,
+    val: () => val
   });
   function partsOf(st) {
     const model = MODELS[st.plant], G = model.sys(st.p[st.plant]), siso = G.m === 1 && G.p === 1, vp = model.params.find((q) => q.key === st.vary.key);
@@ -5958,7 +5975,7 @@ body.popwin.popwin-manual {
   var BH = 40;
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   var textW = (t, size2) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size2 : 0.6 * size2), 0);
-  var sub2 = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4">​</tspan>`;
+  var subText = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4">​</tspan>`;
   var factorsText = (f) => f.map((x) => String(+x.toPrecision(4))).join(", ");
   function pen() {
     const L = [], X = [], G = [], D = [];
@@ -5999,8 +6016,8 @@ body.popwin.popwin-manual {
     hinfls: "H∞ loop shaping"
   };
   var val = (x) => String(+x.toPrecision(3));
-  var sup = (base, s) => `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">​</tspan>`;
-  var G0INV = sup("G(0)", "−1");
+  var supText = (base, s) => `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">​</tspan>`;
+  var G0INV = supText("G(0)", "−1");
   function fracBlock(d, x, y, num3, den, above, id, name, w0 = 0) {
     const plain = (t) => t.replace(/<[^>]+>/g, ""), w = Math.max(w0, 52, textW(plain(num3), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10);
     d.rect(x, y - BH / 2, w, BH);
@@ -6014,378 +6031,6 @@ body.popwin.popwin-manual {
   function textBlock(d, x, y, text, above, id, name) {
     const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ""), 15) + 22, textW(above, 11) + 10);
     return block(d, x, y, w, text, above, id, name);
-  }
-  function shapeElems(q) {
-    const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`];
-    if (q.wi > 0) {
-      elems.push({ num: `s + ${sub2("ω", "I")}`, den: "s", above: T("PI") });
-      values.push(`ω_I = ${val(q.wi)}`);
-    }
-    if (q.wm > 0 && q.alpha !== 1) {
-      elems.push({
-        num: `1 + √α s/${sub2("ω", "m")}`,
-        den: `1 + s/(√α ${sub2("ω", "m")})`,
-        above: T(q.alpha > 1 ? "Lead" : "Lag")
-      });
-      values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
-    }
-    if (q.wn > 0) {
-      elems.push({
-        num: `s² + 2${sub2("ζ", "z")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
-        den: `s² + 2${sub2("ζ", "p")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
-        above: T("Notch")
-      });
-      values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
-    }
-    if (q.wf > 0) {
-      elems.push({ num: "1", den: `s/${sub2("ω", "f")} + 1`, above: T("Filter") });
-      values.push(`ω_f = ${val(q.wf)}`);
-    }
-    return { elems, values };
-  }
-  function pidTerms(q) {
-    const t = [];
-    if (q.kp !== 0 || q.ki === 0 && q.kd === 0) t.push({ num: sub2("K", "P"), above: "" });
-    if (q.ki !== 0) t.push({ num: sub2("K", "I"), den: "s", above: "" });
-    if (q.kd !== 0) t.push({ num: `${sub2("K", "D")} s`, den: "τs + 1", above: "" });
-    return t;
-  }
-  function controllerExtent(p) {
-    const box = 30, vals = 18 + (p.red > 0 ? 16 : 0);
-    if (p.ctrl === "pid" || p.ctrl === "decouple") {
-      const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
-      return { up: half + box, down: half + 10 + vals };
-    }
-    const nested = p.ctrl === "hinfls" ? 18 : 0;
-    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
-  }
-  function controller(d, p, x0, y) {
-    const ext = controllerExtent(p), values = [];
-    let x = x0;
-    const series2 = (elems) => elems.forEach((e) => {
-      d.line([x, y, x + 20, y]);
-      x += 22;
-      x = e.den ? fracBlock(d, x, y, e.num, e.den, e.above, "ctrlSel", "Controller") : textBlock(d, x, y, e.num, e.above, "ctrlSel", "Controller");
-    });
-    if (p.ctrl === "pid" || p.ctrl === "decouple") {
-      const terms = pidTerms(p.pid), n = terms.length, bx = x + 16, ys = terms.map((_, i) => y + (i - (n - 1) / 2) * 52), w = Math.max(...terms.map((t) => t.den ? 70 : 52));
-      if (n > 1) {
-        d.dot(bx, y);
-        d.line([x, y, bx, y], false);
-      }
-      const sxs = bx + 24 + w + 30;
-      terms.forEach((t, i) => {
-        const yi = ys[i];
-        d.line([bx, y, bx, yi, bx + 22, yi]);
-        if (t.den) fracBlock(d, bx + 24, yi, t.num, t.den, "", "ctrlSel", "Controller", w);
-        else block(d, bx + 24, yi, w, t.num, "", "ctrlSel", "Controller");
-        if (n > 1)
-          d.line(yi === y ? [bx + 24 + w, y, sxs - 12, y] : [bx + 24 + w, yi, sxs, yi, sxs, yi < y ? y - 12 : y + 12]);
-      });
-      if (n > 1) {
-        d.sum(sxs, y);
-        x = sxs + 12;
-      } else x = bx + 24 + w;
-      values.push(`K_P = ${val(p.pid.kp)}`, `K_I = ${val(p.pid.ki)}`);
-      if (p.pid.kd !== 0) values.push(`K_D = ${val(p.pid.kd)}`, `τ = ${val(p.pid.tau)}`);
-      if (p.ctrl === "decouple") {
-        d.line([x, y, x + 22, y]);
-        x = textBlock(d, x + 24, y, G0INV, T("Decoupler"), "ctrlSel", "Controller");
-      }
-    } else if (p.ctrl === "shape") {
-      const s = shapeElems(p.shape);
-      series2(s.elems);
-      values.push(...s.values);
-    } else if (p.ctrl === "hinfls") {
-      series2([{ num: sub2("K", "∞") + "(s)", above: "" }]);
-      d.line([x, y, x + 32, y], false);
-      x += 32;
-      const wl = x - 10, s = shapeElems(p.shape);
-      series2(s.elems);
-      if (p.align) {
-        d.line([x, y, x + 20, y]);
-        x = textBlock(d, x + 22, y, G0INV, "", "ctrlSel", "Controller");
-      }
-      const wt = y - BH / 2 - 26;
-      d.dashed(wl, wt, x + 10 - wl, BH + 46);
-      d.text(wl + 4, wt - 4, esc(T("Shaping weight W₁")), SMALL);
-      x += 10;
-      values.push(...s.values);
-    } else {
-      d.line([x, y, x + 52, y]);
-      x = textBlock(d, x + 54, y, "K(s)", "", "ctrlSel", "Controller");
-    }
-    const right = Math.max(x + 12, p.ctrl === "mixsyn" ? x0 + 170 : 0), top = y - ext.up + 16, bottom = y + ext.down - (p.red > 0 ? 34 : 18);
-    d.dashed(x0, top, right - x0, bottom - top);
-    d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
-    d.go(x0, top - 18, right - x0, 18, "ctrlSel", "Controller");
-    if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(", ")), SMALL);
-    if (p.red > 0) {
-      const t = esc(T("Reduced to order {n}", { n: p.red }));
-      d.text(x0 + 4, bottom + 30, t, SMALL);
-      d.go(x0, bottom + 18, right - x0, 16, "redOrder", "Reduction and implementation");
-    }
-    d.line([x, y, right, y], false);
-    return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
-  }
-  function weights(d, p, y, wy, xe, xu, xy) {
-    const q = p.w, items2 = [
-      [xe, sub2("W", "S"), `${sub2("ω", "B")}`, `M s + A ${sub2("ω", "B")}`, sub2("z", "1")],
-      [xu, sub2("W", "u"), sub2("w", "u"), "", sub2("z", "2")],
-      [
-        xy,
-        sub2("W", "T"),
-        `s + ${sub2("ω", "T")}/${sub2("M", "T")}`,
-        `${sub2("A", "T")}s + ${sub2("ω", "T")}`,
-        sub2("z", "3")
-      ]
-    ];
-    let end = 0;
-    for (const [tx, name, num3, den, z] of items2) {
-      if (tx === xy) d.dot(tx, wy);
-      else {
-        d.dot(tx, y);
-        d.line([tx, y, tx, wy], false);
-      }
-      d.line([tx, wy, tx + 20, wy]);
-      const r = den ? fracBlock(d, tx + 22, wy, num3, den, "", "ctrlSel", "Controller") : textBlock(d, tx + 22, wy, num3, "", "ctrlSel", "Controller");
-      d.text(tx + 26, wy - BH / 2 - 5, name, IT + ' font-size="12"');
-      d.line([r, wy, r + 26, wy]);
-      d.text(r + 30, wy + 5, z, IT);
-      end = Math.max(end, r + 48);
-    }
-    const t = `${esc(T("Weights of the design"))}: ‖[W_S S; W_u KS; W_T T]‖∞ < γ  (ω_B = ${val(q.wb)}, M = ${val(q.M)}, A = ${val(q.A)}, w_u = ${val(q.wu)}, ω_T = ${val(q.wt)}, M_T = ${val(q.MT)}, A_T = ${val(q.AT)})`;
-    return { end, text: t };
-  }
-  function bridge(d, pts, arrow = true) {
-    d.line(pts, false, ' stroke="#fff" stroke-width="7"');
-    d.line(pts, arrow);
-  }
-  function output(d, x, y, xr, name) {
-    d.line([x, y, xr, y]);
-    d.text(xr + 6, y + 5, name, IT);
-  }
-  var WS = { num: sub2("ω", "B"), den: `M s + A ${sub2("ω", "B")}`, above: "" };
-  var WU = { num: sub2("w", "u"), above: "" };
-  var WT = { num: `s + ${sub2("ω", "T")}/${sub2("M", "T")}`, den: `${sub2("A", "T")}s + ${sub2("ω", "T")}`, above: "" };
-  var WI = { num: `τ s + ${sub2("r", "0")}`, den: `(τ/${sub2("r", "∞")}) s + 1`, above: "" };
-  var elemW = (e) => {
-    const plain = (t) => t.replace(/<[^>]+>/g, "");
-    return e.den ? Math.max(52, textW(plain(e.num), 13) + 18, textW(plain(e.den), 13) + 18) : Math.max(52, textW(plain(e.num), 15) + 22);
-  };
-  var elemAt = (d, e, x, y, name, id, title, w = elemW(e)) => {
-    const r = e.den ? fracBlock(d, x, y, e.num, e.den, "", id, title, w) : block(d, x, y, w, e.num, "", id, title);
-    d.text(x + 4, y - BH / 2 - 5, name, IT + ' font-size="12"');
-    return r;
-  };
-  function plantDiagram(p) {
-    return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant2(p);
-  }
-  function mixedPlant2(p) {
-    const d = pen(), unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, RD = 46, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, RK = bottom + 54, SX = BL + 64, BE = SX + 46, BU = BL + 26, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(BE + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46, yTop = T0 - 20, XM = XO + 44;
-    d.dashed(BL, T0, BR - BL, bottom - T0);
-    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
-    d.line([BL - 46, R1, SX - 13, R1]);
-    d.text(BL - 60, R1 + 5, "w", IT);
-    d.text(BL - 40, R1 + 20, esc(`(= r: ${T("the reference")})`), SMALL);
-    sumPoint(d, SX, R1, { from: "below", sign: "−" });
-    d.line([SX + 12, R1, XW - 2, R1]);
-    d.text(SX + 18, R1 - 7, "e", IT);
-    d.dot(BE, R1);
-    elemAt(d, WS, XW, R1, sub2("W", "S"), "ctrlSel", "Controller", ww);
-    output(d, WR, R1, XO, sub2("z", "1"));
-    d.dot(BU, R2);
-    d.line([BU, R2, XG - 2, R2]);
-    block(d, XG, R2, gw, "G(s)", pname, "plantSel", "Plant");
-    d.line([BU, R2, BU, R3, XW - 2, R3]);
-    elemAt(d, WU, XW, R3, sub2("W", "u"), "ctrlSel", "Controller", ww);
-    output(d, WR, R3, XO, sub2("z", "2"));
-    if (unc) {
-      d.line([GR, R2, SD - 13, R2]);
-      d.dot(BG, R2);
-      sumPoint(d, SD, R2, { from: "above", sign: "+" });
-      d.line([SD + 12, R2, BY, R2], false);
-    } else d.line([GR, R2, BY, R2], false);
-    d.dot(BY, R2);
-    d.line([BY, R2, XW - 2, R2]);
-    elemAt(d, WT, XW, R2, sub2("W", "T"), "ctrlSel", "Controller", ww);
-    output(d, WR, R2, XO, sub2("z", "3"));
-    const mid = (R1 + R2) / 2;
-    d.line([BY, R2, BY, mid, SX, mid, SX, R1 + 13]);
-    const kname = T(KIND_NAMES[p.ctrl]), kw = Math.max(52, textW("K(s)", 15) + 22, textW(kname, 11) + 10), KX = (BL + BR) / 2 - kw / 2;
-    d.line([BE, R1, BE, yTop, XM, yTop, XM, RK, KX + kw + 2, RK]);
-    d.text(BE + 6, yTop - 6, "y = e", IT);
-    textBlock(d, KX, RK, "K(s)", kname, "ctrlSel", "Controller");
-    d.line([KX, RK, BL - 30, RK, BL - 30, R2, BU, R2], false);
-    d.text(BL - 24, R2 - 8, "u", IT);
-    let h = RK + BH / 2 + 22;
-    if (unc) {
-      const DX = SD + 70;
-      elemAt(d, WI, XW, R0, sub2("W", "I"), "uncOn", "Uncertainty", ww);
-      d.line([WR, R0, XO - 20, R0, XO - 20, RD, DX + 62, RD]);
-      d.text(WR + 6, R0 - 6, sub2("z", "Δ"), IT);
-      block(d, DX, RD, 60, "Δ", T("the set of plants"), "uncOn", "Uncertainty");
-      d.text(DX + 66, RD + 18, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
-      bridge(d, [BG, R2, BG, R0, XW - 2, R0]);
-      bridge(d, [DX, RD, SD, RD, SD, R2 - 13]);
-      d.text(SD + 6, R0 + 30, sub2("w", "Δ"), IT);
-    }
-    const t = p.ctrl === "mixsyn" ? `z = [W_S e; W_u u; W_T G u], y = e: ${T("the controller makes")} ‖F_l(P, K)‖∞ < γ` : `z = [W_S e; W_u u; W_T G u], y = e: ‖F_l(P, K)‖∞ ${T("measures the weighted performance of the controller")}`;
-    d.text(BL - 60, h, esc(t), SMALL);
-    h += 16;
-    if (unc) {
-      d.text(BL - 60, h, esc(`z_Δ = W_I G u, w_Δ = Δ z_Δ (${T("the uncertainty of the set of plants")})`), SMALL);
-      h += 16;
-    }
-    if (p.p > 1 || p.m > 1) {
-      d.text(BL - 60, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
-      h += 16;
-    }
-    return { svg: d.svg(XM + 40, h), w: XM + 40, h };
-  }
-  function ncfPlant2(p) {
-    const d = pen(), BL = 76, T0 = 70, Rb = T0 + 34, Ra = Rb + 34, R1 = Ra + 60, R2 = R1 + 62, bottom = R2 + 32, RK = bottom + 54, BU = BL + 26, S1 = BU + 46, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XW1 = S1 + 34, W1R = XW1 + 70, XG = W1R + 30, GR = XG + gw, S2 = GR + 40, BY = S2 + 40, BR = BY + 60, XO = BR + 40, yTop = T0 - 26, XM = XO + 50;
-    d.dashed(BL, T0, BR - BL, bottom - T0);
-    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
-    d.line([BL - 46, Rb, S2, Rb, S2, R1 - 13]);
-    d.text(BL - 64, Rb + 5, sub2("w", "2"), IT);
-    d.line([BL - 46, Ra, S1, Ra, S1, R1 - 13]);
-    d.text(BL - 64, Ra + 5, sub2("w", "1"), IT);
-    d.dot(BU, R1);
-    d.line([BU, R1, S1 - 13, R1]);
-    sumPoint(d, S1, R1, { from: "above", sign: "+" });
-    d.line([S1 + 12, R1, XW1 - 2, R1]);
-    block(d, XW1, R1, 70, sub2("W", "1") + "(s)", T("Shaping weight W₁"), "ctrlSel", "Controller");
-    d.line([W1R, R1, XG - 2, R1]);
-    block(d, XG, R1, gw, "G(s)", pname, "plantSel", "Plant");
-    d.line([GR, R1, S2 - 13, R1]);
-    sumPoint(d, S2, R1, { from: "above", sign: "+" });
-    d.line([S2 + 12, R1, BY, R1], false);
-    d.dot(BY, R1);
-    output(d, BY, R1, XO, `${sub2("z", "1")} = ${sub2("y", "s")}`);
-    d.line([BU, R1, BU, R2, XO, R2]);
-    d.text(XO + 6, R2 + 5, `${sub2("z", "2")} = ${sub2("u", "s")}`, IT);
-    const kw = 70, KX = (BL + BR) / 2 - kw / 2;
-    d.line([BY, R1, BY, yTop, XM + 30, yTop, XM + 30, RK, KX + kw + 2, RK]);
-    d.text(BY + 6, yTop - 6, `e = −${sub2("y", "s")}`, IT);
-    block(d, KX, RK, kw, sub2("K", "∞") + "(s)", T("H∞ loop shaping"), "ctrlSel", "Controller");
-    d.line([KX, RK, BL - 30, RK, BL - 30, R1, BU, R1], false);
-    d.text(BL - 24, R1 - 8, sub2("u", "s"), IT);
-    let h = RK + BH / 2 + 22;
-    const t = `z = [y_s; u_s], w = [w₂; w₁]: ‖F_l(P, K∞)‖∞ = ‖[I; K∞](I + G_s K∞)⁻¹[I  G_s]‖∞ < γ (G_s = G W₁, K = W₁ K∞)`;
-    d.text(BL - 64, h, esc(t), SMALL);
-    h += 16;
-    if (p.p > 1 || p.m > 1) {
-      d.text(BL - 64, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
-      h += 16;
-    }
-    const w = Math.max(XM + 70, BL - 64 + textW(t, 11) + 10);
-    return { svg: d.svg(w, h), w, h };
-  }
-  function diagramOf(p) {
-    if (p.mode === "plant") return plantDiagram(p);
-    const d = pen(), up = p.unc !== "none", ext = controllerExtent(p), dig = p.Ts > 0, Y = Math.max(up ? 128 : 66, ext.up + (dig ? 34 : 14)), UY = 44;
-    let cur = 24;
-    d.text(12, Y - 8, "r", IT);
-    if (p.pre > 0) {
-      d.line([cur, Y, cur + 28, Y]);
-      const above = T("Prefilter");
-      cur = block(d, cur + 30, Y, Math.max(60, textW(above, 11) + 12), "F(s)", above, "preWf", "Prefilter");
-    }
-    const sx = cur + 40;
-    d.line([cur, Y, sx - 13, Y]);
-    sumPoint(d, sx, Y, { from: "below", sign: "−" });
-    cur = sx + 12;
-    d.text(cur + 10, Y - 8, "e", IT);
-    let boxL = 0;
-    if (dig) {
-      boxL = cur + 30;
-      d.line([cur, Y, boxL + 4, Y], false);
-      d.line([boxL + 4, Y, boxL + 20, Y - 10], false);
-      d.line([boxL + 22, Y, boxL + 42, Y], false);
-      cur = boxL + 42;
-    } else {
-      d.line([cur, Y, cur + 40, Y], false);
-      cur += 40;
-    }
-    const c = controller(d, p, cur, Y);
-    cur = c.right;
-    if (dig) {
-      d.line([cur, Y, cur + 24, Y]);
-      cur = block(
-        d,
-        cur + 26,
-        Y,
-        Math.max(56, textW(T("ZOH"), 15) + 18),
-        esc(T("ZOH")),
-        "",
-        "discTs",
-        "Reduction and implementation",
-        ""
-      );
-      const boxR = cur + 10;
-      const top = Y - ext.up - 2, t = esc(T("Digital controller (Ts = {T} s)", { T: String(p.Ts) }));
-      d.dashed(boxL - 8, top, boxR - boxL + 8, c.bottom + 8 - top);
-      d.text(boxL - 4, top - 5, t, SMALL);
-      d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, "discTs", "Reduction and implementation");
-      cur = boxR;
-    }
-    const uX = cur;
-    d.text(cur + 12, Y - 8, "u", IT);
-    let x = cur;
-    if (up) {
-      x = cur + 34;
-      d.line([cur, Y, x, Y], false);
-      d.dot(x, Y);
-      d.line([x, Y, x, UY, x + 24, UY]);
-    }
-    let wEnd = 0;
-    if (up) {
-      const wname = p.unc === "mult" ? sub2("W", "I") : sub2("W", "A");
-      let e = block(d, x + 26, UY, 52, wname, "", "uncOn", "Uncertainty");
-      d.line([e, UY, e + 22, UY]);
-      e = block(d, e + 24, UY, 46, "Δ", "", "uncOn", "Uncertainty");
-      d.text(e + 6, UY - 24, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
-      wEnd = e;
-    }
-    const next = (w, text, above, id, name) => {
-      d.line([x, Y, x + 30, Y]);
-      x = block(d, x + 32, Y, w, text, above, id, name);
-    };
-    const uncSum = () => {
-      const cx = Math.max(x + 40, wEnd + 24);
-      d.line([x, Y, cx - 13, Y]);
-      d.line([wEnd, UY, cx, UY, cx, Y - 13]);
-      sumPoint(d, cx, Y, { from: "above", sign: "+" });
-      x = cx + 12;
-    };
-    const gerrAbove = T("Gain error"), gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
-    if (p.gerr === "input") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
-    if (p.unc === "mult") uncSum();
-    const pname = T("Plant"), pw = Math.max(84, textW(pname, 11) + 16);
-    next(pw, "G(s)", pname, "plantSel", "Plant");
-    if (p.vary) {
-      const t = `${esc(p.vary.sym)} × ${esc(factorsText(p.vary.factors))}`;
-      d.text(x - pw / 2, Y + BH / 2 + 15, t, MID + SMALL);
-      d.go(x - pw, Y + BH / 2 + 2, pw, 18, "varyOn", "Vary a parameter of the plant");
-    }
-    if (p.gerr === "output") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
-    if (p.unc === "add") uncSum();
-    const yb = x + 40, mix = p.ctrl === "mixsyn", below = Math.max(c.bottom + (dig ? 12 : 4), Y + BH / 2 + (p.vary ? 22 : 4)), WY = below + 30, FB = mix ? WY + BH / 2 + 34 : below + 22;
-    let end = yb + 40;
-    d.text(x + 12, Y - 8, "y", IT);
-    if (mix) {
-      const wt = weights(d, p, Y, WY, sx + 26, uX + 14, yb);
-      d.text(sx, FB + 20, esc(wt.text), SMALL);
-      end = Math.max(end, wt.end + 10, sx + textW(wt.text, 11));
-    }
-    d.line([x, Y, yb + 40, Y]);
-    d.dot(yb, Y);
-    d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
-    const noteY = FB + (mix ? 40 : 26);
-    if (p.p > 1 || p.m > 1) d.text(12, noteY, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
-    const h = p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16);
-    return { svg: d.svg(end + 20, h), w: end + 20, h };
   }
 
   // src/ts/095-export.ts
@@ -6434,6 +6079,455 @@ ${ssText("k", r.K, lang)}
 G = ${ss2}(Ag, Bg, Cg, Dg)${end}
 K = ${ss2}(Ak, Bk, Ck, Dk)${end}
 ` + gen;
+  }
+
+  // src/ts/096-diagram-controller.ts
+  var diagram_controller_exports = {};
+  __export(diagram_controller_exports, {
+    controller: () => controller,
+    controllerExtent: () => controllerExtent,
+    weights: () => weights
+  });
+  function shapeElems(q) {
+    const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`];
+    if (q.wi > 0) {
+      elems.push({ num: `s + ${subText("ω", "I")}`, den: "s", above: T("PI") });
+      values.push(`ω_I = ${val(q.wi)}`);
+    }
+    if (q.wm > 0 && q.alpha !== 1) {
+      elems.push({
+        num: `1 + √α s/${subText("ω", "m")}`,
+        den: `1 + s/(√α ${subText("ω", "m")})`,
+        above: T(q.alpha > 1 ? "Lead" : "Lag")
+      });
+      values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
+    }
+    if (q.wn > 0) {
+      elems.push({
+        num: `s² + 2${subText("ζ", "z")} ${subText("ω", "n")} s + ${supText(subText("ω", "n"), "2")}`,
+        den: `s² + 2${subText("ζ", "p")} ${subText("ω", "n")} s + ${supText(subText("ω", "n"), "2")}`,
+        above: T("Notch")
+      });
+      values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
+    }
+    if (q.wf > 0) {
+      elems.push({ num: "1", den: `s/${subText("ω", "f")} + 1`, above: T("Filter") });
+      values.push(`ω_f = ${val(q.wf)}`);
+    }
+    return { elems, values };
+  }
+  function pidTerms(q) {
+    const t = [];
+    if (q.kp !== 0 || q.ki === 0 && q.kd === 0) t.push({ num: subText("K", "P"), above: "" });
+    if (q.ki !== 0) t.push({ num: subText("K", "I"), den: "s", above: "" });
+    if (q.kd !== 0) t.push({ num: `${subText("K", "D")} s`, den: "τs + 1", above: "" });
+    return t;
+  }
+  function controllerExtent(p) {
+    const box = 30, vals = 18 + (p.red > 0 ? 16 : 0);
+    if (p.ctrl === "pid" || p.ctrl === "decouple") {
+      const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
+      return { up: half + box, down: half + 10 + vals };
+    }
+    const nested = p.ctrl === "hinfls" ? 18 : 0;
+    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
+  }
+  function inSeries(d, elems, x, y) {
+    for (const e of elems) {
+      d.line([x, y, x + 20, y]);
+      x += 22;
+      x = e.den ? fracBlock(d, x, y, e.num, e.den, e.above, "ctrlSel", "Controller") : textBlock(d, x, y, e.num, e.above, "ctrlSel", "Controller");
+    }
+    return x;
+  }
+  function pidParallel(d, p, x, y, values) {
+    const terms = pidTerms(p.pid), n = terms.length, bx = x + 16, ys = terms.map((_, i) => y + (i - (n - 1) / 2) * 52), w = Math.max(...terms.map((t) => t.den ? 70 : 52));
+    if (n > 1) {
+      d.dot(bx, y);
+      d.line([x, y, bx, y], false);
+    }
+    const sxs = bx + 24 + w + 30;
+    terms.forEach((t, i) => {
+      const yi = ys[i];
+      d.line([bx, y, bx, yi, bx + 22, yi]);
+      if (t.den) fracBlock(d, bx + 24, yi, t.num, t.den, "", "ctrlSel", "Controller", w);
+      else block(d, bx + 24, yi, w, t.num, "", "ctrlSel", "Controller");
+      if (n > 1)
+        d.line(yi === y ? [bx + 24 + w, y, sxs - 12, y] : [bx + 24 + w, yi, sxs, yi, sxs, yi < y ? y - 12 : y + 12]);
+    });
+    if (n > 1) {
+      d.sum(sxs, y);
+      x = sxs + 12;
+    } else x = bx + 24 + w;
+    values.push(`K_P = ${val(p.pid.kp)}`, `K_I = ${val(p.pid.ki)}`);
+    if (p.pid.kd !== 0) values.push(`K_D = ${val(p.pid.kd)}`, `τ = ${val(p.pid.tau)}`);
+    if (p.ctrl === "decouple") {
+      d.line([x, y, x + 22, y]);
+      x = textBlock(d, x + 24, y, G0INV, T("Decoupler"), "ctrlSel", "Controller");
+    }
+    return x;
+  }
+  function loopShaping2(d, p, x, y, values) {
+    x = inSeries(d, [{ num: subText("K", "∞") + "(s)", above: "" }], x, y);
+    d.line([x, y, x + 32, y], false);
+    x += 32;
+    const wl = x - 10, s = shapeElems(p.shape);
+    x = inSeries(d, s.elems, x, y);
+    if (p.align) {
+      d.line([x, y, x + 20, y]);
+      x = textBlock(d, x + 22, y, G0INV, "", "ctrlSel", "Controller");
+    }
+    const wt = y - BH / 2 - 26;
+    d.dashed(wl, wt, x + 10 - wl, BH + 46);
+    d.text(wl + 4, wt - 4, esc(T("Shaping weight W₁")), SMALL);
+    values.push(...s.values);
+    return x + 10;
+  }
+  function structure(d, p, x, y, values) {
+    if (p.ctrl === "pid" || p.ctrl === "decouple") return pidParallel(d, p, x, y, values);
+    if (p.ctrl === "shape") {
+      const s = shapeElems(p.shape);
+      values.push(...s.values);
+      return inSeries(d, s.elems, x, y);
+    }
+    if (p.ctrl === "hinfls") return loopShaping2(d, p, x, y, values);
+    d.line([x, y, x + 52, y]);
+    return textBlock(d, x + 54, y, "K(s)", "", "ctrlSel", "Controller");
+  }
+  function controller(d, p, x0, y) {
+    const ext = controllerExtent(p), values = [], x = structure(d, p, x0, y, values);
+    const right = Math.max(x + 12, p.ctrl === "mixsyn" ? x0 + 170 : 0), top = y - ext.up + 16, bottom = y + ext.down - (p.red > 0 ? 34 : 18);
+    d.dashed(x0, top, right - x0, bottom - top);
+    d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
+    d.go(x0, top - 18, right - x0, 18, "ctrlSel", "Controller");
+    if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(", ")), SMALL);
+    if (p.red > 0) {
+      const t = esc(T("Reduced to order {n}", { n: p.red }));
+      d.text(x0 + 4, bottom + 30, t, SMALL);
+      d.go(x0, bottom + 18, right - x0, 16, "redOrder", "Reduction and implementation");
+    }
+    d.line([x, y, right, y], false);
+    return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
+  }
+  function weights(d, p, y, wy, xe, xu, xy) {
+    const q = p.w, items2 = [
+      [xe, subText("W", "S"), `${subText("ω", "B")}`, `M s + A ${subText("ω", "B")}`, subText("z", "1")],
+      [xu, subText("W", "u"), subText("w", "u"), "", subText("z", "2")],
+      [
+        xy,
+        subText("W", "T"),
+        `s + ${subText("ω", "T")}/${subText("M", "T")}`,
+        `${subText("A", "T")}s + ${subText("ω", "T")}`,
+        subText("z", "3")
+      ]
+    ];
+    let end = 0;
+    for (const [tx, name, num3, den, z] of items2) {
+      if (tx === xy) d.dot(tx, wy);
+      else {
+        d.dot(tx, y);
+        d.line([tx, y, tx, wy], false);
+      }
+      d.line([tx, wy, tx + 20, wy]);
+      const r = den ? fracBlock(d, tx + 22, wy, num3, den, "", "ctrlSel", "Controller") : textBlock(d, tx + 22, wy, num3, "", "ctrlSel", "Controller");
+      d.text(tx + 26, wy - BH / 2 - 5, name, IT + ' font-size="12"');
+      d.line([r, wy, r + 26, wy]);
+      d.text(r + 30, wy + 5, z, IT);
+      end = Math.max(end, r + 48);
+    }
+    const t = `${esc(T("Weights of the design"))}: ‖[W_S S; W_u KS; W_T T]‖∞ < γ  (ω_B = ${val(q.wb)}, M = ${val(q.M)}, A = ${val(q.A)}, w_u = ${val(q.wu)}, ω_T = ${val(q.wt)}, M_T = ${val(q.MT)}, A_T = ${val(q.AT)})`;
+    return { end, text: t };
+  }
+
+  // src/ts/097-diagram-plant.ts
+  var diagram_plant_exports = {};
+  __export(diagram_plant_exports, {
+    plantDiagram: () => plantDiagram
+  });
+  function bridge(d, pts, arrow = true) {
+    d.line(pts, false, ' stroke="#fff" stroke-width="7"');
+    d.line(pts, arrow);
+  }
+  function output(d, x, y, xr, name) {
+    d.line([x, y, xr, y]);
+    d.text(xr + 6, y + 5, name, IT);
+  }
+  var WS = { num: subText("ω", "B"), den: `M s + A ${subText("ω", "B")}`, above: "" };
+  var WU = { num: subText("w", "u"), above: "" };
+  var WT = {
+    num: `s + ${subText("ω", "T")}/${subText("M", "T")}`,
+    den: `${subText("A", "T")}s + ${subText("ω", "T")}`,
+    above: ""
+  };
+  var WI = { num: `τ s + ${subText("r", "0")}`, den: `(τ/${subText("r", "∞")}) s + 1`, above: "" };
+  var elemW = (e) => {
+    const plain = (t) => t.replace(/<[^>]+>/g, "");
+    return e.den ? Math.max(52, textW(plain(e.num), 13) + 18, textW(plain(e.den), 13) + 18) : Math.max(52, textW(plain(e.num), 15) + 22);
+  };
+  var elemAt = (d, e, x, y, name, id, title, w = elemW(e)) => {
+    const r = e.den ? fracBlock(d, x, y, e.num, e.den, "", id, title, w) : block(d, x, y, w, e.num, "", id, title);
+    d.text(x + 4, y - BH / 2 - 5, name, IT + ' font-size="12"');
+    return r;
+  };
+  function plantDiagram(p) {
+    return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant2(p);
+  }
+  function mixedLayout(p) {
+    const unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, SX = BL + 64, BU = BL + 26, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(SX + 46 + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46;
+    return {
+      unc,
+      BL,
+      T0,
+      RD: 46,
+      R0,
+      R1,
+      R2,
+      R3,
+      bottom,
+      RK: bottom + 54,
+      SX,
+      BE: SX + 46,
+      BU,
+      pname,
+      gw,
+      XG,
+      GR,
+      BG,
+      SD,
+      BY,
+      ww,
+      XW,
+      WR,
+      BR,
+      XO,
+      yTop: T0 - 20,
+      XM: XO + 44
+    };
+  }
+  function uncertaintyChannel(d, c) {
+    const DX = c.SD + 70;
+    elemAt(d, WI, c.XW, c.R0, subText("W", "I"), "uncOn", "Uncertainty", c.ww);
+    d.line([c.WR, c.R0, c.XO - 20, c.R0, c.XO - 20, c.RD, DX + 62, c.RD]);
+    d.text(c.WR + 6, c.R0 - 6, subText("z", "Δ"), IT);
+    block(d, DX, c.RD, 60, "Δ", T("the set of plants"), "uncOn", "Uncertainty");
+    d.text(DX + 66, c.RD + 18, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
+    bridge(d, [c.BG, c.R2, c.BG, c.R0, c.XW - 2, c.R0]);
+    bridge(d, [DX, c.RD, c.SD, c.RD, c.SD, c.R2 - 13]);
+    d.text(c.SD + 6, c.R0 + 30, subText("w", "Δ"), IT);
+  }
+  function mixedNotes(d, p, c, h) {
+    const t = p.ctrl === "mixsyn" ? `z = [W_S e; W_u u; W_T G u], y = e: ${T("the controller makes")} ‖F_l(P, K)‖∞ < γ` : `z = [W_S e; W_u u; W_T G u], y = e: ‖F_l(P, K)‖∞ ${T("measures the weighted performance of the controller")}`;
+    d.text(c.BL - 60, h, esc(t), SMALL);
+    h += 16;
+    if (c.unc) {
+      d.text(c.BL - 60, h, esc(`z_Δ = W_I G u, w_Δ = Δ z_Δ (${T("the uncertainty of the set of plants")})`), SMALL);
+      h += 16;
+    }
+    if (p.p > 1 || p.m > 1) {
+      d.text(c.BL - 60, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+      h += 16;
+    }
+    return h;
+  }
+  function mixedPlant2(p) {
+    const d = pen(), c = mixedLayout(p), { BL, T0, R1, R2, R3, SX, BE, BU, XG, GR, BG, SD, BY, XW, WR, BR, XO, ww } = c;
+    d.dashed(BL, T0, BR - BL, c.bottom - T0);
+    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
+    d.line([BL - 46, R1, SX - 13, R1]);
+    d.text(BL - 60, R1 + 5, "w", IT);
+    d.text(BL - 40, R1 + 20, esc(`(= r: ${T("the reference")})`), SMALL);
+    sumPoint(d, SX, R1, { from: "below", sign: "−" });
+    d.line([SX + 12, R1, XW - 2, R1]);
+    d.text(SX + 18, R1 - 7, "e", IT);
+    d.dot(BE, R1);
+    elemAt(d, WS, XW, R1, subText("W", "S"), "ctrlSel", "Controller", ww);
+    output(d, WR, R1, XO, subText("z", "1"));
+    d.dot(BU, R2);
+    d.line([BU, R2, XG - 2, R2]);
+    block(d, XG, R2, c.gw, "G(s)", c.pname, "plantSel", "Plant");
+    d.line([BU, R2, BU, R3, XW - 2, R3]);
+    elemAt(d, WU, XW, R3, subText("W", "u"), "ctrlSel", "Controller", ww);
+    output(d, WR, R3, XO, subText("z", "2"));
+    if (c.unc) {
+      d.line([GR, R2, SD - 13, R2]);
+      d.dot(BG, R2);
+      sumPoint(d, SD, R2, { from: "above", sign: "+" });
+      d.line([SD + 12, R2, BY, R2], false);
+    } else d.line([GR, R2, BY, R2], false);
+    d.dot(BY, R2);
+    d.line([BY, R2, XW - 2, R2]);
+    elemAt(d, WT, XW, R2, subText("W", "T"), "ctrlSel", "Controller", ww);
+    output(d, WR, R2, XO, subText("z", "3"));
+    const mid = (R1 + R2) / 2;
+    d.line([BY, R2, BY, mid, SX, mid, SX, R1 + 13]);
+    const kname = T(KIND_NAMES[p.ctrl]), kw = Math.max(52, textW("K(s)", 15) + 22, textW(kname, 11) + 10), KX = (BL + BR) / 2 - kw / 2;
+    d.line([BE, R1, BE, c.yTop, c.XM, c.yTop, c.XM, c.RK, KX + kw + 2, c.RK]);
+    d.text(BE + 6, c.yTop - 6, "y = e", IT);
+    textBlock(d, KX, c.RK, "K(s)", kname, "ctrlSel", "Controller");
+    d.line([KX, c.RK, BL - 30, c.RK, BL - 30, R2, BU, R2], false);
+    d.text(BL - 24, R2 - 8, "u", IT);
+    if (c.unc) uncertaintyChannel(d, c);
+    const h = mixedNotes(d, p, c, c.RK + BH / 2 + 22);
+    return { svg: d.svg(c.XM + 40, h), w: c.XM + 40, h };
+  }
+  function ncfPlant2(p) {
+    const d = pen(), BL = 76, T0 = 70, Rb = T0 + 34, Ra = Rb + 34, R1 = Ra + 60, R2 = R1 + 62, bottom = R2 + 32, RK = bottom + 54, BU = BL + 26, S1 = BU + 46, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XW1 = S1 + 34, W1R = XW1 + 70, XG = W1R + 30, GR = XG + gw, S2 = GR + 40, BY = S2 + 40, BR = BY + 60, XO = BR + 40, yTop = T0 - 26, XM = XO + 50;
+    d.dashed(BL, T0, BR - BL, bottom - T0);
+    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
+    d.line([BL - 46, Rb, S2, Rb, S2, R1 - 13]);
+    d.text(BL - 64, Rb + 5, subText("w", "2"), IT);
+    d.line([BL - 46, Ra, S1, Ra, S1, R1 - 13]);
+    d.text(BL - 64, Ra + 5, subText("w", "1"), IT);
+    d.dot(BU, R1);
+    d.line([BU, R1, S1 - 13, R1]);
+    sumPoint(d, S1, R1, { from: "above", sign: "+" });
+    d.line([S1 + 12, R1, XW1 - 2, R1]);
+    block(d, XW1, R1, 70, subText("W", "1") + "(s)", T("Shaping weight W₁"), "ctrlSel", "Controller");
+    d.line([W1R, R1, XG - 2, R1]);
+    block(d, XG, R1, gw, "G(s)", pname, "plantSel", "Plant");
+    d.line([GR, R1, S2 - 13, R1]);
+    sumPoint(d, S2, R1, { from: "above", sign: "+" });
+    d.line([S2 + 12, R1, BY, R1], false);
+    d.dot(BY, R1);
+    output(d, BY, R1, XO, `${subText("z", "1")} = ${subText("y", "s")}`);
+    d.line([BU, R1, BU, R2, XO, R2]);
+    d.text(XO + 6, R2 + 5, `${subText("z", "2")} = ${subText("u", "s")}`, IT);
+    const kw = 70, KX = (BL + BR) / 2 - kw / 2;
+    d.line([BY, R1, BY, yTop, XM + 30, yTop, XM + 30, RK, KX + kw + 2, RK]);
+    d.text(BY + 6, yTop - 6, `e = −${subText("y", "s")}`, IT);
+    block(d, KX, RK, kw, subText("K", "∞") + "(s)", T("H∞ loop shaping"), "ctrlSel", "Controller");
+    d.line([KX, RK, BL - 30, RK, BL - 30, R1, BU, R1], false);
+    d.text(BL - 24, R1 - 8, subText("u", "s"), IT);
+    let h = RK + BH / 2 + 22;
+    const t = `z = [y_s; u_s], w = [w₂; w₁]: ‖F_l(P, K∞)‖∞ = ‖[I; K∞](I + G_s K∞)⁻¹[I  G_s]‖∞ < γ (G_s = G W₁, K = W₁ K∞)`;
+    d.text(BL - 64, h, esc(t), SMALL);
+    h += 16;
+    if (p.p > 1 || p.m > 1) {
+      d.text(BL - 64, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+      h += 16;
+    }
+    const w = Math.max(XM + 70, BL - 64 + textW(t, 11) + 10);
+    return { svg: d.svg(w, h), w, h };
+  }
+
+  // src/ts/098-diagram.ts
+  var diagram_exports = {};
+  __export(diagram_exports, {
+    diagramOf: () => diagramOf
+  });
+  function sampler(d, x, Y) {
+    const boxL = x + 30;
+    d.line([x, Y, boxL + 4, Y], false);
+    d.line([boxL + 4, Y, boxL + 20, Y - 10], false);
+    d.line([boxL + 22, Y, boxL + 42, Y], false);
+    return { x: boxL + 42, boxL };
+  }
+  function holdAndBox(d, p, x, Y, boxL, top, bottom) {
+    d.line([x, Y, x + 24, Y]);
+    x = block(
+      d,
+      x + 26,
+      Y,
+      Math.max(56, textW(T("ZOH"), 15) + 18),
+      esc(T("ZOH")),
+      "",
+      "discTs",
+      "Reduction and implementation",
+      ""
+    );
+    const boxR = x + 10, t = esc(T("Digital controller (Ts = {T} s)", { T: String(p.Ts) }));
+    d.dashed(boxL - 8, top, boxR - boxL + 8, bottom + 8 - top);
+    d.text(boxL - 4, top - 5, t, SMALL);
+    d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, "discTs", "Reduction and implementation");
+    return boxR;
+  }
+  function uncertaintyBranch(d, p, x, UY) {
+    const wname = p.unc === "mult" ? subText("W", "I") : subText("W", "A");
+    let e = block(d, x + 26, UY, 52, wname, "", "uncOn", "Uncertainty");
+    d.line([e, UY, e + 22, UY]);
+    e = block(d, e + 24, UY, 46, "Δ", "", "uncOn", "Uncertainty");
+    d.text(e + 6, UY - 24, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
+    return e;
+  }
+  function plantRow(d, p, x, Y, UY, wEnd) {
+    const next = (w, text, above, id, name) => {
+      d.line([x, Y, x + 30, Y]);
+      x = block(d, x + 32, Y, w, text, above, id, name);
+    };
+    const uncSum = () => {
+      const cx = Math.max(x + 40, wEnd + 24);
+      d.line([x, Y, cx - 13, Y]);
+      d.line([wEnd, UY, cx, UY, cx, Y - 13]);
+      sumPoint(d, cx, Y, { from: "above", sign: "+" });
+      x = cx + 12;
+    };
+    const gerrAbove = T("Gain error"), gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
+    if (p.gerr === "input") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
+    if (p.unc === "mult") uncSum();
+    const pname = T("Plant"), pw = Math.max(84, textW(pname, 11) + 16);
+    next(pw, "G(s)", pname, "plantSel", "Plant");
+    if (p.vary) {
+      const t = `${esc(p.vary.sym)} × ${esc(factorsText(p.vary.factors))}`;
+      d.text(x - pw / 2, Y + BH / 2 + 15, t, MID + SMALL);
+      d.go(x - pw, Y + BH / 2 + 2, pw, 18, "varyOn", "Vary a parameter of the plant");
+    }
+    if (p.gerr === "output") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
+    if (p.unc === "add") uncSum();
+    return x;
+  }
+  function feedback(d, p, x, Y, sx, uX, below) {
+    const yb = x + 40, mix = p.ctrl === "mixsyn", WY = below + 30, FB = mix ? WY + BH / 2 + 34 : below + 22;
+    let end = yb + 40;
+    d.text(x + 12, Y - 8, "y", IT);
+    if (mix) {
+      const wt = weights(d, p, Y, WY, sx + 26, uX + 14, yb);
+      d.text(sx, FB + 20, esc(wt.text), SMALL);
+      end = Math.max(end, wt.end + 10, sx + textW(wt.text, 11));
+    }
+    d.line([x, Y, yb + 40, Y]);
+    d.dot(yb, Y);
+    d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
+    const noteY = FB + (mix ? 40 : 26);
+    if (p.p > 1 || p.m > 1) d.text(12, noteY, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+    return { w: end + 20, h: p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16) };
+  }
+  function diagramOf(p) {
+    if (p.mode === "plant") return plantDiagram(p);
+    const d = pen(), up = p.unc !== "none", ext = controllerExtent(p), dig = p.Ts > 0, Y = Math.max(up ? 128 : 66, ext.up + (dig ? 34 : 14)), UY = 44;
+    let cur = 24;
+    d.text(12, Y - 8, "r", IT);
+    if (p.pre > 0) {
+      d.line([cur, Y, cur + 28, Y]);
+      const above = T("Prefilter");
+      cur = block(d, cur + 30, Y, Math.max(60, textW(above, 11) + 12), "F(s)", above, "preWf", "Prefilter");
+    }
+    const sx = cur + 40;
+    d.line([cur, Y, sx - 13, Y]);
+    sumPoint(d, sx, Y, { from: "below", sign: "−" });
+    cur = sx + 12;
+    d.text(cur + 10, Y - 8, "e", IT);
+    let boxL = 0;
+    if (dig) ({ x: cur, boxL } = sampler(d, cur, Y));
+    else {
+      d.line([cur, Y, cur + 40, Y], false);
+      cur += 40;
+    }
+    const c = controller(d, p, cur, Y);
+    cur = c.right;
+    if (dig) cur = holdAndBox(d, p, cur, Y, boxL, Y - ext.up - 2, c.bottom);
+    const uX = cur;
+    d.text(cur + 12, Y - 8, "u", IT);
+    let x = cur, wEnd = 0;
+    if (up) {
+      x = cur + 34;
+      d.line([cur, Y, x, Y], false);
+      d.dot(x, Y);
+      d.line([x, Y, x, UY, x + 24, UY]);
+      wEnd = uncertaintyBranch(d, p, x, UY);
+    }
+    x = plantRow(d, p, x, Y, UY, wEnd);
+    const below = Math.max(c.bottom + (dig ? 12 : 4), Y + BH / 2 + (p.vary ? 22 : 4)), f = feedback(d, p, x, Y, sx, uX, below);
+    return { svg: d.svg(f.w, f.h), w: f.w, h: f.h };
   }
 
   // src/ts/400-dom.ts
@@ -6593,17 +6687,9 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
   };
   var fmt = (v) => Math.abs(v) < 1e-12 ? "0" : Math.abs(v) >= 1e4 || Math.abs(v) < 1e-3 ? v.toExponential(0) : String(+v.toPrecision(4));
-  function drawPlot(cv, o) {
-    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300;
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    const g = cv.getContext("2d");
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, W, H);
-    const font = LANGUAGES[LANG].font, L = 58, R = 12, Tp = 10, B = 40, pw = W - L - R, ph = H - Tp - B;
-    const fx = (x) => o.xlog ? Math.log10(x) : x;
-    const xs = o.series.flatMap((s) => s.x.filter((v) => Number.isFinite(fx(v))).map(fx)), ys = o.series.flatMap((s) => s.y.filter(Number.isFinite));
-    if (!xs.length || !ys.length) return;
+  function frameOf(o, W, H) {
+    const L = 58, Tp = 10, pw = W - L - 12, ph = H - Tp - 40, fx = (x) => o.xlog ? Math.log10(x) : x, xs = o.series.flatMap((s) => s.x.filter((v) => Number.isFinite(fx(v))).map(fx)), ys = o.series.flatMap((s) => s.y.filter(Number.isFinite));
+    if (!xs.length || !ys.length) return null;
     let [x0, x1] = o.xlim ? [fx(o.xlim[0]), fx(o.xlim[1])] : [Math.min(...xs), Math.max(...xs)], [y0, y1] = o.ylim ?? [Math.min(...ys), Math.max(...ys)];
     if (x1 === x0) x1 = x0 + 1;
     if (y1 - y0 < 1e-9 * Math.max(1, Math.abs(y0))) {
@@ -6615,7 +6701,28 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       y0 -= pad;
       y1 += pad;
     }
-    const px = (x) => L + (fx(x) - x0) / (x1 - x0) * pw, py = (y) => Tp + (y1 - y) / (y1 - y0) * ph;
+    return {
+      L,
+      Tp,
+      pw,
+      ph,
+      x0,
+      x1,
+      y0,
+      y1,
+      fx,
+      px: (x) => L + (fx(x) - x0) / (x1 - x0) * pw,
+      py: (y) => Tp + (y1 - y) / (y1 - y0) * ph
+    };
+  }
+  function gridLine(g, xa, ya, xb, yb) {
+    g.beginPath();
+    g.moveTo(xa, ya);
+    g.lineTo(xb, yb);
+    g.stroke();
+  }
+  function grid(g, o, f, font) {
+    const { L, Tp, pw, ph, x0, x1, y0, y1 } = f;
     g.font = `12px ${font}`;
     g.strokeStyle = "#e6e1ef";
     g.fillStyle = "#6b6478";
@@ -6625,20 +6732,14 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     if (o.xlog)
       for (let d = Math.ceil(x0); d <= Math.floor(x1); d++) {
         const X = L + (d - x0) / (x1 - x0) * pw;
-        g.beginPath();
-        g.moveTo(X, Tp);
-        g.lineTo(X, Tp + ph);
-        g.stroke();
+        gridLine(g, X, Tp, X, Tp + ph);
         g.fillText(`10${d < 0 ? "⁻" : ""}${String(Math.abs(d)).replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c])}`, X, Tp + ph + 4);
       }
     else {
       const st = nice(x1 - x0);
       for (let v = Math.ceil(x0 / st) * st; v <= x1 + 1e-9 * st; v += st) {
-        const X = px(v);
-        g.beginPath();
-        g.moveTo(X, Tp);
-        g.lineTo(X, Tp + ph);
-        g.stroke();
+        const X = f.px(v);
+        gridLine(g, X, Tp, X, Tp + ph);
         g.fillText(fmt(v), X, Tp + ph + 4);
       }
     }
@@ -6646,89 +6747,100 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     g.textAlign = "right";
     g.textBaseline = "middle";
     for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9 * sy; v += sy) {
-      const Y = py(v);
-      g.beginPath();
-      g.moveTo(L, Y);
-      g.lineTo(L + pw, Y);
-      g.stroke();
+      const Y = f.py(v);
+      gridLine(g, L, Y, L + pw, Y);
       g.fillText(fmt(v), L - 4, Y);
     }
     g.strokeStyle = "#8a829a";
     g.strokeRect(L, Tp, pw, ph);
+  }
+  function labels(g, o, f, H) {
     g.fillStyle = "#1f1a2b";
     g.textAlign = "center";
     g.textBaseline = "bottom";
-    g.fillText(o.xlabel, L + pw / 2, H - 2);
+    g.fillText(o.xlabel, f.L + f.pw / 2, H - 2);
     g.save();
-    g.translate(12, Tp + ph / 2);
+    g.translate(12, f.Tp + f.ph / 2);
     g.rotate(-Math.PI / 2);
     g.textBaseline = "middle";
     g.fillText(o.ylabel, 0, 0);
     g.restore();
-    g.save();
-    g.beginPath();
-    g.rect(L, Tp, pw, ph);
-    g.clip();
-    for (const s of o.series) {
-      g.strokeStyle = s.color;
-      g.lineWidth = s.width ?? 2;
-      g.setLineDash(s.dash ?? []);
-      if (s.dots) {
-        g.fillStyle = s.color;
-        s.x.forEach((x, i) => {
-          if (!Number.isFinite(s.y[i])) return;
-          g.beginPath();
-          g.arc(px(x), py(s.y[i]), 3.5, 0, 2 * Math.PI);
-          g.fill();
-        });
-        continue;
-      }
-      g.beginPath();
-      let pen2 = false;
+  }
+  function seriesLine(g, s, f) {
+    g.strokeStyle = s.color;
+    g.lineWidth = s.width ?? 2;
+    g.setLineDash(s.dash ?? []);
+    if (s.dots) {
+      g.fillStyle = s.color;
       s.x.forEach((x, i) => {
-        const y = s.y[i];
-        if (!Number.isFinite(y) || !Number.isFinite(fx(x))) {
-          pen2 = false;
-          return;
-        }
-        if (pen2) g.lineTo(px(x), py(y));
-        else g.moveTo(px(x), py(y));
-        pen2 = true;
+        if (!Number.isFinite(s.y[i])) return;
+        g.beginPath();
+        g.arc(f.px(x), f.py(s.y[i]), 3.5, 0, 2 * Math.PI);
+        g.fill();
       });
-      g.stroke();
+      return;
     }
-    g.restore();
-    g.setLineDash([]);
+    g.beginPath();
+    let pen2 = false;
+    s.x.forEach((x, i) => {
+      const y = s.y[i];
+      if (!Number.isFinite(y) || !Number.isFinite(f.fx(x))) {
+        pen2 = false;
+        return;
+      }
+      if (pen2) g.lineTo(f.px(x), f.py(y));
+      else g.moveTo(f.px(x), f.py(y));
+      pen2 = true;
+    });
+    g.stroke();
+  }
+  function legend(g, o, f) {
     g.textAlign = "left";
     g.textBaseline = "middle";
-    let lx = L + 8;
-    const ly = Tp + 12;
+    let lx = f.L + 8;
+    const ly = f.Tp + 12;
     for (const s of o.series) {
       if (!s.label) continue;
       const tw = g.measureText(s.label).width;
-      if (lx + 28 + tw > L + pw) break;
+      if (lx + 28 + tw > f.L + f.pw) break;
       g.strokeStyle = s.color;
       g.lineWidth = s.width ?? 2;
       g.setLineDash(s.dash ?? []);
-      g.beginPath();
-      g.moveTo(lx, ly);
-      g.lineTo(lx + 20, ly);
-      g.stroke();
+      gridLine(g, lx, ly, lx + 20, ly);
       g.setLineDash([]);
       g.fillStyle = "#1f1a2b";
       g.fillText(s.label, lx + 24, ly);
       lx += 34 + tw;
     }
   }
+  function drawPlot(cv, o) {
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth || 600, H = cv.clientHeight || 300;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    const g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const f = frameOf(o, W, H);
+    if (!f) return;
+    grid(g, o, f, LANGUAGES[LANG].font);
+    labels(g, o, f, H);
+    g.save();
+    g.beginPath();
+    g.rect(f.L, f.Tp, f.pw, f.ph);
+    g.clip();
+    for (const s of o.series) seriesLine(g, s, f);
+    g.restore();
+    g.setLineDash([]);
+    legend(g, o, f);
+  }
 
   // src/ts/420-settings.ts
   var settings_exports = {};
   __export(settings_exports, {
+    SPEC_CHECKS: () => SPEC_CHECKS,
     buildSettings: () => buildSettings,
-    ctrlName: () => ctrlName,
-    initSettings: () => initSettings,
-    parseCoeffs: () => parseCoeffs,
-    parseFactors: () => parseFactors
+    buildUncertainty: () => buildUncertainty,
+    ctrlName: () => ctrlName
   });
   var NORM_NAMES = {
     G: "Plant G",
@@ -6769,34 +6881,29 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       })
     );
   }
-  function parseFactors(text) {
-    const parts = text.split(/[\s,]+/).filter(Boolean), f = parts.map(Number);
-    return f.length && f.length <= MAX_FACTORS && f.every((x) => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
-  }
-  function parseCoeffs(text) {
-    const parts = text.split(/[\s,]+/).filter(Boolean), a = parts.map(Number);
-    return a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e9) ? a : null;
-  }
-  function buildSettings() {
-    const ps = $("plantSel");
-    ps.replaceChildren(
-      ...Object.entries(MODELS).map(([k, m]) => {
-        const o = el("option", "", T(m.name));
+  function options(id, items2, value2) {
+    const sel = $(id);
+    sel.replaceChildren(
+      ...items2.map(([k, text]) => {
+        const o = el("option", "", text);
         o.value = k;
         return o;
       })
     );
-    ps.value = S.plant;
+    sel.value = value2;
+  }
+  function buildPlantAndController() {
+    options(
+      "plantSel",
+      Object.entries(MODELS).map(([k, m]) => [k, T(m.name)]),
+      S.plant
+    );
     paramRows($("plantParams"), MODELS[S.plant].params, () => S.p[S.plant]);
-    const cs = $("ctrlSel");
-    cs.replaceChildren(
-      ...CTRL_KINDS.map((k) => {
-        const o = el("option", "", T(CTRL_NAMES[k]));
-        o.value = k;
-        return o;
-      })
+    options(
+      "ctrlSel",
+      CTRL_KINDS.map((k) => [k, T(CTRL_NAMES[k])]),
+      S.ctrl
     );
-    cs.value = S.ctrl;
     paramRows($("pidParams"), PID_PARAMS, () => S.pid);
     paramRows($("shapeParams"), SHAPE_PARAMS, () => S.shape);
     $("shapeBox").hidden = S.ctrl !== "shape" && S.ctrl !== "hinfls";
@@ -6809,50 +6916,50 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     $("gammaLabel").textContent = S.ctrl === "hinfls" ? "γ / γ_min" : "γ / γ_opt";
     $("pidWeightNote").hidden = S.ctrl === "mixsyn";
     $("mixNote").textContent = T("Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.") + (S.ctrl === "mixsyn" ? " " + T("The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.") : "");
-    const vk = $("varyKey"), ps2 = MODELS[S.plant].params;
-    vk.replaceChildren(
-      ...ps2.map((p) => {
-        const o = el("option", "", `${T(p.name)} ${p.sym}`);
-        o.value = p.key;
-        return o;
-      })
-    );
-    if (!ps2.some((p) => p.key === S.vary.key)) S.vary.key = ps2[0].key;
-    vk.value = S.vary.key;
-    $("varyOn").checked = S.vary.on;
-    $("varyFactors").value = S.vary.factors.join(", ");
-    $("varyBox").hidden = !S.vary.on;
     $("gammaFactor").value = String(S.gammaFactor);
     $("preWf").value = String(S.pre.wf);
     $("preOrder").value = String(S.pre.order);
-    $("compareSat").value = String(S.compare.sat);
-    const tk = $("taskKind");
-    tk.replaceChildren(
-      ...TASK_KINDS.map((k) => {
-        const o = el("option", "", T(k === "none" ? "(none)" : TASKS[k].name));
-        o.value = k;
-        return o;
-      })
+  }
+  function buildSimulation() {
+    const ps = MODELS[S.plant].params;
+    if (!ps.some((p) => p.key === S.vary.key)) S.vary.key = ps[0].key;
+    options(
+      "varyKey",
+      ps.map((p) => [p.key, `${T(p.name)} ${p.sym}`]),
+      S.vary.key
     );
-    tk.value = S.task.kind;
+    $("varyOn").checked = S.vary.on;
+    $("varyFactors").value = S.vary.factors.join(", ");
+    $("varyBox").hidden = !S.vary.on;
+    $("tEnd").value = String(S.tEnd);
+    $("gerrOn").checked = S.gerr.on;
+    $("gerrBox").hidden = !S.gerr.on;
+    options(
+      "gerrWhere",
+      ["input", "output"].map((k) => [k, T(GERR_WHERE[k])]),
+      S.gerr.where
+    );
+    $("gerrE").value = S.gerr.e.join(", ");
+  }
+  function buildPanelsAndSpecs() {
+    $("compareSat").value = String(S.compare.sat);
+    options(
+      "taskKind",
+      TASK_KINDS.map((k) => [k, T(k === "none" ? "(none)" : TASKS[k].name)]),
+      S.task.kind
+    );
     $("taskNo").value = String(S.task.n);
     $("redOrder").value = String(S.red.order);
     $("discTs").value = String(S.disc.Ts);
     $("discMethod").value = S.disc.method;
-    buildUncertainty();
-    const ns = $("normSys");
-    ns.replaceChildren(
-      ...NORM_SYSTEMS.map((k) => {
-        const o = el("option", "", T(NORM_NAMES[k]));
-        o.value = k;
-        return o;
-      })
+    options(
+      "normSys",
+      NORM_SYSTEMS.map((k) => [k, T(NORM_NAMES[k])]),
+      S.norm.sys
     );
-    ns.value = S.norm.sys;
     $("blockMode").value = S.block.mode;
     $("normW0").value = String(S.norm.w0);
     $("normTheta").value = String(S.norm.theta);
-    $("tEnd").value = String(S.tEnd);
     $("specOs").value = String(S.spec.os);
     $("specTs").value = String(S.spec.ts);
     $("specU").value = String(S.spec.umax);
@@ -6860,21 +6967,15 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     $("specNpText").textContent = T("Nominal performance ‖W_S S‖∞ < 1");
     $("specRsText").textContent = T("Robust stability ‖W T‖∞ < 1");
     $("specRpText").textContent = T("Robust performance ‖ |W_S S| + |W T| ‖∞ < 1");
-    $("gerrOn").checked = S.gerr.on;
-    $("gerrBox").hidden = !S.gerr.on;
-    const gw = $("gerrWhere");
-    gw.replaceChildren(
-      ...["input", "output"].map((k) => {
-        const o = el("option", "", T(GERR_WHERE[k]));
-        o.value = k;
-        return o;
-      })
-    );
-    gw.value = S.gerr.where;
-    $("gerrE").value = S.gerr.e.join(", ");
     $("khLo").value = S.kh.lo.join(", ");
     $("khHi").value = S.kh.hi.join(", ");
     $("khWmax").value = String(S.kh.wmax);
+  }
+  function buildSettings() {
+    buildPlantAndController();
+    buildSimulation();
+    buildPanelsAndSpecs();
+    buildUncertainty();
   }
   var SPEC_CHECKS = [
     ["specSet", "set"],
@@ -6888,15 +6989,11 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     const u = S.unc, ps = MODELS[S.plant].params;
     $("uncOn").checked = u.on;
     $("uncBox").hidden = !u.on;
-    const mode = $("uncMode");
-    mode.replaceChildren(
-      ...Object.entries(UNC_MODES).map(([k, v]) => {
-        const o = el("option", "", T(v));
-        o.value = k;
-        return o;
-      })
+    options(
+      "uncMode",
+      Object.entries(UNC_MODES).map(([k, v]) => [k, T(v)]),
+      u.mode
     );
-    mode.value = u.mode;
     for (let i = 0; i < MAX_RANGES; i++) {
       const sel = $(`uncKey${i}`), r = u.ranges[i];
       const none = el("option", "", T("(none)"));
@@ -6919,6 +7016,20 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     $("uncRinf").value = String(+u.wI.rinf.toPrecision(4));
     $("uncTau").value = String(+u.wI.tau.toPrecision(4));
   }
+
+  // src/ts/422-settings-events.ts
+  var settings_events_exports = {};
+  __export(settings_events_exports, {
+    initSettings: () => initSettings
+  });
+  function parseFactors(text) {
+    const parts = text.split(/[\s,]+/).filter(Boolean), f = parts.map(Number);
+    return f.length && f.length <= MAX_FACTORS && f.every((x) => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
+  }
+  function parseCoeffs(text) {
+    const parts = text.split(/[\s,]+/).filter(Boolean), a = parts.map(Number);
+    return a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e9) ? a : null;
+  }
   function readRanges() {
     const out = [];
     for (let i = 0; i < MAX_RANGES; i++) {
@@ -6928,20 +7039,27 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     }
     return out;
   }
-  function initSettings() {
-    $("plantSel").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (isModel(v)) S.plant = v;
-      buildSettings();
-      hooks.update();
-    });
-    $("ctrlSel").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (CTRL_KINDS.includes(v)) S.ctrl = v;
-      buildSettings();
-      hooks.update();
-    });
-    const num3 = (id, lo, hi, set) => $(id).addEventListener("change", (e) => {
+  var NUMBERS = [
+    ["gammaFactor", 0.5, 100, (v) => S.gammaFactor = v],
+    ["preWf", 0, 1e6, (v) => S.pre.wf = v],
+    ["compareSat", 0, 1e6, (v) => S.compare.sat = v],
+    ["redOrder", 0, 100, (v) => S.red.order = Math.round(v)],
+    ["discTs", 0, 1e4, (v) => S.disc.Ts = v],
+    ["normW0", 1e-6, 1e7, (v) => S.norm.w0 = v],
+    ["uncN", 2, 9, (v) => S.unc.n = Math.round(v)],
+    ["uncDelay", 0, 1e4, (v) => S.unc.delay = v],
+    ["uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v],
+    ["uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v],
+    ["uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v],
+    ["normTheta", -360, 360, (v) => S.norm.theta = v],
+    ["tEnd", 1e-3, 1e4, (v) => S.tEnd = v],
+    ["khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v],
+    ["specOs", 0, 1e6, (v) => S.spec.os = v],
+    ["specTs", 0, 1e6, (v) => S.spec.ts = v],
+    ["specU", 0, 1e6, (v) => S.spec.umax = v]
+  ];
+  function numberInput(id, lo, hi, set) {
+    $(id).addEventListener("change", (e) => {
       const inp = e.target, v = Number(inp.value), ok = inp.value.trim() !== "" && v >= lo && v <= hi;
       inp.classList.toggle("bad", !ok);
       if (ok) {
@@ -6949,9 +7067,42 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         hooks.update();
       }
     });
-    num3("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
-    num3("preWf", 0, 1e6, (v) => S.pre.wf = v);
-    num3("compareSat", 0, 1e6, (v) => S.compare.sat = v);
+  }
+  function onChange(id, set) {
+    $(id).addEventListener("change", (e) => {
+      set(e.target);
+      hooks.update();
+    });
+  }
+  function listInput(id, parse, set) {
+    $(id).addEventListener("change", (e) => {
+      const inp = e.target, v = parse(inp.value);
+      inp.classList.toggle("bad", !v);
+      if (v) {
+        set(v);
+        hooks.update();
+      }
+    });
+  }
+  function parseErrors(text) {
+    const parts = text.split(/[\s,]+/).filter(Boolean).map(Number);
+    return parts.length >= 1 && parts.length <= 4 && parts.every((x) => Number.isFinite(x) && x > -1 && x <= 100) ? parts : null;
+  }
+  function initKinds() {
+    onChange("plantSel", (s) => {
+      if (isModel(s.value)) S.plant = s.value;
+      buildSettings();
+    });
+    onChange("ctrlSel", (s) => {
+      const v = s.value;
+      if (CTRL_KINDS.includes(v)) S.ctrl = v;
+      buildSettings();
+    });
+    onChange("shapeAlign", (c) => S.align = c.checked);
+    onChange("preOrder", (s) => S.pre.order = Number(s.value) === 2 ? 2 : 1);
+    onChange("discMethod", (s) => S.disc.method = s.value === "zoh" ? "zoh" : "tustin");
+  }
+  function initTask() {
     const openTask = (make) => {
       const kind = $("taskKind").value, n = Math.round(Number($("taskNo").value));
       if (kind === "none" || !(n >= 1 && n <= 9999)) {
@@ -6968,16 +7119,8 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     };
     $("taskStart").addEventListener("click", () => openTask(startTask));
     $("taskRef").addEventListener("click", () => openTask(referenceDesign));
-    num3("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
-    num3("discTs", 0, 1e4, (v) => S.disc.Ts = v);
-    $("discMethod").addEventListener("change", (e) => {
-      S.disc.method = e.target.value === "zoh" ? "zoh" : "tustin";
-      hooks.update();
-    });
-    $("shapeAlign").addEventListener("change", (e) => {
-      S.align = e.target.checked;
-      hooks.update();
-    });
+  }
+  function initCompare() {
     $("keepDesign").addEventListener("click", () => {
       const items2 = S.compare.items, n = items2.length ? Math.max(...items2.map((d) => parseInt(d.name, 10) || 0)) + 1 : 1;
       items2.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
@@ -6988,32 +7131,17 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       S.compare.items = [];
       hooks.update();
     });
-    $("preOrder").addEventListener("change", (e) => {
-      S.pre.order = Number(e.target.value) === 2 ? 2 : 1;
-      hooks.update();
-    });
-    num3("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
-    $("uncOn").addEventListener("change", (e) => {
-      S.unc.on = e.target.checked;
+  }
+  function initUncertainty() {
+    onChange("uncOn", (c) => {
+      S.unc.on = c.checked;
       $("uncBox").hidden = !S.unc.on;
-      hooks.update();
     });
-    $("uncMode").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (v === "mult" || v === "add") S.unc.mode = v;
-      hooks.update();
+    onChange("uncMode", (s) => {
+      if (s.value === "mult" || s.value === "add") S.unc.mode = s.value;
     });
     for (let i = 0; i < MAX_RANGES; i++)
-      for (const id of [`uncKey${i}`, `uncLo${i}`, `uncHi${i}`])
-        $(id).addEventListener("change", () => {
-          S.unc.ranges = readRanges();
-          hooks.update();
-        });
-    num3("uncN", 2, 9, (v) => S.unc.n = Math.round(v));
-    num3("uncDelay", 0, 1e4, (v) => S.unc.delay = v);
-    num3("uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v);
-    num3("uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v);
-    num3("uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v);
+      for (const id of [`uncKey${i}`, `uncLo${i}`, `uncHi${i}`]) onChange(id, () => S.unc.ranges = readRanges());
     $("uncFit").addEventListener("click", () => {
       const r = hooks.result();
       if (!r?.unc) return;
@@ -7022,61 +7150,29 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       buildUncertainty();
       hooks.update();
     });
-    num3("normTheta", -360, 360, (v) => S.norm.theta = v);
-    $("blockMode").addEventListener("change", (e) => {
-      S.block.mode = e.target.value === "plant" ? "plant" : "loop";
-      hooks.update();
-    });
-    $("normSys").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;
-      hooks.update();
-    });
-    $("varyOn").addEventListener("change", (e) => {
-      S.vary.on = e.target.checked;
+  }
+  function initSimulation() {
+    onChange("varyOn", (c) => {
+      S.vary.on = c.checked;
       $("varyBox").hidden = !S.vary.on;
-      hooks.update();
     });
-    $("varyKey").addEventListener("change", (e) => {
-      S.vary.key = e.target.value;
-      hooks.update();
-    });
-    $("varyFactors").addEventListener("change", (e) => {
-      const inp = e.target, f = parseFactors(inp.value);
-      inp.classList.toggle("bad", !f);
-      if (f) {
-        S.vary.factors = f;
-        hooks.update();
-      }
-    });
-    num3("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
-    $("gerrOn").addEventListener("change", (e) => {
-      S.gerr.on = e.target.checked;
+    onChange("varyKey", (s) => S.vary.key = s.value);
+    listInput("varyFactors", parseFactors, (f) => S.vary.factors = f);
+    onChange("gerrOn", (c) => {
+      S.gerr.on = c.checked;
       $("gerrBox").hidden = !S.gerr.on;
-      hooks.update();
     });
-    $("gerrWhere").addEventListener("change", (e) => {
-      const v = e.target.value;
-      if (v === "input" || v === "output") S.gerr.where = v;
-      hooks.update();
+    onChange("gerrWhere", (s) => {
+      if (s.value === "input" || s.value === "output") S.gerr.where = s.value;
     });
-    $("gerrE").addEventListener("change", (e) => {
-      const inp = e.target, parts = inp.value.split(/[\s,]+/).filter(Boolean).map(Number), ok = parts.length >= 1 && parts.length <= 4 && parts.every((x) => Number.isFinite(x) && x > -1 && x <= 100);
-      inp.classList.toggle("bad", !ok);
-      if (ok) {
-        S.gerr.e = parts;
-        hooks.update();
-      }
+    listInput("gerrE", parseErrors, (e) => S.gerr.e = e);
+  }
+  function initViewsAndSpecs() {
+    onChange("blockMode", (s) => S.block.mode = s.value === "plant" ? "plant" : "loop");
+    onChange("normSys", (s) => {
+      if (NORM_SYSTEMS.includes(s.value)) S.norm.sys = s.value;
     });
-    num3("khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v);
-    num3("specOs", 0, 1e6, (v) => S.spec.os = v);
-    num3("specTs", 0, 1e6, (v) => S.spec.ts = v);
-    num3("specU", 0, 1e6, (v) => S.spec.umax = v);
-    for (const [id, k] of SPEC_CHECKS)
-      $(id).addEventListener("change", (e) => {
-        S.spec[k] = e.target.checked;
-        hooks.update();
-      });
+    for (const [id, k] of SPEC_CHECKS) onChange(id, (c) => S.spec[k] = c.checked);
     for (const id of ["khLo", "khHi"])
       $(id).addEventListener("change", () => {
         const lo = parseCoeffs($("khLo").value), hi = parseCoeffs($("khHi").value), ok = !!lo && !!hi && lo.length === hi.length;
@@ -7089,13 +7185,21 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         }
       });
   }
+  function initSettings() {
+    for (const [id, lo, hi, set] of NUMBERS) numberInput(id, lo, hi, set);
+    initKinds();
+    initTask();
+    initCompare();
+    initUncertainty();
+    initSimulation();
+    initViewsAndSpecs();
+  }
 
   // src/ts/424-settings-cards.ts
   var settings_cards_exports = {};
   __export(settings_cards_exports, {
     CARD_NAMES: () => CARD_NAMES,
     initCards: () => initCards,
-    openCard: () => openCard,
     openCardOf: () => openCardOf,
     showCard: () => showCard
   });
@@ -7226,9 +7330,8 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     g.textAlign = "center";
     g.fillText(note, W / 2, H / 2);
   }
-  function drawPanels(r) {
-    const g = r.gain, xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
-    const s = dB(g.S), t = dB(g.T), ws = dB(g.invWS), wt = dB(g.invWT);
+  function drawSens(r, xl, yl) {
+    const g = r.gain, s = dB(g.S), t = dB(g.T), ws = dB(g.invWS), wt = dB(g.invWT);
     drawPlot($("sensPlot"), {
       xlog: true,
       xlabel: xl,
@@ -7239,7 +7342,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         { x: r.w, y: t, color: COLORS.T, label: "|T|" },
         { x: r.w, y: ws, color: COLORS.S, label: "1/|W_S|", dash: [6, 4], width: 1.4 },
         { x: r.w, y: wt, color: COLORS.T, label: "1/|W_T|", dash: [6, 4], width: 1.4 },
-        // the varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
         ...r.variants.flatMap(
           (v, i) => v.stable ? [
             {
@@ -7253,7 +7355,9 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         )
       ]
     });
-    const gg = dB(g.G), gk = dB(g.K), gl = dB(g.L);
+  }
+  function drawLoop(r, xl, yl) {
+    const g = r.gain, gg = dB(g.G), gk = dB(g.K), gl = dB(g.L);
     drawPlot($("loopPlot"), {
       xlog: true,
       xlabel: xl,
@@ -7282,7 +7386,14 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
           ...Number.isFinite(m.wgc) ? [{ x: [m.wgc], y: [phaseAt(r, m.wgc)], color: COLORS.T, label: T("gain crossover"), dots: true }] : []
         ]
       });
-    drawNyquist(r);
+  }
+  var outputs = (ys, tt, suffix = "") => ys.map((y, i) => ({
+    x: tt,
+    y,
+    color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
+    label: `${ys.length > 1 ? `y${i + 1}` : "y"}${suffix}`
+  }));
+  function drawStep(r) {
     const cv = $("stepPlot"), tt = r.step?.t ?? r.stepTimes, vs = r.variants.map((v, i) => ({
       x: tt,
       y: v.y,
@@ -7304,29 +7415,23 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
           hi + 0.1 * span + (r.variants.some((v) => !v.stable) || r.gerr?.stable === false ? span : 0)
         ],
         series: [
-          ...r.step ? r.step.ys.map((y, i) => ({
-            x: tt,
-            y,
-            color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
-            label: r.step.ys.length > 1 ? `y${i + 1}` : "y"
-          })) : [],
+          ...r.step ? outputs(r.step.ys, tt) : [],
           { x: tt, y: tt.map(() => 1), color: COLORS.r, label: "r", dash: [6, 4], width: 1.2 },
           ...vs,
-          // the plant with gain errors, dashed
-          ...r.gerr ? r.gerr.ys.map((y, i) => ({
-            x: tt,
-            y,
-            color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
-            label: `${r.gerr.ys.length > 1 ? `y${i + 1}` : "y"} ${T("(gain errors)")}`,
-            dash: [5, 3],
-            width: 1.4
-          })) : []
+          ...r.gerr ? outputs(r.gerr.ys, tt, ` ${T("(gain errors)")}`).map((o) => ({ ...o, dash: [5, 3], width: 1.4 })) : []
         ]
       });
     } else {
       const c = cv.getContext("2d");
       c?.clearRect(0, 0, cv.width, cv.height);
     }
+  }
+  function drawPanels(r) {
+    const xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
+    drawSens(r, xl, yl);
+    drawLoop(r, xl, yl);
+    drawNyquist(r);
+    drawStep(r);
   }
   var MAX_POLES_SHOWN = 8;
   var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num2(z.re) : `${num2(z.re)} ${z.im < 0 ? "−" : "+"} ${num2(Math.abs(z.im))}j`;
@@ -7409,14 +7514,27 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         { x: n.svd.s.map(() => n.w0), y: n.svd.s.map((x) => 20 * Math.log10(x)), color: COLORS.S, label: "ω₀", dots: true }
       ]
     });
+    normTable(n);
+    $("normThetaRow").hidden = n.m !== 2;
+  }
+  var vecText = (v) => "[" + v.re.map((re, i) => {
+    const im = v.im[i], mag = Math.hypot(re, im);
+    return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num2(re, 3) : `${num2(mag, 3)}∠${num2(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
+  }).join(", ") + "]";
+  function rgaText(g) {
+    const real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
+    return "[" + g.re.map(
+      (r, i) => r.map(
+        (x, j) => real ? num2(x, 4) : `${num2(Math.hypot(x, g.im[i][j]), 3)}∠${num2(Math.atan2(g.im[i][j], x) * 180 / Math.PI, 3)}°`
+      ).join(", ")
+    ).join("; ") + "]";
+  }
+  function normTable(n) {
     const box = $("normInfo"), table4 = el("table"), row = (k, v) => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v", v));
       table4.append(tr);
-    }, vec = (v) => "[" + v.re.map((re, i) => {
-      const im = v.im[i], mag = Math.hypot(re, im);
-      return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num2(re, 3) : `${num2(mag, 3)}∠${num2(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
-    }).join(", ") + "]";
+    };
     row(T("Inputs × outputs"), `${n.m} × ${n.p}`);
     row(
       "‖·‖∞",
@@ -7428,25 +7546,14 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       const k = "₁₂₃₄₅₆₇₈₉"[i] ?? String(i + 1);
       row(`σ${k}(ω₀)`, num2(sv));
       if (n.svd.s.length > 1 || n.m > 1) {
-        row(`v${k}`, vec(n.svd.V[i]));
-        row(`u${k}`, vec(n.svd.U[i]));
+        row(`v${k}`, vecText(n.svd.V[i]));
+        row(`u${k}`, vecText(n.svd.U[i]));
       }
     });
     if (n.svd.s.length > 1) row(T("Condition number σ₁/σ₂"), num2(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
-    if (n.rga) {
-      const g = n.rga, real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
-      row(
-        T("Relative gain array Λ(ω₀)"),
-        "[" + g.re.map(
-          (r2, i) => r2.map(
-            (x, j) => real ? num2(x, 4) : `${num2(Math.hypot(x, g.im[i][j]), 3)}∠${num2(Math.atan2(g.im[i][j], x) * 180 / Math.PI, 3)}°`
-          ).join(", ")
-        ).join("; ") + "]"
-      );
-    }
+    if (n.rga) row(T("Relative gain array Λ(ω₀)"), rgaText(n.rga));
     if (n.dirGain !== null) row(T("Gain in the direction θ"), num2(n.dirGain));
     box.replaceChildren(table4);
-    $("normThetaRow").hidden = n.m !== 2;
   }
   function drawUncertainty(r) {
     const u = r.unc, gcv = $("uncGainPlot"), ecv = $("uncErrPlot"), info = $("uncInfo");
@@ -7500,12 +7607,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     drawSsGen: () => drawSsGen,
     drawSsPlant: () => drawSsPlant,
     drawTfCtrl: () => drawTfCtrl,
-    drawTfPlant: () => drawTfPlant,
-    polyHtml: () => polyHtml,
-    ssTable: () => ssTable
+    drawTfPlant: () => drawTfPlant
   });
   var named = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/_([A-Za-zΔ0-9]+)/g, "<sub>$1</sub>");
-  function ssTable(sys, states, inputs, outputs) {
+  function ssTable(sys, states, inputs, outputs2) {
     const big = Math.max(1e-300, ...[...sys.A, ...sys.B, ...sys.C, ...sys.D].flat().map(Math.abs)), cell = (x) => num2(Math.abs(x) < 1e-12 * big ? 0 : x), t = el("table", "ssm"), head = el("tr");
     head.append(el("th", ""), el("th", ""));
     const cols2 = [...states.map((s) => ({ ...s, state: true })), ...inputs.map((s) => ({ ...s, state: false }))];
@@ -7519,7 +7624,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     t.append(head);
     const rowParts = [
       ...states.map((s) => ({ ...s, name: "d/dt " + s.name, M: sys.A, N: sys.B })),
-      ...outputs.map((s) => ({ ...s, M: sys.C, N: sys.D }))
+      ...outputs2.map((s) => ({ ...s, M: sys.C, N: sys.D }))
     ];
     let r0 = 0, rs = 0;
     rowParts.forEach((part2, k) => {
@@ -7615,12 +7720,12 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     }
     return out.join(", ");
   }
-  function tfPanel(box, G, name, sub3, inOut) {
+  function tfPanel(box, G, name, sub2, inOut) {
     const es = tfEntries(G), t = el("table", "tfm"), single = G.p === 1 && G.m === 1;
     es.forEach(
       (row, i) => row.forEach((e, j) => {
         const tr = el("tr"), th = el("th", ""), td = el("td", "");
-        th.innerHTML = `${name}${single ? "" : `<sub>${sub3(i, j)}</sub>`}(s) =`;
+        th.innerHTML = `${name}${single ? "" : `<sub>${sub2(i, j)}</sub>`}(s) =`;
         td.innerHTML = fraction(e);
         const info = el("td", "pz");
         info.innerHTML = e.gain === 0 ? "" : `${T("poles")}: ${rootsText(e.poles)}<br>${T("zeros")}: ${rootsText(e.zeros)}`;
@@ -8001,8 +8106,7 @@ u[k]   = C x[k] + D e[k]
   // src/ts/437-hinf-views.ts
   var hinf_views_exports = {};
   __export(hinf_views_exports, {
-    drawHinf: () => drawHinf,
-    reasonText: () => reasonText
+    drawHinf: () => drawHinf
   });
   var REASONS = {
     X: "no stabilizing solution X∞",
@@ -8112,7 +8216,10 @@ u[k]   = C x[k] + D e[k]
         { x: r.w, y: bound(m.invWu), color: KS_COLOR, label: "γ/|W_u|", dash: [6, 4], width: 1.4 }
       ]
     });
-    const tb = el("table"), row = (key2, v, cls = "") => {
+    box.replaceChildren(mixTable(r, gamma));
+  }
+  function mixTable(r, gamma) {
+    const m = r.mix, tb = el("table"), row = (key2, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", key2), el("td", "v " + cls, v));
       tb.append(tr);
@@ -8144,7 +8251,7 @@ u[k]   = C x[k] + D e[k]
         rb.setStable === rb.setCount ? "ok" : "err"
       );
     }
-    box.replaceChildren(tb);
+    return tb;
   }
 
   // src/ts/439-hls-views.ts
@@ -8233,6 +8340,34 @@ u[k]   = C x[k] + D e[k]
       ylabel: "u",
       series: c.map((d, i) => ({ x: d.t, y: d.u, color: color(i), label: d.name }))
     });
+    box.replaceChildren(...compareTable(r, color));
+  }
+  function designRow(r, d, color, cols2) {
+    const tr = el("tr"), name = el("td", "v");
+    name.append(el("span", "swatch", "■"), document.createTextNode(" " + d.name));
+    name.firstChild.style.color = color;
+    const cell = (v, digits = 3, cls = "") => el("td", "v " + cls, Number.isFinite(v) ? num2(v, digits) : "∞");
+    tr.append(
+      name,
+      cell(d.nominal.overshoot),
+      cell(d.nominal.settling),
+      cell(d.nominal.umax),
+      d.set ? el("td", "v " + (d.set.stable === d.set.count ? "ok" : "err"), `${d.set.stable} / ${d.set.count}`) : el("td", "v", "—"),
+      d.set ? cell(d.set.overshoot) : el("td", "v", "—"),
+      d.set ? cell(d.set.settling) : el("td", "v", "—"),
+      d.set ? cell(d.set.umax) : el("td", "v", "—"),
+      cell(d.normS),
+      el("td", "v", d.eps === null ? "—" : num2(d.eps, 3))
+    );
+    const tiny = (v) => Math.abs(v) < 1e-9 ? 0 : v;
+    if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el("td", "v", "—") : cell(tiny(d.crossSet)));
+    if (!d.error) return [tr];
+    const er = el("tr"), td = el("td", "err", d.error);
+    td.colSpan = cols2;
+    er.append(td);
+    return [tr, er];
+  }
+  function compareTable(r, color) {
     const t = el("table", "variants"), head = el("tr");
     const cols2 = [
       "Design",
@@ -8249,33 +8384,7 @@ u[k]   = C x[k] + D e[k]
     ];
     for (const k of cols2) head.append(el("th", "", k.includes("‖") || k === "ε" ? k : T(k)));
     t.append(head);
-    c.forEach((d, i) => {
-      const tr = el("tr"), name = el("td", "v");
-      name.append(el("span", "swatch", "■"), document.createTextNode(" " + d.name));
-      name.firstChild.style.color = color(i);
-      const cell = (v, digits = 3, cls = "") => el("td", "v " + cls, Number.isFinite(v) ? num2(v, digits) : "∞");
-      tr.append(
-        name,
-        cell(d.nominal.overshoot),
-        cell(d.nominal.settling),
-        cell(d.nominal.umax),
-        d.set ? el("td", "v " + (d.set.stable === d.set.count ? "ok" : "err"), `${d.set.stable} / ${d.set.count}`) : el("td", "v", "—"),
-        d.set ? cell(d.set.overshoot) : el("td", "v", "—"),
-        d.set ? cell(d.set.settling) : el("td", "v", "—"),
-        d.set ? cell(d.set.umax) : el("td", "v", "—"),
-        cell(d.normS),
-        el("td", "v", d.eps === null ? "—" : num2(d.eps, 3))
-      );
-      const tiny = (v) => Math.abs(v) < 1e-9 ? 0 : v;
-      if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el("td", "v", "—") : cell(tiny(d.crossSet)));
-      t.append(tr);
-      if (d.error) {
-        const er = el("tr"), td = el("td", "err", d.error);
-        td.colSpan = cols2.length;
-        er.append(td);
-        t.append(er);
-      }
-    });
+    r.compare.forEach((d, i) => t.append(...designRow(r, d, color(i), cols2.length)));
     const notes = [
       r.G.p > 1 ? T(
         "Thick lines: the nominal plant; thin lines: the plant with the gain errors at every combination of their signs (when the gain errors are on). The responses are those of y₁ to a step of r₁."
@@ -8285,14 +8394,13 @@ u[k]   = C x[k] + D e[k]
       notes.push(T("The control input is limited to |u| ≤ {u}.", { u: num2(S.compare.sat) }));
     const wrap = el("div", "scroll-x");
     wrap.append(t);
-    box.replaceChildren(wrap, ...notes.map((n) => el("p", "note", n)));
+    return [wrap, ...notes.map((n) => el("p", "note", n))];
   }
 
   // src/ts/440-update.ts
   var update_exports = {};
   __export(update_exports, {
     STATE_KEY: () => STATE_KEY,
-    applyPanels: () => applyPanels,
     lastResult: () => lastResult,
     redraw: () => redraw,
     update: () => update
@@ -8486,8 +8594,7 @@ u[k]   = C x[k] + D e[k]
   // src/ts/450-files.ts
   var files_exports = {};
   __export(files_exports, {
-    initFiles: () => initFiles,
-    useState: () => useState
+    initFiles: () => initFiles
   });
   function useState(st) {
     setState(st);
@@ -9102,9 +9209,7 @@ u[k]   = C x[k] + D e[k]
   // src/ts/492-panel-menus.ts
   var panel_menus_exports = {};
   __export(panel_menus_exports, {
-    buildExerciseMenu: () => buildExerciseMenu,
-    initPanelMenus: () => initPanelMenus,
-    setPanel: () => setPanel
+    initPanelMenus: () => initPanelMenus
   });
   function setPanel(id, on2) {
     S.panels = PANEL_IDS.filter((p) => p === id ? on2 : S.panels.includes(p));
@@ -9458,7 +9563,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;
