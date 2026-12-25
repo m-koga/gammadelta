@@ -3,7 +3,16 @@
 /* ================= The settings S =================
    Everything the results depend on, in one object that the page edits, saves (localStorage), and writes into a link
    (080). readState() checks a saved or linked object and keeps only valid values. */
-import { defaults, isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type ModelKey, type Param } from './050-models.ts';
+import {
+  defaults,
+  isModel,
+  MODELS,
+  PID_PARAMS,
+  SHAPE_PARAMS,
+  WEIGHT_PARAMS,
+  type ModelKey,
+  type Param,
+} from './050-models.ts';
 
 /** The most parameters of the set of plants */
 export const MAX_RANGES = 2;
@@ -28,7 +37,7 @@ export type PanelId = (typeof PANEL_IDS)[number];
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of controller */
-export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple'] as const;
+export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape'] as const;
 export type CtrlKind = (typeof CTRL_KINDS)[number];
 
 export interface State {
@@ -37,6 +46,8 @@ export interface State {
   p: Record<string, Record<string, number>>;
   ctrl: CtrlKind;
   pid: Record<string, number>;
+  /** the compensator of classical loop shaping (050: SHAPE_PARAMS) */
+  shape: Record<string, number>;
   w: Record<string, number>;
   /** γ of the H∞ controller as a multiple of γ_opt (≥ 1) */
   gammaFactor: number;
@@ -78,6 +89,7 @@ export function defaultState(): State {
     p: Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])),
     ctrl: 'mixsyn',
     pid: defaults(PID_PARAMS),
+    shape: defaults(SHAPE_PARAMS),
     w: defaults(WEIGHT_PARAMS),
     gammaFactor: 1.1,
     tEnd: 1,
@@ -119,6 +131,7 @@ export function readState(src: unknown): State {
     for (const [k, m] of Object.entries(MODELS)) readParams(m.params, (o.p as Record<string, unknown>)[k], st.p[k]);
   if (CTRL_KINDS.includes(o.ctrl as CtrlKind)) st.ctrl = o.ctrl as CtrlKind;
   readParams(PID_PARAMS, o.pid, st.pid);
+  readParams(SHAPE_PARAMS, o.shape, st.shape);
   readParams(WEIGHT_PARAMS, o.w, st.w);
   if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
   if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;

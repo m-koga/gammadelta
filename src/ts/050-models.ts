@@ -170,6 +170,51 @@ export function pid(p: Record<string, number>): SS {
   return tf([kp], [1]);
 }
 
+/** The parameters of the compensator of classical loop shaping (a parameter of 0 leaves its element out):
+ *  K(s) = k · (s + ω_I)/s · (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1),
+ *  a gain, a PI element, a lead (α > 1; its largest phase lead at ω_m) or lag (α < 1), a notch at ω_n, and a low-pass
+ *  filter */
+export const SHAPE_PARAMS: Param[] = [
+  // T: Gain
+  { key: 'k', sym: 'k', name: 'Gain', def: 0.05, min: -1e6, max: 1e6 },
+  // T: Corner of the integral action
+  { key: 'wi', sym: 'ω_I', name: 'Corner of the integral action', def: 0, min: 0, max: 1e6 },
+  // T: Centre of the lead or lag
+  { key: 'wm', sym: 'ω_m', name: 'Centre of the lead or lag', def: 0, min: 0, max: 1e6 },
+  // T: Ratio of the lead (> 1) or lag (< 1)
+  { key: 'alpha', sym: 'α', name: 'Ratio of the lead (> 1) or lag (< 1)', def: 4, min: 1e-4, max: 1e4 },
+  // T: Frequency of the notch
+  { key: 'wn', sym: 'ω_n', name: 'Frequency of the notch', def: 0, min: 0, max: 1e6 },
+  // T: Damping of the zeros of the notch
+  { key: 'zz', sym: 'ζ_z', name: 'Damping of the zeros of the notch', def: 0.05, min: 0, max: 10 },
+  // T: Damping of the poles of the notch
+  { key: 'zp', sym: 'ζ_p', name: 'Damping of the poles of the notch', def: 0.7, min: 1e-4, max: 10 },
+  // T: Corner of the low-pass filter
+  { key: 'wf', sym: 'ω_f', name: 'Corner of the low-pass filter', def: 0, min: 0, max: 1e7 },
+];
+/** The compensator of classical loop shaping */
+export function shapeCompensator(p: Record<string, number>): SS {
+  let num = [p.k],
+    den = [1];
+  const mulp = (a: number[], b: number[]) => {
+      const c = new Array<number>(a.length + b.length - 1).fill(0);
+      a.forEach((x, i) => b.forEach((y, j) => (c[i + j] += x * y)));
+      return c;
+    },
+    times = (n: number[], d: number[]) => {
+      num = mulp(num, n);
+      den = mulp(den, d);
+    };
+  if (p.wi > 0) times([1, p.wi], [1, 0]);
+  if (p.wm > 0 && p.alpha !== 1) {
+    const r = Math.sqrt(p.alpha);
+    times([r / p.wm, 1], [1 / (r * p.wm), 1]);
+  }
+  if (p.wn > 0) times([1, 2 * p.zz * p.wn, p.wn * p.wn], [1, 2 * p.zp * p.wn, p.wn * p.wn]);
+  if (p.wf > 0) times([1], [1 / p.wf, 1]);
+  return tf(num, den);
+}
+
 /** The parameters of the weights of the mixed-sensitivity design:
  *  W_S(s) = ω_B / (M s + A ω_B)  (|S| ≲ A at low frequencies, 1/|W_S| crossing 1 near ω_B/M and rising
  *  with M ω/ω_B above, strictly proper),

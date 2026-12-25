@@ -141,6 +141,9 @@ export function drawPanels(r: Result) {
       { x: r.w, y: gk, color: COLORS.K, label: '|K|' },
       { x: r.w, y: gl, color: COLORS.L, label: '|L| = |GK|' },
       { x: r.w, y: r.w.map(() => 0), color: '#b9b0c9', label: '0 dB', width: 1 },
+      // the bounds of the loop from the weights (where they apply)
+      { x: r.w, y: dB(r.bounds.low), color: COLORS.S, label: T('bound |W_S| + 1'), dash: [6, 4], width: 1.4 },
+      { x: r.w, y: dB(r.bounds.high), color: COLORS.T, label: T('bound 1/(|W_T| + 1)'), dash: [6, 4], width: 1.4 },
     ],
   });
   // the phase of L, with the line −180° and the gain crossover

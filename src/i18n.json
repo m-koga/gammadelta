@@ -41,6 +41,9 @@
  "Bound of |T| at low frequencies": {
   "ja": "低周波での |T| の上限"
  },
+ "Centre of the lead or lag": {
+  "ja": "進み・遅れの中心周波数"
+ },
  "Change log": {
   "ja": "更新履歴"
  },
@@ -71,8 +74,20 @@
  "Copy link": {
   "ja": "リンクをコピー"
  },
+ "Corner of the integral action": {
+  "ja": "積分動作の折点"
+ },
+ "Corner of the low-pass filter": {
+  "ja": "ローパスフィルターの折点"
+ },
  "Damping": {
   "ja": "減衰係数"
+ },
+ "Damping of the poles of the notch": {
+  "ja": "ノッチの極の減衰係数"
+ },
+ "Damping of the zeros of the notch": {
+  "ja": "ノッチの零点の減衰係数"
  },
  "Decoupler G(0)⁻¹ with PID": {
   "ja": "非干渉化 G(0)⁻¹ と PID"
@@ -125,6 +140,9 @@
  "For every plant of the set too": {
   "ja": "集合のすべての制御対象でも"
  },
+ "Frequency of the notch": {
+  "ja": "ノッチの周波数"
+ },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
@@ -169,6 +187,9 @@
  },
  "Interval polynomial and Kharitonov's theorem": {
   "ja": "区間多項式とハリトノフの定理"
+ },
+ "K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.": {
+  "ja": "K(s) = k · (s + ω_I)/s · 進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1)。周波数を 0 にした要素は使わない。"
  },
  "KS (r to u)": {
   "ja": "KS（r から u）"
@@ -220,6 +241,9 @@
  },
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
+ },
+ "Loop shaping (gain, PI, lead, notch, filter)": {
+  "ja": "ループ整形（ゲイン・PI・進み・ノッチ・フィルター）"
  },
  "Lower bound of ‖W_S S‖∞: max |W_S(z)|": {
   "ja": "‖W_S S‖∞ の下限：max |W_S(z)|"
@@ -310,6 +334,9 @@
  },
  "Proportional gain": {
   "ja": "比例ゲイン"
+ },
+ "Ratio of the lead (> 1) or lag (< 1)": {
+  "ja": "進み（> 1）・遅れ（< 1）の比"
  },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
@@ -514,6 +541,12 @@
  },
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"
+ },
+ "bound 1/(|W_T| + 1)": {
+  "ja": "境界 1/(|W_T| + 1)"
+ },
+ "bound |W_S| + 1": {
+  "ja": "境界 |W_S| + 1"
  },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"

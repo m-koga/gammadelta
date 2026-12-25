@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.9.0">
+<meta name="version" content="0.10.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -123,6 +123,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <h2 data-i18n>Controller</h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
       <div id="pidParams" class="params"></div>
+      <div id="shapeBox">
+        <p class="note" data-i18n>K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.</p>
+        <div id="shapeParams" class="params"></div>
+      </div>
       <div id="mixParams">
         <p class="note" id="mixNote"></p>
         <div id="weightParams" class="params"></div>
@@ -261,6 +265,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.10.0",
+      d: "2026-12-25",
+      en: [
+        "A controller kind for classical loop shaping: K(s) = k · (s + ω_I)/s · lead or lag · notch · low-pass filter, each element left out when its frequency is 0.",
+        "The Bode diagram of the open loop shows the bounds of |L| from the weights: |L| > |W_S| + 1 (enough for |S| < 1/|W_S|) where |W_S| > 1, and |L| < 1/(|W_T| + 1) (enough for |T| < 1/|W_T|) where |W_T| > 1."
+      ],
+      ja: [
+        "古典的なループ整形の制御器の種類：K(s) = k · (s + ω_I)/s · 進みまたは遅れ · ノッチ · ローパスフィルター。周波数を 0 にした要素は使わない。",
+        "開ループのボード線図に，重みから決まる |L| の境界を描く：|W_S| > 1 の周波数で |L| > |W_S| + 1（|S| < 1/|W_S| に十分），|W_T| > 1 の周波数で |L| < 1/(|W_T| + 1)（|T| < 1/|W_T| に十分）。"
+      ]
+    },
     {
       v: "0.9.0",
       d: "2026-12-25",
@@ -460,6 +476,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Bound of |T| at low frequencies": {
   "ja": "低周波での |T| の上限"
  },
+ "Centre of the lead or lag": {
+  "ja": "進み・遅れの中心周波数"
+ },
  "Change log": {
   "ja": "更新履歴"
  },
@@ -490,8 +509,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Copy link": {
   "ja": "リンクをコピー"
  },
+ "Corner of the integral action": {
+  "ja": "積分動作の折点"
+ },
+ "Corner of the low-pass filter": {
+  "ja": "ローパスフィルターの折点"
+ },
  "Damping": {
   "ja": "減衰係数"
+ },
+ "Damping of the poles of the notch": {
+  "ja": "ノッチの極の減衰係数"
+ },
+ "Damping of the zeros of the notch": {
+  "ja": "ノッチの零点の減衰係数"
  },
  "Decoupler G(0)⁻¹ with PID": {
   "ja": "非干渉化 G(0)⁻¹ と PID"
@@ -544,6 +575,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "For every plant of the set too": {
   "ja": "集合のすべての制御対象でも"
  },
+ "Frequency of the notch": {
+  "ja": "ノッチの周波数"
+ },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
@@ -588,6 +622,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Interval polynomial and Kharitonov's theorem": {
   "ja": "区間多項式とハリトノフの定理"
+ },
+ "K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.": {
+  "ja": "K(s) = k · (s + ω_I)/s · 進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1)。周波数を 0 にした要素は使わない。"
  },
  "KS (r to u)": {
   "ja": "KS（r から u）"
@@ -639,6 +676,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
+ },
+ "Loop shaping (gain, PI, lead, notch, filter)": {
+  "ja": "ループ整形（ゲイン・PI・進み・ノッチ・フィルター）"
  },
  "Lower bound of ‖W_S S‖∞: max |W_S(z)|": {
   "ja": "‖W_S S‖∞ の下限：max |W_S(z)|"
@@ -729,6 +769,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Proportional gain": {
   "ja": "比例ゲイン"
+ },
+ "Ratio of the lead (> 1) or lag (< 1)": {
+  "ja": "進み（> 1）・遅れ（< 1）の比"
  },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
@@ -933,6 +976,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"
+ },
+ "bound 1/(|W_T| + 1)": {
+  "ja": "境界 1/(|W_T| + 1)"
+ },
+ "bound |W_S| + 1": {
+  "ja": "境界 |W_S| + 1"
  },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"
@@ -2071,10 +2120,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(models_exports, {
     MODELS: () => MODELS,
     PID_PARAMS: () => PID_PARAMS,
+    SHAPE_PARAMS: () => SHAPE_PARAMS,
     WEIGHT_PARAMS: () => WEIGHT_PARAMS,
     defaults: () => defaults,
     isModel: () => isModel,
     pid: () => pid,
+    shapeCompensator: () => shapeCompensator,
     weightS: () => weightS,
     weightT: () => weightT,
     weightU: () => weightU
@@ -2217,6 +2268,43 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     if (ki !== 0) return tf([kp, ki], [1, 0]);
     return tf([kp], [1]);
   }
+  var SHAPE_PARAMS = [
+    // T: Gain
+    { key: "k", sym: "k", name: "Gain", def: 0.05, min: -1e6, max: 1e6 },
+    // T: Corner of the integral action
+    { key: "wi", sym: "ω_I", name: "Corner of the integral action", def: 0, min: 0, max: 1e6 },
+    // T: Centre of the lead or lag
+    { key: "wm", sym: "ω_m", name: "Centre of the lead or lag", def: 0, min: 0, max: 1e6 },
+    // T: Ratio of the lead (> 1) or lag (< 1)
+    { key: "alpha", sym: "α", name: "Ratio of the lead (> 1) or lag (< 1)", def: 4, min: 1e-4, max: 1e4 },
+    // T: Frequency of the notch
+    { key: "wn", sym: "ω_n", name: "Frequency of the notch", def: 0, min: 0, max: 1e6 },
+    // T: Damping of the zeros of the notch
+    { key: "zz", sym: "ζ_z", name: "Damping of the zeros of the notch", def: 0.05, min: 0, max: 10 },
+    // T: Damping of the poles of the notch
+    { key: "zp", sym: "ζ_p", name: "Damping of the poles of the notch", def: 0.7, min: 1e-4, max: 10 },
+    // T: Corner of the low-pass filter
+    { key: "wf", sym: "ω_f", name: "Corner of the low-pass filter", def: 0, min: 0, max: 1e7 }
+  ];
+  function shapeCompensator(p) {
+    let num2 = [p.k], den = [1];
+    const mulp = (a, b) => {
+      const c = new Array(a.length + b.length - 1).fill(0);
+      a.forEach((x, i) => b.forEach((y, j) => c[i + j] += x * y));
+      return c;
+    }, times = (n, d) => {
+      num2 = mulp(num2, n);
+      den = mulp(den, d);
+    };
+    if (p.wi > 0) times([1, p.wi], [1, 0]);
+    if (p.wm > 0 && p.alpha !== 1) {
+      const r = Math.sqrt(p.alpha);
+      times([r / p.wm, 1], [1 / (r * p.wm), 1]);
+    }
+    if (p.wn > 0) times([1, 2 * p.zz * p.wn, p.wn * p.wn], [1, 2 * p.zp * p.wn, p.wn * p.wn]);
+    if (p.wf > 0) times([1], [1 / p.wf, 1]);
+    return tf(num2, den);
+  }
   var WEIGHT_PARAMS = [
     // T: Bandwidth of S
     { key: "wb", sym: "ω_B", name: "Bandwidth of S", def: 5, min: 1e-4, max: 1e5 },
@@ -2268,7 +2356,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     "results"
   ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
-  var CTRL_KINDS = ["pid", "mixsyn", "decouple"];
+  var CTRL_KINDS = ["pid", "mixsyn", "decouple", "shape"];
   var MAX_COEFFS = 9;
   function defaultState() {
     return {
@@ -2276,6 +2364,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       p: Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])),
       ctrl: "mixsyn",
       pid: defaults(PID_PARAMS),
+      shape: defaults(SHAPE_PARAMS),
       w: defaults(WEIGHT_PARAMS),
       gammaFactor: 1.1,
       tEnd: 1,
@@ -2311,6 +2400,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       for (const [k, m] of Object.entries(MODELS)) readParams(m.params, o.p[k], st.p[k]);
     if (CTRL_KINDS.includes(o.ctrl)) st.ctrl = o.ctrl;
     readParams(PID_PARAMS, o.pid, st.pid);
+    readParams(SHAPE_PARAMS, o.shape, st.shape);
     readParams(WEIGHT_PARAMS, o.w, st.w);
     if (typeof o.gammaFactor === "number" && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
     if (typeof o.tEnd === "number" && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
@@ -2889,6 +2979,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       (a2, h) => append(a2, h)
     );
     if (st.ctrl === "pid") K = pidLoops();
+    else if (st.ctrl === "shape") K = diag(shapeCompensator(st.shape), G.p);
     else if (st.ctrl === "decouple")
       try {
         if (G.m !== G.p) throw new Error("the decoupler needs as many inputs as outputs");
@@ -2981,6 +3072,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       poles,
       w,
       gain: gain2,
+      bounds: {
+        low: gain2.invWS.map((x) => 1 / x > 1 ? 1 / x + 1 : NaN),
+        high: gain2.invWT.map((x) => 1 / x > 1 ? 1 / (1 / x + 1) : NaN)
+      },
       step: step && us ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) } : null,
       stepTimes: Array.from({ length: N + 1 }, (_, k) => k * st.tEnd / N),
       hinf,
@@ -3198,7 +3293,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var CTRL_NAMES = {
     pid: "PID controller",
     mixsyn: "H∞ mixed sensitivity",
-    decouple: "Decoupler G(0)⁻¹ with PID"
+    decouple: "Decoupler G(0)⁻¹ with PID",
+    shape: "Loop shaping (gain, PI, lead, notch, filter)"
   };
   function paramRows(box, ps, obj) {
     box.replaceChildren(
@@ -3251,8 +3347,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     );
     cs.value = S.ctrl;
     paramRows($("pidParams"), PID_PARAMS, () => S.pid);
+    paramRows($("shapeParams"), SHAPE_PARAMS, () => S.shape);
+    $("shapeBox").hidden = S.ctrl !== "shape";
     paramRows($("weightParams"), WEIGHT_PARAMS, () => S.w);
-    $("pidParams").hidden = S.ctrl === "mixsyn";
+    $("pidParams").hidden = S.ctrl === "mixsyn" || S.ctrl === "shape";
     $("gammaRow").hidden = S.ctrl !== "mixsyn";
     $("pidWeightNote").hidden = S.ctrl === "mixsyn";
     $("mixNote").textContent = T(
@@ -3583,7 +3681,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: gg, color: COLORS.G, label: "|G|" },
         { x: r.w, y: gk, color: COLORS.K, label: "|K|" },
         { x: r.w, y: gl, color: COLORS.L, label: "|L| = |GK|" },
-        { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 }
+        { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 },
+        // the bounds of the loop from the weights (where they apply)
+        { x: r.w, y: dB(r.bounds.low), color: COLORS.S, label: T("bound |W_S| + 1"), dash: [6, 4], width: 1.4 },
+        { x: r.w, y: dB(r.bounds.high), color: COLORS.T, label: T("bound 1/(|W_T| + 1)"), dash: [6, 4], width: 1.4 }
       ]
     });
     const m = r.margins;

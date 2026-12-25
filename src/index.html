@@ -46,6 +46,10 @@
       <h2 data-i18n>Controller</h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
       <div id="pidParams" class="params"></div>
+      <div id="shapeBox">
+        <p class="note" data-i18n>K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.</p>
+        <div id="shapeParams" class="params"></div>
+      </div>
       <div id="mixParams">
         <p class="note" id="mixNote"></p>
         <div id="weightParams" class="params"></div>

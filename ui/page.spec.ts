@@ -120,6 +120,17 @@ test('the set of plants and the fitted weight', async ({ page }) => {
   await expect(page.locator('#uncInfo td.v').nth(1)).toHaveText('はい');
 });
 
+test('the controller of loop shaping', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#shapeBox')).toBeHidden();
+  await page.selectOption('#ctrlSel', 'shape');
+  await expect(page.locator('#shapeBox')).toBeVisible();
+  await expect(page.locator('#pidParams')).toBeHidden();
+  await page.locator('#shapeParams input[data-key="wn"]').fill('38.73');
+  await page.locator('#shapeParams input[data-key="wn"]').dispatchEvent('change');
+  expect(await page.evaluate(() => (globalThis as unknown as { S: { shape: { wn: number } } }).S.shape.wn)).toBe(38.73);
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');

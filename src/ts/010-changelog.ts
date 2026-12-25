@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.10.0',
+    d: '2026-12-25',
+    en: [
+      'A controller kind for classical loop shaping: K(s) = k · (s + ω_I)/s · lead or lag · notch · low-pass filter, each element left out when its frequency is 0.',
+      'The Bode diagram of the open loop shows the bounds of |L| from the weights: |L| > |W_S| + 1 (enough for |S| < 1/|W_S|) where |W_S| > 1, and |L| < 1/(|W_T| + 1) (enough for |T| < 1/|W_T|) where |W_T| > 1.',
+    ],
+    ja: [
+      '古典的なループ整形の制御器の種類：K(s) = k · (s + ω_I)/s · 進みまたは遅れ · ノッチ · ローパスフィルター。周波数を 0 にした要素は使わない。',
+      '開ループのボード線図に，重みから決まる |L| の境界を描く：|W_S| > 1 の周波数で |L| > |W_S| + 1（|S| < 1/|W_S| に十分），|W_T| > 1 の周波数で |L| < 1/(|W_T| + 1)（|T| < 1/|W_T| に十分）。',
+    ],
+  },
+  {
     v: '0.9.0',
     d: '2026-12-25',
     en: [

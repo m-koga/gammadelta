@@ -3,7 +3,7 @@
 /* ================= The settings panel =================
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
-import { isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
+import { isModel, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { CTRL_KINDS, MAX_COEFFS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, el, hooks } from './400-dom.ts';
@@ -11,6 +11,7 @@ import { $, el, hooks } from './400-dom.ts';
 // T: PID controller
 // T: H∞ mixed sensitivity
 // T: Decoupler G(0)⁻¹ with PID
+// T: Loop shaping (gain, PI, lead, notch, filter)
 // T: Plant G
 // T: Loop L = GK
 // T: Sensitivity S
@@ -31,6 +32,7 @@ const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
   pid: 'PID controller',
   mixsyn: 'H∞ mixed sensitivity',
   decouple: 'Decoupler G(0)⁻¹ with PID',
+  shape: 'Loop shaping (gain, PI, lead, notch, filter)',
 };
 
 // the rows of a list of parameters, bound to an object
@@ -95,8 +97,10 @@ export function buildSettings() {
   );
   cs.value = S.ctrl;
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
+  paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
+  $('shapeBox').hidden = S.ctrl !== 'shape';
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
-  $('pidParams').hidden = S.ctrl === 'mixsyn';
+  $('pidParams').hidden = S.ctrl === 'mixsyn' || S.ctrl === 'shape';
   // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
   $('gammaRow').hidden = S.ctrl !== 'mixsyn';
   $('pidWeightNote').hidden = S.ctrl === 'mixsyn';

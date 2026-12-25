@@ -10,7 +10,7 @@ import { csigmaMax, csvd, type CVec } from './032-svd.ts';
 import { append, freq, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
 import { h2norm, hinfnorm, isStable } from './035-norms.ts';
 import { hinfsyn, mixsynPlant } from './036-hinf.ts';
-import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
+import { MODELS, pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { checkSpecs, loopMeasures, setMeasures, type SpecRow, type StepMeasures } from './086-specs.ts';
@@ -38,6 +38,9 @@ export interface Result {
   poles: { re: number; im: number }[];
   w: number[];
   gain: { G: number[]; K: number[]; L: number[]; S: number[]; T: number[]; invWS: number[]; invWT: number[] };
+  /** sufficient bounds on |L| from the weights: |L| > |W_S| + 1 gives |S| < 1/|W_S| (where |W_S| > 1), and
+   *  |L| < 1/(|W_T| + 1) gives |T| < 1/|W_T| (where |W_T| > 1); NaN elsewhere */
+  bounds: { low: number[]; high: number[] };
   /** the step response from the first reference r₁: the first output y, every output ys, the first input u, and the
    *  largest |u| of every input */
   step: { t: number[]; y: number[]; ys: number[][]; u: number[]; uPeak: number } | null;
@@ -254,6 +257,7 @@ export function analyze(st: State = SETTINGS): Result {
         append(a, h),
       );
   if (st.ctrl === 'pid') K = pidLoops();
+  else if (st.ctrl === 'shape') K = diag(shapeCompensator(st.shape), G.p);
   else if (st.ctrl === 'decouple')
     try {
       if (G.m !== G.p) throw new Error('the decoupler needs as many inputs as outputs');
@@ -372,6 +376,10 @@ export function analyze(st: State = SETTINGS): Result {
     poles,
     w,
     gain,
+    bounds: {
+      low: gain.invWS.map(x => (1 / x > 1 ? 1 / x + 1 : NaN)),
+      high: gain.invWT.map(x => (1 / x > 1 ? 1 / (1 / x + 1) : NaN)),
+    },
     step:
       step && us
         ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) }
