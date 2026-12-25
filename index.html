@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.19.1">
+<meta name="version" content="0.19.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1228,18 +1228,6 @@ body.popwin.popwin-manual {
   });
   var CHANGELOG = [
     {
-      v: "0.19.1",
-      d: "2026-12-25",
-      en: [
-        "The block diagram of H∞ loop shaping shows K∞ of full order as what it is: the observer of the state x̂ of the shaped plant G_s = G W₁ (dx̂/dt = A x̂ + B u_s + H(−e − C x̂)) and the state feedback u_s = F x̂, with F = −BᵀX and H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ from the solutions X, Z of the Riccati equations; a reduced K∞ stays one block.",
-        "Fix: no second arrow before the shaping weight W₁ in the block diagram."
-      ],
-      ja: [
-        "H∞ ループ整形のブロック線図で，次数を下げていない K∞ をその構造で描く：整形した制御対象 G_s = G W₁ の状態 x̂ のオブザーバ（dx̂/dt = A x̂ + B u_s + H(−e − C x̂)）と状態フィードバック u_s = F x̂。F = −BᵀX，H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ（X，Z はリカッチ方程式の解）。低次元化した K∞ は 1 つのブロックのまま。",
-        "修正：ブロック線図で整形の重み W₁ の前の矢印が二重になっていた。"
-      ]
-    },
-    {
       v: "0.19.0",
       d: "2026-12-25",
       en: [
@@ -2028,9 +2016,6 @@ body.popwin.popwin-manual {
  "Nyquist plot": {
   "ja": "ナイキスト線図"
  },
- "Observer of the state x̂ of G_s": {
-  "ja": "G_s の状態 x̂ のオブザーバ"
- },
  "Open file": {
   "ja": "ファイルを開く"
  },
@@ -2312,9 +2297,6 @@ body.popwin.popwin-manual {
  },
  "Start the task": {
   "ja": "課題を始める"
- },
- "State feedback": {
-  "ja": "状態フィードバック"
  },
  "Step": {
   "ja": "段階"
@@ -2618,9 +2600,6 @@ body.popwin.popwin-manual {
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
- },
- "the solutions of the Riccati equations": {
-  "ja": "リカッチ方程式の解"
  },
  "unchanged": {
   "ja": "変更なし"
@@ -5512,8 +5491,7 @@ body.popwin.popwin-manual {
       shape: { ...st.shape },
       w: { ...st.w },
       align: st.align && G.m > 1,
-      wf: st.pre.wf,
-      gammaFactor: st.gammaFactor
+      wf: st.pre.wf
     };
   }
   var INK = "#1b1d22";
@@ -5581,15 +5559,6 @@ body.popwin.popwin-manual {
     const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ""), 15) + 22, textW(above, 11) + 10);
     return block(d, x, y, w, text, above, id, name);
   }
-  function observerBlock(d, x, y) {
-    const l1 = `dx̂/dt = A x̂ + B ${sub2("u", "s")}`, l2 = "+ H(−e − C x̂)", above = T("Observer of the state x̂ of G_s"), plain = (t) => t.replace(/<[^>]+>/g, ""), w = Math.max(textW(plain(l1), 13), textW(l2, 13), textW(above, 11)) + 20;
-    d.rect(x, y - BH / 2, w, BH);
-    d.text(x + w / 2, y - 4, l1, MID + IT + ' font-size="13"');
-    d.text(x + w / 2, y + 14, l2, MID + IT + ' font-size="13"');
-    d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
-    d.go(x, y - BH / 2, w, BH, "ctrlSel", "Controller");
-    return x + w;
-  }
   function shapeElems(q) {
     const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`];
     if (q.wi > 0) {
@@ -5631,11 +5600,11 @@ body.popwin.popwin-manual {
       const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
       return { up: half + box, down: half + 10 + vals };
     }
-    const nested = p.ctrl === "hinfls" ? 18 : 0, observer = p.ctrl === "hinfls" && p.red === 0 ? 18 + 16 : 0;
-    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + observer + vals };
+    const nested = p.ctrl === "hinfls" ? 18 : 0;
+    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
   }
   function controller(d, p, x0, y) {
-    const ext = controllerExtent(p), values = [], extra = [];
+    const ext = controllerExtent(p), values = [];
     let x = x0;
     const series2 = (elems) => elems.forEach((e) => {
       d.line([x, y, x + 20, y]);
@@ -5672,28 +5641,8 @@ body.popwin.popwin-manual {
       series2(s.elems);
       values.push(...s.values);
     } else if (p.ctrl === "hinfls") {
-      if (p.red > 0) series2([{ num: sub2("K", "∞") + "(s)", above: "" }]);
-      else {
-        const kl = x + 10;
-        d.line([x, y, x + 30, y]);
-        x = observerBlock(d, x + 32, y);
-        d.text(x + 12, y - 6, "x̂", IT);
-        d.line([x, y, x + 34, y]);
-        x = textBlock(d, x + 36, y, "F", T("State feedback"), "ctrlSel", "Controller");
-        const ub = x + 22, fy = y + BH / 2 + 14;
-        d.line([x, y, ub, y], false);
-        d.dot(ub, y);
-        d.text(ub + 5, y - 6, sub2("u", "s"), IT);
-        d.line([ub, y, ub, fy, kl + 52, fy, kl + 52, y + BH / 2 + 1]);
-        const kt = y - BH / 2 - 26;
-        d.dashed(kl, kt, ub + 12 - kl, fy + 8 - kt);
-        d.text(kl + 4, kt - 4, sub2("K", "∞") + "(s)", SMALL);
-        x = ub;
-        extra.push(
-          `F = −BᵀX, H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ (A, B, C: G_s = G W₁; X, Z: ${T("the solutions of the Riccati equations")}; γ = ${val(p.gammaFactor)} γ_min)`
-        );
-      }
-      d.line([x, y, x + 32, y], false);
+      series2([{ num: sub2("K", "∞") + "(s)", above: "" }]);
+      d.line([x, y, x + 30, y]);
       x += 32;
       const wl = x - 10, s = shapeElems(p.shape);
       series2(s.elems);
@@ -5714,15 +5663,14 @@ body.popwin.popwin-manual {
     d.dashed(x0, top, right - x0, bottom - top);
     d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
     d.go(x0, top - 18, right - x0, 18, "ctrlSel", "Controller");
-    const lines = [...values.length ? [values.join(", ")] : [], ...extra];
-    lines.forEach((t, i) => d.text(x0 + 4, bottom + 14 + 16 * i, esc(t), SMALL));
+    if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(", ")), SMALL);
     if (p.red > 0) {
-      const t = esc(T("Reduced to order {n}", { n: p.red })), ty = bottom + 14 + 16 * lines.length;
-      d.text(x0 + 4, ty, t, SMALL);
-      d.go(x0, ty - 12, right - x0, 16, "redOrder", "Reduction and implementation");
+      const t = esc(T("Reduced to order {n}", { n: p.red }));
+      d.text(x0 + 4, bottom + 30, t, SMALL);
+      d.go(x0, bottom + 18, right - x0, 16, "redOrder", "Reduction and implementation");
     }
     d.line([x, y, right, y], false);
-    return { left: x0, right, bottom: bottom + 16 * lines.length + (lines.length ? 2 : 0) + (p.red > 0 ? 16 : 0) };
+    return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
   }
   function weights(d, p, y, wy, xe, xu, xy) {
     const q = p.w, items2 = [

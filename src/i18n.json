@@ -491,9 +491,6 @@
  "Nyquist plot": {
   "ja": "ナイキスト線図"
  },
- "Observer of the state x̂ of G_s": {
-  "ja": "G_s の状態 x̂ のオブザーバ"
- },
  "Open file": {
   "ja": "ファイルを開く"
  },
@@ -775,9 +772,6 @@
  },
  "Start the task": {
   "ja": "課題を始める"
- },
- "State feedback": {
-  "ja": "状態フィードバック"
  },
  "Step": {
   "ja": "段階"
@@ -1081,9 +1075,6 @@
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
- },
- "the solutions of the Riccati equations": {
-  "ja": "リカッチ方程式の解"
  },
  "unchanged": {
   "ja": "変更なし"

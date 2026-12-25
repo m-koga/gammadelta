@@ -12,18 +12,6 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
-    v: '0.19.1',
-    d: '2026-12-25',
-    en: [
-      'The block diagram of H∞ loop shaping shows K∞ of full order as what it is: the observer of the state x̂ of the shaped plant G_s = G W₁ (dx̂/dt = A x̂ + B u_s + H(−e − C x̂)) and the state feedback u_s = F x̂, with F = −BᵀX and H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ from the solutions X, Z of the Riccati equations; a reduced K∞ stays one block.',
-      'Fix: no second arrow before the shaping weight W₁ in the block diagram.',
-    ],
-    ja: [
-      'H∞ ループ整形のブロック線図で，次数を下げていない K∞ をその構造で描く：整形した制御対象 G_s = G W₁ の状態 x̂ のオブザーバ（dx̂/dt = A x̂ + B u_s + H(−e − C x̂)）と状態フィードバック u_s = F x̂。F = −BᵀX，H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ（X，Z はリカッチ方程式の解）。低次元化した K∞ は 1 つのブロックのまま。',
-      '修正：ブロック線図で整形の重み W₁ の前の矢印が二重になっていた。',
-    ],
-  },
-  {
     v: '0.19.0',
     d: '2026-12-25',
     en: [

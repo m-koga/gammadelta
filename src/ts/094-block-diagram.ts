@@ -44,8 +44,6 @@ export interface DiagramParts {
   w: Record<string, number>;
   align: boolean;
   wf: number;
-  /** γ of an H∞ controller as a multiple of γ_opt or γ_min */
-  gammaFactor: number;
 }
 
 /** The parts of the block diagram of the state st */
@@ -70,7 +68,6 @@ export function partsOf(st: State): DiagramParts {
     w: { ...st.w },
     align: st.align && G.m > 1,
     wf: st.pre.wf,
-    gammaFactor: st.gammaFactor,
   };
 }
 
@@ -210,23 +207,6 @@ function textBlock(d: Pen, x: number, y: number, text: string, above: string, id
   const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ''), 15) + 22, textW(above, 11) + 10);
   return block(d, x, y, w, text, above, id, name);
 }
-// T: Observer of the state x̂ of G_s
-// T: State feedback
-// T: the solutions of the Riccati equations
-// the observer of the state x̂ of the shaped plant in K∞ (its input e, and u_s from below): its two lines of equation
-function observerBlock(d: Pen, x: number, y: number) {
-  const l1 = `dx̂/dt = A x̂ + B ${sub('u', 's')}`,
-    l2 = '+ H(−e − C x̂)',
-    above = T('Observer of the state x̂ of G_s'),
-    plain = (t: string) => t.replace(/<[^>]+>/g, ''),
-    w = Math.max(textW(plain(l1), 13), textW(l2, 13), textW(above, 11)) + 20;
-  d.rect(x, y - BH / 2, w, BH);
-  d.text(x + w / 2, y - 4, l1, MID + IT + ' font-size="13"');
-  d.text(x + w / 2, y + 14, l2, MID + IT + ' font-size="13"');
-  d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
-  d.go(x, y - BH / 2, w, BH, 'ctrlSel', 'Controller');
-  return x + w;
-}
 /** An element of a controller drawn in series: a fraction, or one line */
 interface Elem {
   num: string;
@@ -280,18 +260,14 @@ function controllerExtent(p: DiagramParts): { up: number; down: number } {
     const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
     return { up: half + box, down: half + 10 + vals };
   }
-  const nested = p.ctrl === 'hinfls' ? 18 : 0,
-    // K∞ of full order as its observer and state feedback: u_s fed back below, and the line of its formulas
-    observer = p.ctrl === 'hinfls' && p.red === 0 ? 18 + 16 : 0;
-  return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + observer + vals };
+  const nested = p.ctrl === 'hinfls' ? 18 : 0;
+  return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
 }
 // the controller from x on the row y: its structure in a dashed box named after its kind, the values of its
 // parameters under it; returns where u leaves it
 function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
   const ext = controllerExtent(p),
-    values: string[] = [],
-    // lines under the values (the formulas of K∞)
-    extra: string[] = [];
+    values: string[] = [];
   let x = x0;
   // elements in series from x, each after an arrow
   const series = (elems: Elem[]) =>
@@ -337,33 +313,9 @@ function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
     series(s.elems);
     values.push(...s.values);
   } else if (p.ctrl === 'hinfls') {
-    // K∞ (of full order: as the observer of the state x̂ of G_s and the state feedback F; reduced: one block), then
-    // the shaping weight W₁ in a box of its own
-    if (p.red > 0) series([{ num: sub('K', '∞') + '(s)', above: '' }]);
-    else {
-      const kl = x + 10;
-      d.line([x, y, x + 30, y]);
-      x = observerBlock(d, x + 32, y);
-      d.text(x + 12, y - 6, 'x̂', IT);
-      d.line([x, y, x + 34, y]);
-      x = textBlock(d, x + 36, y, 'F', T('State feedback'), 'ctrlSel', 'Controller');
-      // u_s, back into the observer below it
-      const ub = x + 22,
-        fy = y + BH / 2 + 14;
-      d.line([x, y, ub, y], false);
-      d.dot(ub, y);
-      d.text(ub + 5, y - 6, sub('u', 's'), IT);
-      d.line([ub, y, ub, fy, kl + 52, fy, kl + 52, y + BH / 2 + 1]);
-      const kt = y - BH / 2 - 26;
-      d.dashed(kl, kt, ub + 12 - kl, fy + 8 - kt);
-      d.text(kl + 4, kt - 4, sub('K', '∞') + '(s)', SMALL);
-      x = ub;
-      extra.push(
-        `F = −BᵀX, H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ (A, B, C: G_s = G W₁; X, Z: ${T('the solutions of the Riccati equations')}; γ = ${val(p.gammaFactor)} γ_min)`,
-      );
-    }
-    // (the arrow into the first element of W₁: series)
-    d.line([x, y, x + 32, y], false);
+    // K∞, then the shaping weight W₁ in a box of its own
+    series([{ num: sub('K', '∞') + '(s)', above: '' }]);
+    d.line([x, y, x + 30, y]);
     x += 32;
     const wl = x - 10,
       s = shapeElems(p.shape);
@@ -390,17 +342,15 @@ function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
   d.dashed(x0, top, right - x0, bottom - top);
   d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
   d.go(x0, top - 18, right - x0, 18, 'ctrlSel', 'Controller');
-  const lines = [...(values.length ? [values.join(', ')] : []), ...extra];
-  lines.forEach((t, i) => d.text(x0 + 4, bottom + 14 + 16 * i, esc(t), SMALL));
+  if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(', ')), SMALL);
   // the reduced controller (for H∞ loop shaping its K∞)
   if (p.red > 0) {
-    const t = esc(T('Reduced to order {n}', { n: p.red })),
-      ty = bottom + 14 + 16 * lines.length;
-    d.text(x0 + 4, ty, t, SMALL);
-    d.go(x0, ty - 12, right - x0, 16, 'redOrder', 'Reduction and implementation');
+    const t = esc(T('Reduced to order {n}', { n: p.red }));
+    d.text(x0 + 4, bottom + 30, t, SMALL);
+    d.go(x0, bottom + 18, right - x0, 16, 'redOrder', 'Reduction and implementation');
   }
   d.line([x, y, right, y], false);
-  return { left: x0, right, bottom: bottom + 16 * lines.length + (lines.length ? 2 : 0) + (p.red > 0 ? 16 : 0) };
+  return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
 }
 
 // the weights of mixed sensitivity on e, u and y, on the row wy below the main row y (taps at xe, xu, xy); returns
