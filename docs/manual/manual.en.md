@@ -9,7 +9,7 @@ The page has a header (the language and the version; the version opens the chang
 | Menu | What it does |
 | --- | --- |
 | File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
-| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models of the plant and of the generalized plant, the set of plants and its weight |
+| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the state-space model of the generalized plant, the set of plants and its weight |
 | System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
 | Analysis and design | Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
 | Exercises | The design tasks: a kind and a number make a task of one's own |
@@ -33,7 +33,7 @@ Each panel has buttons at its top: **⠿** (top left) moves it (drag it to anoth
 
 The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. **Show: Generalized plant** draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.
 
-In **Plots to show**, **State-space model of the plant** shows the matrix [A B; C D] of the plant G, and **State-space model of the generalized plant** the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it.
+In **Plots to show**, **State-space model of the plant** shows the matrix [A B; C D] of the plant G, and **State-space model of the generalized plant** the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it. **State-space model of the controller** shows [A_K B_K; C_K D_K] of the controller (u = K e), and **Transfer function of the plant** and **Transfer function of the controller** show each entry as a ratio of polynomials in its lowest terms (the poles and zeros that cancel removed, the denominator monic), with its poles and zeros.
 
 ## Design tasks
 

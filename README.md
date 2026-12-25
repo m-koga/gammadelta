@@ -61,6 +61,7 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
 | `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), design specifications (`086`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), robust performance and the limits (`089`), results |
 | `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
+| `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |
 | `094-block-diagram.ts`, `095-export.ts` | the block diagram (SVG); the texts of the exported files |
 | `400-dom.ts` … `990-init.ts` | the page: the menus (`405`, `424`, `450`, `492`), the layout and its handles (`488`–`490`), the separate windows (`494`), the manual (`480`) |

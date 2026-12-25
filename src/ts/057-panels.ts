@@ -25,6 +25,9 @@ interface PanelDef {
 // T: Design task
 // T: Block diagram
 // T: State-space model of the plant
+// T: Transfer function of the plant
+// T: State-space model of the controller
+// T: Transfer function of the controller
 // T: State-space model of the generalized plant
 // T: Sensitivity and complementary sensitivity
 // T: Bode diagram of the open loop
@@ -50,6 +53,9 @@ export const PANELS = {
   loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
   nyquist: { name: 'Nyquist plot', min: 240 },
   ssplant: { name: 'State-space model of the plant', min: 300 },
+  tfplant: { name: 'Transfer function of the plant', min: 300 },
+  ssctrl: { name: 'State-space model of the controller', min: 300 },
+  tfctrl: { name: 'Transfer function of the controller', min: 300 },
   ssgen: { name: 'State-space model of the generalized plant', min: 320 },
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
   unc: { name: 'Set of plants and weight', min: 260 },

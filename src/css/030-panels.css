@@ -92,3 +92,45 @@
 .results table.ssm th.ch {
   text-align: center;
 }
+/* the panels of the transfer functions: each entry as a fraction, its poles and zeros beside it */
+.results table.tfm {
+  width: auto;
+  border-collapse: collapse;
+  margin: 6px 0;
+}
+.results table.tfm th {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: normal;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.results table.tfm td {
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  padding: 6px 8px;
+}
+.results table.tfm td.pz {
+  font-size: 12px;
+  color: var(--muted);
+}
+.results .frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  vertical-align: middle;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.results .frac > span {
+  padding: 1px 4px;
+  text-align: center;
+}
+.results .frac > span + span {
+  border-top: 1px solid var(--ink);
+}
+.results .poly {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}

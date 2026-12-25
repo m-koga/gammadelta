@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The panels of the state-space models =================
-   The state-space model of the plant G (ẋ = A x + B u, y = C x + D u) and the one of the generalized plant P of the
-   settings (093-genplant.ts, the same as the block diagram in its mode Generalized plant), each as one partitioned
-   matrix [A B; C D] whose rows and columns are labelled by the states, inputs and outputs they belong to, with the
-   names and sizes of the blocks under it. */
+/* ================= The panels of the models: state space and transfer functions =================
+   The state-space models of the plant G (ẋ = A x + B u, y = C x + D u), of the controller K (u = K e) and of the
+   generalized plant P of the settings (093-genplant.ts, the same as the block diagram in its mode Generalized plant),
+   each as one partitioned matrix [A B; C D] whose rows and columns are labelled by the states, inputs and outputs they
+   belong to, with the names and sizes of the blocks under it; and the transfer functions of the plant and of the
+   controller, each entry as a ratio of polynomials in its lowest terms (091-tf.ts) with its poles and zeros. */
 import { T } from './020-i18n.ts';
-import type { SS } from './034-ss.ts';
-import { blocks } from './034-ss.ts';
+import type { Complex } from './030-matrix.ts';
+import { blocks, type SS } from './034-ss.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
+import { tfEntries, type TfEntry } from './091-tf.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
 import { $, el } from './400-dom.ts';
 import { num } from './430-views.ts';
@@ -119,5 +121,102 @@ export function drawSsGen(r: Result) {
     line(named('ẋ = A x + B_1 w + B_2 u,  z = C_1 x + D_11 w + D_12 u,  y = C_2 x + D_21 w + D_22 u')),
     ssTable(g.P.sys, g.states, g.inputs, g.outputs),
     line(named(`n = ${b.n}, n_w = ${b.nw}, n_u = ${b.nu}, n_z = ${b.nz}, n_y = ${b.ny}: `) + named(dims)),
+  );
+}
+
+/** The panel State-space model of the controller */
+export function drawSsCtrl(r: Result) {
+  const box = $('ssCtrlBox'),
+    K = r.K,
+    order = S.red.order > 0 && r.red && r.red.order < r.red.full;
+  box.replaceChildren(
+    line(named('ẋ_K = A_K x_K + B_K e,  u = C_K x_K + D_K e')),
+    ...(K.n || K.m
+      ? [ssTable(K, [{ name: 'x_K', size: K.n }], [{ name: 'e', size: K.m }], [{ name: 'u', size: K.p }])]
+      : []),
+    line(
+      `${T('States')} n = ${K.n}, ${T('inputs')} m = ${K.m}, ${T('outputs')} p = ${K.p}` +
+        (K.n ? '' : ` (${T('a static gain')})`),
+    ),
+    ...(order ? [line(T('The reduced controller (Reduction and implementation).'))] : []),
+  );
+}
+
+// a coefficient and a power of s as a term of a polynomial (its sign apart)
+function term(c: number, k: number): string {
+  const a = Math.abs(c),
+    s = k === 0 ? '' : k === 1 ? 's' : `s<sup>${k}</sup>`;
+  return k > 0 && Math.abs(a - 1) < 1e-12 ? s : num(a) + (s ? ' ' + s : '');
+}
+/** A polynomial (coefficients from the constant upwards) in HTML, the highest power first */
+export function polyHtml(a: number[]): string {
+  const ts = a
+    .map((c, k) => ({ c, k }))
+    .filter(t => t.c !== 0)
+    .reverse();
+  if (!ts.length) return '0';
+  return ts.map((t, i) => (i === 0 ? (t.c < 0 ? '−' : '') : t.c < 0 ? ' − ' : ' + ') + term(t.c, t.k)).join('');
+}
+// an entry as a fraction (or its numerator alone when the denominator is 1)
+function fraction(e: TfEntry): string {
+  if (e.den.length === 1) return `<span class="poly">${polyHtml(e.num.map(x => x / e.den[0]))}</span>`;
+  return `<span class="frac"><span>${polyHtml(e.num)}</span><span>${polyHtml(e.den)}</span></span>`;
+}
+// roots as a list, a complex pair once as a ± bj
+function rootsText(r: Complex[]): string {
+  if (!r.length) return T('none');
+  const out: string[] = [],
+    big = Math.max(1, ...r.map(z => Math.hypot(z.re, z.im)));
+  for (const z of [...r].sort((a, b) => a.re - b.re || b.im - a.im)) {
+    if (Math.abs(z.im) <= 1e-9 * big) out.push(num(z.re));
+    else if (z.im > 0) out.push(`${num(z.re)} ± ${num(z.im)}j`);
+  }
+  return out.join(', ');
+}
+// the panel of the transfer functions of a system: each entry with its poles and zeros
+function tfPanel(box: HTMLElement, G: SS, name: string, sub: (i: number, j: number) => string, inOut: string) {
+  const es = tfEntries(G),
+    t = el('table', 'tfm'),
+    single = G.p === 1 && G.m === 1;
+  es.forEach((row, i) =>
+    row.forEach((e, j) => {
+      const tr = el('tr'),
+        th = el('th', ''),
+        td = el('td', '');
+      th.innerHTML = `${name}${single ? '' : `<sub>${sub(i, j)}</sub>`}(s) =`;
+      td.innerHTML = fraction(e);
+      const info = el('td', 'pz');
+      info.innerHTML =
+        e.gain === 0 ? '' : `${T('poles')}: ${rootsText(e.poles)}<br>${T('zeros')}: ${rootsText(e.zeros)}`;
+      tr.append(th, td, info);
+      t.append(tr);
+    }),
+  );
+  box.replaceChildren(
+    ...(single ? [] : [line(named(inOut))]),
+    t,
+    line(T('Each entry in its lowest terms (the poles and zeros that cancel are removed), with a monic denominator.')),
+  );
+}
+
+/** The panel Transfer function of the plant */
+export function drawTfPlant(r: Result) {
+  tfPanel(
+    $('tfPlantBox'),
+    r.G,
+    'G',
+    (i, j) => `${i + 1}${j + 1}`,
+    `${T('The entry G_ij is from the input u_j to the output y_i.')}`,
+  );
+}
+
+/** The panel Transfer function of the controller */
+export function drawTfCtrl(r: Result) {
+  tfPanel(
+    $('tfCtrlBox'),
+    r.K,
+    'K',
+    (i, j) => `${i + 1}${j + 1}`,
+    `${T('The entry K_ij is from the error e_j to the input u_i.')}`,
   );
 }

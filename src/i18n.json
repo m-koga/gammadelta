@@ -182,6 +182,9 @@
  "Distillation column (2 × 2)": {
   "ja": "蒸留塔（2 × 2）"
  },
+ "Each entry in its lowest terms (the poles and zeros that cancel are removed), with a monic denominator.": {
+  "ja": "各要素は既約な形（打ち消し合う極と零点を除いたもの）で，分母の最高次の係数を 1 にしています。"
+ },
  "End time (s)": {
   "ja": "終了時刻 (s)"
  },
@@ -794,6 +797,9 @@
  "Start the task": {
   "ja": "課題を始める"
  },
+ "State-space model of the controller": {
+  "ja": "制御器の状態空間表現"
+ },
  "State-space model of the generalized plant": {
   "ja": "一般化制御対象の状態空間表現"
  },
@@ -848,6 +854,12 @@
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
  },
+ "The entry G_ij is from the input u_j to the output y_i.": {
+  "ja": "要素 G_ij は入力 u_j から出力 y_i への伝達関数です。"
+ },
+ "The entry K_ij is from the error e_j to the input u_i.": {
+  "ja": "要素 K_ij は偏差 e_j から入力 u_i への伝達関数です。"
+ },
  "The file could not be saved": {
   "ja": "ファイルを保存できませんでした。"
  },
@@ -883,6 +895,9 @@
  },
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
+ },
+ "The reduced controller (Reduction and implementation).": {
+  "ja": "低次元化した制御器です（低次元化と実装）。"
  },
  "The settings have an error: nothing to export.": {
   "ja": "設定に誤りがあるため，書き出せません。"
@@ -922,6 +937,12 @@
  },
  "Time t (s)": {
   "ja": "時間 t (s)"
+ },
+ "Transfer function of the controller": {
+  "ja": "制御器の伝達関数"
+ },
+ "Transfer function of the plant": {
+  "ja": "制御対象の伝達関数"
  },
  "Tustin": {
   "ja": "Tustin（双一次変換）"
@@ -1040,6 +1061,9 @@
  "a controller exists": {
   "ja": "制御器がある"
  },
+ "a static gain": {
+  "ja": "静的なゲイン"
+ },
  "bound 1/(|W_T| + 1)": {
   "ja": "境界 1/(|W_T| + 1)"
  },
@@ -1103,6 +1127,9 @@
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
  },
+ "poles": {
+  "ja": "極"
+ },
  "r, e, y: {p} signals; u: {m} signals": {
   "ja": "r，e，y は {p} 個，u は {m} 個の信号"
  },
@@ -1147,6 +1174,9 @@
  },
  "yes": {
   "ja": "はい"
+ },
+ "zeros": {
+  "ja": "零点"
  },
  "γ of the controller": {
   "ja": "制御器の γ"

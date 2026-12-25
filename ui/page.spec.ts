@@ -285,6 +285,25 @@ test('the state-space models of the plant and of the generalized plant', async (
   await expect(gen.locator('th.rh').last()).toHaveText('e = −ys');
 });
 
+test('the transfer function of the plant, the state-space model and the transfer function of the controller', async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  for (const id of ['tfplant', 'ssctrl', 'tfctrl']) await panel(page, id);
+  // the two-inertia system: one entry, a fraction of degree 2 over 3
+  await expect(page.locator('#tfPlantBox th')).toHaveText(['G(s) =']);
+  await expect(page.locator('#tfPlantBox .frac > span').last()).toContainText('s3 + 3.3 s2');
+  await expect(page.locator('#ssCtrlBox table.ssm')).toBeVisible();
+  await expect(page.locator('#tfCtrlBox th')).toHaveText(['K(s) =']);
+  // a 2 × 2 plant with the PID controller: four entries, the PI terms on the diagonal
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'fourtank');
+  await card(page, 'controller');
+  await page.selectOption('#ctrlSel', 'pid');
+  await expect(page.locator('#tfPlantBox th')).toHaveText(['G11(s) =', 'G12(s) =', 'G21(s) =', 'G22(s) =']);
+  await expect(page.locator('#tfCtrlBox td:not(.pz)').nth(1)).toHaveText('0');
+});
+
 test('the layout: the settings panel folded and widened, a panel moved, the layout reset', async ({ page }) => {
   await page.goto(PAGE);
   await page.click('#sideHide');

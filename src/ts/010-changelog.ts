@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.0',
+    d: '2026-12-25',
+    en: [
+      'Three panels in Plots to show: Transfer function of the plant, State-space model of the controller and Transfer function of the controller. The transfer functions show each entry (G_ij from u_j to y_i, K_ij from e_j to u_i) as a ratio of polynomials in its lowest terms (the poles and zeros that cancel removed, the denominator monic) with its poles and zeros; the state-space model of the controller shows [A_K B_K; C_K D_K] with its rows and columns labelled by x_K, e and u (the reduced controller when it is reduced).',
+    ],
+    ja: [
+      '表示する図に 3 つのパネルを加えた：「制御対象の伝達関数」「制御器の状態空間表現」「制御器の伝達関数」。伝達関数は各要素（u_j から y_i への G_ij，e_j から u_i への K_ij）を既約な多項式の比（打ち消し合う極と零点を除き，分母の最高次の係数を 1 にしたもの）で示し，その極と零点を添える。制御器の状態空間表現は [A_K B_K; C_K D_K] を示し，行と列に x_K，e，u を付ける（低次元化したときは低次元化した制御器）。',
+    ],
+  },
+  {
     v: '0.22.3',
     d: '2026-12-25',
     en: ['The block of the plant in the block diagram is named only “Plant” (no longer by the example chosen).'],
