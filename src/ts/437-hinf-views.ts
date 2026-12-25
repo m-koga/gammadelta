@@ -8,6 +8,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 // T: no stabilizing solution X∞
 // T: no stabilizing solution Y∞
@@ -25,7 +26,7 @@ const REASONS: Record<string, string> = {
 const reasonText = (r?: string): string => (r && REASONS[r] ? T(REASONS[r]) : '');
 
 /** The panel H∞ design */
-export function drawHinf(r: Result) {
+function drawHinf(r: Result) {
   const h = r.hinf,
     cv = $<HTMLCanvasElement>('hinfPlot'),
     box = $('hinfInfo');
@@ -88,3 +89,5 @@ export function drawHinf(r: Result) {
   det.append(sum, lt);
   box.replaceChildren(t, det);
 }
+
+addView('hinf', drawHinf);

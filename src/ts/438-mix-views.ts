@@ -11,12 +11,13 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, dB, dbRange, num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 const KS_COLOR = '#2e9d6a';
 const TERM_NAMES: Record<MixTerm, string> = { S: '|W_S S|', u: '|W_u KS|', T: '|W_T T|' };
 
 /** The panel Mixed-sensitivity design */
-export function drawMix(r: Result) {
+function drawMix(r: Result) {
   const c1 = $<HTMLCanvasElement>('mixPlot'),
     c2 = $<HTMLCanvasElement>('mixGainPlot'),
     box = $('mixInfo');
@@ -106,3 +107,5 @@ function mixTable(r: Result, gamma: number): HTMLTableElement {
   }
   return tb;
 }
+
+addView('mix', drawMix);

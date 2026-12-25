@@ -9,6 +9,7 @@ import type { Result } from './090-analysis.ts';
 import { gradeTask } from './092-task.ts';
 import { $, el } from './400-dom.ts';
 import { num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 // T: Overshoot (%)
 // T: Settling time (s)
@@ -22,7 +23,7 @@ const ROW_NAMES: Record<string, string> = {
 };
 
 /** The panel Design task */
-export function drawTask(r: Result) {
+function drawTask(r: Result) {
   const box = $('taskInfo'),
     g = gradeTask(S, r);
   if (!g) {
@@ -61,3 +62,5 @@ export function drawTask(r: Result) {
   );
   box.replaceChildren(goal, t, verdict);
 }
+
+addView('task', drawTask);

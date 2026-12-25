@@ -10,6 +10,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 /** The colours of the kept designs */
 const DESIGN_COLORS = ['#2a6fdb', '#d9452b', '#2e9d6a', '#b0368f'];
@@ -26,7 +27,7 @@ function table(rows: [string, string, string?][]): HTMLTableElement {
 }
 
 /** The panel H∞ loop shaping */
-export function drawHls(r: Result) {
+function drawHls(r: Result) {
   const cv = $<HTMLCanvasElement>('hlsPlot'),
     box = $('hlsInfo'),
     h = r.hls;
@@ -81,7 +82,7 @@ function respRange(vs: number[][]): [number, number] {
 }
 
 /** The panel Comparison of designs */
-export function drawCompare(r: Result) {
+function drawCompare(r: Result) {
   const cy = $<HTMLCanvasElement>('compareYPlot'),
     cu = $<HTMLCanvasElement>('compareUPlot'),
     box = $('compareInfo'),
@@ -185,3 +186,6 @@ function compareTable(r: Result, color: (i: number) => string): HTMLElement[] {
   wrap.append(t);
   return [wrap, ...notes.map(n => el('p', 'note', n))];
 }
+
+addView('hls', drawHls);
+addView('compare', drawCompare);

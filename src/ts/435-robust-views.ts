@@ -7,6 +7,7 @@ import { $, el } from './400-dom.ts';
 import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
 // a table of rows (name, value, class of the value)
@@ -22,7 +23,7 @@ function table(rows: [string, string, string?][]): HTMLTableElement {
 const yesNo = (ok: boolean): [string, string] => [ok ? T('yes') : T('no'), ok ? 'ok' : 'err'];
 
 /** The panel Robust stability: |T|, 1/|W_I| and |W_I T| over frequency, and the verdicts */
-export function drawRobust(r: Result) {
+function drawRobust(r: Result) {
   const rb = r.robust,
     cv = $<HTMLCanvasElement>('robustPlot'),
     info = $('robustInfo');
@@ -91,7 +92,7 @@ function polyText(a: number[]): string {
 }
 
 /** The panel Interval polynomial: the value sets over frequency and Kharitonov's four polynomials */
-export function drawInterval(r: Result) {
+function drawInterval(r: Result) {
   const cv = $<HTMLCanvasElement>('valueSetPlot'),
     info = $('khInfo'),
     iv = r.interval;
@@ -138,7 +139,7 @@ export function drawInterval(r: Result) {
 
 /** The panel Robust performance and the limits: |W_S S|, |W T| and their sum, ln|S| over a linear axis, the three
  *  verdicts, the sensitivity integral and the bounds from unstable zeros and poles */
-export function drawPerformance(r: Result) {
+function drawPerformance(r: Result) {
   const p = r.perf,
     cv = $<HTMLCanvasElement>('perfPlot'),
     lv = $<HTMLCanvasElement>('lnSPlot'),
@@ -219,7 +220,7 @@ const SPEC_NAMES = {
 
 /** The panel Design specifications: each specification asked for with its limit, the value of the nominal loop, the
  *  worst value over the set, and whether it is met; the measures of the nominal step response */
-export function drawSpecs(r: Result) {
+function drawSpecs(r: Result) {
   const sp = r.specs,
     box = $('specInfo'),
     t = el('table', 'variants'),
@@ -262,3 +263,8 @@ export function drawSpecs(r: Result) {
   else items.unshift(el('p', 'note', T('Write the specifications in the card Design specifications.')));
   box.replaceChildren(...items);
 }
+
+addView('robust', drawRobust);
+addView('perf', drawPerformance);
+addView('interval', drawInterval);
+addView('specs', drawSpecs);

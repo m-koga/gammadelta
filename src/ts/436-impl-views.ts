@@ -11,6 +11,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 // a table of rows [key, value, class]
 function table(rows: [string, string, string?][]): HTMLTableElement {
@@ -27,7 +28,7 @@ const matText = (name: string, M: number[][]) =>
   `${name} = [` + M.map(r => r.map(x => (+x.toPrecision(6)).toString()).join(', ')).join(';\n      ') + ']';
 
 /** The panel Reduction and implementation */
-export function drawImpl(r: Result) {
+function drawImpl(r: Result) {
   const ch = $<HTMLCanvasElement>('implHsvPlot'),
     cs = $<HTMLCanvasElement>('implStepPlot'),
     box = $('implInfo'),
@@ -101,3 +102,5 @@ export function drawImpl(r: Result) {
     parts.push(el('p', 'note', T('The order asked for is not below the order of the controller.')));
   box.replaceChildren(...parts);
 }
+
+addView('impl', drawImpl);

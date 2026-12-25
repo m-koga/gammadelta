@@ -9,6 +9,7 @@ import { partsOf } from './094-block-diagram.ts';
 import { diagramOf } from './098-diagram.ts';
 import { $ } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
+import { addView } from './408-panel-views.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus (if it is shown)
@@ -24,7 +25,7 @@ function goTo(target: EventTarget | null) {
 }
 
 /** The panel Block diagram of the settings st (drawn again only when its parts or the language changed) */
-export function drawBlock(st: State) {
+function drawBlock(st: State) {
   const box = $('blockBox'),
     p = partsOf(st),
     k = JSON.stringify(p) + LANG;
@@ -41,3 +42,5 @@ export function drawBlock(st: State) {
     goTo(e.target);
   };
 }
+
+addView('block', (_r, st) => drawBlock(st));

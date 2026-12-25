@@ -21,11 +21,12 @@ flowchart TD
   computing -->|50| basics
   computing -->|14| model
   pagebasics -->|3| basics
-  pagebasics -->|1| computing
+  pagebasics -->|2| computing
+  pagebasics -->|2| model
   page -->|22| basics
   page -->|27| model
   page -->|25| computing
-  page -->|41| pagebasics
+  page -->|51| pagebasics
   startup -->|1| basics
   startup -->|1| model
   startup -->|1| computing
@@ -56,10 +57,10 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 090 092 093 094 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 422 440 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 422 440 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 490 |
 | `059-kinds.ts` | The kinds of the settings |  | 10 | 060 083 092 094 420 422 424 492 |
-| `060-state.ts` | The settings S | 050 057 059 | 9 | 22 files |
+| `060-state.ts` | The settings S | 050 057 059 | 9 | 23 files |
 
 ## computing (070–399)
 
@@ -76,7 +77,7 @@ flowchart TD
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 7 | 088 090 422 |
 | `088-robust.ts` | Robust stability | 030 034 035 039 087 | 7 | 089 090 091 093 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 088 | 5 | 090 091 |
-| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 060 070 071 082 083 084 085 086 087 088 089 | 6 | 14 files |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 060 070 071 082 083 084 085 086 087 088 089 | 6 | 15 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 088 089 | 3 | 432 |
 | `092-task.ts` | Design tasks | 034 050 059 060 090 | 6 | 420 422 434 492 |
 | `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 088 090 | 3 | 432 448 |
@@ -94,6 +95,7 @@ flowchart TD
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
+| `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 3 | 430 432 433 434 435 436 437 438 439 440 |
 | `410-plot.ts` | Plots on a canvas | 015 020 | 1 | 430 435 436 437 438 439 |
 
 ## page (420–989, the page)
@@ -103,16 +105,16 @@ flowchart TD
 | `420-settings.ts` | The settings panel | 020 050 059 060 092 400 | 4 | 422 450 460 990 |
 | `422-settings-events.ts` | The events of the settings panel | 050 057 059 060 087 092 400 420 | 1 | 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
-| `430-views.ts` | The panels: plots and the table of results | 020 032 060 090 400 410 | 10 | 432 434 435 436 437 438 439 440 |
-| `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 060 090 091 093 400 430 | 5 | 440 |
-| `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 424 | 1 | 440 |
-| `434-task-views.ts` | The panel Design task | 020 060 090 092 400 430 | 1 | 440 |
-| `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 410 430 | 4 | 440 |
-| `436-impl-views.ts` | The panel Reduction and implementation | 020 060 090 400 410 430 | 1 | 440 |
-| `437-hinf-views.ts` | The panel H∞ design | 020 090 400 410 430 | 1 | 440 |
-| `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 410 430 | 1 | 440 |
-| `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 410 430 | 2 | 440 |
-| `440-update.ts` | update(): the results of S on the page | 057 060 090 400 401 424 430 432 433 434 435 436 437 438 439 | 4 | 450 460 990 |
+| `430-views.ts` | The panels: plots and the table of results | 020 032 060 090 400 408 410 | 6 | 432 434 435 436 437 438 439 |
+| `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 060 090 091 093 400 408 430 | 0 |  |
+| `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 424 | 0 |  |
+| `434-task-views.ts` | The panel Design task | 020 060 090 092 400 408 430 | 0 |  |
+| `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 408 410 430 | 0 |  |
+| `436-impl-views.ts` | The panel Reduction and implementation | 020 060 090 400 408 410 430 | 0 |  |
+| `437-hinf-views.ts` | The panel H∞ design | 020 090 400 408 410 430 | 0 |  |
+| `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 408 410 430 | 0 |  |
+| `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 408 410 430 | 0 |  |
+| `440-update.ts` | update(): the results of S on the page | 057 060 090 400 401 408 424 | 4 | 450 460 990 |
 | `448-export.ts` | Saving files, and the export of the results | 020 060 090 093 094 095 098 400 | 3 | 450 |
 | `450-files.ts` | The menu File: links and files (the settings in the address of the page or in a JSON file) | 020 060 080 400 405 420 440 448 | 1 | 990 |
 | `460-language.ts` | The language of the page | 015 020 400 401 405 420 440 | 2 | 990 |

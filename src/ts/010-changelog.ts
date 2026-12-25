@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.6',
+    d: '2026-12-25',
+    en: [
+      'Development: every panel registers its drawing in one table (408-panel-views.ts, as LambdaPhi), which update() and redraw() draw; a new panel is now its entry of PANELS, its section in the page and one addView in the file of its drawing, with no change of update(). A test checks that each panel has the three.',
+      'Fix: redrawing (after a change of the size, the language or the layout) drew the transfer functions and the state-space model of the controller twice.',
+    ],
+    ja: [
+      '開発：各パネルの描画を 1 つの表（408-panel-views.ts，LambdaPhi と同じ）に登録し，update() と redraw() がそれを描くようにした。新しいパネルは PANELS の項目，ページの区画，描画ファイルの addView の 3 つで足せ，update() を変える必要がなくなった。3 つが揃っていることをテストで確かめる。',
+      '修正：描き直し（大きさ・言語・配置の変更の後）で，伝達関数と制御器の状態空間表現を二重に描いていた。',
+    ],
+  },
+  {
     v: '0.23.5',
     d: '2026-12-25',
     en: [

@@ -117,7 +117,6 @@ test('no two files export the same name', () => {
 const MAX_IMPORTS = 14;
 const MANY_IMPORTS: Record<string, string> = {
   '090-analysis.ts': 'gathers every result of the settings',
-  '440-update.ts': 'draws every panel',
 };
 test(`no file imports from more than ${MAX_IMPORTS} files, but those that gather everything`, () => {
   assert.deepEqual(

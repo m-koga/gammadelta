@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.5">
+<meta name="version" content="0.23.6">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.6",
+      d: "2026-12-25",
+      en: [
+        "Development: every panel registers its drawing in one table (408-panel-views.ts, as LambdaPhi), which update() and redraw() draw; a new panel is now its entry of PANELS, its section in the page and one addView in the file of its drawing, with no change of update(). A test checks that each panel has the three.",
+        "Fix: redrawing (after a change of the size, the language or the layout) drew the transfer functions and the state-space model of the controller twice."
+      ],
+      ja: [
+        "開発：各パネルの描画を 1 つの表（408-panel-views.ts，LambdaPhi と同じ）に登録し，update() と redraw() がそれを描くようにした。新しいパネルは PANELS の項目，ページの区画，描画ファイルの addView の 3 つで足せ，update() を変える必要がなくなった。3 つが揃っていることをテストで確かめる。",
+        "修正：描き直し（大きさ・言語・配置の変更の後）で，伝達関数と制御器の状態空間表現を二重に描いていた。"
+      ]
+    },
     {
       v: "0.23.5",
       d: "2026-12-25",
@@ -6697,6 +6709,23 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   }
   var openWindows = () => [...windows];
 
+  // src/ts/408-panel-views.ts
+  var panel_views_exports = {};
+  __export(panel_views_exports, {
+    addView: () => addView,
+    drawViews: () => drawViews,
+    missingViews: () => missingViews
+  });
+  var VIEWS = {};
+  function addView(id, draw2) {
+    if (VIEWS[id]) throw new Error(`the view of ${id} is registered twice`);
+    VIEWS[id] = draw2;
+  }
+  function drawViews(r, st) {
+    for (const id of PANEL_IDS) VIEWS[id]?.(r, st);
+  }
+  var missingViews = () => PANEL_IDS.filter((id) => !VIEWS[id]);
+
   // src/ts/410-plot.ts
   var plot_exports = {};
   __export(plot_exports, {
@@ -7277,11 +7306,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     complexText: () => complexText,
     dB: () => dB,
     dbRange: () => dbRange,
-    drawNorms: () => drawNorms,
-    drawPanels: () => drawPanels,
-    drawUncertainty: () => drawUncertainty,
-    num: () => num2,
-    showResults: () => showResults
+    num: () => num2
   });
   var dB = (v) => v.map((x) => 20 * Math.log10(x));
   var VARY_COLORS = ["#e08a1e", "#2e9d6a", "#b0368f", "#5b8bd9", "#8c6d1f", "#d9452b", "#5a5a5a", "#7a49c7"];
@@ -7445,13 +7470,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       const c = cv.getContext("2d");
       c?.clearRect(0, 0, cv.width, cv.height);
     }
-  }
-  function drawPanels(r) {
-    const xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)");
-    drawSens(r, xl, yl);
-    drawLoop(r, xl, yl);
-    drawNyquist(r);
-    drawStep(r);
   }
   var MAX_POLES_SHOWN = 8;
   var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num2(z.re) : `${num2(z.re)} ${z.im < 0 ? "−" : "+"} ${num2(Math.abs(z.im))}j`;
@@ -7619,16 +7637,16 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     row("W_I(s)", `(${num2(S.unc.wI.tau)} s + ${num2(S.unc.wI.r0)}) / (${num2(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
     info.replaceChildren(table4);
   }
+  addView("sens", (r) => drawSens(r, T("Frequency ω (rad/s)"), T("Gain (dB)")));
+  addView("loop", (r) => drawLoop(r, T("Frequency ω (rad/s)"), T("Gain (dB)")));
+  addView("nyquist", drawNyquist);
+  addView("step", drawStep);
+  addView("norms", drawNorms);
+  addView("unc", drawUncertainty);
+  addView("results", showResults);
 
   // src/ts/432-ss-views.ts
   var ss_views_exports = {};
-  __export(ss_views_exports, {
-    drawSsCtrl: () => drawSsCtrl,
-    drawSsGen: () => drawSsGen,
-    drawSsPlant: () => drawSsPlant,
-    drawTfCtrl: () => drawTfCtrl,
-    drawTfPlant: () => drawTfPlant
-  });
   var named = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/_([A-Za-zΔ0-9]+)/g, "<sub>$1</sub>");
   function ssTable(sys, states, inputs, outputs2) {
     const big = Math.max(1e-300, ...[...sys.A, ...sys.B, ...sys.C, ...sys.D].flat().map(Math.abs)), cell = (x) => num2(Math.abs(x) < 1e-12 * big ? 0 : x), t = el("table", "ssm"), head = el("tr");
@@ -7777,12 +7795,14 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       `${T("The entry K_ij is from the error e_j to the input u_i.")}`
     );
   }
+  addView("ssplant", drawSsPlant);
+  addView("tfplant", drawTfPlant);
+  addView("ssctrl", drawSsCtrl);
+  addView("tfctrl", drawTfCtrl);
+  addView("ssgen", drawSsGen);
 
   // src/ts/433-block-view.ts
   var block_view_exports = {};
-  __export(block_view_exports, {
-    drawBlock: () => drawBlock
-  });
   var key = "";
   function goTo(target) {
     const id = target instanceof Element ? target.getAttribute("data-go") : null, el2 = id ? document.getElementById(id) : null;
@@ -7806,12 +7826,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       goTo(e.target);
     };
   }
+  addView("block", (_r, st) => drawBlock(st));
 
   // src/ts/434-task-views.ts
   var task_views_exports = {};
-  __export(task_views_exports, {
-    drawTask: () => drawTask
-  });
   var ROW_NAMES = {
     os: "Overshoot (%)",
     ts: "Settling time (s)",
@@ -7848,15 +7866,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     );
     box.replaceChildren(goal, t, verdict);
   }
+  addView("task", drawTask);
 
   // src/ts/435-robust-views.ts
   var robust_views_exports = {};
-  __export(robust_views_exports, {
-    drawInterval: () => drawInterval,
-    drawPerformance: () => drawPerformance,
-    drawRobust: () => drawRobust,
-    drawSpecs: () => drawSpecs
-  });
   var dB2 = (v) => v.map((x) => 20 * Math.log10(x));
   function table(rows2) {
     const t = el("table");
@@ -8039,12 +8052,13 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     else items2.unshift(el("p", "note", T("Write the specifications in the card Design specifications.")));
     box.replaceChildren(...items2);
   }
+  addView("robust", drawRobust);
+  addView("perf", drawPerformance);
+  addView("interval", drawInterval);
+  addView("specs", drawSpecs);
 
   // src/ts/436-impl-views.ts
   var impl_views_exports = {};
-  __export(impl_views_exports, {
-    drawImpl: () => drawImpl
-  });
   function table2(rows2) {
     const t = el("table");
     for (const [k, v, cls] of rows2) {
@@ -8122,12 +8136,10 @@ u[k]   = C x[k] + D e[k]
       parts.push(el("p", "note", T("The order asked for is not below the order of the controller.")));
     box.replaceChildren(...parts);
   }
+  addView("impl", drawImpl);
 
   // src/ts/437-hinf-views.ts
   var hinf_views_exports = {};
-  __export(hinf_views_exports, {
-    drawHinf: () => drawHinf
-  });
   var REASONS = {
     X: "no stabilizing solution X∞",
     Y: "no stabilizing solution Y∞",
@@ -8191,12 +8203,10 @@ u[k]   = C x[k] + D e[k]
     det.append(sum, lt);
     box.replaceChildren(t, det);
   }
+  addView("hinf", drawHinf);
 
   // src/ts/438-mix-views.ts
   var mix_views_exports = {};
-  __export(mix_views_exports, {
-    drawMix: () => drawMix
-  });
   var KS_COLOR = "#2e9d6a";
   var TERM_NAMES = { S: "|W_S S|", u: "|W_u KS|", T: "|W_T T|" };
   function drawMix(r) {
@@ -8273,13 +8283,10 @@ u[k]   = C x[k] + D e[k]
     }
     return tb;
   }
+  addView("mix", drawMix);
 
   // src/ts/439-hls-views.ts
   var hls_views_exports = {};
-  __export(hls_views_exports, {
-    drawCompare: () => drawCompare,
-    drawHls: () => drawHls
-  });
   var DESIGN_COLORS = ["#2a6fdb", "#d9452b", "#2e9d6a", "#b0368f"];
   function table3(rows2) {
     const t = el("table");
@@ -8416,6 +8423,8 @@ u[k]   = C x[k] + D e[k]
     wrap.append(t);
     return [wrap, ...notes.map((n) => el("p", "note", n))];
   }
+  addView("hls", drawHls);
+  addView("compare", drawCompare);
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -8440,54 +8449,11 @@ u[k]   = C x[k] + D e[k]
   function update() {
     lastResult = analyze(S);
     applyPanels();
-    drawPanels(lastResult);
-    drawNorms(lastResult);
-    drawUncertainty(lastResult);
-    drawRobust(lastResult);
-    drawPerformance(lastResult);
-    drawInterval(lastResult);
-    drawSpecs(lastResult);
-    drawHinf(lastResult);
-    drawMix(lastResult);
-    drawHls(lastResult);
-    drawCompare(lastResult);
-    drawImpl(lastResult);
-    drawTask(lastResult);
-    drawBlock(S);
-    drawSsPlant(lastResult);
-    drawSsGen(lastResult);
-    drawTfPlant(lastResult);
-    drawSsCtrl(lastResult);
-    drawTfCtrl(lastResult);
-    showResults(lastResult);
+    drawViews(lastResult, S);
     save();
   }
   function redraw() {
-    if (lastResult) {
-      drawPanels(lastResult);
-      drawNorms(lastResult);
-      drawUncertainty(lastResult);
-      drawRobust(lastResult);
-      drawPerformance(lastResult);
-      drawInterval(lastResult);
-      drawSpecs(lastResult);
-      drawHinf(lastResult);
-      drawMix(lastResult);
-      drawHls(lastResult);
-      drawCompare(lastResult);
-      drawImpl(lastResult);
-      drawTask(lastResult);
-      drawBlock(S);
-      drawSsPlant(lastResult);
-      drawSsGen(lastResult);
-      drawTfPlant(lastResult);
-      drawSsCtrl(lastResult);
-      drawTfCtrl(lastResult);
-      drawTfPlant(lastResult);
-      drawSsCtrl(lastResult);
-      drawTfCtrl(lastResult);
-      showResults(lastResult);
-    }
+    if (lastResult) drawViews(lastResult, S);
   }
   hooks.update = update;
   hooks.result = () => lastResult;
@@ -9583,7 +9549,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

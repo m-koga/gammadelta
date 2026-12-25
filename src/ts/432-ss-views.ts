@@ -15,6 +15,7 @@ import { tfEntries, type TfEntry } from './091-tf.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
 import { $, el } from './400-dom.ts';
 import { num } from './430-views.ts';
+import { addView } from './408-panel-views.ts';
 
 // a name with x_G written as x with the subscript G
 const named = (s: string) =>
@@ -82,7 +83,7 @@ const line = (html: string) => {
 const size = (r: number, c: number) => `${r}×${c}`;
 
 /** The panel State-space model of the plant */
-export function drawSsPlant(r: Result) {
+function drawSsPlant(r: Result) {
   const box = $('ssPlantBox'),
     G = r.G;
   box.replaceChildren(
@@ -97,7 +98,7 @@ export function drawSsPlant(r: Result) {
 }
 
 /** The panel State-space model of the generalized plant */
-export function drawSsGen(r: Result) {
+function drawSsGen(r: Result) {
   const box = $('ssGenBox'),
     g = genPlantOf(S, r);
   if (!g) {
@@ -125,7 +126,7 @@ export function drawSsGen(r: Result) {
 }
 
 /** The panel State-space model of the controller */
-export function drawSsCtrl(r: Result) {
+function drawSsCtrl(r: Result) {
   const box = $('ssCtrlBox'),
     K = r.K,
     order = S.red.order > 0 && r.red && r.red.order < r.red.full;
@@ -200,7 +201,7 @@ function tfPanel(box: HTMLElement, G: SS, name: string, sub: (i: number, j: numb
 }
 
 /** The panel Transfer function of the plant */
-export function drawTfPlant(r: Result) {
+function drawTfPlant(r: Result) {
   tfPanel(
     $('tfPlantBox'),
     r.G,
@@ -211,7 +212,7 @@ export function drawTfPlant(r: Result) {
 }
 
 /** The panel Transfer function of the controller */
-export function drawTfCtrl(r: Result) {
+function drawTfCtrl(r: Result) {
   tfPanel(
     $('tfCtrlBox'),
     r.K,
@@ -220,3 +221,9 @@ export function drawTfCtrl(r: Result) {
     `${T('The entry K_ij is from the error e_j to the input u_i.')}`,
   );
 }
+
+addView('ssplant', drawSsPlant);
+addView('tfplant', drawTfPlant);
+addView('ssctrl', drawSsCtrl);
+addView('tfctrl', drawTfCtrl);
+addView('ssgen', drawSsGen);

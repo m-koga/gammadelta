@@ -8,6 +8,10 @@ test('opens with the H∞ design of the two-inertia system', async ({ page }) =>
   await expect(page.locator('#results td.v').first()).toHaveText('安定');
   await expect(page.locator('#ver')).toHaveText(/^v\d+\.\d+\.\d+$/);
   expect(await result(page)).not.toBeNull();
+  // every panel has its view (408-panel-views.ts)
+  expect(await page.evaluate(() => (globalThis as unknown as { missingViews: () => string[] }).missingViews())).toEqual(
+    [],
+  );
 });
 
 test('a change of the settings changes the results and is kept', async ({ page }) => {

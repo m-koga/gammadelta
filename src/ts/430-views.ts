@@ -7,6 +7,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
+import { addView } from './408-panel-views.ts';
 
 export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
 /** The colours of the varied plants */
@@ -224,16 +225,6 @@ function drawStep(r: Result) {
   }
 }
 
-/** Draws the plots of the results */
-export function drawPanels(r: Result) {
-  const xl = T('Frequency ω (rad/s)'),
-    yl = T('Gain (dB)');
-  drawSens(r, xl, yl);
-  drawLoop(r, xl, yl);
-  drawNyquist(r);
-  drawStep(r);
-}
-
 /** The most closed-loop poles listed in the results */
 const MAX_POLES_SHOWN = 8;
 /** A complex number as the panels write it (a ± bj) */
@@ -243,7 +234,7 @@ export const complexText = (z: { re: number; im: number }): string =>
     : `${num(z.re)} ${z.im < 0 ? '−' : '+'} ${num(Math.abs(z.im))}j`;
 
 /** The table of results */
-export function showResults(r: Result) {
+function showResults(r: Result) {
   const box = $('results'),
     table = el('table'),
     row = (k: string, v: string, cls = '') => {
@@ -311,7 +302,7 @@ export function showResults(r: Result) {
 
 /** The panel Norms and singular values: the singular values of the chosen system over frequency (dB), its H∞ norm
  *  at its frequency and the frequency of the SVD; the table of the norms, the SVD and the gain in a direction */
-export function drawNorms(r: Result) {
+function drawNorms(r: Result) {
   const n = r.norm,
     dbs = n.sv.map(v => v.map(x => 20 * Math.log10(x))),
     hinfDb = 20 * Math.log10(n.hinf),
@@ -407,7 +398,7 @@ function normTable(n: Result['norm']) {
 
 /** The panel Set of plants and weight: the gains of the plants of the set over the nominal one, and their errors
  *  with the largest error and the weight */
-export function drawUncertainty(r: Result) {
+function drawUncertainty(r: Result) {
   const u = r.unc,
     gcv = $<HTMLCanvasElement>('uncGainPlot'),
     ecv = $<HTMLCanvasElement>('uncErrPlot'),
@@ -465,3 +456,11 @@ export function drawUncertainty(r: Result) {
   row('W_I(s)', `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
   info.replaceChildren(table);
 }
+
+addView('sens', r => drawSens(r, T('Frequency ω (rad/s)'), T('Gain (dB)')));
+addView('loop', r => drawLoop(r, T('Frequency ω (rad/s)'), T('Gain (dB)')));
+addView('nyquist', drawNyquist);
+addView('step', drawStep);
+addView('norms', drawNorms);
+addView('unc', drawUncertainty);
+addView('results', showResults);
