@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Browser tests of the page (npm run test:ui): the built index.html opened from the disk, failing on any page error
+// Browser tests of the page (npm run test:ui): the built index.html opened from the disk, failing on any page error;
+// with COV_DIR set (npm run coverage), the JavaScript coverage of each test is written there
+import fs from 'node:fs';
 import path from 'node:path';
 import { test as base, expect, type Page } from '@playwright/test';
 
@@ -10,7 +12,13 @@ const test = base.extend<{ page: Page }>({
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e)));
     await page.route(/^https?:/, r => r.abort());
+    if (process.env.COV_DIR) await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await use(page);
+    if (process.env.COV_DIR)
+      fs.writeFileSync(
+        path.join(process.env.COV_DIR, `${Date.now()}-${Math.random().toString(36).slice(2)}.json`),
+        JSON.stringify(await page.coverage.stopJSCoverage()),
+      );
     expect(errors).toEqual([]);
   },
 });

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.4',
+    d: '2026-12-25',
+    en: [
+      'Development: npm run coverage measures the coverage of src/ts by the browser tests too, as LambdaPhi: the JavaScript coverage of the page, taken back to the source files with the source map of the bundle (scripts/build.ts: pageScript), together with that of the unit tests, by file (code lines, functions), with the functions never run and the lines not run in coverage/.',
+    ],
+    ja: [
+      '開発：npm run coverage で，LambdaPhi と同じく，ブラウザのテストによる src/ts の網羅率も測る。ページの JavaScript の網羅率を，バンドルのソースマップ（scripts/build.ts の pageScript）で元のファイルに戻し，単体テストの網羅率と合わせてファイルごと（コードの行，関数）に示し，一度も動かない関数と動かない行を coverage/ に書く。',
+    ],
+  },
+  {
     v: '0.23.3',
     d: '2026-12-25',
     en: [

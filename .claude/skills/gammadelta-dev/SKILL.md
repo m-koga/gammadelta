@@ -26,7 +26,7 @@ description: Use when changing, testing or releasing the GammaDelta (Robust Cont
   - 094 ブロック線図の部分と描画の道具、095 書き出すファイルの文、096 制御器の図、097 一般化プラントの図、098 制御系の図 `diagramOf()`（どれも SVG の文字列）。
   - ページの層（LambdaPhi と同じ作り）：400 要素・翻訳の適用・`hooks`・別ウィンドウの文書、401 フック（`viewsChanged`、`languageChanged`）、405 メニュー（`dropdown`、`fitMenubar`）、406 別ウィンドウの記録、410 図（canvas）、420 設定パネルの組み立て、422 設定パネルのイベント、424 系の設定（区画を 1 つずつ）、430〜439 パネルの描画、440 `update()`、448 書き出し、450 ファイル、460 言語、480 利用者マニュアル（`docs/manual/manual.<lang>.md` をビルドが HTML にする）、482 更新履歴、488〜490 パネルの取っ手と配置、492 パネルのメニューと演習、494 別ウィンドウ、990 起動（`loadScenarioFromURL`）。
   - パネルを足すときは `PANELS`（057）に 1 項目、`src/index.html` に `<section class="panel card" id="panel-<id>">`、描画を 440 の `update()` と `redraw()` に足す。
-- モジュールの決まり（`tests/modules.test.ts`、LambdaPhi と同じ）：1 ファイル 600 行・1 関数 80 行まで、import するファイル 14 個・export する名前 16 個まで（テストに理由を書いたファイルを除く）、export はすべてファイルの外で使う、同じ名前を 2 つのファイルから export しない（ページの起動が止まる）。超えそうなら話題ごとに名前のある部分へ分ける。`MODULES.md`（`npm run docs`）がモジュールの地図。
+- モジュールの決まり（`tests/modules.test.ts`、LambdaPhi と同じ）：1 ファイル 600 行・1 関数 80 行まで、import するファイル 14 個・export する名前 16 個まで（テストに理由を書いたファイルを除く）、export はすべてファイルの外で使う、同じ名前を 2 つのファイルから export しない（ページの起動が止まる）。超えそうなら話題ごとに名前のある部分へ分ける。`MODULES.md`（`npm run docs`）がモジュールの地図。網羅率は `npm run coverage`（単体テストとブラウザのテスト。実行されない行は `coverage/uncovered-lines.txt`）。
 - 例の制御対象を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す。表に置いて後で `T()` に渡す文字列は、その前の行に `// T: …` と書く（`tests/structure.test.ts` が辞書と照らす）。
 - 数値の計算を変えたら、解析解か参照値（`tests/reference/values.json`、`npm run reference`）と比べるテストを足し、`npm run accuracy` の表を `ACCURACY.md`・`ACCURACY.ja.md` に写す。
 

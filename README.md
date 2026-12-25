@@ -44,7 +44,7 @@ Open `index.html` in a browser. To build it from the sources: `npm ci`, then `np
 | `npm run test:ui` | the browser tests (`ui/*.spec.ts`, Playwright) |
 | `npm run test:all` | both |
 | `npm run docs` | [MODULES.md](MODULES.md) (the map of the modules) and `CITATION.cff` |
-| `npm run coverage` | the unit tests with the coverage of the computing layer by file (Node) |
+| `npm run coverage` | the coverage of `src/ts` by file, by the unit tests and the browser tests (as LambdaPhi; `-- --unit` for the unit tests only): `coverage/summary.json`, `coverage/uncovered.txt` (functions never run), `coverage/uncovered-lines.txt` |
 | `npm run core` | the computing layer as `core/gammadelta-core.js` (global `GammaDeltaCore`) and `.mjs` |
 | `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
 | `npm run reference` | the reference values from python-control and slycot (Python) |

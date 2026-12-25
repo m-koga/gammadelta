@@ -44,7 +44,7 @@
 | `npm run test:ui` | ブラウザのテスト（`ui/*.spec.ts`、Playwright） |
 | `npm run test:all` | その両方 |
 | `npm run docs` | [MODULES.md](MODULES.md)（モジュールの地図）と `CITATION.cff` |
-| `npm run coverage` | 単体テストと、計算の層のファイルごとの網羅率（Node） |
+| `npm run coverage` | 単体テストとブラウザのテストによる `src/ts` のファイルごとの網羅率（LambdaPhi と同じ。`-- --unit` で単体テストだけ）：`coverage/summary.json`、`coverage/uncovered.txt`（一度も動かない関数）、`coverage/uncovered-lines.txt` |
 | `npm run core` | 計算の層を `core/gammadelta-core.js`（グローバル `GammaDeltaCore`）と `.mjs` にまとめる |
 | `npm run accuracy` | [ACCURACY.ja.md](ACCURACY.ja.md) の表 |
 | `npm run reference` | python-control と slycot から参照値を作る（Python） |

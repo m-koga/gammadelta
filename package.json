@@ -18,7 +18,7 @@
     "test:all": "npm test && npm run test:ui",
     "reference": "python3 tests/reference/make.py",
     "accuracy": "node scripts/accuracy.ts",
-    "coverage": "node --test --experimental-test-coverage --test-coverage-include='src/ts/*.ts' \"tests/*.test.ts\""
+    "coverage": "node scripts/coverage.ts"
   },
   "engines": {
     "node": ">=22.18"

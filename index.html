@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.3">
+<meta name="version" content="0.23.4">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.4",
+      d: "2026-12-25",
+      en: [
+        "Development: npm run coverage measures the coverage of src/ts by the browser tests too, as LambdaPhi: the JavaScript coverage of the page, taken back to the source files with the source map of the bundle (scripts/build.ts: pageScript), together with that of the unit tests, by file (code lines, functions), with the functions never run and the lines not run in coverage/."
+      ],
+      ja: [
+        "開発：npm run coverage で，LambdaPhi と同じく，ブラウザのテストによる src/ts の網羅率も測る。ページの JavaScript の網羅率を，バンドルのソースマップ（scripts/build.ts の pageScript）で元のファイルに戻し，単体テストの網羅率と合わせてファイルごと（コードの行，関数）に示し，一度も動かない関数と動かない行を coverage/ に書く。"
+      ]
+    },
     {
       v: "0.23.3",
       d: "2026-12-25",

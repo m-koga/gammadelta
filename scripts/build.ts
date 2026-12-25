@@ -77,8 +77,11 @@ export function version(): string {
   return m[1];
 }
 
-/** Bundles an entry with esbuild and puts the dictionary at its placeholder */
-export function bundle(entryText: string, { format = 'iife' as 'iife' | 'esm', minify = false } = {}): string {
+// esbuild: the bundle of the entry (and its source map, with sourceMap)
+function esbundle(
+  entryText: string,
+  { minify = false, sourceMap = false, format = 'iife' as 'iife' | 'esm' } = {},
+): { js: string; map: string | null } {
   const out = esbuild.buildSync({
     stdin: { contents: entryText, resolveDir: path.join(SRC, 'ts'), sourcefile: 'entry.js', loader: 'js' },
     bundle: true,
@@ -89,12 +92,53 @@ export function bundle(entryText: string, { format = 'iife' as 'iife' | 'esm', m
     minify,
     write: false,
     logLevel: 'silent',
+    ...(sourceMap ? { sourcemap: 'external' as const, outfile: path.join(ROOT, 'page.js') } : {}),
   });
-  const js = out.outputFiles[0].text,
-    dict = read('i18n.json').trim();
+  const js = out.outputFiles.find(f => !f.path.endsWith('.map'))!.text,
+    map = out.outputFiles.find(f => f.path.endsWith('.map'));
+  return { js, map: map ? map.text : null };
+}
+// the dictionary, checked
+function dictionaryText(): string {
+  const dict = read('i18n.json').trim();
   JSON.parse(dict);
+  return dict;
+}
+
+/** Bundles an entry with esbuild and puts the dictionary at its placeholder */
+export function bundle(entryText: string, { format = 'iife' as 'iife' | 'esm', minify = false } = {}): string {
+  const { js } = esbundle(entryText, { format, minify });
   if (js.split(I18N_MARK).length !== 2) throw new Error('the placeholder of the dictionary must appear exactly once');
-  return js.replace(I18N_MARK, () => dict);
+  return js.replace(I18N_MARK, () => dictionaryText());
+}
+
+/** The script of the page: the bundle of every file with the dictionary and the manual put at their placeholders.
+ *  With sourceMap, also the bundle before that (raw), its source map, and where the data were put (for the coverage
+ *  of the browser tests, scripts/coverage.ts) */
+export function pageScript({ sourceMap = false } = {}): {
+  js: string;
+  raw: string;
+  map: string | null;
+  inserted: { at: number; mark: number; length: number }[];
+} {
+  const { js: raw, map } = esbundle(entry(scriptFiles()), { sourceMap }),
+    data: [string, string][] = [
+      [I18N_MARK, dictionaryText()],
+      [MANUAL_MARK, JSON.stringify(manualHtml())],
+    ];
+  for (const [mark] of data)
+    if (raw.split(mark).length !== 2) throw new Error(`the placeholder ${mark} must appear exactly once`);
+  const inserted = data
+    .map(([mark, what]) => ({ at: raw.indexOf(mark), mark: mark.length, length: what.length, what }))
+    .sort((a, b) => a.at - b.at);
+  let js = '',
+    from = 0;
+  for (const x of inserted) {
+    js += raw.slice(from, x.at) + x.what;
+    from = x.at + x.mark;
+  }
+  js += raw.slice(from);
+  return { js, raw, map, inserted: inserted.map(({ at, mark, length }) => ({ at, mark, length })) };
 }
 
 /** The copyright notice: the author in package.json and the years of CHANGELOG */
@@ -109,14 +153,12 @@ export function copyright(): string {
 export function build(): { html: string; version: string; files: number } {
   const files = scriptFiles(),
     v = version(),
-    page = bundle(entry(files)),
     svg = read('icon.svg')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/>\s+</g, '><')
       .trim(),
     uri = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ');
-  if (page.split(MANUAL_MARK).length !== 2) throw new Error('the placeholder of the manual must appear exactly once');
-  const js = page.replace(MANUAL_MARK, () => JSON.stringify(manualHtml()));
+  const { js } = pageScript();
   let html = read('index.html');
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
