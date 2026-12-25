@@ -88,3 +88,14 @@ test('the structure of the controller: the terms of PID, the elements of loop sh
   const dec = diagramOf(partsOf(readState({ plant: 'distill', ctrl: 'decouple' }))).svg;
   assert.ok(dec.indexOf('K<tspan font-size="11" dy="4">P') < dec.indexOf('G(0)<tspan'));
 });
+
+test('H∞ loop shaping: K∞ of full order as the observer of G_s and the state feedback F; a reduced K∞ as one block', () => {
+  const full = diagramOf(partsOf(readState({ ctrl: 'hinfls' }))).svg;
+  assert.ok(full.includes('Observer of the state x̂ of G_s'));
+  assert.ok(full.includes('>F<'));
+  assert.ok(full.includes('H = γ²((γ² − 1)I − ZX)⁻¹ZCᵀ'));
+  assert.ok(full.indexOf('Observer of the state') < full.indexOf('>F<') && full.indexOf('>F<') < full.indexOf('>k<'));
+  const red = diagramOf(partsOf(readState({ ctrl: 'hinfls', red: { order: 3 } }))).svg;
+  assert.ok(!red.includes('Observer of the state'));
+  assert.ok(red.includes('K<tspan font-size="11" dy="4">∞</tspan>'));
+});

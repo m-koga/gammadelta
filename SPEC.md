@@ -98,7 +98,7 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 
 | Panel | Contents | Ch. |
 | --- | --- | --- |
-| Block diagram | Version 0.17: the panel Block diagram, the system of the settings drawn from the parts they use (prefilter, controller and its kind, reduced order, digital controller with sampler and zero-order hold, plant with a varied parameter, gain errors, the uncertainty W_I Δ or W_A Δ of the set of plants), each part going to its setting. Version 0.19: the structure of the controller (the parallel terms of PID, the elements of loop shaping in series, K∞ and the shaping weight W₁, the weights W_S, W_u, W_T of mixed sensitivity with z₁, z₂, z₃) and the values of its parameters | 1– |
+| Block diagram | Version 0.17: the panel Block diagram, the system of the settings drawn from the parts they use (prefilter, controller and its kind, reduced order, digital controller with sampler and zero-order hold, plant with a varied parameter, gain errors, the uncertainty W_I Δ or W_A Δ of the set of plants), each part going to its setting. Version 0.19: the structure of the controller (the parallel terms of PID, the elements of loop shaping in series, K∞ and the shaping weight W₁, the weights W_S, W_u, W_T of mixed sensitivity with z₁, z₂, z₃) and the values of its parameters. Version 0.19.1: K∞ of H∞ loop shaping as the observer of the state of G_s and the state feedback F | 1– |
 | Time response | Responses of the nominal model and of the set of models together (as a band); responses with an error at the input | 1, 4, 7, 12, 13 |
 | Bode plot | Plant, controller, loop transfer function, the set of models and weights | 2, 4, 9 |
 | Nyquist plot | Loop transfer function with the uncertainty disks and the set of models | 2, 5 |
