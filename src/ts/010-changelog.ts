@@ -12,6 +12,12 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.14.1',
+    d: '2026-12-25',
+    en: ['Fix: the comparison of designs writes an interaction below 10⁻⁹ (rounding of a decoupled loop) as 0.'],
+    ja: ['修正：設計の比較で，10⁻⁹ より小さい干渉（非干渉化したループの丸めの誤差）を 0 と書く。'],
+  },
+  {
     v: '0.14.0',
     d: '2026-12-25',
     en: [

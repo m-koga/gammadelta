@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.14.0">
+<meta name="version" content="0.14.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -304,6 +304,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.14.1",
+      d: "2026-12-25",
+      en: ["Fix: the comparison of designs writes an interaction below 10⁻⁹ (rounding of a decoupled loop) as 0."],
+      ja: ["修正：設計の比較で，10⁻⁹ より小さい干渉（非干渉化したループの丸めの誤差）を 0 と書く。"]
+    },
     {
       v: "0.14.0",
       d: "2026-12-25",
@@ -4959,7 +4965,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         cell(d.normS),
         el("td", "v", d.eps === null ? "—" : num(d.eps, 3))
       );
-      if (r.G.p > 1) tr.append(cell(d.cross), d.crossSet === null ? el("td", "v", "—") : cell(d.crossSet));
+      const tiny = (v) => Math.abs(v) < 1e-9 ? 0 : v;
+      if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el("td", "v", "—") : cell(tiny(d.crossSet)));
       t.append(tr);
       if (d.error) {
         const er = el("tr"), td = el("td", "err", d.error);

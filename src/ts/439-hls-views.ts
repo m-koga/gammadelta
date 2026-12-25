@@ -156,7 +156,9 @@ export function drawCompare(r: Result) {
       cell(d.normS),
       el('td', 'v', d.eps === null ? '—' : num(d.eps, 3)),
     );
-    if (r.G.p > 1) tr.append(cell(d.cross), d.crossSet === null ? el('td', 'v', '—') : cell(d.crossSet));
+    // an interaction below 10⁻⁹ is rounding (a decoupled loop)
+    const tiny = (v: number) => (Math.abs(v) < 1e-9 ? 0 : v);
+    if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el('td', 'v', '—') : cell(tiny(d.crossSet)));
     t.append(tr);
     if (d.error) {
       const er = el('tr'),
