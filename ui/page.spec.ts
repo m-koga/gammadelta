@@ -1,41 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Browser tests of the page (npm run test:ui): the built index.html opened from the disk, failing on any page error;
-// with COV_DIR set (npm run coverage), the JavaScript coverage of each test is written there
-import fs from 'node:fs';
-import path from 'node:path';
-import { test as base, expect, type Page } from '@playwright/test';
-
-const PAGE = 'file://' + path.join(import.meta.dirname, '..', 'index.html');
-const test = base.extend<{ page: Page }>({
-  page: async ({ page }, use) => {
-    const errors: string[] = [];
-    page.on('pageerror', e => errors.push(String(e)));
-    await page.route(/^https?:/, r => r.abort());
-    if (process.env.COV_DIR) await page.coverage.startJSCoverage({ resetOnNavigation: false });
-    await use(page);
-    if (process.env.COV_DIR)
-      fs.writeFileSync(
-        path.join(process.env.COV_DIR, `${Date.now()}-${Math.random().toString(36).slice(2)}.json`),
-        JSON.stringify(await page.coverage.stopJSCoverage()),
-      );
-    expect(errors).toEqual([]);
-  },
-});
-const result = (page: Page) => page.evaluate(() => (globalThis as unknown as { lastResult: unknown }).lastResult);
-// the section `key` of the settings shown from the menu System setup
-async function card(page: Page, key: string) {
-  await page.click('#sysMenuBtn');
-  await page.click(`#sysMenuList [data-card="${key}"]`);
-}
-// a panel shown from its menu (Plots to show or Analysis and design)
-async function panel(page: Page, id: string) {
-  const menu = (await page.locator(`#plotMenuList [data-panel="${id}"]`).count()) ? 'plotMenu' : 'analysisMenu';
-  await page.click(`#${menu}Btn`);
-  const item = page.locator(`#${menu}List [data-panel="${id}"]`);
-  if ((await item.getAttribute('aria-checked')) !== 'true') await item.click();
-  await page.keyboard.press('Escape');
-}
+// Browser tests of the page: the settings and their results in every panel (the common setup in ui/fixtures.ts)
+import { card, expect, panel, PAGE, result, test } from './fixtures.ts';
 
 test('opens with the H∞ design of the two-inertia system', async ({ page }) => {
   await page.goto(PAGE);

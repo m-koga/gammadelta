@@ -5,7 +5,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ANALYSIS_PANELS, FIRST_PANELS, PANEL_IDS, PLOT_PANELS } from '../src/ts/057-panels.ts';
-import { defaultLayout, layoutOf, movePanel, moveUnder, presetLayout, stepPanel } from '../src/ts/058-layout.ts';
+import {
+  canLeaveViews,
+  defaultLayout,
+  layoutOf,
+  movePanel,
+  moveUnder,
+  presetLayout,
+  resetBorder,
+  resizeBorder,
+  setFolded,
+  setHeight,
+  setSide,
+  stepPanel,
+  stepUnder,
+  weightOf,
+  wideSide,
+} from '../src/ts/058-layout.ts';
 import { readState } from '../src/ts/060-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { genPlantOf } from '../src/ts/093-genplant.ts';
@@ -35,6 +51,70 @@ test('moving panels, presets, panels under the settings, and a saved layout read
   assert.deepEqual(back.rows[0], ['step']);
   assert.equal(back.rows.length, PANEL_IDS.length);
   assert.deepEqual(back.heights, {});
+});
+
+test('the widths of two panels side by side: shared within their smallest widths, and back to equal shares', () => {
+  const l = movePanel(defaultLayout(), 'sens', { row: 1 }),
+    r = resizeBorder(l, 'step', 'sens', 0.7);
+  assert.ok(Math.abs(weightOf(r, 'step') - 1.4) < 1e-12 && Math.abs(weightOf(r, 'sens') - 0.6) < 1e-12);
+  // within the bounds lo–hi, and their shares when the bounds do not fit
+  assert.ok(Math.abs(weightOf(resizeBorder(l, 'step', 'sens', 0.95, 0.2, 0.8), 'step') - 1.6) < 1e-12);
+  assert.ok(Math.abs(weightOf(resizeBorder(l, 'step', 'sens', 0.5, 0.7, 0.4), 'step') - 2 * (0.7 / 1.3)) < 1e-12);
+  // never below the smallest weight
+  assert.ok(weightOf(resizeBorder(l, 'step', 'sens', 0), 'step') > 0);
+  const back = resetBorder(r, 'step', 'sens');
+  assert.deepEqual([weightOf(back, 'step'), weightOf(back, 'sens')], [1, 1]);
+  // a panel moved into another row takes an equal share again
+  assert.equal(weightOf(movePanel(r, 'step', { row: 0 }), 'step'), 1);
+});
+
+test('the height of a drawing, the settings folded and their width, within their limits', () => {
+  const l = defaultLayout();
+  assert.equal(setHeight(l, 'step', 300).heights.step, 300);
+  assert.equal(setHeight(l, 'step', 10).heights.step, 120);
+  assert.equal(setHeight(l, 'step', 1e5).heights.step, 1200);
+  assert.equal(setHeight(setHeight(l, 'step', 300), 'step', null).heights.step, undefined);
+  assert.equal(setFolded(l, false), l);
+  assert.equal(setFolded(l, true).folded, true);
+  assert.equal(setSide(l, 500).side, 500);
+  assert.equal(setSide(l, 100).side, 260);
+  assert.equal(setSide(l, 800, 600).side, 600);
+  assert.equal(setSide(l, 0).side, 0);
+  // the widened settings: half the window, at least 480 px, leaving room for the views
+  assert.equal(wideSide(1400, 400), 700);
+  assert.equal(wideSide(800, 400), 400);
+  assert.equal(wideSide(2400, 400), 900);
+});
+
+test('the panels under the settings panel: moved up and down among those shown, back into the views', () => {
+  const shown = ['block', 'step', 'sens', 'loop'] as const;
+  let l = moveUnder(defaultLayout(), 'step', 0, [...shown]);
+  l = moveUnder(l, 'sens', 5, [...shown]);
+  assert.deepEqual(l.under, ['step', 'sens']);
+  l = stepUnder(l, 'sens', 'up', [...shown]);
+  assert.deepEqual(l.under, ['sens', 'step']);
+  assert.equal(stepUnder(l, 'sens', 'up', [...shown]), l);
+  l = stepUnder(l, 'sens', 'down', [...shown]);
+  assert.deepEqual(l.under, ['step', 'sens']);
+  assert.equal(moveUnder(l, 'loop', null, [...shown]), l);
+  assert.deepEqual(moveUnder(l, 'step', null, [...shown]).under, ['sens']);
+  // a panel moved in the views leaves the settings panel
+  assert.deepEqual(movePanel(l, 'sens', { row: 0 }).under, ['step']);
+  assert.ok(canLeaveViews(l, 'block', [...shown]));
+  assert.ok(!canLeaveViews(defaultLayout(), 'block', ['block']));
+  // a saved layout: weights and heights within their limits, the panels under the settings kept once each
+  const saved = layoutOf({
+    rows: [['step', 'sens']],
+    weights: { step: 2, sens: 99 },
+    heights: { step: 400 },
+    side: 500,
+    folded: true,
+    under: ['loop', 'loop', 'nope'],
+  });
+  assert.deepEqual(
+    [saved.weights, saved.heights, saved.side, saved.folded, saved.under],
+    [{ step: 2 }, { step: 400 }, 500, true, ['loop']],
+  );
 });
 
 test('the panels and the section of the settings in a saved or linked state', () => {

@@ -68,3 +68,15 @@ test('the reduction of the H∞ loop-shaping controller of the two-inertia syste
   // the sampled step settles at 1
   assert.ok(Math.abs(s1.disc.y.at(-1)! - 1) < 0.02);
 });
+
+test('the sampled loop of a set of plants: the plants whose sampled loop is stable', () => {
+  const unc = { on: true, mode: 'mult', ranges: [{ key: 'K', lo: 0.8, hi: 1.2 }], n: 3, delay: 0 },
+    pi = { kp: 1, ki: 1, kd: 0, tau: 0.001 },
+    fine = analyze(readState({ plant: 'lag', ctrl: 'pid', pid: pi, unc, disc: { Ts: 0.01, method: 'tustin' } })).disc!,
+    coarse = analyze(
+      readState({ plant: 'lag', ctrl: 'pid', pid: { ...pi, kp: 5 }, unc, disc: { Ts: 0.6, method: 'zoh' } }),
+    ).disc!;
+  assert.equal(fine.setCount, 3);
+  assert.equal(fine.setStable, 3);
+  assert.ok(coarse.setStable! < 3);
+});

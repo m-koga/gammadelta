@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.5',
+    d: '2026-12-25',
+    en: [
+      'Development: more tests, raising the coverage of src/ts by both kinds of tests from 91.8 % to 97.8 % of the code lines: browser tests of the layout (moving and sizing the panels, presets, a panel under the settings, the bar of a smartphone), of the separate windows (a panel, a section of the settings, the manual), of every export of the menu File, and of the inputs of the settings; unit tests of the operations of the layout, of stacked systems and of the sampled loop of a set of plants. The browser tests share their setup and helpers in ui/fixtures.ts.',
+    ],
+    ja: [
+      '開発：テストを足し，両方のテストによる src/ts の網羅率をコードの行で 91.8 % から 97.8 % に上げた。ブラウザのテストに，配置（パネルの移動と大きさ，並べ方，設定パネルの下，スマートフォンのバー），別ウィンドウ（パネル，設定の区画，マニュアル），メニュー「ファイル」のすべての書き出し，設定の入力を，単体テストに配置の操作，縦に並べた系，制御対象の集合のサンプル値の閉ループを足した。ブラウザのテストは共通の準備と道具を ui/fixtures.ts にまとめた。',
+    ],
+  },
+  {
     v: '0.23.4',
     d: '2026-12-25',
     en: [

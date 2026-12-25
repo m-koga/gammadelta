@@ -34,7 +34,7 @@ description: Use when changing, testing or releasing the GammaDelta (Robust Cont
 
 1. 今のコードを読む。表に足せるものは表に足す。
 2. 画面で確かめる：Playwright の一時スクリプト（`*.tmp.mjs`）でスクリーンショットを撮り、Read で見る。終わったら消す。
-3. テスト：単体 `tests/*.test.ts`、ブラウザ `ui/*.spec.ts`（ページのエラーで失敗する）。
+3. テスト：単体 `tests/*.test.ts`、ブラウザ `ui/*.spec.ts`（共通の準備と道具は `ui/fixtures.ts` の `test`・`expect`・`open`・`card`・`panel`・`drag`。ページのエラーで失敗する）。新しい機能には、網羅率（`npm run coverage`）が下がらないようテストを足す。
 4. 版番号を上げ、更新履歴（en と ja を同じ数・同じ順）を `src/ts/010-changelog.ts` の先頭に書く。README（英語・日本語）を更新する。仕様が変わるなら `SPEC.md`・`SPEC.ja.md` も。`PLAN.md` の進み具合を更新する。
 
 ## 3. 公開の手順

@@ -8,7 +8,7 @@ import { add, eye, type Mat, mul, sub, transpose } from '../src/ts/030-matrix.ts
 import { cmat, csolve, cmul } from '../src/ts/031-complex.ts';
 import { svd, csvd } from '../src/ts/032-svd.ts';
 import { care, lyap, normF, ric, ricResidual } from '../src/ts/033-riccati.ts';
-import { freq, ss, tf, series, loopFunctions, type SS } from '../src/ts/034-ss.ts';
+import { beside, freq, ss, stack, tf, series, loopFunctions, type SS } from '../src/ts/034-ss.ts';
 import { h2norm, hinfnorm, isStable } from '../src/ts/035-norms.ts';
 import { hankelSV, balred } from '../src/ts/038-balred.ts';
 
@@ -164,4 +164,16 @@ test('transfer functions and loop functions', () => {
   }
   const GG = series(G, G);
   assert.equal(GG.n, 6);
+});
+
+test('systems stacked (the same input) and side by side (outputs added)', () => {
+  const G1 = tf([1], [1, 1]),
+    G2 = tf([2], [1, 3]),
+    st = stack(G1, G2),
+    F = freq(st, 1),
+    g1 = freq(G1, 1),
+    g2 = freq(G2, 1);
+  assert.deepEqual([st.m, st.p, st.n], [1, 2, 2]);
+  assert.ok(Math.abs(F.re[0][0] - g1.re[0][0]) < 1e-12 && Math.abs(F.im[1][0] - g2.im[0][0]) < 1e-12);
+  assert.throws(() => stack(G1, beside(G1, G2)));
 });
