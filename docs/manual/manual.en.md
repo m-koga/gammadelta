@@ -9,9 +9,9 @@ The page has a header (the language and the version; the version opens the chang
 | Menu | What it does |
 | --- | --- |
 | File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
-| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot |
+| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models of the plant and of the generalized plant, the set of plants and its weight |
 | System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
-| Analysis and design | Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
+| Analysis and design | Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
 | Exercises | The design tasks: a kind and a number make a task of one's own |
 | View settings | The panels in one column, two columns or side by side; reset the layout; reopen the separate windows |
 | Help | This manual |

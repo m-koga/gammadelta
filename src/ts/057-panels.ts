@@ -52,7 +52,7 @@ export const PANELS = {
   ssplant: { name: 'State-space model of the plant', min: 300 },
   ssgen: { name: 'State-space model of the generalized plant', min: 320 },
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
-  unc: { name: 'Set of plants and weight', analysis: true, min: 260 },
+  unc: { name: 'Set of plants and weight', min: 260 },
   robust: { name: 'Robust stability', analysis: true, min: 260 },
   perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
   interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },

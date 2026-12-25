@@ -32,9 +32,9 @@ Version 0.18: the menu bar, the settings panel (one section at a time; ≪, ⇔ 
 | Menu | Items (version 0.18) |
 | --- | --- |
 | File | Open file, Save to file, Copy link, Reset to defaults, Export results (step response and frequency responses as CSV; block diagram as PNG and SVG; plant, controller and generalized plant for MATLAB/Octave and Python) |
-| Plots to show | Block diagram, Step response, Sensitivity and complementary sensitivity, Bode diagram of the open loop, Nyquist plot, State-space model of the plant, State-space model of the generalized plant |
+| Plots to show | Block diagram, Step response, Sensitivity and complementary sensitivity, Bode diagram of the open loop, Nyquist plot, State-space model of the plant, State-space model of the generalized plant, Set of plants and weight |
 | System setup | Plant, Controller, Uncertainty, Design specifications, Interval polynomial, Simulation |
-| Analysis and design | Norms and singular values, Set of plants and weight, Robust stability, Robust performance and the limits, Interval polynomial and Kharitonov's theorem, Design specifications, H∞ design, Mixed-sensitivity design, H∞ loop shaping, Comparison of designs, Reduction and implementation, Results |
+| Analysis and design | Norms and singular values, Robust stability, Robust performance and the limits, Interval polynomial and Kharitonov's theorem, Design specifications, H∞ design, Mixed-sensitivity design, H∞ loop shaping, Comparison of designs, Reduction and implementation, Results |
 | Exercises | The kinds of design task |
 | View settings | 1 column, 2 columns, Side by side, Reset the layout, Reopen the separate windows |
 | Help | The user manual (`docs/manual/manual.<lang>.md`) |
