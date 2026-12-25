@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.22.1',
+    d: '2026-12-25',
+    en: [
+      'The panels State-space model of the plant and State-space model of the generalized plant are in the menu Plots to show (no longer in Analysis and design).',
+    ],
+    ja: [
+      'パネル「制御対象の状態空間表現」と「一般化制御対象の状態空間表現」を，メニュー「解析・設計」から「表示する図」に移した。',
+    ],
+  },
+  {
     v: '0.22.0',
     d: '2026-12-25',
     en: [

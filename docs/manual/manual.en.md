@@ -33,7 +33,7 @@ Each panel has buttons at its top: **⠿** (top left) moves it (drag it to anoth
 
 The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. **Show: Generalized plant** draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.
 
-In **Analysis and design**, **State-space model of the plant** shows the matrix [A B; C D] of the plant G, and **State-space model of the generalized plant** the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it.
+In **Plots to show**, **State-space model of the plant** shows the matrix [A B; C D] of the plant G, and **State-space model of the generalized plant** the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it.
 
 ## Design tasks
 
