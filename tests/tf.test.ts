@@ -31,6 +31,12 @@ test('a common factor cancels: (2s² + 3s + 1)/((s + 1)(s + 2)(s + 3)) = (2s + 1
   assert.equal(e.zeros.length, 1);
 });
 
+test('an integrator is a pole at 0 exactly: the constant coefficient of the denominator is 0', () => {
+  const e = tfEntry(tf([1, 2], [1, 3, 0]), 0, 0);
+  assert.equal(e.den[0], 0);
+  assert.ok(e.poles.some(p => p.re === 0 && p.im === 0));
+});
+
 test('a biproper entry, a static gain and a zero entry', () => {
   const e = tfEntry(tf([3, 1], [1, 2]), 0, 0);
   near(e.num, [1, 3]);

@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.2',
+    d: '2026-12-25',
+    en: [
+      'Fix: in the transfer functions, a pole or zero at the origin (an integrator) was shown as a tiny number such as −1.2e−13; it is now 0, and so is the constant coefficient.',
+    ],
+    ja: [
+      '修正：伝達関数で，原点の極・零点（積分器）が −1.2e−13 のような小さな数で示されていた。0 と示し，定数項も 0 にした。',
+    ],
+  },
+  {
     v: '0.23.1',
     d: '2026-12-25',
     en: ['The Japanese screen writes the generalized plant as 一般化プラント, as the textbook does.'],

@@ -65,7 +65,12 @@ export function tfEntry(G: SS, i: number, j: number, tol = 1e-6): TfEntry {
     if (best >= 0 && dist <= tol * Math.max(1, Math.hypot(z.re, z.im))) left.splice(best, 1);
     else kept.push(z);
   }
-  return { num: realPoly(kept, gain), den: realPoly(left, 1), zeros: kept, poles: left, gain };
+  // a root at the origin up to rounding (an integrator) written as 0, so that the constant coefficient is 0
+  const big = Math.max(1, ...[...kept, ...left].map(z => Math.hypot(z.re, z.im))),
+    clean = (z: Complex): Complex => (Math.hypot(z.re, z.im) <= 1e-11 * big ? { re: 0, im: 0 } : z),
+    zs = kept.map(clean),
+    ps = left.map(clean);
+  return { num: realPoly(zs, gain), den: realPoly(ps, 1), zeros: zs, poles: ps, gain };
 }
 
 /** Every entry of G in its lowest terms: rows the outputs, columns the inputs */
