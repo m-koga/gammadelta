@@ -143,6 +143,9 @@ export function buildSettings() {
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
   $<HTMLInputElement>('compareSat').value = String(S.compare.sat);
+  $<HTMLInputElement>('redOrder').value = String(S.red.order);
+  $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
+  $<HTMLSelectElement>('discMethod').value = S.disc.method;
   buildUncertainty();
   const ns = $<HTMLSelectElement>('normSys');
   ns.replaceChildren(
@@ -278,6 +281,12 @@ export function initSettings() {
   num('gammaFactor', 0.5, 100, v => (S.gammaFactor = v));
   num('preWf', 0, 1e6, v => (S.pre.wf = v));
   num('compareSat', 0, 1e6, v => (S.compare.sat = v));
+  num('redOrder', 0, 100, v => (S.red.order = Math.round(v)));
+  num('discTs', 0, 1e4, v => (S.disc.Ts = v));
+  $<HTMLSelectElement>('discMethod').addEventListener('change', e => {
+    S.disc.method = (e.target as HTMLSelectElement).value === 'zoh' ? 'zoh' : 'tustin';
+    hooks.update();
+  });
   $<HTMLInputElement>('shapeAlign').addEventListener('change', e => {
     S.align = (e.target as HTMLInputElement).checked;
     hooks.update();

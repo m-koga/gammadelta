@@ -10,6 +10,7 @@ import { drawInterval, drawPerformance, drawRobust, drawSpecs } from './435-robu
 import { drawHinf } from './437-hinf-views.ts';
 import { drawMix } from './438-mix-views.ts';
 import { drawCompare, drawHls } from './439-hls-views.ts';
+import { drawImpl } from './436-impl-views.ts';
 
 /** The key under which the page keeps the settings */
 export const STATE_KEY = 'gammadelta-settings';
@@ -35,6 +36,7 @@ export function update() {
   drawMix(lastResult);
   drawHls(lastResult);
   drawCompare(lastResult);
+  drawImpl(lastResult);
   showResults(lastResult);
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -54,6 +56,7 @@ export function redraw() {
     drawMix(lastResult);
     drawHls(lastResult);
     drawCompare(lastResult);
+    drawImpl(lastResult);
     showResults(lastResult);
   }
 }

@@ -44,6 +44,9 @@
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
  },
+ "Bound of the error 2 Σ σᵢ (removed)": {
+  "ja": "誤差の上限 2 Σ σᵢ（除いた分）"
+ },
  "Bound of |S| at low frequencies": {
   "ja": "低周波での |S| の上限"
  },
@@ -134,6 +137,9 @@
  "Design specifications": {
   "ja": "設計仕様"
  },
+ "Discretization": {
+  "ja": "離散化"
+ },
  "Distillation column (2 × 2)": {
   "ja": "蒸留塔（2 × 2）"
  },
@@ -142,6 +148,12 @@
  },
  "Error": {
   "ja": "誤差"
+ },
+ "Error that keeps the loop stable for sure 1/‖S G_s‖∞": {
+  "ja": "閉ループの安定が保証される誤差 1/‖S G_s‖∞"
+ },
+ "Error ‖K − K_r‖∞": {
+  "ja": "誤差 ‖K − K_r‖∞"
  },
  "Every polynomial of the interval is stable": {
   "ja": "区間のすべての多項式が安定"
@@ -203,6 +215,12 @@
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
+ "Gain margin (sampled)": {
+  "ja": "ゲイン余裕（サンプル値）"
+ },
+ "Hankel singular value σᵢ (log₁₀)": {
+  "ja": "ハンケル特異値 σᵢ（log₁₀）"
+ },
  "H∞ design": {
   "ja": "H∞ 設計"
  },
@@ -217,6 +235,9 @@
  },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
+ },
+ "Index i": {
+  "ja": "番号 i"
  },
  "Input complementary sensitivity T_I = KG(I + KG)⁻¹": {
   "ja": "入力側の相補感度関数 T_I = KG(I + KG)⁻¹"
@@ -356,6 +377,9 @@
  "Motor inertia": {
   "ja": "モーターの慣性"
  },
+ "No controller to reduce": {
+  "ja": "低次元化する制御器がない"
+ },
  "Nominal": {
   "ja": "公称"
  },
@@ -374,8 +398,14 @@
  "Order of the controller": {
   "ja": "制御器の次数"
  },
+ "Order of the controller (0: full)": {
+  "ja": "制御器の次数（0：そのまま）"
+ },
  "Order of the prefilter": {
   "ja": "前置補償器の次数"
+ },
+ "Order: full → kept": {
+  "ja": "次数：元 → 残す"
  },
  "Orders of G, W_S, W_T, W_u": {
   "ja": "G，W_S，W_T，W_u の次数"
@@ -395,6 +425,9 @@
  "Parameter": {
   "ja": "パラメータ"
  },
+ "Part reduced": {
+  "ja": "低次元化する部分"
+ },
  "Peak of |u| in the step response": {
   "ja": "ステップ応答の |u| の最大値"
  },
@@ -403,6 +436,9 @@
  },
  "Phase margin": {
   "ja": "位相余裕"
+ },
+ "Phase margin (sampled)": {
+  "ja": "位相余裕（サンプル値）"
  },
  "Plant": {
   "ja": "制御対象"
@@ -415,6 +451,9 @@
  },
  "Plants of the set with a stable loop": {
   "ja": "閉ループが安定な集合の制御対象"
+ },
+ "Plants of the set with a stable sampled loop": {
+  "ja": "サンプル値の閉ループが安定な集合の制御対象"
  },
  "Plots to show": {
   "ja": "表示する図"
@@ -436,6 +475,9 @@
  },
  "Ratio of the lead (> 1) or lag (< 1)": {
   "ja": "進み（> 1）・遅れ（< 1）の比"
+ },
+ "Reduction and implementation": {
+  "ja": "低次元化と実装"
  },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
@@ -491,6 +533,12 @@
  "SVD at ω₀ (rad/s)": {
   "ja": "特異値分解の ω₀ (rad/s)"
  },
+ "Sampling period Ts": {
+  "ja": "サンプリング周期 Ts"
+ },
+ "Sampling period Ts (0: none)": {
+  "ja": "サンプリング周期 Ts（0：なし）"
+ },
  "Sensitivity S": {
   "ja": "感度関数 S"
  },
@@ -499,6 +547,9 @@
  },
  "Sensitivity integral ∫ ln|S| dω": {
   "ja": "感度積分 ∫ ln|S| dω"
+ },
+ "Set a sampling period Ts to see the sampled loop": {
+  "ja": "サンプリング周期 Ts を入れるとサンプル値の閉ループを示す"
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
@@ -545,6 +596,9 @@
  "Specification": {
   "ja": "仕様"
  },
+ "Spectral radius of the sampled loop": {
+  "ja": "サンプル値の閉ループのスペクトル半径"
+ },
  "Stability margin 1/‖W_I T‖∞": {
   "ja": "安定余裕 1/‖W_I T‖∞"
  },
@@ -581,6 +635,9 @@
  "The control input is limited to |u| ≤ {u}.": {
   "ja": "操作量を |u| ≤ {u} に制限している。"
  },
+ "The controller has unstable poles: it is not reduced": {
+  "ja": "制御器が不安定な極をもつので低次元化しない"
+ },
  "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
  },
@@ -595,6 +652,9 @@
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
+ },
+ "The order asked for is not below the order of the controller.": {
+  "ja": "指定した次数が制御器の次数より小さくない。"
  },
  "The plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …), with the same controller; its step responses are drawn dashed.": {
   "ja": "E = diag(e₁, e₂, …) として G(I + E) または (I + E)G に同じ制御器をつなぎ，ステップ応答を破線で描く。"
@@ -629,6 +689,9 @@
  "Time t (s)": {
   "ja": "時間 t (s)"
  },
+ "Tustin": {
+  "ja": "Tustin（双一次変換）"
+ },
  "Two-inertia system (load speed)": {
   "ja": "2 慣性系（負荷側の速度）"
  },
@@ -653,11 +716,17 @@
  "Unstable zeros of G": {
   "ja": "G の不安定な零点"
  },
+ "Update equations of the controller (every Ts, e = r − y)": {
+  "ja": "制御器の更新式（Ts ごと，e = r − y）"
+ },
  "Upper bounds": {
   "ja": "上限"
  },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
+ },
+ "Vector margin (sampled)": {
+  "ja": "ベクトル余裕（サンプル値）"
  },
  "Vector margin 1/‖S‖∞": {
   "ja": "ベクトル余裕 1/‖S‖∞"
@@ -698,6 +767,9 @@
  "Y∞ is not positive semidefinite": {
   "ja": "Y∞ が半正定でない"
  },
+ "Zero-order hold": {
+  "ja": "0 次ホールド"
+ },
  "a controller exists": {
   "ja": "制御器がある"
  },
@@ -707,11 +779,17 @@
  "bound |W_S| + 1": {
   "ja": "境界 |W_S| + 1"
  },
+ "continuous": {
+  "ja": "連続時間"
+ },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"
  },
  "gain crossover": {
   "ja": "ゲイン交差"
+ },
+ "kept": {
+  "ja": "残す"
  },
  "largest |G_k − G|": {
   "ja": "|G_k − G| の最大値"
@@ -745,6 +823,12 @@
  },
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
+ },
+ "removed": {
+  "ja": "除く"
+ },
+ "sampled": {
+  "ja": "サンプル値"
  },
  "shaped loop |G W₁|": {
   "ja": "整形したループ |G W₁|"

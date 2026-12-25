@@ -164,6 +164,17 @@ test('H∞ loop shaping and the comparison of designs', async ({ page }) => {
   await expect(page.locator('#compareInfo table')).toHaveCount(0);
 });
 
+test('the reduction of the controller and the sampled loop', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.locator('#ctrlSel').selectOption('hinfls');
+  await page.locator('#redOrder').fill('2');
+  await page.locator('#redOrder').dispatchEvent('change');
+  await expect(page.locator('#implInfo tr', { hasText: '次数：元 → 残す' }).locator('td.v')).toHaveText(/→ 2/);
+  await page.locator('#discTs').fill('0.01');
+  await page.locator('#discTs').dispatchEvent('change');
+  await expect(page.locator('#implInfo pre.update-eq')).toContainText('x[k+1]');
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');

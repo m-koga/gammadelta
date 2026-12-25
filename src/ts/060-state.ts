@@ -34,6 +34,7 @@ export const PANEL_IDS = [
   'mix',
   'hls',
   'compare',
+  'impl',
   'results',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -91,6 +92,12 @@ export interface State {
   /** the designs kept for the panel Comparison of designs (their controllers on the plant of the state), and the
    *  limit of |u| of their step responses (0: none) */
   compare: { items: Design[]; sat: number };
+  /** the reduction of the controller by balanced truncation: the order kept (0: the full controller; for H∞ loop
+   *  shaping the order of K∞) */
+  red: { order: number };
+  /** the digital implementation: the sampling period Ts (0: none) and the discretization of the controller (the
+   *  plant is held over each period) */
+  disc: { Ts: number; method: 'zoh' | 'tustin' };
   panels: PanelId[];
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
@@ -103,6 +110,7 @@ export interface Design {
   w: Record<string, number>;
   gammaFactor: number;
   pre: { wf: number; order: number };
+  red: { order: number };
 }
 /** The most designs kept for comparison */
 export const MAX_DESIGNS = 4;
@@ -117,6 +125,7 @@ export const designOf = (st: State, name: string): Design =>
     w: st.w,
     gammaFactor: st.gammaFactor,
     pre: st.pre,
+    red: st.red,
   });
 /** The most coefficients of an interval polynomial */
 export const MAX_COEFFS = 9;
@@ -147,6 +156,8 @@ export function defaultState(): State {
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
     pre: { wf: 0, order: 1 },
     compare: { items: [], sat: 0 },
+    red: { order: 0 },
+    disc: { Ts: 0, method: 'tustin' },
     panels: [...PANEL_IDS],
   };
 }
@@ -281,8 +292,19 @@ export function readState(src: unknown): State {
           if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
             x.gammaFactor = d.gammaFactor;
           readPre(d.pre, x.pre);
+          const ro = (d.red as Record<string, unknown> | undefined)?.order;
+          if (typeof ro === 'number' && Number.isInteger(ro) && ro >= 0 && ro <= 100) x.red.order = ro;
           return x;
         });
+  }
+  if (o.red && typeof o.red === 'object') {
+    const r = (o.red as Record<string, unknown>).order;
+    if (typeof r === 'number' && Number.isInteger(r) && r >= 0 && r <= 100) st.red.order = r;
+  }
+  if (o.disc && typeof o.disc === 'object') {
+    const d = o.disc as Record<string, unknown>;
+    if (typeof d.Ts === 'number' && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
+    if (d.method === 'zoh' || d.method === 'tustin') st.disc.method = d.method;
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

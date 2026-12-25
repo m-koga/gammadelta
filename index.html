@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.14.1">
+<meta name="version" content="0.15.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -97,6 +97,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 .toolbar-row .row { grid-template-columns: auto 90px; margin: 6px 0 0; }
 .scroll-x { overflow-x: auto; }
+.update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
 </style>
 </head>
 <body>
@@ -278,6 +279,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="compareUPlot" class="short"></canvas>
       <div id="compareInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-impl">
+      <h3 data-i18n>Reduction and implementation</h3>
+      <div class="toolbar-row">
+        <label class="row"><span data-i18n>Order of the controller (0: full)</span><input type="number" id="redOrder" step="1" min="0"></label>
+        <label class="row"><span data-i18n>Sampling period Ts (0: none)</span><input type="number" id="discTs" step="any" min="0"></label>
+        <label class="row"><span data-i18n>Discretization</span><select id="discMethod"><option value="tustin" data-i18n>Tustin</option><option value="zoh" data-i18n>Zero-order hold</option></select></label>
+      </div>
+      <canvas id="implHsvPlot" class="short"></canvas>
+      <canvas id="implStepPlot" class="short"></canvas>
+      <div id="implInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -304,6 +316,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.15.0",
+      d: "2026-12-25",
+      en: [
+        "The reduction of the controller by balanced truncation (K∞ for H∞ loop shaping, the whole controller otherwise): the order kept, the Hankel singular values, the bound 2 Σ σᵢ and the actual error ‖K − K_r‖∞ against the error that keeps the loop stable for sure, 1/‖S G_s‖∞; the reduced controller is the one the page uses.",
+        "The digital implementation: a sampling period Ts with the controller discretized by Tustin or a zero-order hold and the plant held over each period; the step response at the samples, the spectral radius and the margins of the sampled loop, the plants of the set with a stable sampled loop, and the update equations of the discrete controller.",
+        "The panel Reduction and implementation shows both. The Hankel singular values are computed by the square-root method (more accurate when they are far apart), on a realization scaled to balance A."
+      ],
+      ja: [
+        "平衡化打ち切りによる制御器の低次元化（H∞ ループ整形では K∞，それ以外は制御器全体）：残す次数，ハンケル特異値，誤差の上限 2 Σ σᵢ と実際の誤差 ‖K − K_r‖∞，閉ループの安定が保証される誤差 1/‖S G_s‖∞。ページは低次元化した制御器を使う。",
+        "ディジタル実装：サンプリング周期 Ts で制御器を Tustin または 0 次ホールドで離散化し，制御対象を周期ごとに保持する。サンプル点のステップ応答，サンプル値の閉ループのスペクトル半径と余裕，サンプル値の閉ループが安定な集合の制御対象，離散時間の制御器の更新式を示す。",
+        "パネル「低次元化と実装」に両方を示す。ハンケル特異値は平方根の方法で計算する（値が大きく離れているときに正確）。A を釣り合わせるように状態をスケーリングしてから計算する。"
+      ]
+    },
     {
       v: "0.14.1",
       d: "2026-12-25",
@@ -584,6 +610,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
  },
+ "Bound of the error 2 Σ σᵢ (removed)": {
+  "ja": "誤差の上限 2 Σ σᵢ（除いた分）"
+ },
  "Bound of |S| at low frequencies": {
   "ja": "低周波での |S| の上限"
  },
@@ -674,6 +703,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Design specifications": {
   "ja": "設計仕様"
  },
+ "Discretization": {
+  "ja": "離散化"
+ },
  "Distillation column (2 × 2)": {
   "ja": "蒸留塔（2 × 2）"
  },
@@ -682,6 +714,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Error": {
   "ja": "誤差"
+ },
+ "Error that keeps the loop stable for sure 1/‖S G_s‖∞": {
+  "ja": "閉ループの安定が保証される誤差 1/‖S G_s‖∞"
+ },
+ "Error ‖K − K_r‖∞": {
+  "ja": "誤差 ‖K − K_r‖∞"
  },
  "Every polynomial of the interval is stable": {
   "ja": "区間のすべての多項式が安定"
@@ -743,6 +781,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
+ "Gain margin (sampled)": {
+  "ja": "ゲイン余裕（サンプル値）"
+ },
+ "Hankel singular value σᵢ (log₁₀)": {
+  "ja": "ハンケル特異値 σᵢ（log₁₀）"
+ },
  "H∞ design": {
   "ja": "H∞ 設計"
  },
@@ -757,6 +801,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
+ },
+ "Index i": {
+  "ja": "番号 i"
  },
  "Input complementary sensitivity T_I = KG(I + KG)⁻¹": {
   "ja": "入力側の相補感度関数 T_I = KG(I + KG)⁻¹"
@@ -896,6 +943,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Motor inertia": {
   "ja": "モーターの慣性"
  },
+ "No controller to reduce": {
+  "ja": "低次元化する制御器がない"
+ },
  "Nominal": {
   "ja": "公称"
  },
@@ -914,8 +964,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Order of the controller": {
   "ja": "制御器の次数"
  },
+ "Order of the controller (0: full)": {
+  "ja": "制御器の次数（0：そのまま）"
+ },
  "Order of the prefilter": {
   "ja": "前置補償器の次数"
+ },
+ "Order: full → kept": {
+  "ja": "次数：元 → 残す"
  },
  "Orders of G, W_S, W_T, W_u": {
   "ja": "G，W_S，W_T，W_u の次数"
@@ -935,6 +991,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Parameter": {
   "ja": "パラメータ"
  },
+ "Part reduced": {
+  "ja": "低次元化する部分"
+ },
  "Peak of |u| in the step response": {
   "ja": "ステップ応答の |u| の最大値"
  },
@@ -943,6 +1002,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Phase margin": {
   "ja": "位相余裕"
+ },
+ "Phase margin (sampled)": {
+  "ja": "位相余裕（サンプル値）"
  },
  "Plant": {
   "ja": "制御対象"
@@ -955,6 +1017,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Plants of the set with a stable loop": {
   "ja": "閉ループが安定な集合の制御対象"
+ },
+ "Plants of the set with a stable sampled loop": {
+  "ja": "サンプル値の閉ループが安定な集合の制御対象"
  },
  "Plots to show": {
   "ja": "表示する図"
@@ -976,6 +1041,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Ratio of the lead (> 1) or lag (< 1)": {
   "ja": "進み（> 1）・遅れ（< 1）の比"
+ },
+ "Reduction and implementation": {
+  "ja": "低次元化と実装"
  },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
@@ -1031,6 +1099,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "SVD at ω₀ (rad/s)": {
   "ja": "特異値分解の ω₀ (rad/s)"
  },
+ "Sampling period Ts": {
+  "ja": "サンプリング周期 Ts"
+ },
+ "Sampling period Ts (0: none)": {
+  "ja": "サンプリング周期 Ts（0：なし）"
+ },
  "Sensitivity S": {
   "ja": "感度関数 S"
  },
@@ -1039,6 +1113,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Sensitivity integral ∫ ln|S| dω": {
   "ja": "感度積分 ∫ ln|S| dω"
+ },
+ "Set a sampling period Ts to see the sampled loop": {
+  "ja": "サンプリング周期 Ts を入れるとサンプル値の閉ループを示す"
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
@@ -1085,6 +1162,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Specification": {
   "ja": "仕様"
  },
+ "Spectral radius of the sampled loop": {
+  "ja": "サンプル値の閉ループのスペクトル半径"
+ },
  "Stability margin 1/‖W_I T‖∞": {
   "ja": "安定余裕 1/‖W_I T‖∞"
  },
@@ -1121,6 +1201,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The control input is limited to |u| ≤ {u}.": {
   "ja": "操作量を |u| ≤ {u} に制限している。"
  },
+ "The controller has unstable poles: it is not reduced": {
+  "ja": "制御器が不安定な極をもつので低次元化しない"
+ },
  "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
  },
@@ -1135,6 +1218,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
+ },
+ "The order asked for is not below the order of the controller.": {
+  "ja": "指定した次数が制御器の次数より小さくない。"
  },
  "The plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …), with the same controller; its step responses are drawn dashed.": {
   "ja": "E = diag(e₁, e₂, …) として G(I + E) または (I + E)G に同じ制御器をつなぎ，ステップ応答を破線で描く。"
@@ -1169,6 +1255,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Time t (s)": {
   "ja": "時間 t (s)"
  },
+ "Tustin": {
+  "ja": "Tustin（双一次変換）"
+ },
  "Two-inertia system (load speed)": {
   "ja": "2 慣性系（負荷側の速度）"
  },
@@ -1193,11 +1282,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Unstable zeros of G": {
   "ja": "G の不安定な零点"
  },
+ "Update equations of the controller (every Ts, e = r − y)": {
+  "ja": "制御器の更新式（Ts ごと，e = r − y）"
+ },
  "Upper bounds": {
   "ja": "上限"
  },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
+ },
+ "Vector margin (sampled)": {
+  "ja": "ベクトル余裕（サンプル値）"
  },
  "Vector margin 1/‖S‖∞": {
   "ja": "ベクトル余裕 1/‖S‖∞"
@@ -1238,6 +1333,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Y∞ is not positive semidefinite": {
   "ja": "Y∞ が半正定でない"
  },
+ "Zero-order hold": {
+  "ja": "0 次ホールド"
+ },
  "a controller exists": {
   "ja": "制御器がある"
  },
@@ -1247,11 +1345,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "bound |W_S| + 1": {
   "ja": "境界 |W_S| + 1"
  },
+ "continuous": {
+  "ja": "連続時間"
+ },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"
  },
  "gain crossover": {
   "ja": "ゲイン交差"
+ },
+ "kept": {
+  "ja": "残す"
  },
  "largest |G_k − G|": {
   "ja": "|G_k − G| の最大値"
@@ -1285,6 +1389,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
+ },
+ "removed": {
+  "ja": "除く"
+ },
+ "sampled": {
+  "ja": "サンプル値"
  },
  "shaped loop |G W₁|": {
   "ja": "整形したループ |G W₁|"
@@ -2308,7 +2418,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var balred_exports = {};
   __export(balred_exports, {
     balred: () => balred,
-    hankelSV: () => hankelSV
+    hankelSV: () => hankelSV,
+    scaleRealization: () => scaleRealization
   });
   function cholPsd(M) {
     const big = Math.max(1e-300, ...M.map((r, i) => Math.abs(r[i])));
@@ -2319,14 +2430,57 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     const d = svd(sym(M));
     return d.U.map((r) => r.map((x, j) => x * Math.sqrt(Math.max(0, d.s[j]))));
   }
-  function hankelSV(G) {
-    if (!isStable(G)) throw new Error("Hankel singular values: the system must be stable");
-    if (!G.n) return [];
-    const P = ctrbGramian(G.A, G.B), Q = obsvGramian(G.A, G.C);
-    return eig(mul(P, Q)).map((z) => Math.sqrt(Math.max(0, z.re))).sort((a, b) => b - a);
+  function scaleRealization(G) {
+    const n = G.n, d = new Array(n).fill(1), A = G.A.map((r) => r.slice());
+    for (let it = 0; it < 50; it++) {
+      let done = true;
+      for (let i = 0; i < n; i++) {
+        let c = 0, r = 0;
+        for (let j = 0; j < n; j++)
+          if (j !== i) {
+            c += Math.abs(A[j][i]);
+            r += Math.abs(A[i][j]);
+          }
+        if (!c || !r) continue;
+        let f = 1;
+        const s = c + r;
+        while (c < r / 2) {
+          c *= 2;
+          r /= 2;
+          f *= 2;
+        }
+        while (c > r * 2) {
+          c /= 2;
+          r *= 2;
+          f /= 2;
+        }
+        if ((c + r) / f < 0.95 * s) {
+          done = false;
+          d[i] *= f;
+          for (let j = 0; j < n; j++) {
+            A[i][j] /= f;
+            A[j][i] *= f;
+          }
+        }
+      }
+      if (done) break;
+    }
+    return ss(
+      A,
+      G.B.map((r, i) => r.map((x) => x / d[i])),
+      G.C.map((r) => r.map((x, j) => x * d[j])),
+      G.D
+    );
   }
-  function balred(G, r) {
-    if (!isStable(G)) throw new Error("balanced truncation: the system must be stable");
+  function hankelSV(G0) {
+    if (!isStable(G0)) throw new Error("Hankel singular values: the system must be stable");
+    if (!G0.n) return [];
+    const G = scaleRealization(G0);
+    return svd(mul(transpose(cholPsd(obsvGramian(G.A, G.C))), cholPsd(ctrbGramian(G.A, G.B)))).s.slice();
+  }
+  function balred(G0, r) {
+    if (!isStable(G0)) throw new Error("balanced truncation: the system must be stable");
+    const G = scaleRealization(G0);
     const n = G.n;
     if (r >= n) return { sys: G, hsv: hankelSV(G), bound: 0 };
     const Lp = cholPsd(ctrbGramian(G.A, G.B)), Lq = cholPsd(obsvGramian(G.A, G.C)), d = svd(mul(transpose(Lq), Lp)), k = Math.max(0, r);
@@ -2690,6 +2844,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     "mix",
     "hls",
     "compare",
+    "impl",
     "results"
   ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
@@ -2703,7 +2858,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     align: st.align,
     w: st.w,
     gammaFactor: st.gammaFactor,
-    pre: st.pre
+    pre: st.pre,
+    red: st.red
   });
   var MAX_COEFFS = 9;
   function defaultState() {
@@ -2732,6 +2888,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
       pre: { wf: 0, order: 1 },
       compare: { items: [], sat: 0 },
+      red: { order: 0 },
+      disc: { Ts: 0, method: "tustin" },
       panels: [...PANEL_IDS]
     };
   }
@@ -2832,8 +2990,19 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
           if (typeof d.gammaFactor === "number" && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
             x.gammaFactor = d.gammaFactor;
           readPre(d.pre, x.pre);
+          const ro = d.red?.order;
+          if (typeof ro === "number" && Number.isInteger(ro) && ro >= 0 && ro <= 100) x.red.order = ro;
           return x;
         });
+    }
+    if (o.red && typeof o.red === "object") {
+      const r = o.red.order;
+      if (typeof r === "number" && Number.isInteger(r) && r >= 0 && r <= 100) st.red.order = r;
+    }
+    if (o.disc && typeof o.disc === "object") {
+      const d = o.disc;
+      if (typeof d.Ts === "number" && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
+      if (d.method === "zoh" || d.method === "tustin") st.disc.method = d.method;
     }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
@@ -2897,6 +3066,79 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       if (df && F) xf = mv(df.Phi, xf).map((x, i) => x + df.Gam[i][0]);
     }
     return { t, y, u, diverged };
+  }
+
+  // src/ts/071-discrete.ts
+  var discrete_exports = {};
+  __export(discrete_exports, {
+    c2d: () => c2d,
+    dfreq: () => dfreq,
+    dmargins: () => dmargins,
+    dstep: () => dstep,
+    spectralRadius: () => spectralRadius
+  });
+  function c2d(G, Ts, method) {
+    const { n, m } = G;
+    if (!n) return G;
+    if (method === "zoh") {
+      const M = Array.from(
+        { length: n + m },
+        (_, i) => Array.from({ length: n + m }, (_2, k) => i < n ? (k < n ? G.A[i][k] : G.B[i][k - n]) * Ts : 0)
+      ), E = expm(M);
+      return ss(
+        E.slice(0, n).map((r) => r.slice(0, n)),
+        E.slice(0, n).map((r) => r.slice(n)),
+        G.C,
+        G.D
+      );
+    }
+    const W = inv(sub(eye(n), scale(G.A, Ts / 2)));
+    return ss(
+      mul(W, add(eye(n), scale(G.A, Ts / 2))),
+      scale(mul(W, G.B), Ts),
+      mul(G.C, W),
+      add(G.D, scale(mul(mul(G.C, W), G.B), Ts / 2))
+    );
+  }
+  function dfreq(G, w, Ts) {
+    if (!G.n) return cmat(G.D);
+    const c = Math.cos(w * Ts), s = Math.sin(w * Ts);
+    const X = csolve({ re: sub(scale(eye(G.n), c), G.A), im: scale(eye(G.n), s) }, cmat(G.B)), Y = cmul(cmat(G.C), X);
+    return { re: add(Y.re, G.D), im: Y.im };
+  }
+  var spectralRadius = (G) => G.n ? Math.max(...eig(G.A).map((z) => Math.hypot(z.re, z.im))) : 0;
+  function dstep(G, N, j = 0) {
+    let x = new Array(G.n).fill(0);
+    const y = Array.from({ length: G.p }, () => new Array(N + 1).fill(0));
+    for (let k = 0; k <= N; k++) {
+      for (let i = 0; i < G.p; i++) y[i][k] = G.D[i][j] + G.C[i].reduce((a, c, l) => a + c * x[l], 0);
+      x = G.A.map((r, i) => r.reduce((a, v, l) => a + v * x[l], 0) + G.B[i][j]);
+    }
+    return y;
+  }
+  function dmargins(L, Ts, n = 4e3) {
+    const wN = Math.PI / Ts, ws = Array.from({ length: n }, (_, i) => wN * 10 ** (-5 + 5 * i / (n - 1))), v = ws.map((w) => {
+      const F = dfreq(L, w, Ts);
+      return { re: F.re[0][0], im: F.im[0][0] };
+    });
+    let pm = Infinity, gmDb = Infinity, vm = Infinity;
+    for (let i = 0; i < n; i++) {
+      vm = Math.min(vm, Math.hypot(1 + v[i].re, v[i].im));
+      if (i === 0) continue;
+      const a = v[i - 1], b = v[i], ma = Math.hypot(a.re, a.im), mb = Math.hypot(b.re, b.im);
+      if ((ma - 1) * (mb - 1) <= 0 && ma !== mb) {
+        const t = (1 - ma) / (mb - ma), re = a.re + t * (b.re - a.re), im = a.im + t * (b.im - a.im), ph = Math.atan2(im, re) * 180 / Math.PI;
+        pm = Math.min(pm, 180 - Math.abs(ph));
+      }
+      if (a.im * b.im <= 0 && a.im !== b.im) {
+        const t = a.im / (a.im - b.im), re = a.re + t * (b.re - a.re);
+        if (re < 0) {
+          const g = -20 * Math.log10(-re);
+          if (Math.abs(g) < Math.abs(gmDb)) gmDb = g;
+        }
+      }
+    }
+    return { pm, gmDb, vm };
   }
 
   // src/ts/080-scenario.ts
@@ -3440,6 +3682,23 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       )
     );
   }
+  function discOf(st, G, K, plants) {
+    const Ts = st.disc.Ts;
+    if (!(Ts > 0)) return null;
+    const Kd = c2d(K, Ts, st.disc.method), { T: T2, KS } = loopFunctions(c2d(G, Ts, "zoh"), Kd), rho = spectralRadius(T2), stable = rho < 1, N = Math.min(5e3, Math.max(1, Math.round(st.tEnd / Ts))), t = Array.from({ length: N + 1 }, (_, k) => k * Ts), siso = G.m === 1 && G.p === 1, sampledStable = (Gk) => spectralRadius(loopFunctions(c2d(Gk, Ts, "zoh"), Kd).T) < 1;
+    return {
+      Ts,
+      Kd,
+      rho,
+      stable,
+      t,
+      y: stable ? dstep(T2, N)[0] : t.map(() => NaN),
+      u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
+      margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, "zoh")), Ts) : null,
+      setStable: plants ? plants.filter(sampledStable).length : null,
+      setCount: plants ? plants.length : null
+    };
+  }
   function worstOf(ms) {
     return {
       overshoot: Math.max(...ms.map((m) => m.overshoot)),
@@ -3496,7 +3755,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   var diag = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
   function controllerOf(st, G) {
-    let K, hinf = null, hls = null, error = null;
+    let K, red = null, hinf = null, hls = null, error = null;
     const WSd = diag(weightS(st.w), G.p), WTd = diag(weightT(st.w), G.p), Wud = diag(weightU(st.w), G.m);
     const G0 = freq(G, 0).re, pidLoops = () => Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce(
       (a, h) => append(a, h)
@@ -3510,8 +3769,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         const gamma = st.gammaFactor * mg.gammaMin;
         hls = { gammaMin: mg.gammaMin, epsMax: mg.epsMax, gamma, eps: 1 / gamma, order: 0, kpoles: [], Gs };
         if (st.gammaFactor <= 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} ≤ γ_min`);
-        const r = ncfController(Gs, gamma);
-        K = series(r.K, W1);
+        const r = ncfController(Gs, gamma), rd = reduce(r.K, st.red.order, "Kinf", G, series(W1, G), series(r.K, W1));
+        red = rd.red;
+        K = series(rd.K, W1);
         hls.order = K.n;
         hls.kpoles = K.n ? eig(K.A) : [];
       } catch (e) {
@@ -3553,10 +3813,30 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         error = e.message;
         K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
       }
-    return { K, hinf, hls, error };
+    if (st.ctrl !== "hinfls" && !error && K.n) {
+      const rd = reduce(K, st.red.order, "K", G, G, K);
+      red = rd.red;
+      K = rd.K;
+    }
+    return { K, hinf, hls, red, error };
+  }
+  function reduce(K, r, part2, G, Gs, Kfull) {
+    const base = { part: part2, full: K.n, order: K.n, bound: 0, err: 0, allowed: NaN };
+    if (!isStable(K)) return { K, red: { ...base, hsv: [], error: "the controller has unstable poles" } };
+    const { S: S2, T: T2 } = loopFunctions(G, Kfull), SGs = series(Gs, S2), allowed = isStable(T2) ? 1 / Math.max(...logspace(-4, 6, 1500).map((w) => csigmaMax(freq(SGs, w)))) : NaN;
+    let hsv, b;
+    try {
+      hsv = hankelSV(K);
+      if (!(r > 0 && r < K.n)) return { K, red: { ...base, hsv, allowed, error: null } };
+      b = balred(K, r);
+    } catch (e) {
+      return { K, red: { ...base, hsv: [], allowed, error: "the Gramians of the controller could not be computed" } };
+    }
+    const E = parallel(K, scaled(b.sys, -1)), err = E.n ? hinfnorm(E).norm : 0;
+    return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
   }
   function analyze(st = S) {
-    const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w), WSd = diag(WS, G.p), WTd = diag(WT, G.p), Wud = diag(Wu, G.m), { K, hinf, hls, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
+    const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w), WSd = diag(WS, G.p), WTd = diag(WT, G.p), Wud = diag(Wu, G.m), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
     const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
     const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x)));
     const gain2 = {
@@ -3633,6 +3913,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       stepTimes: Array.from({ length: N + 1 }, (_, k) => k * st.tEnd / N),
       hinf,
       hls,
+      red,
+      disc: discOf(st, G, K, setOf),
       hlsGain: hls ? { Ls: g(hls.Gs), L: gain2.L } : null,
       mix: mixedSensitivity(gain2, KS, WS, WT, Wu, G, w),
       norms: {
@@ -3934,6 +4216,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("preWf").value = String(S.pre.wf);
     $("preOrder").value = String(S.pre.order);
     $("compareSat").value = String(S.compare.sat);
+    $("redOrder").value = String(S.red.order);
+    $("discTs").value = String(S.disc.Ts);
+    $("discMethod").value = S.disc.method;
     buildUncertainty();
     const ns = $("normSys");
     ns.replaceChildren(
@@ -4046,6 +4331,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     num2("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
     num2("preWf", 0, 1e6, (v) => S.pre.wf = v);
     num2("compareSat", 0, 1e6, (v) => S.compare.sat = v);
+    num2("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
+    num2("discTs", 0, 1e4, (v) => S.disc.Ts = v);
+    $("discMethod").addEventListener("change", (e) => {
+      S.disc.method = e.target.value === "zoh" ? "zoh" : "tustin";
+      hooks.update();
+    });
     $("shapeAlign").addEventListener("change", (e) => {
       S.align = e.target.checked;
       hooks.update();
@@ -4344,10 +4635,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var MAX_POLES_SHOWN = 8;
   var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num(z.re) : `${num(z.re)} ${z.im < 0 ? "−" : "+"} ${num(Math.abs(z.im))}j`;
   function showResults(r) {
-    const box = $("results"), table3 = el("table"), row = (k, v, cls = "") => {
+    const box = $("results"), table4 = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v " + cls, v));
-      table3.append(tr);
+      table4.append(tr);
     };
     const items = [];
     if (r.error) items.push(el("p", "err", T("The H∞ design failed: {msg}", { msg: r.error })));
@@ -4383,7 +4674,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       );
       row(T("Largest real part of its poles"), num(r.gerr.maxRe));
     }
-    items.push(table3);
+    items.push(table4);
     if (r.variants.length) {
       const vt = el("table", "variants"), head = el("tr");
       for (const h of ["Factor", "Closed loop", "Largest real part of the poles"]) head.append(el("th", "", T(h)));
@@ -4422,10 +4713,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: n.svd.s.map(() => n.w0), y: n.svd.s.map((x) => 20 * Math.log10(x)), color: COLORS.S, label: "ω₀", dots: true }
       ]
     });
-    const box = $("normInfo"), table3 = el("table"), row = (k, v) => {
+    const box = $("normInfo"), table4 = el("table"), row = (k, v) => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v", v));
-      table3.append(tr);
+      table4.append(tr);
     }, vec = (v) => "[" + v.re.map((re, i) => {
       const im = v.im[i], mag = Math.hypot(re, im);
       return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num(re, 3) : `${num(mag, 3)}∠${num(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
@@ -4458,7 +4749,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       );
     }
     if (n.dirGain !== null) row(T("Gain in the direction θ"), num(n.dirGain));
-    box.replaceChildren(table3);
+    box.replaceChildren(table4);
     $("normThetaRow").hidden = n.m !== 2;
   }
   function drawUncertainty(r) {
@@ -4494,16 +4785,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
       ]
     });
-    const table3 = el("table"), row = (k, v, cls = "") => {
+    const table4 = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v " + cls, v));
-      table3.append(tr);
+      table4.append(tr);
     };
     row(T("Plants in the set"), String(u.count));
     row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
     row(T("Largest ratio of the error to the weight"), num(u.ratio));
     row("W_I(s)", `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
-    info.replaceChildren(table3);
+    info.replaceChildren(table4);
   }
 
   // src/ts/435-robust-views.ts
@@ -4697,6 +4988,89 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     box.replaceChildren(...items);
   }
 
+  // src/ts/436-impl-views.ts
+  var impl_views_exports = {};
+  __export(impl_views_exports, {
+    drawImpl: () => drawImpl
+  });
+  function table2(rows2) {
+    const t = el("table");
+    for (const [k, v, cls] of rows2) {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + (cls ?? ""), v));
+      t.append(tr);
+    }
+    return t;
+  }
+  var matText = (name, M) => `${name} = [` + M.map((r) => r.map((x) => (+x.toPrecision(6)).toString()).join(", ")).join(";\n      ") + "]";
+  function drawImpl(r) {
+    const ch = $("implHsvPlot"), cs = $("implStepPlot"), box = $("implInfo"), red = r.red, rows2 = [];
+    if (red && red.hsv.length) {
+      const i = red.hsv.map((_, k) => k + 1), kept = red.hsv.map((s, k) => k < red.order ? s : NaN), cut = red.hsv.map((s, k) => k >= red.order ? s : NaN);
+      drawPlot(ch, {
+        xlabel: T("Index i"),
+        ylabel: T("Hankel singular value σᵢ (log₁₀)"),
+        xlim: [0.5, red.hsv.length + 0.5],
+        series: [
+          { x: i, y: kept.map(Math.log10), color: COLORS.S, label: T("kept"), dots: true },
+          { x: i, y: cut.map(Math.log10), color: COLORS.T, label: T("removed"), dots: true }
+        ]
+      });
+      rows2.push(
+        [T("Part reduced"), red.part === "Kinf" ? "K∞" : "K"],
+        [T("Order: full → kept"), `${red.full} → ${red.order}`],
+        [T("Bound of the error 2 Σ σᵢ (removed)"), num(red.bound)],
+        [T("Error ‖K − K_r‖∞"), num(red.err)],
+        [
+          T("Error that keeps the loop stable for sure 1/‖S G_s‖∞"),
+          Number.isFinite(red.allowed) ? num(red.allowed) : "—",
+          Number.isFinite(red.allowed) ? red.err < red.allowed ? "ok" : "err" : ""
+        ]
+      );
+    } else {
+      clearPlot(
+        ch,
+        red?.error ? T("The controller has unstable poles: it is not reduced") : T("No controller to reduce")
+      );
+    }
+    const d = r.disc;
+    if (d) {
+      const series2 = [
+        ...r.step ? [{ x: r.stepTimes, y: r.step.y, color: "#8a829a", label: T("continuous"), width: 1.4 }] : [],
+        { x: d.t, y: d.y, color: COLORS.L, label: T("sampled"), dots: d.t.length <= 200 }
+      ];
+      drawPlot(cs, { xlabel: T("Time t (s)"), ylabel: "y", series: series2 });
+      rows2.push(
+        [T("Sampling period Ts"), num(d.Ts)],
+        [T("Spectral radius of the sampled loop"), num(d.rho, 5), d.stable ? "ok" : "err"]
+      );
+      if (d.margins)
+        rows2.push(
+          [T("Phase margin (sampled)"), Number.isFinite(d.margins.pm) ? `${num(d.margins.pm, 3)}°` : "∞"],
+          [T("Gain margin (sampled)"), Number.isFinite(d.margins.gmDb) ? `${num(d.margins.gmDb, 3)} dB` : "∞"],
+          [T("Vector margin (sampled)"), num(d.margins.vm, 3)]
+        );
+      if (d.setStable !== null)
+        rows2.push([
+          T("Plants of the set with a stable sampled loop"),
+          `${d.setStable} / ${d.setCount}`,
+          d.setStable === d.setCount ? "ok" : "err"
+        ]);
+    } else clearPlot(cs, T("Set a sampling period Ts to see the sampled loop"));
+    const parts = [table2(rows2)];
+    if (d) {
+      const K = d.Kd, pre = el("pre", "update-eq");
+      pre.textContent = `${T("Update equations of the controller (every Ts, e = r − y)")}:
+x[k+1] = A x[k] + B e[k]
+u[k]   = C x[k] + D e[k]
+` + [matText("A", K.A), matText("B", K.B), matText("C", K.C), matText("D", K.D)].join("\n");
+      parts.push(pre);
+    }
+    if (S.red.order > 0 && red && red.order === red.full && !red.error)
+      parts.push(el("p", "note", T("The order asked for is not below the order of the controller.")));
+    box.replaceChildren(...parts);
+  }
+
   // src/ts/437-hinf-views.ts
   var hinf_views_exports = {};
   __export(hinf_views_exports, {
@@ -4853,7 +5227,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawHls: () => drawHls
   });
   var DESIGN_COLORS = ["#2a6fdb", "#d9452b", "#2e9d6a", "#b0368f"];
-  function table2(rows2) {
+  function table3(rows2) {
     const t = el("table");
     for (const [k, v, cls] of rows2) {
       const tr = el("tr");
@@ -4896,7 +5270,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     } else rows2.push([T("Error"), r.error, "err"]);
     box.replaceChildren(
-      table2(rows2),
+      table3(rows2),
       el(
         "p",
         "note",
@@ -5015,6 +5389,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawMix(lastResult);
     drawHls(lastResult);
     drawCompare(lastResult);
+    drawImpl(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -5034,6 +5409,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       drawMix(lastResult);
       drawHls(lastResult);
       drawCompare(lastResult);
+      drawImpl(lastResult);
       showResults(lastResult);
     }
   }
@@ -5061,6 +5437,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     mix: "Mixed-sensitivity design",
     hls: "H∞ loop shaping",
     compare: "Comparison of designs",
+    impl: "Reduction and implementation",
     results: "Results"
   };
   function dropdown(btnId, listId) {
@@ -5220,7 +5597,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

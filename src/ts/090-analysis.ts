@@ -7,13 +7,15 @@
 import { eig, eye, inv } from './030-matrix.ts';
 import { cmat, csolve } from './031-complex.ts';
 import { csigmaMax, csvd, type CVec } from './032-svd.ts';
-import { append, freq, tf, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
+import { append, freq, parallel, tf, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
 import { h2norm, hinfnorm, isStable } from './035-norms.ts';
 import { hinfLevel, hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { minEig } from './033-riccati.ts';
 import { ncfController, ncfMargin } from './037-loopshaping.ts';
+import { balred, hankelSV } from './038-balred.ts';
 import { MODELS, pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { saturatedStep, stepResponse } from './070-response.ts';
+import { c2d, dmargins, dstep, spectralRadius } from './071-discrete.ts';
 import { mixedSensitivity, type MixResult } from './084-mixed.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { checkSpecs, stepMeasures, type SpecRow, type StepMeasures } from './086-specs.ts';
@@ -79,6 +81,23 @@ export interface Result {
   } | null;
   /** the gains of the shaped loop G W₁ and of the achieved loop G K on the frequencies (H∞ loop shaping only) */
   hlsGain: { Ls: number[]; L: number[] } | null;
+  /** the reduction of the controller (null for a controller that is not built, as after an error) */
+  red: Reduction | null;
+  /** the digital implementation (null when the sampling period is 0): the discretized controller, the spectral
+   *  radius of the sampled closed loop, its step response at the samples (y₁ and u₁ from r₁), the margins of the
+   *  sampled single loop, and the plants of the set with a stable sampled loop */
+  disc: {
+    Ts: number;
+    Kd: SS;
+    rho: number;
+    stable: boolean;
+    t: number[];
+    y: number[];
+    u: number[];
+    margins: { pm: number; gmDb: number; vm: number } | null;
+    setStable: number | null;
+    setCount: number | null;
+  } | null;
   /** the designs kept for comparison, each with its controller on the plant of the state */
   compare: CompareRow[];
   /** the evaluation of the weighted functions of the mixed-sensitivity problem (for any controller) */
@@ -304,6 +323,32 @@ export function gerrCorners(G: SS, where: 'input' | 'output', e: number[]): SS[]
   );
 }
 
+// the sampled loop of the settings: the plant held over each period (zero-order hold), the controller discretized
+function discOf(st: State, G: SS, K: SS, plants: SS[] | null): Result['disc'] {
+  const Ts = st.disc.Ts;
+  if (!(Ts > 0)) return null;
+  const Kd = c2d(K, Ts, st.disc.method),
+    { T, KS } = loopFunctions(c2d(G, Ts, 'zoh'), Kd),
+    rho = spectralRadius(T),
+    stable = rho < 1,
+    N = Math.min(5000, Math.max(1, Math.round(st.tEnd / Ts))),
+    t = Array.from({ length: N + 1 }, (_, k) => k * Ts),
+    siso = G.m === 1 && G.p === 1,
+    sampledStable = (Gk: SS) => spectralRadius(loopFunctions(c2d(Gk, Ts, 'zoh'), Kd).T) < 1;
+  return {
+    Ts,
+    Kd,
+    rho,
+    stable,
+    t,
+    y: stable ? dstep(T, N)[0] : t.map(() => NaN),
+    u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
+    margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, 'zoh')), Ts) : null,
+    setStable: plants ? plants.filter(sampledStable).length : null,
+    setCount: plants ? plants.length : null,
+  };
+}
+
 // the worst measures of the loops of a set, and how many are stable
 function worstOf(ms: StepMeasures[]): StepMeasures & { stable: number; count: number } {
   return {
@@ -398,8 +443,9 @@ const diag = (H: SS, k: number) => Array.from({ length: k - 1 }, () => H).reduce
 export function controllerOf(
   st: State,
   G: SS,
-): { K: SS; hinf: Result['hinf']; hls: Result['hls']; error: string | null } {
+): { K: SS; hinf: Result['hinf']; hls: Result['hls']; red: Reduction | null; error: string | null } {
   let K: SS,
+    red: Reduction | null = null,
     hinf: Result['hinf'] = null,
     hls: Result['hls'] = null,
     error: string | null = null;
@@ -429,8 +475,10 @@ export function controllerOf(
       const gamma = st.gammaFactor * mg.gammaMin;
       hls = { gammaMin: mg.gammaMin, epsMax: mg.epsMax, gamma, eps: 1 / gamma, order: 0, kpoles: [], Gs };
       if (st.gammaFactor <= 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} ≤ γ_min`);
-      const r = ncfController(Gs, gamma);
-      K = series(r.K, W1);
+      const r = ncfController(Gs, gamma),
+        rd = reduce(r.K, st.red.order, 'Kinf', G, series(W1, G), series(r.K, W1));
+      red = rd.red;
+      K = series(rd.K, W1);
       hls.order = K.n;
       hls.kpoles = K.n ? eig(K.A) : [];
     } catch (e) {
@@ -476,7 +524,52 @@ export function controllerOf(
       error = (e as Error).message;
       K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
     }
-  return { K, hinf, hls, error };
+  // the other controllers are reduced as a whole (a controller with unstable poles cannot be)
+  if (st.ctrl !== 'hinfls' && !error && K.n) {
+    const rd = reduce(K, st.red.order, 'K', G, G, K);
+    red = rd.red;
+    K = rd.K;
+  }
+  return { K, hinf, hls, red, error };
+}
+
+/** The reduction of a controller: its Hankel singular values, the order kept, the bound 2 Σ σᵢ of the error and the
+ *  actual error ‖K − K_r‖∞ (null without reduction), or why it cannot be reduced */
+export interface Reduction {
+  part: 'K' | 'Kinf';
+  hsv: number[];
+  full: number;
+  order: number;
+  bound: number;
+  err: number;
+  /** the largest error of the reduced part that keeps the closed loop stable for sure, 1/‖S G_s‖∞ (the small-gain
+   *  theorem for the additive error of K or K∞; G_s = G W₁ for H∞ loop shaping, G otherwise) */
+  allowed: number;
+  error: string | null;
+}
+// the balanced truncation of a controller to the order r (0 or ≥ its order: the full controller)
+// (G: the plant, Gs: the plant seen by the reduced part, Kfull: the whole controller applied to G, for the allowed
+// error)
+function reduce(K: SS, r: number, part: Reduction['part'], G: SS, Gs: SS, Kfull: SS): { K: SS; red: Reduction } {
+  const base = { part, full: K.n, order: K.n, bound: 0, err: 0, allowed: NaN };
+  if (!isStable(K)) return { K, red: { ...base, hsv: [], error: 'the controller has unstable poles' } };
+  // the loop seen by an additive error of the reduced part: (I + G K)⁻¹ G_s
+  // the peak on a grid of frequencies: S G_s may keep a cancelled pole at 0 in its realization (an integrator of W₁)
+  const { S, T } = loopFunctions(G, Kfull),
+    SGs = series(Gs, S),
+    allowed = isStable(T) ? 1 / Math.max(...logspace(-4, 6, 1500).map(w => csigmaMax(freq(SGs, w)))) : NaN;
+  let hsv: number[], b: ReturnType<typeof balred>;
+  try {
+    hsv = hankelSV(K);
+    if (!(r > 0 && r < K.n)) return { K, red: { ...base, hsv, allowed, error: null } };
+    b = balred(K, r);
+  } catch (e) {
+    // a badly scaled controller (poles far apart) whose Gramians cannot be computed
+    return { K, red: { ...base, hsv: [], allowed, error: 'the Gramians of the controller could not be computed' } };
+  }
+  const E = parallel(K, scaled(b.sys, -1)),
+    err = E.n ? hinfnorm(E).norm : 0;
+  return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
 }
 
 export function analyze(st: State = SETTINGS): Result {
@@ -487,7 +580,7 @@ export function analyze(st: State = SETTINGS): Result {
     WSd = diag(WS, G.p),
     WTd = diag(WT, G.p),
     Wud = diag(Wu, G.m),
-    { K, hinf, hls, error } = controllerOf(st, G),
+    { K, hinf, hls, red, error } = controllerOf(st, G),
     Fr = prefilter(st.pre, G.p),
     ref = (H: SS) => (Fr ? series(Fr, H) : H);
   const { S, T, KS } = loopFunctions(G, K),
@@ -595,6 +688,8 @@ export function analyze(st: State = SETTINGS): Result {
     stepTimes: Array.from({ length: N + 1 }, (_, k) => (k * st.tEnd) / N),
     hinf,
     hls,
+    red,
+    disc: discOf(st, G, K, setOf),
     hlsGain: hls ? { Ls: g(hls.Gs), L: gain.L } : null,
     mix: mixedSensitivity(gain, KS, WS, WT, Wu, G, w),
     norms: {

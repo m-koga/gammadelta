@@ -12,6 +12,20 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.15.0',
+    d: '2026-12-25',
+    en: [
+      'The reduction of the controller by balanced truncation (K∞ for H∞ loop shaping, the whole controller otherwise): the order kept, the Hankel singular values, the bound 2 Σ σᵢ and the actual error ‖K − K_r‖∞ against the error that keeps the loop stable for sure, 1/‖S G_s‖∞; the reduced controller is the one the page uses.',
+      'The digital implementation: a sampling period Ts with the controller discretized by Tustin or a zero-order hold and the plant held over each period; the step response at the samples, the spectral radius and the margins of the sampled loop, the plants of the set with a stable sampled loop, and the update equations of the discrete controller.',
+      'The panel Reduction and implementation shows both. The Hankel singular values are computed by the square-root method (more accurate when they are far apart), on a realization scaled to balance A.',
+    ],
+    ja: [
+      '平衡化打ち切りによる制御器の低次元化（H∞ ループ整形では K∞，それ以外は制御器全体）：残す次数，ハンケル特異値，誤差の上限 2 Σ σᵢ と実際の誤差 ‖K − K_r‖∞，閉ループの安定が保証される誤差 1/‖S G_s‖∞。ページは低次元化した制御器を使う。',
+      'ディジタル実装：サンプリング周期 Ts で制御器を Tustin または 0 次ホールドで離散化し，制御対象を周期ごとに保持する。サンプル点のステップ応答，サンプル値の閉ループのスペクトル半径と余裕，サンプル値の閉ループが安定な集合の制御対象，離散時間の制御器の更新式を示す。',
+      'パネル「低次元化と実装」に両方を示す。ハンケル特異値は平方根の方法で計算する（値が大きく離れているときに正確）。A を釣り合わせるように状態をスケーリングしてから計算する。',
+    ],
+  },
+  {
     v: '0.14.1',
     d: '2026-12-25',
     en: ['Fix: the comparison of designs writes an interaction below 10⁻⁹ (rounding of a decoupled loop) as 0.'],
