@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.20.1',
+    d: '2026-12-25',
+    en: [
+      'The block diagram of the controller Loop shaping draws again only the elements used (those of 0.20.0 not used are no longer drawn); the single arrow before W₁ stays.',
+    ],
+    ja: [
+      '制御器「ループ整形」のブロック線図は，ふたたび使っている要素だけを描く（0.20.0 で描いた使わない要素は描かない）。W₁ の前の矢印を 1 本にした修正はそのまま。',
+    ],
+  },
+  {
     v: '0.20.0',
     d: '2026-12-25',
     en: [

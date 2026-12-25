@@ -76,8 +76,6 @@ const INK = '#1b1d22',
   IT = ' font-style="italic"',
   MID = ' text-anchor="middle"',
   SMALL = ' font-size="11" fill="#666b75"',
-  // the text of an element not used
-  GREY_TEXT = ' fill="#9aa0a8"',
   BH = 40; // the height of a block
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // the width of a text of the given size (px), roughly: a wide character (Japanese) as wide as the size
@@ -97,8 +95,8 @@ function pen() {
     G: string[] = [],
     D: string[] = [];
   return {
-    line: (pts: number[], arrow = true, attrs = '') =>
-      L.push(`<polyline points="${pts.join(',')}"${arrow ? ' marker-end="url(#ar)"' : ''}${attrs}/>`),
+    line: (pts: number[], arrow = true) =>
+      L.push(`<polyline points="${pts.join(',')}"${arrow ? ' marker-end="url(#ar)"' : ''}/>`),
     rect: (x: number, y: number, w: number, h: number) =>
       L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`),
     dashed: (x: number, y: number, w: number, h: number) =>
@@ -193,18 +191,14 @@ function fracBlock(
   id: string,
   name: string,
   w0 = 0,
-  off = '',
 ) {
   const plain = (t: string) => t.replace(/<[^>]+>/g, ''),
-    w = Math.max(w0, 52, textW(plain(num), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10),
-    ink = off ? GREY_TEXT : '';
-  if (off) d.dashed(x, y - BH / 2, w, BH);
-  else d.rect(x, y - BH / 2, w, BH);
-  d.text(x + w / 2, y - 4, num, MID + IT + ' font-size="13"' + ink);
-  d.line([x + 8, y, x + w - 8, y], false, off ? ` stroke="${GRAY}"` : '');
-  d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"' + ink);
+    w = Math.max(w0, 52, textW(plain(num), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10);
+  d.rect(x, y - BH / 2, w, BH);
+  d.text(x + w / 2, y - 4, num, MID + IT + ' font-size="13"');
+  d.line([x + 8, y, x + w - 8, y], false);
+  d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"');
   if (above) d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
-  if (off) d.text(x + w / 2, y + BH / 2 + 13, esc(off), MID + SMALL);
   d.go(x, y - BH / 2, w, BH, id, name);
   return x + w;
 }
@@ -213,51 +207,40 @@ function textBlock(d: Pen, x: number, y: number, text: string, above: string, id
   const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ''), 15) + 22, textW(above, 11) + 10);
   return block(d, x, y, w, text, above, id, name);
 }
-/** An element of a controller drawn in series: a fraction, or one line; off: an element not used (drawn dashed and
- *  grey, with this note under it) */
+/** An element of a controller drawn in series: a fraction, or one line */
 interface Elem {
   num: string;
   den?: string;
   above: string;
-  off?: string;
 }
-// T: Lead or lag
-// T: not used ({p} = 0)
-// T: not used (α = 1)
-// the elements of the compensator of loop shaping: those used (a frequency of 0 leaves its element out), and with
-// all, the others too (marked off, so that the whole structure is seen)
-function shapeElems(q: Record<string, number>, all = false): { elems: Elem[]; values: string[] } {
+// the elements of the compensator of loop shaping that are used (a frequency of 0 leaves its element out)
+function shapeElems(q: Record<string, number>): { elems: Elem[]; values: string[] } {
   const elems: Elem[] = [{ num: 'k', above: T('Gain') }],
-    values = [`k = ${val(q.k)}`],
-    off = (p: string) => T('not used ({p} = 0)', { p }),
-    add = (on: boolean, e: Elem, note: string, vals: string[]) => {
-      if (on) {
-        elems.push(e);
-        values.push(...vals);
-      } else if (all) elems.push({ ...e, off: note });
-    };
-  add(q.wi > 0, { num: `s + ${sub('ω', 'I')}`, den: 's', above: T('PI') }, off('ω_I'), [`ω_I = ${val(q.wi)}`]);
-  add(
-    q.wm > 0 && q.alpha !== 1,
-    {
+    values = [`k = ${val(q.k)}`];
+  if (q.wi > 0) {
+    elems.push({ num: `s + ${sub('ω', 'I')}`, den: 's', above: T('PI') });
+    values.push(`ω_I = ${val(q.wi)}`);
+  }
+  if (q.wm > 0 && q.alpha !== 1) {
+    elems.push({
       num: `1 + √α s/${sub('ω', 'm')}`,
       den: `1 + s/(√α ${sub('ω', 'm')})`,
-      above: T(q.wm > 0 && q.alpha !== 1 ? (q.alpha > 1 ? 'Lead' : 'Lag') : 'Lead or lag'),
-    },
-    q.wm > 0 ? T('not used (α = 1)') : off('ω_m'),
-    [`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`],
-  );
-  add(
-    q.wn > 0,
-    {
+      above: T(q.alpha > 1 ? 'Lead' : 'Lag'),
+    });
+    values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
+  }
+  if (q.wn > 0) {
+    elems.push({
       num: `s² + 2${sub('ζ', 'z')} ${sub('ω', 'n')} s + ${sup(sub('ω', 'n'), '2')}`,
       den: `s² + 2${sub('ζ', 'p')} ${sub('ω', 'n')} s + ${sup(sub('ω', 'n'), '2')}`,
       above: T('Notch'),
-    },
-    off('ω_n'),
-    [`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`],
-  );
-  add(q.wf > 0, { num: '1', den: `s/${sub('ω', 'f')} + 1`, above: T('Filter') }, off('ω_f'), [`ω_f = ${val(q.wf)}`]);
+    });
+    values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
+  }
+  if (q.wf > 0) {
+    elems.push({ num: '1', den: `s/${sub('ω', 'f')} + 1`, above: T('Filter') });
+    values.push(`ω_f = ${val(q.wf)}`);
+  }
   return { elems, values };
 }
 // the terms of the PID controller that are not zero (at least the proportional one)
@@ -277,10 +260,8 @@ function controllerExtent(p: DiagramParts): { up: number; down: number } {
     const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
     return { up: half + box, down: half + 10 + vals };
   }
-  const nested = p.ctrl === 'hinfls' ? 18 : 0,
-    // the notes under the elements not used
-    notes = p.ctrl === 'shape' ? 20 : 0;
-  return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + notes + vals };
+  const nested = p.ctrl === 'hinfls' ? 18 : 0;
+  return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
 }
 // the controller from x on the row y: its structure in a dashed box named after its kind, the values of its
 // parameters under it; returns where u leaves it
@@ -294,7 +275,7 @@ function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
       d.line([x, y, x + 20, y]);
       x += 22;
       x = e.den
-        ? fracBlock(d, x, y, e.num, e.den, e.above, 'ctrlSel', 'Controller', 0, e.off ?? '')
+        ? fracBlock(d, x, y, e.num, e.den, e.above, 'ctrlSel', 'Controller')
         : textBlock(d, x, y, e.num, e.above, 'ctrlSel', 'Controller');
     });
   if (p.ctrl === 'pid' || p.ctrl === 'decouple') {
@@ -328,8 +309,7 @@ function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
       x = textBlock(d, x + 24, y, G0INV, T('Decoupler'), 'ctrlSel', 'Controller');
     }
   } else if (p.ctrl === 'shape') {
-    // every element, those not used dashed and grey
-    const s = shapeElems(p.shape, true);
+    const s = shapeElems(p.shape);
     series(s.elems);
     values.push(...s.values);
   } else if (p.ctrl === 'hinfls') {

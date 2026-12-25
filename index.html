@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.20.0">
+<meta name="version" content="0.20.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1228,6 +1228,16 @@ body.popwin.popwin-manual {
   });
   var CHANGELOG = [
     {
+      v: "0.20.1",
+      d: "2026-12-25",
+      en: [
+        "The block diagram of the controller Loop shaping draws again only the elements used (those of 0.20.0 not used are no longer drawn); the single arrow before W₁ stays."
+      ],
+      ja: [
+        "制御器「ループ整形」のブロック線図は，ふたたび使っている要素だけを描く（0.20.0 で描いた使わない要素は描かない）。W₁ の前の矢印を 1 本にした修正はそのまま。"
+      ]
+    },
+    {
       v: "0.20.0",
       d: "2026-12-25",
       en: [
@@ -1929,9 +1939,6 @@ body.popwin.popwin-manual {
  "Lead": {
   "ja": "進み"
  },
- "Lead or lag": {
-  "ja": "進み・遅れ"
- },
  "Least eigenvalue of X∞": {
   "ja": "X∞ の最小固有値"
  },
@@ -2591,12 +2598,6 @@ body.popwin.popwin-manual {
  },
  "none": {
   "ja": "なし"
- },
- "not used ({p} = 0)": {
-  "ja": "使わない（{p} = 0）"
- },
- "not used (α = 1)": {
-  "ja": "使わない（α = 1）"
  },
  "origin": {
   "ja": "原点"
@@ -5520,7 +5521,6 @@ body.popwin.popwin-manual {
   var IT = ' font-style="italic"';
   var MID = ' text-anchor="middle"';
   var SMALL = ' font-size="11" fill="#666b75"';
-  var GREY_TEXT = ' fill="#9aa0a8"';
   var BH = 40;
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   var textW = (t, size) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size : 0.6 * size), 0);
@@ -5529,7 +5529,7 @@ body.popwin.popwin-manual {
   function pen() {
     const L = [], X = [], G = [], D = [];
     return {
-      line: (pts, arrow = true, attrs = "") => L.push(`<polyline points="${pts.join(",")}"${arrow ? ' marker-end="url(#ar)"' : ""}${attrs}/>`),
+      line: (pts, arrow = true) => L.push(`<polyline points="${pts.join(",")}"${arrow ? ' marker-end="url(#ar)"' : ""}/>`),
       rect: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`),
       dashed: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" stroke="${GRAY}" stroke-dasharray="6 4"/>`),
       sum: (cx, cy) => L.push(`<circle cx="${cx}" cy="${cy}" r="12"/>`),
@@ -5567,15 +5567,13 @@ body.popwin.popwin-manual {
   var val = (x) => String(+x.toPrecision(3));
   var sup = (base, s) => `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">​</tspan>`;
   var G0INV = sup("G(0)", "−1");
-  function fracBlock(d, x, y, num3, den, above, id, name, w0 = 0, off = "") {
-    const plain = (t) => t.replace(/<[^>]+>/g, ""), w = Math.max(w0, 52, textW(plain(num3), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10), ink = off ? GREY_TEXT : "";
-    if (off) d.dashed(x, y - BH / 2, w, BH);
-    else d.rect(x, y - BH / 2, w, BH);
-    d.text(x + w / 2, y - 4, num3, MID + IT + ' font-size="13"' + ink);
-    d.line([x + 8, y, x + w - 8, y], false, off ? ` stroke="${GRAY}"` : "");
-    d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"' + ink);
+  function fracBlock(d, x, y, num3, den, above, id, name, w0 = 0) {
+    const plain = (t) => t.replace(/<[^>]+>/g, ""), w = Math.max(w0, 52, textW(plain(num3), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10);
+    d.rect(x, y - BH / 2, w, BH);
+    d.text(x + w / 2, y - 4, num3, MID + IT + ' font-size="13"');
+    d.line([x + 8, y, x + w - 8, y], false);
+    d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"');
     if (above) d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
-    if (off) d.text(x + w / 2, y + BH / 2 + 13, esc(off), MID + SMALL);
     d.go(x, y - BH / 2, w, BH, id, name);
     return x + w;
   }
@@ -5583,35 +5581,32 @@ body.popwin.popwin-manual {
     const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ""), 15) + 22, textW(above, 11) + 10);
     return block(d, x, y, w, text, above, id, name);
   }
-  function shapeElems(q, all = false) {
-    const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`], off = (p) => T("not used ({p} = 0)", { p }), add2 = (on2, e, note, vals) => {
-      if (on2) {
-        elems.push(e);
-        values.push(...vals);
-      } else if (all) elems.push({ ...e, off: note });
-    };
-    add2(q.wi > 0, { num: `s + ${sub2("ω", "I")}`, den: "s", above: T("PI") }, off("ω_I"), [`ω_I = ${val(q.wi)}`]);
-    add2(
-      q.wm > 0 && q.alpha !== 1,
-      {
+  function shapeElems(q) {
+    const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`];
+    if (q.wi > 0) {
+      elems.push({ num: `s + ${sub2("ω", "I")}`, den: "s", above: T("PI") });
+      values.push(`ω_I = ${val(q.wi)}`);
+    }
+    if (q.wm > 0 && q.alpha !== 1) {
+      elems.push({
         num: `1 + √α s/${sub2("ω", "m")}`,
         den: `1 + s/(√α ${sub2("ω", "m")})`,
-        above: T(q.wm > 0 && q.alpha !== 1 ? q.alpha > 1 ? "Lead" : "Lag" : "Lead or lag")
-      },
-      q.wm > 0 ? T("not used (α = 1)") : off("ω_m"),
-      [`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`]
-    );
-    add2(
-      q.wn > 0,
-      {
+        above: T(q.alpha > 1 ? "Lead" : "Lag")
+      });
+      values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
+    }
+    if (q.wn > 0) {
+      elems.push({
         num: `s² + 2${sub2("ζ", "z")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
         den: `s² + 2${sub2("ζ", "p")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
         above: T("Notch")
-      },
-      off("ω_n"),
-      [`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`]
-    );
-    add2(q.wf > 0, { num: "1", den: `s/${sub2("ω", "f")} + 1`, above: T("Filter") }, off("ω_f"), [`ω_f = ${val(q.wf)}`]);
+      });
+      values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
+    }
+    if (q.wf > 0) {
+      elems.push({ num: "1", den: `s/${sub2("ω", "f")} + 1`, above: T("Filter") });
+      values.push(`ω_f = ${val(q.wf)}`);
+    }
     return { elems, values };
   }
   function pidTerms(q) {
@@ -5627,8 +5622,8 @@ body.popwin.popwin-manual {
       const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
       return { up: half + box, down: half + 10 + vals };
     }
-    const nested = p.ctrl === "hinfls" ? 18 : 0, notes = p.ctrl === "shape" ? 20 : 0;
-    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + notes + vals };
+    const nested = p.ctrl === "hinfls" ? 18 : 0;
+    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
   }
   function controller(d, p, x0, y) {
     const ext = controllerExtent(p), values = [];
@@ -5636,7 +5631,7 @@ body.popwin.popwin-manual {
     const series2 = (elems) => elems.forEach((e) => {
       d.line([x, y, x + 20, y]);
       x += 22;
-      x = e.den ? fracBlock(d, x, y, e.num, e.den, e.above, "ctrlSel", "Controller", 0, e.off ?? "") : textBlock(d, x, y, e.num, e.above, "ctrlSel", "Controller");
+      x = e.den ? fracBlock(d, x, y, e.num, e.den, e.above, "ctrlSel", "Controller") : textBlock(d, x, y, e.num, e.above, "ctrlSel", "Controller");
     });
     if (p.ctrl === "pid" || p.ctrl === "decouple") {
       const terms = pidTerms(p.pid), n = terms.length, bx = x + 16, ys = terms.map((_, i) => y + (i - (n - 1) / 2) * 52), w = Math.max(...terms.map((t) => t.den ? 70 : 52));
@@ -5664,7 +5659,7 @@ body.popwin.popwin-manual {
         x = textBlock(d, x + 24, y, G0INV, T("Decoupler"), "ctrlSel", "Controller");
       }
     } else if (p.ctrl === "shape") {
-      const s = shapeElems(p.shape, true);
+      const s = shapeElems(p.shape);
       series2(s.elems);
       values.push(...s.values);
     } else if (p.ctrl === "hinfls") {
