@@ -24,6 +24,8 @@ interface PanelDef {
 }
 // T: Design task
 // T: Block diagram
+// T: State-space model of the plant
+// T: State-space model of the generalized plant
 // T: Sensitivity and complementary sensitivity
 // T: Bode diagram of the open loop
 // T: Nyquist plot
@@ -47,6 +49,8 @@ export const PANELS = {
   sens: { name: 'Sensitivity and complementary sensitivity', min: 260, first: true },
   loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
   nyquist: { name: 'Nyquist plot', min: 240 },
+  ssplant: { name: 'State-space model of the plant', analysis: true, min: 300 },
+  ssgen: { name: 'State-space model of the generalized plant', analysis: true, min: 320 },
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
   unc: { name: 'Set of plants and weight', analysis: true, min: 260 },
   robust: { name: 'Robust stability', analysis: true, min: 260 },

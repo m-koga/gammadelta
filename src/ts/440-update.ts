@@ -15,6 +15,7 @@ import { drawMix } from './438-mix-views.ts';
 import { drawCompare, drawHls } from './439-hls-views.ts';
 import { drawImpl } from './436-impl-views.ts';
 import { drawTask } from './434-task-views.ts';
+import { drawSsGen, drawSsPlant } from './432-ss-views.ts';
 import { drawBlock } from './433-block-view.ts';
 
 /** The key under which the page keeps the settings */
@@ -51,6 +52,8 @@ export function update() {
   drawImpl(lastResult);
   drawTask(lastResult);
   drawBlock(S);
+  drawSsPlant(lastResult);
+  drawSsGen(lastResult);
   showResults(lastResult);
   save();
 }
@@ -71,6 +74,8 @@ export function redraw() {
     drawImpl(lastResult);
     drawTask(lastResult);
     drawBlock(S);
+    drawSsPlant(lastResult);
+    drawSsGen(lastResult);
     showResults(lastResult);
   }
 }

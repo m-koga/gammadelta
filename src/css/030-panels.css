@@ -38,3 +38,57 @@
 .prow:not(:has(> section:not([hidden]):not(.off))) {
   display: none;
 }
+/* the panels of the state-space models: one partitioned matrix [A B; C D] */
+.results.ss {
+  overflow-x: auto;
+}
+.results.ss p.note {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.results table.ssm {
+  width: auto;
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.results table.ssm td {
+  padding: 2px 8px;
+  text-align: right;
+  border-bottom: none;
+  white-space: nowrap;
+}
+.results table.ssm th {
+  padding: 2px 6px;
+  font-family: system-ui, sans-serif;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.results table.ssm th.rh {
+  text-align: right;
+  color: var(--muted);
+}
+.results table.ssm th.idx {
+  font-size: 11px;
+  color: var(--muted);
+}
+.results table.ssm td.part,
+.results table.ssm th.part {
+  border-left: 1px dashed var(--line);
+}
+.results table.ssm tr.part td,
+.results table.ssm tr.part th {
+  border-top: 1px dashed var(--line);
+}
+.results table.ssm td.split,
+.results table.ssm th.split {
+  border-left: 2px solid var(--ink);
+}
+.results table.ssm tr.split td,
+.results table.ssm tr.split th {
+  border-top: 2px solid var(--ink);
+}
+.results table.ssm th.ch {
+  text-align: center;
+}

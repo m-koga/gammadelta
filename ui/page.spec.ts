@@ -268,6 +268,23 @@ test('the block diagram follows the settings and goes to them', async ({ page })
   await expect(page.locator('#panel-block svg')).not.toContainText('一般化制御対象 P');
 });
 
+test('the state-space models of the plant and of the generalized plant', async ({ page }) => {
+  await page.goto(PAGE);
+  await panel(page, 'ssplant');
+  await panel(page, 'ssgen');
+  const plant = page.locator('#ssPlantBox table.ssm'),
+    gen = page.locator('#ssGenBox table.ssm');
+  // the two-inertia system: three states, one input and one output
+  await expect(plant.locator('tr')).toHaveCount(1 + 3 + 1);
+  await expect(page.locator('#ssGenBox')).toContainText('混合感度');
+  await expect(gen.locator('th.rh')).toContainText(['d/dt xG', 'z₁ = WS e', 'y = e']);
+  // H∞ loop shaping: the plant of the normalized coprime factors of the shaped plant
+  await card(page, 'controller');
+  await page.selectOption('#ctrlSel', 'hinfls');
+  await expect(page.locator('#ssGenBox')).toContainText('正規化既約分解');
+  await expect(gen.locator('th.rh').last()).toHaveText('e = −ys');
+});
+
 test('the layout: the settings panel folded and widened, a panel moved, the layout reset', async ({ page }) => {
   await page.goto(PAGE);
   await page.click('#sideHide');

@@ -4,10 +4,11 @@
    The texts of the files the menu File exports (448-export.ts saves them): the step response as CSV (the time, every
    output and the first input), the frequency responses as CSV (the gains of G, K, L, S and T, the largest singular
    value for several inputs and outputs, and the phase of L for a single loop), and the plant and the controller in
-   state space for MATLAB/Octave or Python (NumPy, python-control). */
+   state space for MATLAB/Octave or Python (NumPy, python-control), with the generalized plant of the settings and the
+   sizes of its inputs [w; u] and outputs [z; y]. */
 import { CHANGELOG } from './010-changelog.ts';
 import type { Mat } from './030-matrix.ts';
-import type { SS } from './034-ss.ts';
+import type { Plant, SS } from './034-ss.ts';
 import type { Result } from './090-analysis.ts';
 
 const num = (x: number) => (Number.isFinite(x) ? String(+x.toPrecision(10)) : 'NaN');
@@ -59,11 +60,22 @@ const ssText = (name: string, P: SS, lang: MatrixLanguage) =>
       return `${k}${name} = ${text}${lang === 'matlab' ? ';' : ''}`;
     })
     .join('\n');
-/** The plant G and the controller K of the results in state space, for MATLAB/Octave or Python */
-export function matricesText(r: Result, lang: MatrixLanguage): string {
+/** The plant G and the controller K of the results in state space, for MATLAB/Octave or Python, with the generalized
+ *  plant P (inputs [w; u], outputs [z; y]) when it is given */
+export function matricesText(r: Result, lang: MatrixLanguage, P?: Plant | null): string {
   const c = lang === 'matlab' ? '%' : '#',
-    head = `${c} GammaDelta ${CHANGELOG[0].v}: the plant G and the controller K (u = K e, e = r - y)\n`;
-  if (lang === 'matlab')
-    return `${head}${ssText('g', r.G, lang)}\n${ssText('k', r.K, lang)}\nG = ss(Ag, Bg, Cg, Dg);\nK = ss(Ak, Bk, Ck, Dk);\n`;
-  return `${head}import numpy as np\nimport control as ct\n${ssText('g', r.G, lang)}\n${ssText('k', r.K, lang)}\nG = ct.ss(Ag, Bg, Cg, Dg)\nK = ct.ss(Ak, Bk, Ck, Dk)\n`;
+    end = lang === 'matlab' ? ';' : '',
+    ss = lang === 'matlab' ? 'ss' : 'ct.ss',
+    head = `${c} GammaDelta ${CHANGELOG[0].v}: the plant G and the controller K (u = K e, e = r - y)\n`,
+    gen = P
+      ? `${c} the generalized plant P: inputs [w; u], outputs [z; y]\n${ssText('p', P.sys, lang)}\n` +
+        `nw = ${P.sys.m - P.nu}${end}\nnu = ${P.nu}${end}\nnz = ${P.sys.p - P.ny}${end}\nny = ${P.ny}${end}\n` +
+        `P = ${ss}(Ap, Bp, Cp, Dp)${end}\n`
+      : '';
+  return (
+    head +
+    (lang === 'matlab' ? '' : 'import numpy as np\nimport control as ct\n') +
+    `${ssText('g', r.G, lang)}\n${ssText('k', r.K, lang)}\nG = ${ss}(Ag, Bg, Cg, Dg)${end}\nK = ${ss}(Ak, Bk, Ck, Dk)${end}\n` +
+    gen
+  );
 }

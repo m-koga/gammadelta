@@ -305,6 +305,9 @@
  "H∞ loop shaping (Glover–McFarlane)": {
   "ja": "H∞ ループ整形（Glover–McFarlane）"
  },
+ "H∞ loop shaping: the robust stabilization of the normalized coprime factors of G_s = G W₁.": {
+  "ja": "H∞ ループ整形：G_s = G W₁ の正規化既約分解のロバスト安定化の問題です。"
+ },
  "H∞ loop shaping: this compensator is the shaping weight W₁; the controller K∞ of the robust stabilization of G W₁ is put after it (K = W₁ K∞).": {
   "ja": "H∞ ループ整形：この補償要素が整形の重み W₁ で，G W₁ をロバスト安定化する制御器 K∞ をその前に置く（K = W₁ K∞）。"
  },
@@ -461,6 +464,9 @@
  "Met": {
   "ja": "判定"
  },
+ "Mixed sensitivity with the weights of the settings.": {
+  "ja": "設定の重みによる混合感度問題です。"
+ },
  "Mixed-sensitivity design": {
   "ja": "混合感度設計"
  },
@@ -475,6 +481,9 @@
  },
  "No controller to reduce": {
   "ja": "低次元化する制御器がない"
+ },
+ "No generalized plant: the loop-shaping weight W₁ could not be made.": {
+  "ja": "一般化制御対象がありません：ループ整形の重み W₁ を作れませんでした。"
  },
  "Nominal": {
   "ja": "公称"
@@ -563,11 +572,11 @@
  "Plant G": {
   "ja": "制御対象 G"
  },
- "Plant and controller (MATLAB/Octave)": {
-  "ja": "制御対象と制御器（MATLAB/Octave）"
+ "Plant, controller and generalized plant (MATLAB/Octave)": {
+  "ja": "制御対象・制御器・一般化制御対象（MATLAB/Octave）"
  },
- "Plant and controller (Python)": {
-  "ja": "制御対象と制御器（Python）"
+ "Plant, controller and generalized plant (Python)": {
+  "ja": "制御対象・制御器・一般化制御対象（Python）"
  },
  "Plants in the set": {
   "ja": "集合の制御対象の数"
@@ -785,6 +794,15 @@
  "Start the task": {
   "ja": "課題を始める"
  },
+ "State-space model of the generalized plant": {
+  "ja": "一般化制御対象の状態空間表現"
+ },
+ "State-space model of the plant": {
+  "ja": "制御対象の状態空間表現"
+ },
+ "States": {
+  "ja": "状態"
+ },
  "Step": {
   "ja": "段階"
  },
@@ -844,6 +862,9 @@
  },
  "The loop is unstable: there is no step response.": {
   "ja": "閉ループが不安定なため，ステップ応答がありません。"
+ },
+ "The nominal plant of the set of plants.": {
+  "ja": "制御対象の集合のノミナルな制御対象です。"
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
@@ -980,6 +1001,9 @@
  "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
   "ja": "並んだパネルの幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
  },
+ "With the uncertainty of the set of plants (w_Δ, z_Δ).": {
+  "ja": "制御対象の集合の不確かさ（w_Δ, z_Δ）を含みます。"
+ },
  "Worst in the set": {
   "ja": "集合の最悪"
  },
@@ -1034,6 +1058,9 @@
  "gain crossover": {
   "ja": "ゲイン交差"
  },
+ "inputs": {
+  "ja": "入力"
+ },
  "kept": {
   "ja": "残す"
  },
@@ -1069,6 +1096,9 @@
  },
  "origin": {
   "ja": "原点"
+ },
+ "outputs": {
+  "ja": "出力"
  },
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："

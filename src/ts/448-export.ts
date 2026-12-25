@@ -3,11 +3,12 @@
 /* ================= Saving files, and the export of the results =================
    As LambdaPhi: saveFile saves a text or an image, through the viewer of claude.ai when the page is in one, else as a
    download. The items of the menu File under Export results save the step response and the frequency responses as
-   CSV, the plant and the controller for MATLAB/Octave or Python (095-export.ts), and the block diagram as an image
+   CSV, the plant, the controller and the generalized plant for MATLAB/Octave or Python (095-export.ts), and the block diagram as an image
    (SVG, or PNG at twice its size on white). */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
+import { genPlantOf } from './093-genplant.ts';
 import { diagramOf, partsOf } from './094-block-diagram.ts';
 import { freqCSV, type MatrixLanguage, matricesText, stepCSV } from './095-export.ts';
 import { $, hooks, toast } from './400-dom.ts';
@@ -99,8 +100,8 @@ function matrices(lang: MatrixLanguage): FileOut | null {
   const r = results();
   return (
     r && [
-      lang === 'matlab' ? 'gammadelta_plant_controller.m' : 'gammadelta_plant_controller.py',
-      matricesText(r, lang),
+      lang === 'matlab' ? 'gammadelta_matrices.m' : 'gammadelta_matrices.py',
+      matricesText(r, lang, genPlantOf(S, r)?.P),
       'text/plain',
     ]
   );
@@ -109,8 +110,8 @@ function matrices(lang: MatrixLanguage): FileOut | null {
 // T: Frequency responses (CSV)
 // T: Block diagram (PNG)
 // T: Block diagram (SVG)
-// T: Plant and controller (MATLAB/Octave)
-// T: Plant and controller (Python)
+// T: Plant, controller and generalized plant (MATLAB/Octave)
+// T: Plant, controller and generalized plant (Python)
 const EXPORTS: Record<string, Export> = {
   step: {
     label: 'Step response (CSV)',
@@ -139,8 +140,8 @@ const EXPORTS: Record<string, Export> = {
     label: 'Block diagram (SVG)',
     file: () => ['gammadelta_block_diagram.svg', blockSVG().svg, 'image/svg+xml'],
   },
-  matlab: { label: 'Plant and controller (MATLAB/Octave)', file: () => matrices('matlab') },
-  python: { label: 'Plant and controller (Python)', file: () => matrices('python') },
+  matlab: { label: 'Plant, controller and generalized plant (MATLAB/Octave)', file: () => matrices('matlab') },
+  python: { label: 'Plant, controller and generalized plant (Python)', file: () => matrices('python') },
 };
 
 /** Puts the items Export results into the menu File (once, at start-up) */

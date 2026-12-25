@@ -8,6 +8,7 @@ import { ANALYSIS_PANELS, FIRST_PANELS, PANEL_IDS, PLOT_PANELS } from '../src/ts
 import { defaultLayout, layoutOf, movePanel, moveUnder, presetLayout, stepPanel } from '../src/ts/058-layout.ts';
 import { readState } from '../src/ts/060-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
+import { genPlantOf } from '../src/ts/093-genplant.ts';
 import { freqCSV, matricesText, stepCSV } from '../src/ts/095-export.ts';
 
 test('the table of the panels: every panel in one menu (or the exercises), the block diagram at the top', () => {
@@ -55,6 +56,13 @@ test('the exported files: the step response, the frequency responses, the plant 
   assert.match(m, /K = ss\(Ak, Bk, Ck, Dk\);/);
   assert.match(py, /import control as ct/);
   assert.match(py, /Ag = np\.array\(\[\[/);
+  // with the generalized plant of the settings and the sizes of its parts
+  const g = genPlantOf(readState({}), r)!,
+    mp = matricesText(r, 'matlab', g.P),
+    pp = matricesText(r, 'python', g.P);
+  assert.match(mp, /P = ss\(Ap, Bp, Cp, Dp\);/);
+  assert.match(mp, /nw = 1;\nnu = 1;\nnz = 3;\nny = 1;/);
+  assert.match(pp, /P = ct\.ss\(Ap, Bp, Cp, Dp\)\n/);
   // a multivariable plant: every output in the step response
   const d = analyze(readState({ plant: 'distill', ctrl: 'decouple', tEnd: 50 }));
   assert.equal(stepCSV(d)!.split('\n')[0], 't,y1,y2,u1');

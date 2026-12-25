@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.21.0">
+<meta name="version" content="0.22.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -474,6 +474,60 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 }
 .prow:not(:has(> section:not([hidden]):not(.off))) {
   display: none;
+}
+/* the panels of the state-space models: one partitioned matrix [A B; C D] */
+.results.ss {
+  overflow-x: auto;
+}
+.results.ss p.note {
+  margin: 4px 0;
+  font-size: 13px;
+}
+.results table.ssm {
+  width: auto;
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+.results table.ssm td {
+  padding: 2px 8px;
+  text-align: right;
+  border-bottom: none;
+  white-space: nowrap;
+}
+.results table.ssm th {
+  padding: 2px 6px;
+  font-family: system-ui, sans-serif;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.results table.ssm th.rh {
+  text-align: right;
+  color: var(--muted);
+}
+.results table.ssm th.idx {
+  font-size: 11px;
+  color: var(--muted);
+}
+.results table.ssm td.part,
+.results table.ssm th.part {
+  border-left: 1px dashed var(--line);
+}
+.results table.ssm tr.part td,
+.results table.ssm tr.part th {
+  border-top: 1px dashed var(--line);
+}
+.results table.ssm td.split,
+.results table.ssm th.split {
+  border-left: 2px solid var(--ink);
+}
+.results table.ssm tr.split td,
+.results table.ssm tr.split th {
+  border-top: 2px solid var(--ink);
+}
+.results table.ssm th.ch {
+  text-align: center;
 }
 /* the handles: ⠿ moves a panel, its bottom edge sets its height (of its drawing or its body), the border at its right the widths
    of the panels side by side, the right edge of the settings their width */
@@ -1121,6 +1175,14 @@ body.popwin.popwin-manual {
       <h3 data-i18n>Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
+    <section class="panel card" id="panel-ssplant">
+      <h3 data-i18n>State-space model of the plant</h3>
+      <div id="ssPlantBox" class="results ss"></div>
+    </section>
+    <section class="panel card" id="panel-ssgen">
+      <h3 data-i18n>State-space model of the generalized plant</h3>
+      <div id="ssGenBox" class="results ss"></div>
+    </section>
     <section class="panel card" id="panel-norms">
       <h3 data-i18n>Norms and singular values</h3>
       <div class="panel-controls">
@@ -1230,6 +1292,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.22.0",
+      d: "2026-12-25",
+      en: [
+        "Two panels in Analysis and design: State-space model of the plant (the matrix [A B; C D] of G with its rows and columns labelled by x, u and y, and the sizes of A, B, C, D; for a set of plants, the nominal plant) and State-space model of the generalized plant (the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the generalized plant P the block diagram shows in its mode Generalized plant, its states, inputs [w; u] and outputs [z; y] labelled by their parts, such as x_G, x_S (W_S), w = r, z₁ = W_S e, and the sizes of the nine blocks: the plant of mixed sensitivity with the weights of the settings, with the channel w_Δ, z_Δ of the uncertainty for a single loop with a set of plants, or for H∞ loop shaping the plant of the coprime-factor problem of G_s = G W₁).",
+        "The export of the matrices for MATLAB/Octave or Python adds the generalized plant P (Ap, Bp, Cp, Dp and the sizes nw, nu, nz, ny of its parts); the files are named gammadelta_matrices.m and .py."
+      ],
+      ja: [
+        "解析・設計に 2 つのパネルを加えた：「制御対象の状態空間表現」（G の行列 [A B; C D]。行と列に x，u，y を付け，A，B，C，D の大きさを示す。制御対象の集合ではノミナルな制御対象）と「一般化制御対象の状態空間表現」（ブロック線図の一般化制御対象のモードで描く P の行列 [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂]。状態，入力 [w; u]，出力 [z; y] に x_G，x_S (W_S)，w = r，z₁ = W_S e などの部分の名前を付け，9 つのブロックの大きさを示す。設定の重みによる混合感度の一般化制御対象，1 入出力で制御対象の集合があるときは不確かさの入出力 w_Δ，z_Δ を加えたもの，H∞ ループ整形では G_s = G W₁ の既約分解の問題の一般化制御対象）。",
+        "MATLAB/Octave・Python の行列の書き出しに一般化制御対象 P（Ap，Bp，Cp，Dp と部分の大きさ nw，nu，nz，ny）を加えた。ファイル名は gammadelta_matrices.m と .py。"
+      ]
+    },
     {
       v: "0.21.0",
       d: "2026-12-25",
@@ -1865,6 +1939,9 @@ body.popwin.popwin-manual {
  "H∞ loop shaping (Glover–McFarlane)": {
   "ja": "H∞ ループ整形（Glover–McFarlane）"
  },
+ "H∞ loop shaping: the robust stabilization of the normalized coprime factors of G_s = G W₁.": {
+  "ja": "H∞ ループ整形：G_s = G W₁ の正規化既約分解のロバスト安定化の問題です。"
+ },
  "H∞ loop shaping: this compensator is the shaping weight W₁; the controller K∞ of the robust stabilization of G W₁ is put after it (K = W₁ K∞).": {
   "ja": "H∞ ループ整形：この補償要素が整形の重み W₁ で，G W₁ をロバスト安定化する制御器 K∞ をその前に置く（K = W₁ K∞）。"
  },
@@ -2021,6 +2098,9 @@ body.popwin.popwin-manual {
  "Met": {
   "ja": "判定"
  },
+ "Mixed sensitivity with the weights of the settings.": {
+  "ja": "設定の重みによる混合感度問題です。"
+ },
  "Mixed-sensitivity design": {
   "ja": "混合感度設計"
  },
@@ -2035,6 +2115,9 @@ body.popwin.popwin-manual {
  },
  "No controller to reduce": {
   "ja": "低次元化する制御器がない"
+ },
+ "No generalized plant: the loop-shaping weight W₁ could not be made.": {
+  "ja": "一般化制御対象がありません：ループ整形の重み W₁ を作れませんでした。"
  },
  "Nominal": {
   "ja": "公称"
@@ -2123,11 +2206,11 @@ body.popwin.popwin-manual {
  "Plant G": {
   "ja": "制御対象 G"
  },
- "Plant and controller (MATLAB/Octave)": {
-  "ja": "制御対象と制御器（MATLAB/Octave）"
+ "Plant, controller and generalized plant (MATLAB/Octave)": {
+  "ja": "制御対象・制御器・一般化制御対象（MATLAB/Octave）"
  },
- "Plant and controller (Python)": {
-  "ja": "制御対象と制御器（Python）"
+ "Plant, controller and generalized plant (Python)": {
+  "ja": "制御対象・制御器・一般化制御対象（Python）"
  },
  "Plants in the set": {
   "ja": "集合の制御対象の数"
@@ -2345,6 +2428,15 @@ body.popwin.popwin-manual {
  "Start the task": {
   "ja": "課題を始める"
  },
+ "State-space model of the generalized plant": {
+  "ja": "一般化制御対象の状態空間表現"
+ },
+ "State-space model of the plant": {
+  "ja": "制御対象の状態空間表現"
+ },
+ "States": {
+  "ja": "状態"
+ },
  "Step": {
   "ja": "段階"
  },
@@ -2404,6 +2496,9 @@ body.popwin.popwin-manual {
  },
  "The loop is unstable: there is no step response.": {
   "ja": "閉ループが不安定なため，ステップ応答がありません。"
+ },
+ "The nominal plant of the set of plants.": {
+  "ja": "制御対象の集合のノミナルな制御対象です。"
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
@@ -2540,6 +2635,9 @@ body.popwin.popwin-manual {
  "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
   "ja": "並んだパネルの幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
  },
+ "With the uncertainty of the set of plants (w_Δ, z_Δ).": {
+  "ja": "制御対象の集合の不確かさ（w_Δ, z_Δ）を含みます。"
+ },
  "Worst in the set": {
   "ja": "集合の最悪"
  },
@@ -2594,6 +2692,9 @@ body.popwin.popwin-manual {
  "gain crossover": {
   "ja": "ゲイン交差"
  },
+ "inputs": {
+  "ja": "入力"
+ },
  "kept": {
   "ja": "残す"
  },
@@ -2629,6 +2730,9 @@ body.popwin.popwin-manual {
  },
  "origin": {
   "ja": "原点"
+ },
+ "outputs": {
+  "ja": "出力"
  },
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
@@ -4097,6 +4201,8 @@ body.popwin.popwin-manual {
     sens: { name: "Sensitivity and complementary sensitivity", min: 260, first: true },
     loop: { name: "Bode diagram of the open loop", min: 260, first: true },
     nyquist: { name: "Nyquist plot", min: 240 },
+    ssplant: { name: "State-space model of the plant", analysis: true, min: 300 },
+    ssgen: { name: "State-space model of the generalized plant", analysis: true, min: 320 },
     norms: { name: "Norms and singular values", analysis: true, min: 300 },
     unc: { name: "Set of plants and weight", analysis: true, min: 260 },
     robust: { name: "Robust stability", analysis: true, min: 260 },
@@ -5532,6 +5638,117 @@ body.popwin.popwin-manual {
     return { def: def2, unchanged, pass: unchanged && r.specs.all && !r.error };
   }
 
+  // src/ts/093-genplant.ts
+  var genplant_exports = {};
+  __export(genplant_exports, {
+    genPlantOf: () => genPlantOf,
+    mixedPlant: () => mixedPlant
+  });
+  var diag2 = (H, k) => Array.from({ length: k - 1 }, () => H).reduce((a, h) => append(a, h), H);
+  function mixedPlant(G, WS2, Wu, WT2, WI2) {
+    const p = G.p, m = G.m, nd = WI2 ? p : 0, ws = [WS2, Wu, WT2, ...WI2 ? [WI2] : []], sizes = [G.n, ...ws.map((W) => W.n)], n = sizes.reduce((s, x) => s + x, 0), off = sizes.map((_, i) => sizes.slice(0, i).reduce((s, x) => s + x, 0)), ni = nd + p + m, zeros2 = (r, c) => Array.from({ length: r }, () => new Array(c).fill(0)), put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x)), times = (X, Y) => X.map((r) => Y[0].map((_, j) => r.reduce((s, x, k) => s + x * Y[k][j], 0))), A = zeros2(n, n), B = zeros2(n, ni);
+    const sig = (rows2) => ({ C: zeros2(rows2, n), D: zeros2(rows2, ni) });
+    const yG = sig(p);
+    put(yG.C, 0, off[0], G.C);
+    put(yG.D, 0, nd + p, G.D);
+    const v = sig(p);
+    put(v.C, 0, 0, yG.C);
+    put(v.D, 0, 0, yG.D);
+    if (nd)
+      put(
+        v.D,
+        0,
+        0,
+        Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0))
+      );
+    const e = sig(p);
+    put(e.C, 0, 0, v.C, -1);
+    put(e.D, 0, 0, v.D, -1);
+    put(
+      e.D,
+      0,
+      nd,
+      Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_2, j) => i === j ? 1 : 0))
+    );
+    const u = sig(m);
+    put(
+      u.D,
+      0,
+      nd + p,
+      Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_2, j) => i === j ? 1 : 0))
+    );
+    put(A, off[0], off[0], G.A);
+    put(B, off[0], nd + p, G.B);
+    const weight = (W, k, s) => {
+      if (W.n) {
+        put(A, off[k], off[k], W.A);
+        put(A, off[k], 0, times(W.B, s.C));
+        put(B, off[k], 0, times(W.B, s.D));
+      }
+      const z = sig(W.p);
+      if (W.n) put(z.C, 0, off[k], W.C);
+      put(z.C, 0, 0, times(W.D, s.C));
+      put(z.D, 0, 0, times(W.D, s.D));
+      return z;
+    };
+    const zS = weight(WS2, 1, e), zu = weight(Wu, 2, u), zT = weight(WT2, 3, v), zI = WI2 ? weight(WI2, 4, yG) : null, outs = [...zI ? [zI] : [], zS, zu, zT, e];
+    return {
+      sys: {
+        A,
+        B,
+        C: outs.flatMap((o) => o.C),
+        D: outs.flatMap((o) => o.D),
+        n,
+        m: ni,
+        p: outs.reduce((s, o) => s + o.C.length, 0)
+      },
+      nu: m,
+      ny: p
+    };
+  }
+  function genPlantOf(st, r) {
+    const G = r.G, p = G.p, m = G.m;
+    if (st.ctrl === "hinfls") {
+      const Gs = r.hls?.Gs;
+      if (!Gs) return null;
+      return {
+        P: ncfPlant(Gs),
+        ncf: true,
+        states: [{ name: "x_s (G_s = G W₁)", size: Gs.n }],
+        inputs: [
+          { name: "w₂", size: p },
+          { name: "w₁", size: m },
+          { name: "u_s", size: m }
+        ],
+        outputs: [
+          { name: "z₁ = y_s", size: p },
+          { name: "z₂ = u_s", size: m },
+          { name: "e = −y_s", size: p }
+        ]
+      };
+    }
+    const unc = st.unc.on && p === 1 && m === 1, WS2 = diag2(weightS(st.w), p), Wu = diag2(weightU(st.w), m), WT2 = diag2(weightT(st.w), p), WI2 = unc ? weightISS(st.unc.wI) : null, part2 = (name, size2) => ({ name, size: size2 });
+    return {
+      P: mixedPlant(G, WS2, Wu, WT2, WI2),
+      ncf: false,
+      states: [
+        part2("x_G", G.n),
+        part2("x_S (W_S)", WS2.n),
+        part2("x_u (W_u)", Wu.n),
+        part2("x_T (W_T)", WT2.n),
+        ...WI2 ? [part2("x_I (W_I)", WI2.n)] : []
+      ].filter((s) => s.size > 0),
+      inputs: [...WI2 ? [part2("w_Δ", p)] : [], part2("w = r", p), part2("u", m)],
+      outputs: [
+        ...WI2 ? [part2("z_Δ", p)] : [],
+        part2("z₁ = W_S e", p),
+        part2("z₂ = W_u u", m),
+        part2("z₃ = W_T G u", p),
+        part2("y = e", p)
+      ]
+    };
+  }
+
   // src/ts/094-block-diagram.ts
   var block_diagram_exports = {};
   __export(block_diagram_exports, {
@@ -5567,7 +5784,7 @@ body.popwin.popwin-manual {
   var SMALL = ' font-size="11" fill="#666b75"';
   var BH = 40;
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  var textW = (t, size) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size : 0.6 * size), 0);
+  var textW = (t, size2) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size2 : 0.6 * size2), 0);
   var sub2 = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4">​</tspan>`;
   var factorsText = (f) => f.map((x) => String(+x.toPrecision(4))).join(", ");
   function pen() {
@@ -5789,9 +6006,9 @@ body.popwin.popwin-manual {
     return r;
   };
   function plantDiagram(p) {
-    return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant(p);
+    return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant2(p);
   }
-  function mixedPlant(p) {
+  function mixedPlant2(p) {
     const d = pen(), unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, RD = 46, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, RK = bottom + 54, SX = BL + 64, BE = SX + 46, BU = BL + 26, pname = T(p.plant), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(BE + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46, yTop = T0 - 20, XM = XO + 44;
     d.dashed(BL, T0, BR - BL, bottom - T0);
     d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
@@ -6029,22 +6246,21 @@ body.popwin.popwin-manual {
     const text = empty ? lang === "matlab" ? `zeros(${rows2}, ${cols2})` : `np.zeros((${rows2}, ${cols2}))` : matText(M, lang);
     return `${k}${name} = ${text}${lang === "matlab" ? ";" : ""}`;
   }).join("\n");
-  function matricesText(r, lang) {
-    const c = lang === "matlab" ? "%" : "#", head = `${c} GammaDelta ${CHANGELOG[0].v}: the plant G and the controller K (u = K e, e = r - y)
-`;
-    if (lang === "matlab")
-      return `${head}${ssText("g", r.G, lang)}
+  function matricesText(r, lang, P) {
+    const c = lang === "matlab" ? "%" : "#", end = lang === "matlab" ? ";" : "", ss2 = lang === "matlab" ? "ss" : "ct.ss", head = `${c} GammaDelta ${CHANGELOG[0].v}: the plant G and the controller K (u = K e, e = r - y)
+`, gen = P ? `${c} the generalized plant P: inputs [w; u], outputs [z; y]
+${ssText("p", P.sys, lang)}
+nw = ${P.sys.m - P.nu}${end}
+nu = ${P.nu}${end}
+nz = ${P.sys.p - P.ny}${end}
+ny = ${P.ny}${end}
+P = ${ss2}(Ap, Bp, Cp, Dp)${end}
+` : "";
+    return head + (lang === "matlab" ? "" : "import numpy as np\nimport control as ct\n") + `${ssText("g", r.G, lang)}
 ${ssText("k", r.K, lang)}
-G = ss(Ag, Bg, Cg, Dg);
-K = ss(Ak, Bk, Ck, Dk);
-`;
-    return `${head}import numpy as np
-import control as ct
-${ssText("g", r.G, lang)}
-${ssText("k", r.K, lang)}
-G = ct.ss(Ag, Bg, Cg, Dg)
-K = ct.ss(Ak, Bk, Ck, Dk)
-`;
+G = ${ss2}(Ag, Bg, Cg, Dg)${end}
+K = ${ss2}(Ak, Bk, Ck, Dk)${end}
+` + gen;
   }
 
   // src/ts/400-dom.ts
@@ -7104,6 +7320,92 @@ K = ct.ss(Ak, Bk, Ck, Dk)
     info.replaceChildren(table4);
   }
 
+  // src/ts/432-ss-views.ts
+  var ss_views_exports = {};
+  __export(ss_views_exports, {
+    drawSsGen: () => drawSsGen,
+    drawSsPlant: () => drawSsPlant,
+    ssTable: () => ssTable
+  });
+  var named = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/_([A-Za-zΔ0-9]+)/g, "<sub>$1</sub>");
+  function ssTable(sys, states, inputs, outputs) {
+    const big = Math.max(1e-300, ...[...sys.A, ...sys.B, ...sys.C, ...sys.D].flat().map(Math.abs)), cell = (x) => num2(Math.abs(x) < 1e-12 * big ? 0 : x), t = el("table", "ssm"), head = el("tr");
+    head.append(el("th", ""), el("th", ""));
+    const cols2 = [...states.map((s) => ({ ...s, state: true })), ...inputs.map((s) => ({ ...s, state: false }))];
+    cols2.forEach((c, k) => {
+      if (!c.size) return;
+      const th = el("th", "ch" + (k === states.length ? " split" : k ? " part" : ""));
+      th.colSpan = c.size;
+      th.innerHTML = named(c.name);
+      head.append(th);
+    });
+    t.append(head);
+    const rowParts = [
+      ...states.map((s) => ({ ...s, name: "d/dt " + s.name, M: sys.A, N: sys.B })),
+      ...outputs.map((s) => ({ ...s, M: sys.C, N: sys.D }))
+    ];
+    let r0 = 0, rs = 0;
+    rowParts.forEach((part2, k) => {
+      if (!part2.size) return;
+      const local = k < states.length ? rs : r0;
+      for (let i = 0; i < part2.size; i++) {
+        const tr = el("tr", i === 0 ? k === states.length ? "split" : k ? "part" : "" : "");
+        if (i === 0) {
+          const th = el("th", "rh");
+          th.rowSpan = part2.size;
+          th.innerHTML = named(part2.name);
+          tr.append(th);
+        }
+        tr.append(el("th", "idx", String(i + 1)));
+        const row = [...part2.M[local + i], ...part2.N[local + i]];
+        let c = 0;
+        cols2.forEach((col, kc) => {
+          for (let j = 0; j < col.size; j++, c++)
+            tr.append(el("td", j === 0 ? kc === states.length ? "split" : kc ? "part" : "" : "", cell(row[c])));
+        });
+        t.append(tr);
+      }
+      if (k < states.length) rs += part2.size;
+      else r0 += part2.size;
+    });
+    return t;
+  }
+  var line = (html) => {
+    const p = el("p", "note");
+    p.innerHTML = html;
+    return p;
+  };
+  var size = (r, c) => `${r}×${c}`;
+  function drawSsPlant(r) {
+    const box = $("ssPlantBox"), G = r.G;
+    box.replaceChildren(
+      line(named("ẋ = A x + B u,  y = C x + D u")),
+      ssTable(G, [{ name: "x", size: G.n }], [{ name: "u", size: G.m }], [{ name: "y", size: G.p }]),
+      line(
+        `${T("States")} n = ${G.n}, ${T("inputs")} m = ${G.m}, ${T("outputs")} p = ${G.p}: ` + named(`A ${size(G.n, G.n)}, B ${size(G.n, G.m)}, C ${size(G.p, G.n)}, D ${size(G.p, G.m)}`)
+      ),
+      ...S.unc.on ? [line(T("The nominal plant of the set of plants."))] : []
+    );
+  }
+  function drawSsGen(r) {
+    const box = $("ssGenBox"), g = genPlantOf(S, r);
+    if (!g) {
+      box.replaceChildren(line(T("No generalized plant: the loop-shaping weight W₁ could not be made.")));
+      return;
+    }
+    const b = blocks(g.P), dims = `A ${size(b.n, b.n)}, B_1 ${size(b.n, b.nw)}, B_2 ${size(b.n, b.nu)}, C_1 ${size(b.nz, b.n)}, C_2 ${size(b.ny, b.n)}, D_11 ${size(b.nz, b.nw)}, D_12 ${size(b.nz, b.nu)}, D_21 ${size(b.ny, b.nw)}, D_22 ${size(b.ny, b.nu)}`;
+    box.replaceChildren(
+      line(
+        named(
+          g.ncf ? T("H∞ loop shaping: the robust stabilization of the normalized coprime factors of G_s = G W₁.") : T("Mixed sensitivity with the weights of the settings.") + (g.inputs.length > 2 ? " " + T("With the uncertainty of the set of plants (w_Δ, z_Δ).") : "")
+        )
+      ),
+      line(named("ẋ = A x + B_1 w + B_2 u,  z = C_1 x + D_11 w + D_12 u,  y = C_2 x + D_21 w + D_22 u")),
+      ssTable(g.P.sys, g.states, g.inputs, g.outputs),
+      line(named(`n = ${b.n}, n_w = ${b.nw}, n_u = ${b.nu}, n_z = ${b.nz}, n_y = ${b.ny}: `) + named(dims))
+    );
+  }
+
   // src/ts/433-block-view.ts
   var block_view_exports = {};
   __export(block_view_exports, {
@@ -7777,6 +8079,8 @@ u[k]   = C x[k] + D e[k]
     drawImpl(lastResult);
     drawTask(lastResult);
     drawBlock(S);
+    drawSsPlant(lastResult);
+    drawSsGen(lastResult);
     showResults(lastResult);
     save();
   }
@@ -7796,6 +8100,8 @@ u[k]   = C x[k] + D e[k]
       drawImpl(lastResult);
       drawTask(lastResult);
       drawBlock(S);
+      drawSsPlant(lastResult);
+      drawSsGen(lastResult);
       showResults(lastResult);
     }
   }
@@ -7870,8 +8176,8 @@ u[k]   = C x[k] + D e[k]
   function matrices(lang) {
     const r = results();
     return r && [
-      lang === "matlab" ? "gammadelta_plant_controller.m" : "gammadelta_plant_controller.py",
-      matricesText(r, lang),
+      lang === "matlab" ? "gammadelta_matrices.m" : "gammadelta_matrices.py",
+      matricesText(r, lang, genPlantOf(S, r)?.P),
       "text/plain"
     ];
   }
@@ -7902,8 +8208,8 @@ u[k]   = C x[k] + D e[k]
       label: "Block diagram (SVG)",
       file: () => ["gammadelta_block_diagram.svg", blockSVG().svg, "image/svg+xml"]
     },
-    matlab: { label: "Plant and controller (MATLAB/Octave)", file: () => matrices("matlab") },
-    python: { label: "Plant and controller (Python)", file: () => matrices("python") }
+    matlab: { label: "Plant, controller and generalized plant (MATLAB/Octave)", file: () => matrices("matlab") },
+    python: { label: "Plant, controller and generalized plant (Python)", file: () => matrices("python") }
   };
   function initExport() {
     const items2 = Object.entries(EXPORTS).map(([key2, x]) => {
@@ -8016,7 +8322,7 @@ u[k]   = C x[k] + D e[k]
     manualBody: () => manualBody,
     openManual: () => openManual
   });
-  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. <b>Show: Generalized plant</b> draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象と制御器の MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，制御対象の集合と重み，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．<b>表示：一般化制御対象</b> にすると，一般化制御対象 P（入力 w，u，出力 z，y）とその下の制御器を描く：混合感度の一般化制御対象（制御対象の集合の不確かさ Δ を含む），H∞ ループ整形では既約分解の問題の一般化制御対象．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
+  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. <b>Show: Generalized plant</b> draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.</p>\n<p>In <b>Analysis and design</b>, <b>State-space model of the plant</b> shows the matrix [A B; C D] of the plant G, and <b>State-space model of the generalized plant</b> the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it.</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象・制御器・一般化制御対象の MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，制御対象の集合と重み，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．<b>表示：一般化制御対象</b> にすると，一般化制御対象 P（入力 w，u，出力 z，y）とその下の制御器を描く：混合感度の一般化制御対象（制御対象の集合の不確かさ Δ を含む），H∞ ループ整形では既約分解の問題の一般化制御対象．</p>\n<p><b>解析・設計</b> の <b>制御対象の状態空間表現</b> は制御対象 G の行列 [A B; C D] を，<b>一般化制御対象の状態空間表現</b> はブロック線図と同じ一般化制御対象 P の行列 [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] を示す．行と列には，それが属する状態・入力・出力の名前（たとえば重み W_S の状態 x_S (W_S)，z₁ = W_S e）を付け，下にブロックの大きさを示す．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
   function openManual(id = "") {
     const dlg = $("manualDlg"), body = $("manualBody");
     body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";
@@ -8896,7 +9202,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

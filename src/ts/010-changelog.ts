@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.22.0',
+    d: '2026-12-25',
+    en: [
+      'Two panels in Analysis and design: State-space model of the plant (the matrix [A B; C D] of G with its rows and columns labelled by x, u and y, and the sizes of A, B, C, D; for a set of plants, the nominal plant) and State-space model of the generalized plant (the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the generalized plant P the block diagram shows in its mode Generalized plant, its states, inputs [w; u] and outputs [z; y] labelled by their parts, such as x_G, x_S (W_S), w = r, z₁ = W_S e, and the sizes of the nine blocks: the plant of mixed sensitivity with the weights of the settings, with the channel w_Δ, z_Δ of the uncertainty for a single loop with a set of plants, or for H∞ loop shaping the plant of the coprime-factor problem of G_s = G W₁).',
+      'The export of the matrices for MATLAB/Octave or Python adds the generalized plant P (Ap, Bp, Cp, Dp and the sizes nw, nu, nz, ny of its parts); the files are named gammadelta_matrices.m and .py.',
+    ],
+    ja: [
+      '解析・設計に 2 つのパネルを加えた：「制御対象の状態空間表現」（G の行列 [A B; C D]。行と列に x，u，y を付け，A，B，C，D の大きさを示す。制御対象の集合ではノミナルな制御対象）と「一般化制御対象の状態空間表現」（ブロック線図の一般化制御対象のモードで描く P の行列 [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂]。状態，入力 [w; u]，出力 [z; y] に x_G，x_S (W_S)，w = r，z₁ = W_S e などの部分の名前を付け，9 つのブロックの大きさを示す。設定の重みによる混合感度の一般化制御対象，1 入出力で制御対象の集合があるときは不確かさの入出力 w_Δ，z_Δ を加えたもの，H∞ ループ整形では G_s = G W₁ の既約分解の問題の一般化制御対象）。',
+      'MATLAB/Octave・Python の行列の書き出しに一般化制御対象 P（Ap，Bp，Cp，Dp と部分の大きさ nw，nu，nz，ny）を加えた。ファイル名は gammadelta_matrices.m と .py。',
+    ],
+  },
+  {
     v: '0.21.0',
     d: '2026-12-25',
     en: [

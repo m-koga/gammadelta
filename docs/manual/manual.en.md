@@ -8,7 +8,7 @@ The page has a header (the language and the version; the version opens the chang
 
 | Menu | What it does |
 | --- | --- |
-| File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python) |
+| File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
 | Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot |
 | System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
 | Analysis and design | Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
@@ -32,6 +32,8 @@ Only the section chosen in **System setup** is shown. **≪** above it folds it 
 Each panel has buttons at its top: **⠿** (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), **⧉** opens it in a separate window, **⇤** places it under the settings panel (**⇥** brings it back), and **×** hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; **View settings › Reset the layout** brings back the first one.
 
 The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. **Show: Generalized plant** draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.
+
+In **Analysis and design**, **State-space model of the plant** shows the matrix [A B; C D] of the plant G, and **State-space model of the generalized plant** the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it.
 
 ## Design tasks
 
