@@ -55,7 +55,7 @@ The screen is made as LambdaPhi's: from the top, the header (icon, name and subt
 | Intervals of parameters | A lower and an upper bound for each parameter of an example system. A set of models from points of the intervals (grid, random, vertices). Version 0.2 varies one parameter by a list of factors (with the nominal controller; the responses and |S| drawn together, and the stability of each closed loop) | 1, 4, 5 |
 | Interval polynomial | An interval for each coefficient of the characteristic polynomial (Kharitonov's test) | 5 |
 | Unstructured uncertainty | Additive $G+W_A\Delta$, multiplicative (output $(I+W_O\Delta)G$, input $G(I+W_I\Delta)$), $\|\Delta\|_\infty\le1$ | 4–7 |
-| Fitting a weight | A weight covering the relative (or additive) errors of the set of models, by its order, poles, zeros and gain; automatic fit (the smallest gain that covers) and adjustment by hand | 4 |
+| Fitting a weight | A weight covering the relative (or additive) errors of the set of models, by its order, poles, zeros and gain; automatic fit (the smallest gain that covers) and adjustment by hand. Version 0.5: the first-order weight $W_I(s)=(\tau s+r_0)/((\tau/r_\infty)s+1)$, with $r_0$ from the largest error at low frequencies, $r_\infty$ from its largest value, and the smallest covering $\tau$ by bisection; the card Uncertainty (ranges of factors of up to two parameters, the points, the largest dead time) and the panel Set of plants and weight | 4 |
 
 ### 3.3 Controller
 

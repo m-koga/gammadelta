@@ -4,7 +4,8 @@
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
 import { isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_FACTORS, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
+import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
+import { fitWeightI } from './087-uncertainty.ts';
 import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
@@ -102,6 +103,7 @@ export function buildSettings() {
   $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
   $('varyBox').hidden = !S.vary.on;
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
+  buildUncertainty();
   const ns = $<HTMLSelectElement>('normSys');
   ns.replaceChildren(
     ...NORM_SYSTEMS.map(k => {
@@ -114,6 +116,63 @@ export function buildSettings() {
   $<HTMLInputElement>('normW0').value = String(S.norm.w0);
   $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
+}
+
+// T: Relative (multiplicative)
+// T: Additive
+// T: (none)
+const UNC_MODES = { mult: 'Relative (multiplicative)', add: 'Additive' } as const;
+
+/** The card Uncertainty from S.unc (the parameters of the plant in the selects of the ranges) */
+function buildUncertainty() {
+  const u = S.unc,
+    ps = MODELS[S.plant].params;
+  $<HTMLInputElement>('uncOn').checked = u.on;
+  $('uncBox').hidden = !u.on;
+  const mode = $<HTMLSelectElement>('uncMode');
+  mode.replaceChildren(
+    ...Object.entries(UNC_MODES).map(([k, v]) => {
+      const o = el('option', '', T(v));
+      o.value = k;
+      return o;
+    }),
+  );
+  mode.value = u.mode;
+  for (let i = 0; i < MAX_RANGES; i++) {
+    const sel = $<HTMLSelectElement>(`uncKey${i}`),
+      r = u.ranges[i];
+    const none = el('option', '', T('(none)'));
+    none.value = '';
+    sel.replaceChildren(
+      none,
+      ...ps.map(p => {
+        const o = el('option', '', `${T(p.name)} ${p.sym}`);
+        o.value = p.key;
+        return o;
+      }),
+    );
+    sel.value = r && ps.some(p => p.key === r.key) ? r.key : '';
+    $<HTMLInputElement>(`uncLo${i}`).value = r ? String(r.lo) : '1';
+    $<HTMLInputElement>(`uncHi${i}`).value = r ? String(r.hi) : '1';
+  }
+  $<HTMLInputElement>('uncN').value = String(u.n);
+  $<HTMLInputElement>('uncDelay').value = String(u.delay);
+  $<HTMLInputElement>('uncR0').value = String(+u.wI.r0.toPrecision(4));
+  $<HTMLInputElement>('uncRinf').value = String(+u.wI.rinf.toPrecision(4));
+  $<HTMLInputElement>('uncTau').value = String(+u.wI.tau.toPrecision(4));
+}
+
+// the ranges of the card Uncertainty as written (a row with no parameter or with a wrong factor is left out)
+function readRanges() {
+  const out: { key: string; lo: number; hi: number }[] = [];
+  for (let i = 0; i < MAX_RANGES; i++) {
+    const key = $<HTMLSelectElement>(`uncKey${i}`).value,
+      lo = Number($<HTMLInputElement>(`uncLo${i}`).value),
+      hi = Number($<HTMLInputElement>(`uncHi${i}`).value);
+    if (key && lo > 0 && hi > 0 && Number.isFinite(lo) && Number.isFinite(hi))
+      out.push({ key, lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
+  }
+  return out;
 }
 
 /** The events of the selects and of the inputs outside the tables */
@@ -143,6 +202,36 @@ export function initSettings() {
     });
   num('gammaFactor', 1, 100, v => (S.gammaFactor = v));
   num('normW0', 1e-6, 1e7, v => (S.norm.w0 = v));
+  $<HTMLInputElement>('uncOn').addEventListener('change', e => {
+    S.unc.on = (e.target as HTMLInputElement).checked;
+    $('uncBox').hidden = !S.unc.on;
+    hooks.update();
+  });
+  $<HTMLSelectElement>('uncMode').addEventListener('change', e => {
+    const v = (e.target as HTMLSelectElement).value;
+    if (v === 'mult' || v === 'add') S.unc.mode = v;
+    hooks.update();
+  });
+  for (let i = 0; i < MAX_RANGES; i++)
+    for (const id of [`uncKey${i}`, `uncLo${i}`, `uncHi${i}`])
+      $(id).addEventListener('change', () => {
+        S.unc.ranges = readRanges();
+        hooks.update();
+      });
+  num('uncN', 2, 9, v => (S.unc.n = Math.round(v)));
+  num('uncDelay', 0, 1e4, v => (S.unc.delay = v));
+  num('uncR0', 1e-9, 1e6, v => (S.unc.wI.r0 = v));
+  num('uncRinf', 1e-9, 1e6, v => (S.unc.wI.rinf = v));
+  num('uncTau', 1e-9, 1e9, v => (S.unc.wI.tau = v));
+  $('uncFit').addEventListener('click', () => {
+    const r = hooks.result();
+    if (!r?.unc) return;
+    // the additive error divided by |G| is the relative one
+    const u = r.unc;
+    S.unc.wI = fitWeightI(S.unc.mode === 'mult' ? u.envelope : u.envelope.map((e, i) => e / u.nominal[i]), r.w);
+    buildUncertainty();
+    hooks.update();
+  });
   num('normTheta', -360, 360, v => (S.norm.theta = v));
   $<HTMLSelectElement>('normSys').addEventListener('change', e => {
     const v = (e.target as HTMLSelectElement).value as NormSys;

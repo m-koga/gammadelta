@@ -52,6 +52,22 @@
         <label class="row"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="1" max="100"></label>
       </div>
     </section>
+    <section class="scard" id="uncCard">
+      <h2 data-i18n>Uncertainty</h2>
+      <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
+      <div id="uncBox">
+        <label class="row wide"><span data-i18n>Error</span><select id="uncMode"></select></label>
+        <div class="range-row"><select id="uncKey0"></select><input type="number" id="uncLo0" step="any"><span>–</span><input type="number" id="uncHi0" step="any"></div>
+        <div class="range-row"><select id="uncKey1"></select><input type="number" id="uncLo1" step="any"><span>–</span><input type="number" id="uncHi1" step="any"></div>
+        <label class="row"><span data-i18n>Points of each range</span><input type="number" id="uncN" step="1" min="2" max="9"></label>
+        <label class="row"><span data-i18n>Largest dead time (s)</span><input type="number" id="uncDelay" step="any" min="0"></label>
+        <p class="note" data-i18n>The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):</p>
+        <label class="row"><span>r₀</span><input type="number" id="uncR0" step="any"></label>
+        <label class="row"><span>r∞</span><input type="number" id="uncRinf" step="any"></label>
+        <label class="row"><span>τ</span><input type="number" id="uncTau" step="any"></label>
+        <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
+      </div>
+    </section>
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
@@ -90,6 +106,12 @@
       </div>
       <canvas id="normPlot"></canvas>
       <div id="normInfo" class="results"></div>
+    </section>
+    <section class="panel" id="panel-unc">
+      <h3 data-i18n>Set of plants and weight</h3>
+      <canvas id="uncGainPlot" class="short"></canvas>
+      <canvas id="uncErrPlot"></canvas>
+      <div id="uncInfo" class="results"></div>
     </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>

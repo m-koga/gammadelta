@@ -5,6 +5,7 @@ import { T } from './020-i18n.ts';
 import type { CVec } from './032-svd.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
+import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 
 const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
@@ -321,4 +322,65 @@ export function drawNorms(r: Result) {
   if (n.dirGain !== null) row(T('Gain in the direction θ'), num(n.dirGain));
   box.replaceChildren(table);
   $('normThetaRow').hidden = n.m !== 2;
+}
+
+/** The panel Set of plants and weight: the gains of the plants of the set over the nominal one, and their errors
+ *  with the largest error and the weight */
+export function drawUncertainty(r: Result) {
+  const u = r.unc,
+    gcv = $<HTMLCanvasElement>('uncGainPlot'),
+    ecv = $<HTMLCanvasElement>('uncErrPlot'),
+    info = $('uncInfo');
+  if (!u) {
+    const note =
+      r.G.m === 1 && r.G.p === 1
+        ? T('Tick Make a set of plants in the card Uncertainty')
+        : T('For a single loop only (one input and one output)');
+    clearPlot(gcv, note);
+    clearPlot(ecv, '');
+    info.replaceChildren();
+    return;
+  }
+  const dB = (v: number[]) => v.map(x => 20 * Math.log10(x)),
+    // at most 60 curves of the set are drawn
+    step = Math.max(1, Math.ceil(u.gains.length / 60)),
+    pick = <X>(a: X[]) => a.filter((_, i) => i % step === 0),
+    thin = { color: '#b9b0c9', label: '', width: 1 };
+  const gs = pick(u.gains).map(dB);
+  drawPlot(gcv, {
+    xlog: true,
+    xlabel: T('Frequency ω (rad/s)'),
+    ylabel: T('Gain (dB)'),
+    ylim: dbRange(...gs, dB(u.nominal)),
+    series: [
+      ...gs.map(y => ({ x: r.w, y, ...thin })),
+      { x: r.w, y: dB(u.nominal), color: COLORS.L, label: T('nominal |G|') },
+    ],
+  });
+  const es = pick(u.errors).map(dB),
+    env = dB(u.envelope),
+    wt = dB(u.weight),
+    add = S.unc.mode === 'add';
+  drawPlot(ecv, {
+    xlog: true,
+    xlabel: T('Frequency ω (rad/s)'),
+    ylabel: add ? T('Additive error (dB)') : T('Relative error (dB)'),
+    ylim: dbRange(env, wt),
+    series: [
+      ...es.map(y => ({ x: r.w, y, ...thin })),
+      { x: r.w, y: env, color: COLORS.T, label: add ? T('largest |G_k − G|') : T('largest |G_k − G|/|G|') },
+      { x: r.w, y: wt, color: COLORS.S, label: add ? '|W_I G|' : '|W_I|', dash: [6, 4] },
+    ],
+  });
+  const table = el('table'),
+    row = (k: string, v: string, cls = '') => {
+      const tr = el('tr');
+      tr.append(el('td', '', k), el('td', 'v ' + cls, v));
+      table.append(tr);
+    };
+  row(T('Plants in the set'), String(u.count));
+  row(T('The weight covers the set'), u.covers ? T('yes') : T('no'), u.covers ? 'ok' : 'err');
+  row(T('Largest ratio of the error to the weight'), num(u.ratio));
+  row('W_I(s)', `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
+  info.replaceChildren(table);
 }

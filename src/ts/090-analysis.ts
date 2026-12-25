@@ -12,6 +12,7 @@ import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
+import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
 import { S as SETTINGS, type NormSys, type State } from './060-state.ts';
 
 export interface Result {
@@ -39,6 +40,8 @@ export interface Result {
   error: string | null;
   /** the norms and singular values of the system chosen in the panel Norms and singular values */
   norm: NormInfo;
+  /** the set of plants and the weight that covers it (null when off, or for a multivariable plant) */
+  unc: UncertaintyResult | null;
   /** the plant with a parameter varied by each factor, with the same controller K */
   variants: Variant[];
   /** the stability margins of the loop L (null for a multivariable loop) */
@@ -219,6 +222,23 @@ export function analyze(st: State = SETTINGS): Result {
     phaseL: siso ? unwrappedPhase(L, w) : [],
     nyquist: { re: Lw.map(F => F.re[0][0]), im: Lw.map(F => F.im[0][0]) },
     norm: normInfo({ G, L, S, T, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
+    unc:
+      st.unc.on && G.m === 1 && G.p === 1
+        ? uncertainty(
+            G,
+            f =>
+              MODELS[st.plant].sys({
+                ...params,
+                ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
+              }),
+            st.unc.ranges.filter(r => r.key in params),
+            st.unc.n,
+            st.unc.delay,
+            st.unc.mode,
+            st.unc.wI,
+            w,
+          )
+        : null,
     variants,
     G,
     K,

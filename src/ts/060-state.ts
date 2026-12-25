@@ -5,10 +5,12 @@
    (080). readState() checks a saved or linked object and keeps only valid values. */
 import { defaults, isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type ModelKey, type Param } from './050-models.ts';
 
+/** The most parameters of the set of plants */
+export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
-export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'results'] as const;
+export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'unc', 'results'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS'] as const;
@@ -33,6 +35,16 @@ export interface State {
   vary: { on: boolean; key: string; factors: number[] };
   /** the panel Norms and singular values: the system, the frequency of the SVD (rad/s), the input direction (deg) */
   norm: { sys: NormSys; w0: number; theta: number };
+  /** the set of plants (087-uncertainty.ts): on, relative or additive errors, up to two parameters with their ranges of
+   *  factors, the points of each range, the largest dead time (s), and the weight W_I */
+  unc: {
+    on: boolean;
+    mode: 'mult' | 'add';
+    ranges: { key: string; lo: number; hi: number }[];
+    n: number;
+    delay: number;
+    wI: { r0: number; rinf: number; tau: number };
+  };
   panels: PanelId[];
 }
 
@@ -47,6 +59,14 @@ export function defaultState(): State {
     tEnd: 1,
     vary: { on: false, key: 'JL', factors: [0.5, 2] },
     norm: { sys: 'G', w0: 1, theta: 0 },
+    unc: {
+      on: false,
+      mode: 'mult',
+      ranges: [{ key: 'JL', lo: 0.5, hi: 2 }],
+      n: 5,
+      delay: 0,
+      wI: { r0: 0.1, rinf: 2, tau: 0.05 },
+    },
     panels: [...PANEL_IDS],
   };
 }
@@ -91,6 +111,33 @@ export function readState(src: unknown): State {
     if (NORM_SYSTEMS.includes(n.sys as NormSys)) st.norm.sys = n.sys as NormSys;
     if (typeof n.w0 === 'number' && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
     if (typeof n.theta === 'number' && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
+  }
+  if (o.unc && typeof o.unc === 'object') {
+    const u = o.unc as Record<string, unknown>,
+      pos = (x: unknown, max = 1e6): x is number => typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
+    if (typeof u.on === 'boolean') st.unc.on = u.on;
+    if (u.mode === 'mult' || u.mode === 'add') st.unc.mode = u.mode;
+    if (Array.isArray(u.ranges))
+      st.unc.ranges = u.ranges
+        .filter(
+          (r): r is { key: string; lo: number; hi: number } =>
+            !!r &&
+            typeof r === 'object' &&
+            typeof r.key === 'string' &&
+            /^\w{1,20}$/.test(r.key) &&
+            pos(r.lo) &&
+            pos(r.hi),
+        )
+        .slice(0, MAX_RANGES)
+        .map(r => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
+    if (typeof u.n === 'number' && Number.isInteger(u.n) && u.n >= 2 && u.n <= 9) st.unc.n = u.n;
+    if (typeof u.delay === 'number' && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
+    if (u.wI && typeof u.wI === 'object') {
+      const wi = u.wI as Record<string, unknown>;
+      if (pos(wi.r0)) st.unc.wI.r0 = wi.r0;
+      if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
+      if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
+    }
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.5.0',
+    d: '2026-12-25',
+    en: [
+      'The card Uncertainty and the panel Set of plants and weight: a set of plants from ranges of factors of up to two parameters and a dead time up to a largest value; the gains of the set over the nominal one; the relative (multiplicative) or additive errors with their largest value and the weight W_I(s) = (τs + r₀)/((τ/r∞)s + 1) (|W_I G| for the additive errors); whether the weight covers the set; and a button that fits the weight to the set.',
+    ],
+    ja: [
+      'カード「不確かさ」とパネル「制御対象の集合と重み」：パラメータ 2 つまでの倍率の範囲と最大値までのむだ時間から制御対象の集合を作り，集合のゲインを公称のものに重ね，相対（乗法的）または加法的な誤差とその最大値，重み W_I(s) = (τs + r₀)/((τ/r∞)s + 1)（加法的な誤差には |W_I G|）を描く。重みが集合を覆うかを示し，重みを集合に合わせるボタンを加えた。',
+    ],
+  },
+  {
     v: '0.4.0',
     d: '2026-12-24',
     en: [

@@ -33,3 +33,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   main { grid-template-columns: 1fr; }
   .panels { grid-template-columns: 1fr; }
 }
+.range-row { display: grid; grid-template-columns: 1fr 64px 10px 64px; gap: 4px; align-items: center; font-size: 13px; margin: 4px 0; }
+.range-row select, .range-row input { font: inherit; font-size: 13px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.btn { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--accent2); color: var(--accent); background: #f3eefb; border-radius: 6px; cursor: pointer; margin-top: 6px; }
+.btn:hover { background: #e7dcf7; }

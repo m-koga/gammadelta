@@ -2,6 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The page: elements, translation of the page, messages ================= */
 import { T } from './020-i18n.ts';
+import type { Result } from './090-analysis.ts';
 
 /** An element of the page by its id */
 export function $<E extends HTMLElement = HTMLElement>(id: string): E {
@@ -40,4 +41,6 @@ export function toast(text: string) {
 /** Functions of the later files called by earlier ones (set by those files at load) */
 export const hooks = {
   update: (): void => {},
+  /** the last results (440-update.ts) */
+  result: (): Result | null => null,
 };

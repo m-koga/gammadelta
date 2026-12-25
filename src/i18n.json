@@ -1,4 +1,13 @@
 {
+ "(none)": {
+  "ja": "（なし）"
+ },
+ "Additive": {
+  "ja": "加法的"
+ },
+ "Additive error (dB)": {
+  "ja": "加法的な誤差 (dB)"
+ },
  "Bandwidth of S": {
   "ja": "S の帯域"
  },
@@ -56,6 +65,9 @@
  "End time (s)": {
   "ja": "終了時刻 (s)"
  },
+ "Error": {
+  "ja": "誤差"
+ },
  "Example": {
   "ja": "例"
  },
@@ -70,6 +82,9 @@
  },
  "First-order lag": {
   "ja": "1 次遅れ系"
+ },
+ "Fit the weight to the set": {
+  "ja": "重みを集合に合わせる"
  },
  "For a single loop only (one input and one output)": {
   "ja": "1 入力 1 出力のループだけ"
@@ -107,6 +122,12 @@
  "Kind": {
   "ja": "種類"
  },
+ "Largest dead time (s)": {
+  "ja": "むだ時間の最大値 (s)"
+ },
+ "Largest ratio of the error to the weight": {
+  "ja": "誤差と重みの比の最大値"
+ },
  "Largest real part of the closed-loop poles": {
   "ja": "閉ループ極の実部の最大値"
  },
@@ -124,6 +145,9 @@
  },
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
+ },
+ "Make a set of plants": {
+  "ja": "制御対象の集合を作る"
  },
  "Mass": {
   "ja": "質量"
@@ -170,11 +194,23 @@
  "Plant G": {
   "ja": "制御対象 G"
  },
+ "Plants in the set": {
+  "ja": "集合の制御対象の数"
+ },
  "Plots to show": {
   "ja": "表示する図"
  },
+ "Points of each range": {
+  "ja": "各範囲の点の数"
+ },
  "Proportional gain": {
   "ja": "比例ゲイン"
+ },
+ "Relative (multiplicative)": {
+  "ja": "相対（乗法的）"
+ },
+ "Relative error (dB)": {
+  "ja": "相対誤差 (dB)"
  },
  "Reset to defaults": {
   "ja": "既定値に戻す"
@@ -193,6 +229,9 @@
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
+ },
+ "Set of plants and weight": {
+  "ja": "制御対象の集合と重み"
  },
  "Shaft damping": {
   "ja": "軸の減衰"
@@ -236,8 +275,17 @@
  "The plant with the parameter varied": {
   "ja": "パラメータを変えた制御対象"
  },
+ "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
+  "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
+ },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
+ },
+ "The weight covers the set": {
+  "ja": "重みが集合を覆う"
+ },
+ "Tick Make a set of plants in the card Uncertainty": {
+  "ja": "「不確かさ」の「制御対象の集合を作る」に印を付ける"
  },
  "Time constant": {
   "ja": "時定数"
@@ -250,6 +298,9 @@
  },
  "Two-inertia system (motor speed)": {
   "ja": "2 慣性系（モーター側の速度）"
+ },
+ "Uncertainty": {
+  "ja": "不確かさ"
  },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
@@ -266,6 +317,18 @@
  "gain crossover": {
   "ja": "ゲイン交差"
  },
+ "largest |G_k − G|": {
+  "ja": "|G_k − G| の最大値"
+ },
+ "largest |G_k − G|/|G|": {
+  "ja": "|G_k − G|/|G| の最大値"
+ },
+ "no": {
+  "ja": "いいえ"
+ },
+ "nominal |G|": {
+  "ja": "公称の |G|"
+ },
  "stable": {
   "ja": "安定"
  },
@@ -274,6 +337,9 @@
  },
  "vector margin": {
   "ja": "ベクトル余裕"
+ },
+ "yes": {
+  "ja": "はい"
  },
  "γ / γ_opt": {
   "ja": "γ / γ_opt"

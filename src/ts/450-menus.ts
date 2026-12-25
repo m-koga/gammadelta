@@ -13,6 +13,7 @@ import { update } from './440-update.ts';
 // T: Nyquist plot
 // T: Step response
 // T: Norms and singular values
+// T: Set of plants and weight
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   sens: 'Sensitivity and complementary sensitivity',
@@ -20,6 +21,7 @@ const PANEL_NAMES: Record<PanelId, string> = {
   nyquist: 'Nyquist plot',
   step: 'Step response',
   norms: 'Norms and singular values',
+  unc: 'Set of plants and weight',
   results: 'Results',
 };
 

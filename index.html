@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.4.0">
+<meta name="version" content="0.5.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -86,6 +86,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   main { grid-template-columns: 1fr; }
   .panels { grid-template-columns: 1fr; }
 }
+.range-row { display: grid; grid-template-columns: 1fr 64px 10px 64px; gap: 4px; align-items: center; font-size: 13px; margin: 4px 0; }
+.range-row select, .range-row input { font: inherit; font-size: 13px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+.btn { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--accent2); color: var(--accent); background: #f3eefb; border-radius: 6px; cursor: pointer; margin-top: 6px; }
+.btn:hover { background: #e7dcf7; }
 </style>
 </head>
 <body>
@@ -123,6 +127,22 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         <p class="note" id="mixNote"></p>
         <div id="weightParams" class="params"></div>
         <label class="row"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="1" max="100"></label>
+      </div>
+    </section>
+    <section class="scard" id="uncCard">
+      <h2 data-i18n>Uncertainty</h2>
+      <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
+      <div id="uncBox">
+        <label class="row wide"><span data-i18n>Error</span><select id="uncMode"></select></label>
+        <div class="range-row"><select id="uncKey0"></select><input type="number" id="uncLo0" step="any"><span>–</span><input type="number" id="uncHi0" step="any"></div>
+        <div class="range-row"><select id="uncKey1"></select><input type="number" id="uncLo1" step="any"><span>–</span><input type="number" id="uncHi1" step="any"></div>
+        <label class="row"><span data-i18n>Points of each range</span><input type="number" id="uncN" step="1" min="2" max="9"></label>
+        <label class="row"><span data-i18n>Largest dead time (s)</span><input type="number" id="uncDelay" step="any" min="0"></label>
+        <p class="note" data-i18n>The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):</p>
+        <label class="row"><span>r₀</span><input type="number" id="uncR0" step="any"></label>
+        <label class="row"><span>r∞</span><input type="number" id="uncRinf" step="any"></label>
+        <label class="row"><span>τ</span><input type="number" id="uncTau" step="any"></label>
+        <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
     <section class="scard" id="simCard">
@@ -164,6 +184,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="normPlot"></canvas>
       <div id="normInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-unc">
+      <h3 data-i18n>Set of plants and weight</h3>
+      <canvas id="uncGainPlot" class="short"></canvas>
+      <canvas id="uncErrPlot"></canvas>
+      <div id="uncInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -190,6 +216,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.5.0",
+      d: "2026-12-25",
+      en: [
+        "The card Uncertainty and the panel Set of plants and weight: a set of plants from ranges of factors of up to two parameters and a dead time up to a largest value; the gains of the set over the nominal one; the relative (multiplicative) or additive errors with their largest value and the weight W_I(s) = (τs + r₀)/((τ/r∞)s + 1) (|W_I G| for the additive errors); whether the weight covers the set; and a button that fits the weight to the set."
+      ],
+      ja: [
+        "カード「不確かさ」とパネル「制御対象の集合と重み」：パラメータ 2 つまでの倍率の範囲と最大値までのむだ時間から制御対象の集合を作り，集合のゲインを公称のものに重ね，相対（乗法的）または加法的な誤差とその最大値，重み W_I(s) = (τs + r₀)/((τ/r∞)s + 1)（加法的な誤差には |W_I G|）を描く。重みが集合を覆うかを示し，重みを集合に合わせるボタンを加えた。"
+      ]
+    },
     {
       v: "0.4.0",
       d: "2026-12-24",
@@ -281,6 +317,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     setLangCode: () => setLangCode
   });
   var I18N = {
+ "(none)": {
+  "ja": "（なし）"
+ },
+ "Additive": {
+  "ja": "加法的"
+ },
+ "Additive error (dB)": {
+  "ja": "加法的な誤差 (dB)"
+ },
  "Bandwidth of S": {
   "ja": "S の帯域"
  },
@@ -338,6 +383,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "End time (s)": {
   "ja": "終了時刻 (s)"
  },
+ "Error": {
+  "ja": "誤差"
+ },
  "Example": {
   "ja": "例"
  },
@@ -352,6 +400,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "First-order lag": {
   "ja": "1 次遅れ系"
+ },
+ "Fit the weight to the set": {
+  "ja": "重みを集合に合わせる"
  },
  "For a single loop only (one input and one output)": {
   "ja": "1 入力 1 出力のループだけ"
@@ -389,6 +440,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Kind": {
   "ja": "種類"
  },
+ "Largest dead time (s)": {
+  "ja": "むだ時間の最大値 (s)"
+ },
+ "Largest ratio of the error to the weight": {
+  "ja": "誤差と重みの比の最大値"
+ },
  "Largest real part of the closed-loop poles": {
   "ja": "閉ループ極の実部の最大値"
  },
@@ -406,6 +463,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
+ },
+ "Make a set of plants": {
+  "ja": "制御対象の集合を作る"
  },
  "Mass": {
   "ja": "質量"
@@ -452,11 +512,23 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Plant G": {
   "ja": "制御対象 G"
  },
+ "Plants in the set": {
+  "ja": "集合の制御対象の数"
+ },
  "Plots to show": {
   "ja": "表示する図"
  },
+ "Points of each range": {
+  "ja": "各範囲の点の数"
+ },
  "Proportional gain": {
   "ja": "比例ゲイン"
+ },
+ "Relative (multiplicative)": {
+  "ja": "相対（乗法的）"
+ },
+ "Relative error (dB)": {
+  "ja": "相対誤差 (dB)"
  },
  "Reset to defaults": {
   "ja": "既定値に戻す"
@@ -475,6 +547,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
+ },
+ "Set of plants and weight": {
+  "ja": "制御対象の集合と重み"
  },
  "Shaft damping": {
   "ja": "軸の減衰"
@@ -518,8 +593,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The plant with the parameter varied": {
   "ja": "パラメータを変えた制御対象"
  },
+ "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
+  "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
+ },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
+ },
+ "The weight covers the set": {
+  "ja": "重みが集合を覆う"
+ },
+ "Tick Make a set of plants in the card Uncertainty": {
+  "ja": "「不確かさ」の「制御対象の集合を作る」に印を付ける"
  },
  "Time constant": {
   "ja": "時定数"
@@ -532,6 +616,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Two-inertia system (motor speed)": {
   "ja": "2 慣性系（モーター側の速度）"
+ },
+ "Uncertainty": {
+  "ja": "不確かさ"
  },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
@@ -548,6 +635,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "gain crossover": {
   "ja": "ゲイン交差"
  },
+ "largest |G_k − G|": {
+  "ja": "|G_k − G| の最大値"
+ },
+ "largest |G_k − G|/|G|": {
+  "ja": "|G_k − G|/|G| の最大値"
+ },
+ "no": {
+  "ja": "いいえ"
+ },
+ "nominal |G|": {
+  "ja": "公称の |G|"
+ },
  "stable": {
   "ja": "安定"
  },
@@ -556,6 +655,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "vector margin": {
   "ja": "ベクトル余裕"
+ },
+ "yes": {
+  "ja": "はい"
  },
  "γ / γ_opt": {
   "ja": "γ / γ_opt"
@@ -1793,6 +1895,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(state_exports, {
     CTRL_KINDS: () => CTRL_KINDS,
     MAX_FACTORS: () => MAX_FACTORS,
+    MAX_RANGES: () => MAX_RANGES,
     NORM_SYSTEMS: () => NORM_SYSTEMS,
     PANEL_IDS: () => PANEL_IDS,
     S: () => S,
@@ -1800,8 +1903,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     readState: () => readState,
     setState: () => setState
   });
+  var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
-  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "results"];
+  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "unc", "results"];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS"];
   var CTRL_KINDS = ["pid", "mixsyn"];
   function defaultState() {
@@ -1815,6 +1919,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       tEnd: 1,
       vary: { on: false, key: "JL", factors: [0.5, 2] },
       norm: { sys: "G", w0: 1, theta: 0 },
+      unc: {
+        on: false,
+        mode: "mult",
+        ranges: [{ key: "JL", lo: 0.5, hi: 2 }],
+        n: 5,
+        delay: 0,
+        wI: { r0: 0.1, rinf: 2, tau: 0.05 }
+      },
       panels: [...PANEL_IDS]
     };
   }
@@ -1851,6 +1963,23 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       if (NORM_SYSTEMS.includes(n.sys)) st.norm.sys = n.sys;
       if (typeof n.w0 === "number" && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
       if (typeof n.theta === "number" && Number.isFinite(n.theta) && Math.abs(n.theta) <= 360) st.norm.theta = n.theta;
+    }
+    if (o.unc && typeof o.unc === "object") {
+      const u = o.unc, pos = (x, max = 1e6) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
+      if (typeof u.on === "boolean") st.unc.on = u.on;
+      if (u.mode === "mult" || u.mode === "add") st.unc.mode = u.mode;
+      if (Array.isArray(u.ranges))
+        st.unc.ranges = u.ranges.filter(
+          (r) => !!r && typeof r === "object" && typeof r.key === "string" && /^\w{1,20}$/.test(r.key) && pos(r.lo) && pos(r.hi)
+        ).slice(0, MAX_RANGES).map((r) => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
+      if (typeof u.n === "number" && Number.isInteger(u.n) && u.n >= 2 && u.n <= 9) st.unc.n = u.n;
+      if (typeof u.delay === "number" && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
+      if (u.wI && typeof u.wI === "object") {
+        const wi = u.wI;
+        if (pos(wi.r0)) st.unc.wI.r0 = wi.r0;
+        if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
+        if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
+      }
     }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
@@ -2011,6 +2140,70 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     });
   }
 
+  // src/ts/087-uncertainty.ts
+  var uncertainty_exports = {};
+  __export(uncertainty_exports, {
+    fitWeightI: () => fitWeightI,
+    setPoints: () => setPoints,
+    uncertainty: () => uncertainty,
+    weightIGain: () => weightIGain
+  });
+  var weightIGain = (w, x) => Math.hypot(w.r0, w.tau * x) / Math.hypot(1, w.tau / w.rinf * x);
+  function setPoints(ranges, n, delay) {
+    const grid = (lo, hi) => n < 2 || lo === hi ? [lo] : Array.from({ length: n }, (_, i) => lo * (hi / lo) ** (i / (n - 1)));
+    let pts = [{ factors: {}, theta: 0 }];
+    for (const r of ranges)
+      pts = pts.flatMap((p) => grid(r.lo, r.hi).map((f) => ({ factors: { ...p.factors, [r.key]: f }, theta: 0 })));
+    if (delay > 0) {
+      const ths = Array.from({ length: Math.max(2, n) }, (_, i) => delay * i / (Math.max(2, n) - 1));
+      pts = pts.flatMap((p) => ths.map((theta) => ({ ...p, theta })));
+    }
+    return pts;
+  }
+  function uncertainty(G, plantOf, ranges, n, delay, mode, wI, w) {
+    const val = (H, x) => {
+      const F = freq(H, x);
+      return { re: F.re[0][0], im: F.im[0][0] };
+    }, g0 = w.map((x) => val(G, x)), pts = setPoints(ranges, n, delay), gains = [], errors = [];
+    for (const p of pts) {
+      const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G, gk = w.map((x, i) => {
+        const v = val(Gk, x), c = Math.cos(-x * p.theta), s = Math.sin(-x * p.theta);
+        return { re: v.re * c - v.im * s, im: v.re * s + v.im * c, i };
+      });
+      gains.push(gk.map((v) => Math.hypot(v.re, v.im)));
+      errors.push(
+        gk.map((v) => {
+          const d = Math.hypot(v.re - g0[v.i].re, v.im - g0[v.i].im);
+          return mode === "mult" ? d / Math.hypot(g0[v.i].re, g0[v.i].im) : d;
+        })
+      );
+    }
+    const envelope = w.map((_, i) => Math.max(...errors.map((e) => e[i]))), weight = w.map((x, i) => weightIGain(wI, x) * (mode === "mult" ? 1 : Math.hypot(g0[i].re, g0[i].im))), ratio = Math.max(...envelope.map((e, i) => e / weight[i]));
+    return {
+      count: pts.length,
+      gains,
+      nominal: g0.map((v) => Math.hypot(v.re, v.im)),
+      errors,
+      envelope,
+      weight,
+      covers: ratio <= 1 + 1e-9,
+      ratio
+    };
+  }
+  function fitWeightI(envelope, w, margin = 1.05) {
+    const r0 = Math.max(1e-6, envelope[0] * margin), rinf = Math.max(2, Math.max(...envelope) * margin);
+    const covers = (tau) => envelope.every((e, i) => weightIGain({ r0, rinf, tau }, w[i]) >= e * (1 - 1e-12));
+    let lo = 1e-9, hi = 1e9;
+    if (covers(lo)) return { r0, rinf, tau: lo };
+    if (!covers(hi)) return { r0, rinf, tau: hi };
+    for (let k = 0; k < 200 && hi / lo > 1 + 1e-6; k++) {
+      const mid = Math.sqrt(lo * hi);
+      if (covers(mid)) hi = mid;
+      else lo = mid;
+    }
+    return { r0, rinf, tau: hi };
+  }
+
   // src/ts/090-analysis.ts
   var analysis_exports = {};
   __export(analysis_exports, {
@@ -2111,6 +2304,19 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       phaseL: siso ? unwrappedPhase(L, w) : [],
       nyquist: { re: Lw.map((F) => F.re[0][0]), im: Lw.map((F) => F.im[0][0]) },
       norm: normInfo({ G, L, S: S2, T: T2, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
+      unc: st.unc.on && G.m === 1 && G.p === 1 ? uncertainty(
+        G,
+        (f) => MODELS[st.plant].sys({
+          ...params,
+          ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
+        }),
+        st.unc.ranges.filter((r) => r.key in params),
+        st.unc.n,
+        st.unc.delay,
+        st.unc.mode,
+        st.unc.wI,
+        w
+      ) : null,
       variants,
       G,
       K,
@@ -2176,7 +2382,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   var hooks = {
     update: () => {
-    }
+    },
+    /** the last results (440-update.ts) */
+    result: () => null
   };
 
   // src/ts/410-plot.ts
@@ -2402,6 +2610,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("varyFactors").value = S.vary.factors.join(", ");
     $("varyBox").hidden = !S.vary.on;
     $("gammaFactor").value = String(S.gammaFactor);
+    buildUncertainty();
     const ns = $("normSys");
     ns.replaceChildren(
       ...NORM_SYSTEMS.map((k) => {
@@ -2414,6 +2623,51 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("normW0").value = String(S.norm.w0);
     $("normTheta").value = String(S.norm.theta);
     $("tEnd").value = String(S.tEnd);
+  }
+  var UNC_MODES = { mult: "Relative (multiplicative)", add: "Additive" };
+  function buildUncertainty() {
+    const u = S.unc, ps = MODELS[S.plant].params;
+    $("uncOn").checked = u.on;
+    $("uncBox").hidden = !u.on;
+    const mode = $("uncMode");
+    mode.replaceChildren(
+      ...Object.entries(UNC_MODES).map(([k, v]) => {
+        const o = el("option", "", T(v));
+        o.value = k;
+        return o;
+      })
+    );
+    mode.value = u.mode;
+    for (let i = 0; i < MAX_RANGES; i++) {
+      const sel = $(`uncKey${i}`), r = u.ranges[i];
+      const none = el("option", "", T("(none)"));
+      none.value = "";
+      sel.replaceChildren(
+        none,
+        ...ps.map((p) => {
+          const o = el("option", "", `${T(p.name)} ${p.sym}`);
+          o.value = p.key;
+          return o;
+        })
+      );
+      sel.value = r && ps.some((p) => p.key === r.key) ? r.key : "";
+      $(`uncLo${i}`).value = r ? String(r.lo) : "1";
+      $(`uncHi${i}`).value = r ? String(r.hi) : "1";
+    }
+    $("uncN").value = String(u.n);
+    $("uncDelay").value = String(u.delay);
+    $("uncR0").value = String(+u.wI.r0.toPrecision(4));
+    $("uncRinf").value = String(+u.wI.rinf.toPrecision(4));
+    $("uncTau").value = String(+u.wI.tau.toPrecision(4));
+  }
+  function readRanges() {
+    const out = [];
+    for (let i = 0; i < MAX_RANGES; i++) {
+      const key = $(`uncKey${i}`).value, lo = Number($(`uncLo${i}`).value), hi = Number($(`uncHi${i}`).value);
+      if (key && lo > 0 && hi > 0 && Number.isFinite(lo) && Number.isFinite(hi))
+        out.push({ key, lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
+    }
+    return out;
   }
   function initSettings() {
     $("plantSel").addEventListener("change", (e) => {
@@ -2438,6 +2692,35 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     });
     num2("gammaFactor", 1, 100, (v) => S.gammaFactor = v);
     num2("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
+    $("uncOn").addEventListener("change", (e) => {
+      S.unc.on = e.target.checked;
+      $("uncBox").hidden = !S.unc.on;
+      hooks.update();
+    });
+    $("uncMode").addEventListener("change", (e) => {
+      const v = e.target.value;
+      if (v === "mult" || v === "add") S.unc.mode = v;
+      hooks.update();
+    });
+    for (let i = 0; i < MAX_RANGES; i++)
+      for (const id of [`uncKey${i}`, `uncLo${i}`, `uncHi${i}`])
+        $(id).addEventListener("change", () => {
+          S.unc.ranges = readRanges();
+          hooks.update();
+        });
+    num2("uncN", 2, 9, (v) => S.unc.n = Math.round(v));
+    num2("uncDelay", 0, 1e4, (v) => S.unc.delay = v);
+    num2("uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v);
+    num2("uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v);
+    num2("uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v);
+    $("uncFit").addEventListener("click", () => {
+      const r = hooks.result();
+      if (!r?.unc) return;
+      const u = r.unc;
+      S.unc.wI = fitWeightI(S.unc.mode === "mult" ? u.envelope : u.envelope.map((e, i) => e / u.nominal[i]), r.w);
+      buildUncertainty();
+      hooks.update();
+    });
     num2("normTheta", -360, 360, (v) => S.norm.theta = v);
     $("normSys").addEventListener("change", (e) => {
       const v = e.target.value;
@@ -2470,6 +2753,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     complexText: () => complexText,
     drawNorms: () => drawNorms,
     drawPanels: () => drawPanels,
+    drawUncertainty: () => drawUncertainty,
     num: () => num,
     showResults: () => showResults
   });
@@ -2705,6 +2989,50 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     box.replaceChildren(table);
     $("normThetaRow").hidden = n.m !== 2;
   }
+  function drawUncertainty(r) {
+    const u = r.unc, gcv = $("uncGainPlot"), ecv = $("uncErrPlot"), info = $("uncInfo");
+    if (!u) {
+      const note = r.G.m === 1 && r.G.p === 1 ? T("Tick Make a set of plants in the card Uncertainty") : T("For a single loop only (one input and one output)");
+      clearPlot(gcv, note);
+      clearPlot(ecv, "");
+      info.replaceChildren();
+      return;
+    }
+    const dB2 = (v) => v.map((x) => 20 * Math.log10(x)), step = Math.max(1, Math.ceil(u.gains.length / 60)), pick = (a) => a.filter((_, i) => i % step === 0), thin = { color: "#b9b0c9", label: "", width: 1 };
+    const gs = pick(u.gains).map(dB2);
+    drawPlot(gcv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: T("Gain (dB)"),
+      ylim: dbRange(...gs, dB2(u.nominal)),
+      series: [
+        ...gs.map((y) => ({ x: r.w, y, ...thin })),
+        { x: r.w, y: dB2(u.nominal), color: COLORS.L, label: T("nominal |G|") }
+      ]
+    });
+    const es = pick(u.errors).map(dB2), env = dB2(u.envelope), wt = dB2(u.weight), add2 = S.unc.mode === "add";
+    drawPlot(ecv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: add2 ? T("Additive error (dB)") : T("Relative error (dB)"),
+      ylim: dbRange(env, wt),
+      series: [
+        ...es.map((y) => ({ x: r.w, y, ...thin })),
+        { x: r.w, y: env, color: COLORS.T, label: add2 ? T("largest |G_k − G|") : T("largest |G_k − G|/|G|") },
+        { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
+      ]
+    });
+    const table = el("table"), row = (k, v, cls = "") => {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + cls, v));
+      table.append(tr);
+    };
+    row(T("Plants in the set"), String(u.count));
+    row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
+    row(T("Largest ratio of the error to the weight"), num(u.ratio));
+    row("W_I(s)", `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
+    info.replaceChildren(table);
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -2725,6 +3053,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     applyPanels();
     drawPanels(lastResult);
     drawNorms(lastResult);
+    drawUncertainty(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -2735,10 +3064,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     if (lastResult) {
       drawPanels(lastResult);
       drawNorms(lastResult);
+      drawUncertainty(lastResult);
       showResults(lastResult);
     }
   }
   hooks.update = update;
+  hooks.result = () => lastResult;
 
   // src/ts/450-menus.ts
   var menus_exports = {};
@@ -2752,6 +3083,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     nyquist: "Nyquist plot",
     step: "Step response",
     norms: "Norms and singular values",
+    unc: "Set of plants and weight",
     results: "Results"
   };
   function dropdown(btnId, listId) {
@@ -2911,7 +3243,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["087-uncertainty.ts", uncertainty_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

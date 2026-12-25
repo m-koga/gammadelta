@@ -84,3 +84,12 @@ test('the panel of norms and singular values', async ({ page }) => {
   await page.selectOption('#normSys', 'T');
   expect(await page.evaluate(() => (globalThis as unknown as { S: { norm: { sys: string } } }).S.norm.sys)).toBe('T');
 });
+
+test('the set of plants and the fitted weight', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#uncBox')).toBeHidden();
+  await page.locator('#uncOn').check();
+  await expect(page.locator('#uncKey0')).toHaveValue('JL');
+  await page.click('#uncFit');
+  await expect(page.locator('#uncInfo td.v').nth(1)).toHaveText('はい');
+});
