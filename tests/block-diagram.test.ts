@@ -73,9 +73,13 @@ test('the structure of the controller: the terms of PID, the elements of loop sh
     partsOf(readState({ ctrl: 'shape', shape: { k: 2, wi: 1, wm: 10, alpha: 4, wn: 30, zz: 0.05, zp: 0.7, wf: 100 } })),
   ).svg;
   for (const t of ['>Gain<', '>PI<', '>Lead<', '>Notch<', '>Filter<']) assert.ok(shape.includes(t), t);
-  assert.ok(
-    !diagramOf(partsOf(readState({ ctrl: 'shape', shape: { k: 2, wi: 0, wm: 0, wn: 0, wf: 0 } }))).svg.includes('>PI<'),
-  );
+  // an element not used is still drawn (dashed and grey) with its note, and its values are not listed
+  const bare = diagramOf(partsOf(readState({ ctrl: 'shape', shape: { k: 2, wi: 0, wm: 0, wn: 0, wf: 0 } }))).svg;
+  for (const t of ['>PI<', '>Lead or lag<', '>Notch<', '>Filter<', 'not used (ω_I = 0)', 'not used (ω_f = 0)'])
+    assert.ok(bare.includes(t), t);
+  assert.ok(bare.includes('>k = 2<'));
+  // in the shaping weight W₁ of H∞ loop shaping only the elements used
+  assert.ok(!diagramOf(partsOf(readState({ ctrl: 'hinfls' }))).svg.includes('not used'));
   const mix = diagramOf(partsOf(readState({}))).svg;
   for (const t of [
     'z<tspan font-size="11" dy="4">1',

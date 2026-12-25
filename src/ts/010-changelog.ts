@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.20.0',
+    d: '2026-12-25',
+    en: [
+      'The block diagram of the controller Loop shaping (gain, PI, lead, notch, filter) shows its whole structure: the five elements in series, those not used (a frequency of 0, or α = 1) drawn dashed and grey with the reason under them, so that the place of each element is seen before it is used.',
+      'Fix: the arrow before the shaping weight W₁ of H∞ loop shaping was drawn twice.',
+    ],
+    ja: [
+      '制御器「ループ整形（ゲイン・PI・進み・ノッチ・フィルター）」のブロック線図に構造全体を描く：5 つの要素を直列に並べ，使わない要素（周波数が 0，または α = 1）は破線と灰色で描いてその理由を下に書く。使う前から各要素の位置が分かる。',
+      '修正：H∞ ループ整形の整形の重み W₁ の前の矢印が二重になっていた。',
+    ],
+  },
+  {
     v: '0.19.0',
     d: '2026-12-25',
     en: [
