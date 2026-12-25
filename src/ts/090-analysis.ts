@@ -9,6 +9,7 @@ import { csigmaMax } from './032-svd.ts';
 import { freq, gain as staticGain, loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { MODELS, weightS, weightT, weightU } from './050-models.ts';
+import { ctrlDef } from './059-kinds.ts';
 import { S as SETTINGS, type Design, type State } from './060-state.ts';
 import { saturatedStep, stepResponse } from './070-response.ts';
 import { c2d, dmargins, dstep, spectralRadius } from './071-discrete.ts';
@@ -419,7 +420,7 @@ export function analyze(st: State = SETTINGS): Result {
     L = series(K, G),
     poles = T.n ? eig(T.A) : [],
     stable = isStable(T);
-  const [a, b] = range(G, st.ctrl === 'mixsyn' ? [st.w.wb, st.w.wt] : []),
+  const [a, b] = range(G, ctrlDef(st.ctrl).weights ? [st.w.wb, st.w.wt] : []),
     w = logspace(a, b, 400),
     g = (H: SS) => w.map(x => csigmaMax(freq(H, x))),
     gain = gainsOf(g, G, K, L, S, T, WS, WT);

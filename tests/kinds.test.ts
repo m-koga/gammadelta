@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* Every item of the tables of kinds works, so that an item added to a table is checked at once: each kind of
+   controller (CONTROLLERS of 059-kinds.ts) on each example plant, with its design, its loop and its block diagram. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MODELS } from '../src/ts/050-models.ts';
+import { CTRL_KINDS, ctrlDef } from '../src/ts/059-kinds.ts';
+import { defaultState } from '../src/ts/060-state.ts';
+import { analyze } from '../src/ts/090-analysis.ts';
+import { partsOf } from '../src/ts/094-block-diagram.ts';
+import { diagramOf } from '../src/ts/098-diagram.ts';
+
+test('every kind of controller is designed for every example plant, and drawn with its name', () => {
+  for (const plant of Object.keys(MODELS) as (keyof typeof MODELS)[])
+    for (const ctrl of CTRL_KINDS) {
+      const st = { ...defaultState(), plant, ctrl },
+        r = analyze(st),
+        at = `${ctrl} on ${plant}`;
+      // a design may fail (as the decoupler on a plant with G(0) singular), but says why and leaves K = 0
+      if (r.error) assert.equal(typeof r.error, 'string', at);
+      assert.equal(r.K.p, r.G.m, at);
+      assert.ok(r.K.D.flat().every(Number.isFinite), at);
+      assert.ok(diagramOf(partsOf(st)).svg.includes(ctrlDef(ctrl).short), at);
+    }
+});
+
+test('the kinds of controller say what they use consistently', () => {
+  for (const k of CTRL_KINDS) {
+    const d = ctrlDef(k);
+    // the shaping weight W₁ is the compensator of loop shaping
+    if (d.w1) assert.ok(d.shape, k);
+    // the weights design only an H∞ controller
+    if (d.weights) assert.ok(d.gamma, k);
+  }
+});

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= The kinds of the settings =================
-   The lists the settings choose from (the kinds of controller, the sections of the settings panel, the systems of the
+   The lists the settings choose from (the kinds of controller with what each uses, the sections of the settings panel, the systems of the
    panel Norms and singular values, the kinds of design task) and the most items of their lists, apart from the
    settings themselves (060-state.ts), so that the files that only need a kind do not depend on the settings. */
 /** The most parameters of the set of plants */
@@ -17,6 +17,48 @@ export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
 export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
-/** The kinds of controller */
-export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape', 'hinfls'] as const;
-export type CtrlKind = (typeof CTRL_KINDS)[number];
+/** What the page knows of a kind of controller */
+interface CtrlDef {
+  /** its name in the menu of the card Controller */
+  name: string;
+  /** its shorter name in the block diagram */
+  short: string;
+  /** it uses the parameters of the PID */
+  pid?: true;
+  /** it uses the compensator of loop shaping (as itself, or as the shaping weight W₁ with w1) */
+  shape?: true;
+  /** the compensator is the shaping weight W₁ (with the choice to align it at low frequencies) */
+  w1?: true;
+  /** an H∞ design with its γ set as a factor of the optimal one (the label of the factor) */
+  gamma?: string;
+  /** designed with the weights of mixed sensitivity (else they only evaluate the performance) */
+  weights?: true;
+}
+// T: PID controller
+// T: H∞ mixed sensitivity
+// T: Decoupler G(0)⁻¹ with PID
+// T: Loop shaping (gain, PI, lead, notch, filter)
+// T: H∞ loop shaping (Glover–McFarlane)
+// T: Loop shaping
+// T: H∞ loop shaping
+/** The kinds of controller, in the order of their menu: a new kind is an entry here and its design in DESIGNS of
+ *  082-controller.ts (the type of DESIGNS asks for it); its parameters and its block diagram, if new, in 050 and
+ *  096 */
+export const CONTROLLERS = {
+  pid: { name: 'PID controller', short: 'PID controller', pid: true },
+  mixsyn: { name: 'H∞ mixed sensitivity', short: 'H∞ mixed sensitivity', gamma: 'γ / γ_opt', weights: true },
+  decouple: { name: 'Decoupler G(0)⁻¹ with PID', short: 'Decoupler G(0)⁻¹ with PID', pid: true },
+  shape: { name: 'Loop shaping (gain, PI, lead, notch, filter)', short: 'Loop shaping', shape: true },
+  hinfls: {
+    name: 'H∞ loop shaping (Glover–McFarlane)',
+    short: 'H∞ loop shaping',
+    shape: true,
+    w1: true,
+    gamma: 'γ / γ_min',
+  },
+} satisfies Record<string, CtrlDef>;
+export type CtrlKind = keyof typeof CONTROLLERS;
+/** The kinds of controller, in the order of their menu */
+export const CTRL_KINDS = Object.keys(CONTROLLERS) as CtrlKind[];
+/** What the page knows of a kind of controller */
+export const ctrlDef = (k: CtrlKind): CtrlDef => CONTROLLERS[k];

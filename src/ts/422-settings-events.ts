@@ -6,7 +6,7 @@
    text (the factors of a varied parameter, the gain errors, the bounds of an interval polynomial), the ranges of the
    set of plants and the fit of its weight. The inputs of the panels are set up by their views (408-panel-views.ts). */
 import { isModel } from './050-models.ts';
-import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES } from './059-kinds.ts';
+import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, hooks } from './400-dom.ts';
@@ -105,7 +105,7 @@ function initKinds() {
     buildSettings();
   });
   onChange<HTMLSelectElement>('ctrlSel', s => {
-    const v = s.value as (typeof CTRL_KINDS)[number];
+    const v = s.value as CtrlKind;
     if (CTRL_KINDS.includes(v)) S.ctrl = v;
     buildSettings();
   });

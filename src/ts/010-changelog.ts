@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.8',
+    d: '2026-12-25',
+    en: [
+      'Development: the kinds of controller are one table (CONTROLLERS of 059-kinds.ts: the name in the menu and in the block diagram, and the inputs each kind uses), from which the card Controller shows its inputs, and their designs a table keyed by the kind (DESIGNS of 082-controller.ts, which the type makes complete), instead of conditions on each kind in several files. A new kind of controller is an entry of each table; a new test designs and draws every kind for every example plant.',
+    ],
+    ja: [
+      '開発：制御器の種類を 1 つの表（059-kinds.ts の CONTROLLERS：メニューとブロック線図での名前，各種類が使う設定の欄）にまとめ，カード「制御器」の欄の表示をそこから決めるようにした。設計も種類をキーにした表（082-controller.ts の DESIGNS。型ですべての種類を求める）にし，いくつものファイルにあった種類ごとの条件をなくした。新しい制御器の種類は各表の 1 項目で足せる。すべての種類をすべての例の制御対象で設計し，描くテストを足した。',
+    ],
+  },
+  {
     v: '0.23.7',
     d: '2026-12-25',
     en: [

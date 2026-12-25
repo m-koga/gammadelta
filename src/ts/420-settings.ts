@@ -6,25 +6,13 @@
    422-settings-events.ts (the inputs of the panels are written by their views: 408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_RANGES } from './059-kinds.ts';
+import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
 
-// T: PID controller
-// T: H∞ mixed sensitivity
-// T: Decoupler G(0)⁻¹ with PID
-// T: Loop shaping (gain, PI, lead, notch, filter)
-// T: H∞ loop shaping (Glover–McFarlane)
-const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
-  pid: 'PID controller',
-  mixsyn: 'H∞ mixed sensitivity',
-  decouple: 'Decoupler G(0)⁻¹ with PID',
-  shape: 'Loop shaping (gain, PI, lead, notch, filter)',
-  hinfls: 'H∞ loop shaping (Glover–McFarlane)',
-};
 /** The name of a kind of controller, in the language of the page */
-export const ctrlName = (k: (typeof CTRL_KINDS)[number]): string => T(CTRL_NAMES[k]);
+export const ctrlName = (k: CtrlKind): string => T(ctrlDef(k).name);
 
 // the rows of a list of parameters, bound to an object
 function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, number>) {
@@ -74,24 +62,26 @@ function buildPlantAndController() {
   paramRows($('plantParams'), MODELS[S.plant].params, () => S.p[S.plant]);
   options(
     'ctrlSel',
-    CTRL_KINDS.map(k => [k, T(CTRL_NAMES[k])]),
+    CTRL_KINDS.map(k => [k, ctrlName(k)]),
     S.ctrl,
   );
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
-  $('shapeBox').hidden = S.ctrl !== 'shape' && S.ctrl !== 'hinfls';
-  $('shapeW1Note').hidden = S.ctrl !== 'hinfls';
-  $('alignRow').hidden = S.ctrl !== 'hinfls';
+  // the inputs the kind of controller uses (059-kinds.ts)
+  const kind = ctrlDef(S.ctrl);
+  $('shapeBox').hidden = !kind.shape;
+  $('shapeW1Note').hidden = !kind.w1;
+  $('alignRow').hidden = !kind.w1;
   $<HTMLInputElement>('shapeAlign').checked = S.align;
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
-  $('pidParams').hidden = S.ctrl === 'mixsyn' || S.ctrl === 'shape' || S.ctrl === 'hinfls';
-  // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
-  $('gammaRow').hidden = S.ctrl !== 'mixsyn' && S.ctrl !== 'hinfls';
-  $('gammaLabel').textContent = S.ctrl === 'hinfls' ? 'γ / γ_min' : 'γ / γ_opt';
-  $('pidWeightNote').hidden = S.ctrl === 'mixsyn';
+  $('pidParams').hidden = !kind.pid;
+  // the weights are shown for every controller: they design the H∞ controller and evaluate the performance
+  $('gammaRow').hidden = !kind.gamma;
+  $('gammaLabel').textContent = kind.gamma ?? '';
+  $('pidWeightNote').hidden = !!kind.weights;
   $('mixNote').textContent =
     T('Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.') +
-    (S.ctrl === 'mixsyn' ? ' ' + T('The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.') : '');
+    (kind.weights ? ' ' + T('The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.') : '');
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);

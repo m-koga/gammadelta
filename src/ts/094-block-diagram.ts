@@ -148,11 +148,6 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Gain error
 // T: Vary a parameter of the plant
 // T: Reduction and implementation
-// T: PID controller
-// T: H∞ mixed sensitivity
-// T: Decoupler G(0)⁻¹ with PID
-// T: Loop shaping
-// T: H∞ loop shaping
 // T: Decoupler
 // T: Shaping weight W₁
 // T: Gain
@@ -162,13 +157,6 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Notch
 // T: Filter
 // T: Weights of the design
-export const KIND_NAMES: Record<CtrlKind, string> = {
-  pid: 'PID controller',
-  mixsyn: 'H∞ mixed sensitivity',
-  decouple: 'Decoupler G(0)⁻¹ with PID',
-  shape: 'Loop shaping',
-  hinfls: 'H∞ loop shaping',
-};
 // a value of a parameter, as text
 export const val = (x: number) => String(+x.toPrecision(3));
 // a symbol with a superscript

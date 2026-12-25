@@ -19,7 +19,7 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|1| basics
   computing -->|50| basics
-  computing -->|14| model
+  computing -->|18| model
   pagebasics -->|3| basics
   pagebasics -->|2| computing
   pagebasics -->|2| model
@@ -59,7 +59,7 @@ flowchart TD
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 090 092 093 094 420 422 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 490 |
-| `059-kinds.ts` | The kinds of the settings |  | 10 | 060 083 092 094 420 422 424 431 434 492 |
+| `059-kinds.ts` | The kinds of the settings |  | 12 | 14 files |
 | `060-state.ts` | The settings S | 050 057 059 | 9 | 24 files |
 
 ## computing (070–399)
@@ -69,7 +69,7 @@ flowchart TD
 | `070-response.ts` | Time response | 030 034 | 2 | 086 090 |
 | `071-discrete.ts` | Discrete-time systems | 030 031 034 | 5 | 090 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
-| `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 060 | 8 | 090 093 |
+| `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
 | `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
@@ -77,14 +77,14 @@ flowchart TD
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 7 | 088 090 422 |
 | `088-robust.ts` | Robust stability | 030 034 035 039 087 | 7 | 089 090 091 093 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 088 | 5 | 090 091 |
-| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 060 070 071 082 083 084 085 086 087 088 089 | 6 | 16 files |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 059 060 070 071 082 083 084 085 086 087 088 089 | 6 | 16 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 088 089 | 3 | 432 |
 | `092-task.ts` | Design tasks | 034 050 059 060 090 | 6 | 434 492 |
 | `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 088 090 | 3 | 432 448 |
-| `094-block-diagram.ts` | The block diagrams: their parts and the drawing toolkit | 020 050 059 060 | 18 | 096 097 098 433 448 |
+| `094-block-diagram.ts` | The block diagrams: their parts and the drawing toolkit | 020 050 059 060 | 17 | 096 097 098 433 448 |
 | `095-export.ts` | The results as files | 010 030 034 090 | 4 | 448 |
-| `096-diagram-controller.ts` | The block diagram of the controller | 020 094 | 3 | 098 |
-| `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 094 | 1 | 098 |
+| `096-diagram-controller.ts` | The block diagram of the controller | 020 059 094 | 3 | 098 |
+| `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 059 094 | 1 | 098 |
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
 
 ## page basics (400–419, the page)

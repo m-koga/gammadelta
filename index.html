@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.7">
+<meta name="version" content="0.23.8">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.8",
+      d: "2026-12-25",
+      en: [
+        "Development: the kinds of controller are one table (CONTROLLERS of 059-kinds.ts: the name in the menu and in the block diagram, and the inputs each kind uses), from which the card Controller shows its inputs, and their designs a table keyed by the kind (DESIGNS of 082-controller.ts, which the type makes complete), instead of conditions on each kind in several files. A new kind of controller is an entry of each table; a new test designs and draws every kind for every example plant."
+      ],
+      ja: [
+        "開発：制御器の種類を 1 つの表（059-kinds.ts の CONTROLLERS：メニューとブロック線図での名前，各種類が使う設定の欄）にまとめ，カード「制御器」の欄の表示をそこから決めるようにした。設計も種類をキーにした表（082-controller.ts の DESIGNS。型ですべての種類を求める）にし，いくつものファイルにあった種類ごとの条件をなくした。新しい制御器の種類は各表の 1 項目で足せる。すべての種類をすべての例の制御対象で設計し，描くテストを足した。"
+      ]
+    },
     {
       v: "0.23.7",
       d: "2026-12-25",
@@ -4566,18 +4576,34 @@ body.popwin.popwin-manual {
   var kinds_exports = {};
   __export(kinds_exports, {
     CARD_KEYS: () => CARD_KEYS,
+    CONTROLLERS: () => CONTROLLERS,
     CTRL_KINDS: () => CTRL_KINDS,
     MAX_FACTORS: () => MAX_FACTORS,
     MAX_RANGES: () => MAX_RANGES,
     NORM_SYSTEMS: () => NORM_SYSTEMS,
-    TASK_KINDS: () => TASK_KINDS
+    TASK_KINDS: () => TASK_KINDS,
+    ctrlDef: () => ctrlDef
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
   var CARD_KEYS = ["plant", "controller", "uncertainty", "spec", "interval", "simulation"];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
   var TASK_KINDS = ["none", "twoinertia", "lagdelay"];
-  var CTRL_KINDS = ["pid", "mixsyn", "decouple", "shape", "hinfls"];
+  var CONTROLLERS = {
+    pid: { name: "PID controller", short: "PID controller", pid: true },
+    mixsyn: { name: "H∞ mixed sensitivity", short: "H∞ mixed sensitivity", gamma: "γ / γ_opt", weights: true },
+    decouple: { name: "Decoupler G(0)⁻¹ with PID", short: "Decoupler G(0)⁻¹ with PID", pid: true },
+    shape: { name: "Loop shaping (gain, PI, lead, notch, filter)", short: "Loop shaping", shape: true },
+    hinfls: {
+      name: "H∞ loop shaping (Glover–McFarlane)",
+      short: "H∞ loop shaping",
+      shape: true,
+      w1: true,
+      gamma: "γ / γ_min"
+    }
+  };
+  var CTRL_KINDS = Object.keys(CONTROLLERS);
+  var ctrlDef = (k) => CONTROLLERS[k];
 
   // src/ts/060-state.ts
   var state_exports = {};
@@ -5014,24 +5040,27 @@ body.popwin.popwin-manual {
       return { K: zero(G.p), error: e.message };
     }
   }
-  function controllerOf(st, G) {
-    const G0 = freq(G, 0).re;
-    if (st.ctrl === "hinfls") return loopShaping(st, G, G0);
-    let c;
-    if (st.ctrl === "pid")
-      c = {
-        K: Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce(
-          (a, h) => append(a, h)
-        ),
-        error: null
-      };
-    else if (st.ctrl === "shape") c = { K: diag(shapeCompensator(st.shape), G.p), error: null };
-    else if (st.ctrl === "decouple") c = decoupler(st, G, G0);
-    else c = mixedSensitivityController(st, G);
+  function reduced(st, G, c) {
     let K = c.K, red = null;
     if (!c.error && K.n) ({ K, red } = reduce(K, st.red.order, "K", G, G, K));
     return { K, hinf: c.hinf ?? null, hls: null, red, error: c.error };
   }
+  var DESIGNS = {
+    // a multivariable PID: one loop per channel, with the sign of the diagonal element of G(0) (negative feedback on
+    // each loop)
+    pid: (st, G, G0) => reduced(st, G, {
+      K: Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce(
+        (a, h) => append(a, h)
+      ),
+      error: null
+    }),
+    mixsyn: (st, G) => reduced(st, G, mixedSensitivityController(st, G)),
+    decouple: (st, G, G0) => reduced(st, G, decoupler(st, G, G0)),
+    shape: (st, G) => reduced(st, G, { K: diag(shapeCompensator(st.shape), G.p), error: null }),
+    // reduced by its own steps
+    hinfls: loopShaping
+  };
+  var controllerOf = (st, G) => DESIGNS[st.ctrl](st, G, freq(G, 0).re);
 
   // src/ts/083-norm-info.ts
   var norm_info_exports = {};
@@ -5657,7 +5686,7 @@ body.popwin.popwin-manual {
   function analyze(st = S) {
     const G = MODELS[st.plant].sys(st.p[st.plant]), WS2 = weightS(st.w), WT2 = weightT(st.w), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
     const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
-    const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x))), gain2 = gainsOf(g, G, K, L, S2, T2, WS2, WT2);
+    const [a, b] = range(G, ctrlDef(st.ctrl).weights ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x))), gain2 = gainsOf(g, G, K, L, S2, T2, WS2, WT2);
     const other = otherLoops(st, G, K), N = samples(st.tEnd, [poles, ...other.loops.map((l) => l.poles), ...other.gerrLoop?.poles ?? []].flat()), step = stable ? stepResponse(ref(T2), st.tEnd, N) : null, us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null, { variants, gerr } = variantsOf(other, ref, g, st.tEnd, N);
     const siso = L.m === 1 && L.p === 1, Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [], set = setOfState(st, G), u = st.unc, perf = siso ? performance(G, K, WS2, set.uncOn ? weightISS(u.wI) : WT2, w) : null;
     return {
@@ -5973,7 +6002,6 @@ body.popwin.popwin-manual {
     BH: () => BH,
     G0INV: () => G0INV,
     IT: () => IT,
-    KIND_NAMES: () => KIND_NAMES,
     MID: () => MID,
     SMALL: () => SMALL,
     block: () => block,
@@ -6050,13 +6078,6 @@ body.popwin.popwin-manual {
     d.text(cx - 20, y - 6, "+", ' font-size="12"');
     d.text(cx + 5, second.from === "below" ? y + 28 : y - 17, second.sign, ' font-size="13"');
   }
-  var KIND_NAMES = {
-    pid: "PID controller",
-    mixsyn: "H∞ mixed sensitivity",
-    decouple: "Decoupler G(0)⁻¹ with PID",
-    shape: "Loop shaping",
-    hinfls: "H∞ loop shaping"
-  };
   var val = (x) => String(+x.toPrecision(3));
   var supText = (base, s) => `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">​</tspan>`;
   var G0INV = supText("G(0)", "−1");
@@ -6240,7 +6261,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     const ext = controllerExtent(p), values = [], x = structure(d, p, x0, y, values);
     const right = Math.max(x + 12, p.ctrl === "mixsyn" ? x0 + 170 : 0), top = y - ext.up + 16, bottom = y + ext.down - (p.red > 0 ? 34 : 18);
     d.dashed(x0, top, right - x0, bottom - top);
-    d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
+    d.text(x0 + 4, top - 5, esc(T(ctrlDef(p.ctrl).short)), SMALL);
     d.go(x0, top - 18, right - x0, 18, "ctrlSel", "Controller");
     if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(", ")), SMALL);
     if (p.red > 0) {
@@ -6402,7 +6423,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     output(d, WR, R2, XO, subText("z", "3"));
     const mid = (R1 + R2) / 2;
     d.line([BY, R2, BY, mid, SX, mid, SX, R1 + 13]);
-    const kname = T(KIND_NAMES[p.ctrl]), kw = Math.max(52, textW("K(s)", 15) + 22, textW(kname, 11) + 10), KX = (BL + BR) / 2 - kw / 2;
+    const kname = T(ctrlDef(p.ctrl).short), kw = Math.max(52, textW("K(s)", 15) + 22, textW(kname, 11) + 10), KX = (BL + BR) / 2 - kw / 2;
     d.line([BE, R1, BE, c.yTop, c.XM, c.yTop, c.XM, c.RK, KX + kw + 2, c.RK]);
     d.text(BE + 6, c.yTop - 6, "y = e", IT);
     textBlock(d, KX, c.RK, "K(s)", kname, "ctrlSel", "Controller");
@@ -6910,14 +6931,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     ctrlName: () => ctrlName,
     options: () => options
   });
-  var CTRL_NAMES = {
-    pid: "PID controller",
-    mixsyn: "H∞ mixed sensitivity",
-    decouple: "Decoupler G(0)⁻¹ with PID",
-    shape: "Loop shaping (gain, PI, lead, notch, filter)",
-    hinfls: "H∞ loop shaping (Glover–McFarlane)"
-  };
-  var ctrlName = (k) => T(CTRL_NAMES[k]);
+  var ctrlName = (k) => T(ctrlDef(k).name);
   function paramRows(box, ps, obj) {
     box.replaceChildren(
       ...ps.map((p) => {
@@ -6960,21 +6974,22 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     paramRows($("plantParams"), MODELS[S.plant].params, () => S.p[S.plant]);
     options(
       "ctrlSel",
-      CTRL_KINDS.map((k) => [k, T(CTRL_NAMES[k])]),
+      CTRL_KINDS.map((k) => [k, ctrlName(k)]),
       S.ctrl
     );
     paramRows($("pidParams"), PID_PARAMS, () => S.pid);
     paramRows($("shapeParams"), SHAPE_PARAMS, () => S.shape);
-    $("shapeBox").hidden = S.ctrl !== "shape" && S.ctrl !== "hinfls";
-    $("shapeW1Note").hidden = S.ctrl !== "hinfls";
-    $("alignRow").hidden = S.ctrl !== "hinfls";
+    const kind = ctrlDef(S.ctrl);
+    $("shapeBox").hidden = !kind.shape;
+    $("shapeW1Note").hidden = !kind.w1;
+    $("alignRow").hidden = !kind.w1;
     $("shapeAlign").checked = S.align;
     paramRows($("weightParams"), WEIGHT_PARAMS, () => S.w);
-    $("pidParams").hidden = S.ctrl === "mixsyn" || S.ctrl === "shape" || S.ctrl === "hinfls";
-    $("gammaRow").hidden = S.ctrl !== "mixsyn" && S.ctrl !== "hinfls";
-    $("gammaLabel").textContent = S.ctrl === "hinfls" ? "γ / γ_min" : "γ / γ_opt";
-    $("pidWeightNote").hidden = S.ctrl === "mixsyn";
-    $("mixNote").textContent = T("Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.") + (S.ctrl === "mixsyn" ? " " + T("The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.") : "");
+    $("pidParams").hidden = !kind.pid;
+    $("gammaRow").hidden = !kind.gamma;
+    $("gammaLabel").textContent = kind.gamma ?? "";
+    $("pidWeightNote").hidden = !!kind.weights;
+    $("mixNote").textContent = T("Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.") + (kind.weights ? " " + T("The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.") : "");
     $("gammaFactor").value = String(S.gammaFactor);
     $("preWf").value = String(S.pre.wf);
     $("preOrder").value = String(S.pre.order);

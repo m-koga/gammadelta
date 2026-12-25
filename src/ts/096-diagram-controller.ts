@@ -7,6 +7,7 @@
    PI, lead or lag, notch, filter: those used); H∞ loop shaping as K∞ then the shaping weight W₁ (its elements, and
    G(0)⁻¹ when aligned); the H∞ mixed-sensitivity controller as K(s), with the weights it is designed for, W_S on e,
    W_u on u and W_T on y, drawn below the row with their outputs z₁, z₂, z₃. */
+import { ctrlDef } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import {
   BH,
@@ -15,7 +16,6 @@ import {
   fracBlock,
   G0INV,
   IT,
-  KIND_NAMES,
   SMALL,
   subText,
   supText,
@@ -164,7 +164,7 @@ export function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
     top = y - ext.up + 16,
     bottom = y + ext.down - (p.red > 0 ? 34 : 18);
   d.dashed(x0, top, right - x0, bottom - top);
-  d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
+  d.text(x0 + 4, top - 5, esc(T(ctrlDef(p.ctrl).short)), SMALL);
   d.go(x0, top - 18, right - x0, 18, 'ctrlSel', 'Controller');
   if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(', ')), SMALL);
   // the reduced controller (for H∞ loop shaping its K∞)

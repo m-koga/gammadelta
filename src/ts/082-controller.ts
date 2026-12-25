@@ -14,6 +14,7 @@ import { hinfLevel, hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { ncfController, ncfMargin } from './037-loopshaping.ts';
 import { balred, hankelSV } from './038-balred.ts';
 import { pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
+import type { CtrlKind } from './059-kinds.ts';
 import type { State } from './060-state.ts';
 
 /** Logarithmically spaced frequencies from 10^a to 10^b */
@@ -180,27 +181,32 @@ function decoupler(st: State, G: SS, G0: number[][]): { K: SS; error: string | n
   }
 }
 
-/** The controller of a state for the plant G: the controller K (K = 0 after an error of the design), the H∞ design
- *  of mixed sensitivity, the H∞ loop shaping, and the error, if any */
-export function controllerOf(st: State, G: SS): Controller {
-  const G0 = freq(G, 0).re;
-  if (st.ctrl === 'hinfls') return loopShaping(st, G, G0);
-  let c: { K: SS; hinf?: HinfInfo | null; error: string | null };
-  // a multivariable PID: one loop per channel, with the sign of the diagonal element of G(0) (negative feedback on
-  // each loop)
-  if (st.ctrl === 'pid')
-    c = {
-      K: Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce((a, h) =>
-        append(a, h),
-      ),
-      error: null,
-    };
-  else if (st.ctrl === 'shape') c = { K: diag(shapeCompensator(st.shape), G.p), error: null };
-  else if (st.ctrl === 'decouple') c = decoupler(st, G, G0);
-  else c = mixedSensitivityController(st, G);
-  // the other controllers are reduced as a whole (a controller with unstable poles cannot be)
+// a controller designed as a whole, reduced as a whole (a controller with unstable poles cannot be)
+function reduced(st: State, G: SS, c: { K: SS; hinf?: HinfInfo | null; error: string | null }): Controller {
   let K = c.K,
     red: Reduction | null = null;
   if (!c.error && K.n) ({ K, red } = reduce(K, st.red.order, 'K', G, G, K));
   return { K, hinf: c.hinf ?? null, hls: null, red, error: c.error };
 }
+// the design of each kind of controller for the plant G with its gain G0 = G(0): a new kind (CONTROLLERS of
+// 059-kinds.ts) has its design here, which the type asks for
+const DESIGNS: Record<CtrlKind, (st: State, G: SS, G0: number[][]) => Controller> = {
+  // a multivariable PID: one loop per channel, with the sign of the diagonal element of G(0) (negative feedback on
+  // each loop)
+  pid: (st, G, G0) =>
+    reduced(st, G, {
+      K: Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce((a, h) =>
+        append(a, h),
+      ),
+      error: null,
+    }),
+  mixsyn: (st, G) => reduced(st, G, mixedSensitivityController(st, G)),
+  decouple: (st, G, G0) => reduced(st, G, decoupler(st, G, G0)),
+  shape: (st, G) => reduced(st, G, { K: diag(shapeCompensator(st.shape), G.p), error: null }),
+  // reduced by its own steps
+  hinfls: loopShaping,
+};
+
+/** The controller of a state for the plant G: the controller K (K = 0 after an error of the design), the H∞ design
+ *  of mixed sensitivity, the H∞ loop shaping, and the error, if any */
+export const controllerOf = (st: State, G: SS): Controller => DESIGNS[st.ctrl](st, G, freq(G, 0).re);

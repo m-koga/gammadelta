@@ -6,6 +6,7 @@
    G_s, w₂ at its output, z = [y_s; u_s], the controller K∞); for the other controllers the plant of mixed sensitivity
    (w = r, z = [W_S e; W_u u; W_T G u], y = e), with the uncertainty of the set of plants (z_Δ = W_I G u, G u + w_Δ,
    Δ above P) for a single loop. The same plant as 093-genplant.ts computes. */
+import { ctrlDef } from './059-kinds.ts';
 import { T } from './020-i18n.ts';
 import {
   BH,
@@ -13,7 +14,6 @@ import {
   esc,
   fracBlock,
   IT,
-  KIND_NAMES,
   pen,
   SMALL,
   subText,
@@ -197,7 +197,7 @@ function mixedPlant(p: DiagramParts): { svg: string; w: number; h: number } {
   const mid = (R1 + R2) / 2;
   d.line([BY, R2, BY, mid, SX, mid, SX, R1 + 13]);
   // y = e out of P, to K below; u from K into P
-  const kname = T(KIND_NAMES[p.ctrl]),
+  const kname = T(ctrlDef(p.ctrl).short),
     kw = Math.max(52, textW('K(s)', 15) + 22, textW(kname, 11) + 10),
     KX = (BL + BR) / 2 - kw / 2;
   d.line([BE, R1, BE, c.yTop, c.XM, c.yTop, c.XM, c.RK, KX + kw + 2, c.RK]);
