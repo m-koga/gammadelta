@@ -401,6 +401,9 @@
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
  },
+ "With the PID controller the weights are used only to evaluate the performance.": {
+  "ja": "PID 制御器では，重みは性能の評価だけに使う。"
+ },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"
  },

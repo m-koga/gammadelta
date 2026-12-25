@@ -171,7 +171,8 @@ export function pid(p: Record<string, number>): SS {
 }
 
 /** The parameters of the weights of the mixed-sensitivity design:
- *  W_S(s) = ω_B / (M s + A ω_B)  (|S| ≲ A at low frequencies, crossing 1 near ω_B, strictly proper),
+ *  W_S(s) = ω_B / (M s + A ω_B)  (|S| ≲ A at low frequencies, 1/|W_S| crossing 1 near ω_B/M and rising
+ *  with M ω/ω_B above, strictly proper),
  *  W_T(s) = (s + ω_T/M_T) / (A_T s + ω_T)  (|T| ≲ M_T at low and A_T at high frequencies),
  *  W_u = w_u (a constant on the control input) */
 export const WEIGHT_PARAMS: Param[] = [

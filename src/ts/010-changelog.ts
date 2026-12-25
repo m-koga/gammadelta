@@ -12,6 +12,12 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.7.1',
+    d: '2026-12-25',
+    en: ['The weights W_S, W_T and W_u are shown with the PID controller too, to evaluate its performance.'],
+    ja: ['重み W_S，W_T，W_u を PID 制御器のときにも示し，性能の評価に使えるようにした。'],
+  },
+  {
     v: '0.7.0',
     d: '2026-12-25',
     en: [

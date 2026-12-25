@@ -91,7 +91,9 @@ export function buildSettings() {
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
   $('pidParams').hidden = S.ctrl !== 'pid';
-  $('mixParams').hidden = S.ctrl !== 'mixsyn';
+  // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
+  $('gammaRow').hidden = S.ctrl !== 'mixsyn';
+  $('pidWeightNote').hidden = S.ctrl !== 'pid';
   $('mixNote').textContent = T(
     'Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.',
   );
