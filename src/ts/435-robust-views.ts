@@ -199,3 +199,66 @@ export function drawPerformance(r: Result) {
   if (p.boundT !== null) rows.push([T('Lower bound of ‖{w} T‖∞: max |{w}(p)|', { w: W }), num(p.boundT)]);
   info.replaceChildren(table(rows));
 }
+
+// T: Overshoot (%)
+// T: Settling time (s)
+// T: Largest |u|
+// T: Stable loops of the set
+// T: Nominal performance ‖W_S S‖∞
+// T: Robust stability ‖W T‖∞
+// T: Robust performance ‖ |W_S S| + |W T| ‖∞
+const SPEC_NAMES = {
+  os: 'Overshoot (%)',
+  ts: 'Settling time (s)',
+  umax: 'Largest |u|',
+  setStable: 'Stable loops of the set',
+  np: 'Nominal performance ‖W_S S‖∞',
+  rs: 'Robust stability ‖W T‖∞',
+  rp: 'Robust performance ‖ |W_S S| + |W T| ‖∞',
+} as const;
+
+/** The panel Design specifications: each specification asked for with its limit, the value of the nominal loop, the
+ *  worst value over the set, and whether it is met; the measures of the nominal step response */
+export function drawSpecs(r: Result) {
+  const sp = r.specs,
+    box = $('specInfo'),
+    t = el('table', 'variants'),
+    head = el('tr');
+  // T: Specification
+  // T: Limit
+  // T: Nominal
+  // T: Worst in the set
+  // T: Met
+  for (const h of ['Specification', 'Limit', 'Nominal', 'Worst in the set', 'Met']) head.append(el('th', '', T(h)));
+  t.append(head);
+  for (const row of sp.rows) {
+    const tr = el('tr'),
+      lim = row.key === 'setStable' ? '' : `${['np', 'rs', 'rp'].includes(row.key) ? '<' : '≤'} ${num(row.limit)}`,
+      nom = row.key === 'setStable' ? '' : num(row.nominal),
+      set = row.set === null ? '—' : row.key === 'setStable' ? `${row.set} / ${row.limit}` : num(row.set);
+    tr.append(
+      el('td', '', T(SPEC_NAMES[row.key])),
+      el('td', 'v', lim),
+      el('td', 'v', nom),
+      el('td', 'v', set),
+      el('td', 'v ' + (row.ok ? 'ok' : 'err'), row.ok ? '✓' : '✗'),
+    );
+    t.append(tr);
+  }
+  const m = sp.nominal,
+    items: HTMLElement[] = [
+      table([
+        [T('Overshoot (%)'), num(m.overshoot)],
+        [T('Settling time (s)'), num(m.settling)],
+        [T('Largest |u|'), num(m.umax)],
+      ]),
+    ];
+  if (sp.rows.length)
+    items.unshift(
+      el('p', sp.all ? 'ok' : 'err', sp.all ? T('Every specification is met.') : T('Some specifications are not met.')),
+      t,
+      el('h4', '', T('The nominal step response')),
+    );
+  else items.unshift(el('p', 'note', T('Write the specifications in the card Design specifications.')));
+  box.replaceChildren(...items);
+}

@@ -20,6 +20,7 @@ export const PANEL_IDS = [
   'robust',
   'perf',
   'interval',
+  'specs',
   'results',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -56,6 +57,10 @@ export interface State {
     delay: number;
     wI: { r0: number; rinf: number; tau: number };
   };
+  /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
+   *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
+   *  and whether the limits of the response apply to every plant of the set too */
+  spec: { os: number; ts: number; umax: number; np: boolean; rs: boolean; rp: boolean; set: boolean };
   /** gain errors of the plant for the simulation: on, at the input G(I + E) or at the output (I + E)G, and the
    *  relative errors of the channels E = diag(e) */
   gerr: { on: boolean; where: 'input' | 'output'; e: number[] };
@@ -86,6 +91,7 @@ export function defaultState(): State {
       delay: 0,
       wI: { r0: 0.1, rinf: 2, tau: 0.05 },
     },
+    spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
     panels: [...PANEL_IDS],
@@ -159,6 +165,14 @@ export function readState(src: unknown): State {
       if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
       if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
     }
+  }
+  if (o.spec && typeof o.spec === 'object') {
+    const sp = o.spec as Record<string, unknown>;
+    for (const k of ['os', 'ts', 'umax'] as const) {
+      const v = sp[k];
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e6) st.spec[k] = v;
+    }
+    for (const k of ['np', 'rs', 'rp', 'set'] as const) if (typeof sp[k] === 'boolean') st.spec[k] = sp[k] as boolean;
   }
   if (o.gerr && typeof o.gerr === 'object') {
     const g = o.gerr as Record<string, unknown>;

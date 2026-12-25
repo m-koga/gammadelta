@@ -69,6 +69,17 @@
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
+    <section class="scard" id="specCard">
+      <h2 data-i18n>Design specifications</h2>
+      <p class="note" data-i18n>Limits of the step response from r₁ to y₁ (0: not required):</p>
+      <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input type="number" id="specOs" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Settling time ≤ (s)</span><input type="number" id="specTs" step="any" min="0"></label>
+      <label class="row"><span data-i18n>Largest |u| ≤</span><input type="number" id="specU" step="any" min="0"></label>
+      <label class="row check"><input type="checkbox" id="specSet"><span data-i18n>For every plant of the set too</span></label>
+      <label class="row check"><input type="checkbox" id="specNp"><span id="specNpText"></span></label>
+      <label class="row check"><input type="checkbox" id="specRs"><span id="specRsText"></span></label>
+      <label class="row check"><input type="checkbox" id="specRp"><span id="specRpText"></span></label>
+    </section>
     <section class="scard" id="khCard">
       <h2 data-i18n>Interval polynomial</h2>
       <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
@@ -142,6 +153,10 @@
       <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
       <canvas id="valueSetPlot"></canvas>
       <div id="khInfo" class="results"></div>
+    </section>
+    <section class="panel" id="panel-specs">
+      <h3 data-i18n>Design specifications</h3>
+      <div id="specInfo" class="results"></div>
     </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>

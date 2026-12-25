@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.9.0',
+    d: '2026-12-25',
+    en: [
+      'The card and the panel Design specifications: limits on the overshoot (relative to the final value), the settling time (±2 %) and the largest |u| of the step response from r₁ to y₁, for the nominal plant and, if asked, for every plant of the set (with the number of its stable loops); and the verdicts of nominal performance, robust stability and robust performance. The panel shows each specification with its limit, the nominal and the worst value, and whether it is met.',
+    ],
+    ja: [
+      'カードとパネル「設計仕様」：r₁ から y₁ へのステップ応答の行き過ぎ量（最終値に対する），整定時間（±2 %），|u| の最大値の上限を，公称の制御対象と，求めれば集合のすべての制御対象（安定な閉ループの数も）について判定し，公称性能・ロバスト安定・ロバスト性能の判定も加える。パネルには各仕様の上限，公称の値，最悪の値，判定を示す。',
+    ],
+  },
+  {
     v: '0.8.0',
     d: '2026-12-25',
     en: [

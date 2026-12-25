@@ -13,9 +13,11 @@ import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
-import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
+import { checkSpecs, loopMeasures, setMeasures, type SpecRow, type StepMeasures } from './086-specs.ts';
+import { setPoints, uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
 import {
   intervalPolynomial,
+  pade2,
   robustStability,
   weightISS,
   type IntervalResult,
@@ -56,6 +58,14 @@ export interface Result {
   /** robust performance and the limits for W_S and the weight of T: W_I of the set when it is on, else W_T (null
    *  for a multivariable plant) */
   perf: PerformanceResult | null;
+  /** the design specifications: the measures of the nominal step response (from r₁ to y₁), the worst over the set
+   *  (when the set is on and asked for), the rows of the specifications asked for and whether all are met */
+  specs: {
+    nominal: StepMeasures;
+    set: (StepMeasures & { stable: number; count: number }) | null;
+    rows: SpecRow[];
+    all: boolean;
+  };
   /** the interval polynomial of the settings, or the error of its bounds */
   interval: IntervalResult | { error: string };
   /** the plant with gain errors at its input or output (the settings gerr), with the same controller K: whether the
@@ -182,6 +192,35 @@ export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: nu
   };
 }
 
+// the plants of the set (a dead time by its Padé approximation of order 2)
+function setPlants(
+  G: SS,
+  plantOf: (f: Record<string, number>) => SS,
+  ranges: { key: string; lo: number; hi: number }[],
+  n: number,
+  delay: number,
+): SS[] {
+  return setPoints(ranges, n, delay).map(p => {
+    const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
+    return p.theta > 0 ? series(pade2(p.theta), Gk) : Gk;
+  });
+}
+
+// the design specifications of a state; the norms on the frequencies of the results
+function specsOf(
+  st: State,
+  G: SS,
+  K: SS,
+  N: number,
+  plants: SS[] | null,
+  perf: PerformanceResult | null,
+): Result['specs'] {
+  const sp = st.spec,
+    nominal = loopMeasures(G, K, st.tEnd, N),
+    set = sp.set && plants ? setMeasures(plants, K, st.tEnd, N) : null;
+  return { nominal, set, ...checkSpecs(sp, nominal, set, perf && { np: perf.np, rs: perf.rs, rp: perf.rp }) };
+}
+
 // the interval polynomial of a state, or the error of its bounds
 function intervalOf(st: State): IntervalResult | { error: string } {
   try {
@@ -298,6 +337,7 @@ export function analyze(st: State = SETTINGS): Result {
     uncOn = st.unc.on && G.m === 1 && G.p === 1,
     ranges = st.unc.ranges.filter(r => r.key in params),
     Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [];
+  const perf = siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null;
   return {
     margins: siso ? margins(L, a - 2, b + 2) : null,
     phaseL: siso ? unwrappedPhase(L, w) : [],
@@ -312,7 +352,8 @@ export function analyze(st: State = SETTINGS): Result {
     unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
     robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
     interval: intervalOf(st),
-    perf: siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null,
+    specs: specsOf(st, G, K, N, uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null, perf),
+    perf,
     variants,
     gerr: gerrLoop
       ? {

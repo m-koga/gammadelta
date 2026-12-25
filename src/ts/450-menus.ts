@@ -17,6 +17,7 @@ import { update } from './440-update.ts';
 // T: Robust stability
 // T: Robust performance and the limits
 // T: Interval polynomial and Kharitonov's theorem
+// T: Design specifications
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   sens: 'Sensitivity and complementary sensitivity',
@@ -28,6 +29,7 @@ const PANEL_NAMES: Record<PanelId, string> = {
   robust: 'Robust stability',
   perf: 'Robust performance and the limits',
   interval: "Interval polynomial and Kharitonov's theorem",
+  specs: 'Design specifications',
   results: 'Results',
 };
 

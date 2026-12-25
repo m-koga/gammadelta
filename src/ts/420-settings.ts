@@ -131,6 +131,14 @@ export function buildSettings() {
   $<HTMLInputElement>('normW0').value = String(S.norm.w0);
   $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
+  $<HTMLInputElement>('specOs').value = String(S.spec.os);
+  $<HTMLInputElement>('specTs').value = String(S.spec.ts);
+  $<HTMLInputElement>('specU').value = String(S.spec.umax);
+  for (const [id, k] of SPEC_CHECKS) $<HTMLInputElement>(id).checked = S.spec[k];
+  // the labels with an inequality are written here (the page's own texts cannot hold '<')
+  $('specNpText').textContent = T('Nominal performance ‖W_S S‖∞ < 1');
+  $('specRsText').textContent = T('Robust stability ‖W T‖∞ < 1');
+  $('specRpText').textContent = T('Robust performance ‖ |W_S S| + |W T| ‖∞ < 1');
   $<HTMLInputElement>('gerrOn').checked = S.gerr.on;
   $('gerrBox').hidden = !S.gerr.on;
   const gw = $<HTMLSelectElement>('gerrWhere');
@@ -147,6 +155,14 @@ export function buildSettings() {
   $<HTMLInputElement>('khHi').value = S.kh.hi.join(', ');
   $<HTMLInputElement>('khWmax').value = String(S.kh.wmax);
 }
+
+// the checkboxes of the card Design specifications and their settings
+const SPEC_CHECKS = [
+  ['specSet', 'set'],
+  ['specNp', 'np'],
+  ['specRs', 'rs'],
+  ['specRp', 'rp'],
+] as const;
 
 // T: At the input G(I + E)
 // T: At the output (I + E)G
@@ -315,6 +331,14 @@ export function initSettings() {
     }
   });
   num('khWmax', 1e-9, 1e6, v => (S.kh.wmax = v));
+  num('specOs', 0, 1e6, v => (S.spec.os = v));
+  num('specTs', 0, 1e6, v => (S.spec.ts = v));
+  num('specU', 0, 1e6, v => (S.spec.umax = v));
+  for (const [id, k] of SPEC_CHECKS)
+    $<HTMLInputElement>(id).addEventListener('change', e => {
+      S.spec[k] = (e.target as HTMLInputElement).checked;
+      hooks.update();
+    });
   // the bounds are used when both are valid and of the same length
   for (const id of ['khLo', 'khHi'])
     $<HTMLInputElement>(id).addEventListener('change', () => {

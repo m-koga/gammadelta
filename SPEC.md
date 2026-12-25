@@ -105,7 +105,7 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 
 ## 5. Exercises
 
-- **Design tasks**: make a controller that meets the specifications (robust stability, nominal performance, time response) for a given set of models, graded (chapters 8 and 13, general review). The number changes the values of the task.
+- **Design tasks**: make a controller that meets the specifications (robust stability, nominal performance, time response) for a given set of models, graded (chapters 8 and 13, general review). The number changes the values of the task. Version 0.9: the card and panel Design specifications (limits on the overshoot, settling time and largest |u|, for the nominal plant and every plant of the set; the verdicts of nominal performance, robust stability and robust performance); the tasks with numbers are still to come.
 - **Self-check exercises**: the calculations of the chapters (norms, conditions of robust stability, Kharitonov, RGA, a first-order H∞ state feedback, and others). The number changes the values; the answer and the steps are shown.
 
 ## 6. Files and links

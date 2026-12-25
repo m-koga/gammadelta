@@ -83,6 +83,9 @@
  "Derivative gain": {
   "ja": "微分ゲイン"
  },
+ "Design specifications": {
+  "ja": "設計仕様"
+ },
  "Distillation column (2 × 2)": {
   "ja": "蒸留塔（2 × 2）"
  },
@@ -94,6 +97,9 @@
  },
  "Every polynomial of the interval is stable": {
   "ja": "区間のすべての多項式が安定"
+ },
+ "Every specification is met.": {
+  "ja": "すべての仕様を満たす。"
  },
  "Example": {
   "ja": "例"
@@ -115,6 +121,9 @@
  },
  "For a single loop only (one input and one output)": {
   "ja": "1 入力 1 出力のループだけ"
+ },
+ "For every plant of the set too": {
+  "ja": "集合のすべての制御対象でも"
  },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
@@ -185,11 +194,23 @@
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
  },
+ "Largest |u|": {
+  "ja": "|u| の最大値"
+ },
+ "Largest |u| ≤": {
+  "ja": "|u| の最大値 ≤"
+ },
  "Largest σ₁ on the grid of the plot": {
   "ja": "図の周波数での σ₁ の最大値"
  },
  "Largest ω of the value sets": {
   "ja": "値集合の ω の最大値"
+ },
+ "Limit": {
+  "ja": "上限"
+ },
+ "Limits of the step response from r₁ to y₁ (0: not required):": {
+  "ja": "r₁ から y₁ へのステップ応答の上限（0 は求めない）："
  },
  "Load friction": {
   "ja": "負荷側の摩擦"
@@ -218,11 +239,20 @@
  "Mass-spring-damper": {
   "ja": "ばね・質量・ダンパ系"
  },
+ "Met": {
+  "ja": "判定"
+ },
  "Motor friction": {
   "ja": "モーター側の摩擦"
  },
  "Motor inertia": {
   "ja": "モーターの慣性"
+ },
+ "Nominal": {
+  "ja": "公称"
+ },
+ "Nominal performance ‖W_S S‖∞": {
+  "ja": "公称性能 ‖W_S S‖∞"
  },
  "Nominal performance ‖W_S S‖∞ < 1": {
   "ja": "公称性能 ‖W_S S‖∞ < 1"
@@ -238,6 +268,12 @@
  },
  "Output y": {
   "ja": "出力 y"
+ },
+ "Overshoot (%)": {
+  "ja": "行き過ぎ量 (%)"
+ },
+ "Overshoot ≤ (%)": {
+  "ja": "行き過ぎ量 ≤ (%)"
  },
  "PID controller": {
   "ja": "PID 制御器"
@@ -302,8 +338,20 @@
  "Robust performance and the limits": {
   "ja": "ロバスト性能と性能の限界"
  },
+ "Robust performance ‖ |W_S S| + |W T| ‖∞": {
+  "ja": "ロバスト性能 ‖ |W_S S| + |W T| ‖∞"
+ },
+ "Robust performance ‖ |W_S S| + |W T| ‖∞ < 1": {
+  "ja": "ロバスト性能 ‖ |W_S S| + |W T| ‖∞ < 1"
+ },
  "Robust stability": {
   "ja": "ロバスト安定"
+ },
+ "Robust stability ‖W T‖∞": {
+  "ja": "ロバスト安定 ‖W T‖∞"
+ },
+ "Robust stability ‖W T‖∞ < 1": {
+  "ja": "ロバスト安定 ‖W T‖∞ < 1"
  },
  "Robustly stable (small-gain theorem)": {
   "ja": "ロバスト安定（スモールゲイン定理）"
@@ -326,6 +374,12 @@
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
  },
+ "Settling time (s)": {
+  "ja": "整定時間 (s)"
+ },
+ "Settling time ≤ (s)": {
+  "ja": "整定時間 ≤ (s)"
+ },
  "Shaft damping": {
   "ja": "軸の減衰"
  },
@@ -344,8 +398,17 @@
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
+ "Some specifications are not met.": {
+  "ja": "満たさない仕様がある。"
+ },
+ "Specification": {
+  "ja": "仕様"
+ },
  "Stability margin 1/‖W_I T‖∞": {
   "ja": "安定余裕 1/‖W_I T‖∞"
+ },
+ "Stable loops of the set": {
+  "ja": "集合の安定な閉ループ"
  },
  "Step response": {
   "ja": "ステップ応答"
@@ -370,6 +433,9 @@
  },
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
+ },
+ "The nominal step response": {
+  "ja": "公称のステップ応答"
  },
  "The plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …), with the same controller; its step responses are drawn dashed.": {
   "ja": "E = diag(e₁, e₂, …) として G(I + E) または (I + E)G に同じ制御器をつなぎ，ステップ応答を破線で描く。"
@@ -442,6 +508,12 @@
  },
  "With the PID controller the weights are used only to evaluate the performance.": {
   "ja": "PID 制御器では，重みは性能の評価だけに使う。"
+ },
+ "Worst in the set": {
+  "ja": "集合の最悪"
+ },
+ "Write the specifications in the card Design specifications.": {
+  "ja": "カード「設計仕様」に仕様を書く。"
  },
  "discs |W_I L|": {
   "ja": "円 |W_I L|"

@@ -120,6 +120,16 @@ test('the set of plants and the fitted weight', async ({ page }) => {
   await expect(page.locator('#uncInfo td.v').nth(1)).toHaveText('はい');
 });
 
+test('the design specifications', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');
+  await page.locator('#specOs').fill('20');
+  await page.locator('#specOs').dispatchEvent('change');
+  await expect(page.locator('#specInfo table.variants tr')).toHaveCount(2);
+  await page.locator('#specNp').check();
+  await expect(page.locator('#specInfo table.variants tr')).toHaveCount(3);
+});
+
 test('gain errors and the decoupler', async ({ page }) => {
   await page.goto(PAGE);
   await page.selectOption('#plantSel', 'distill');
