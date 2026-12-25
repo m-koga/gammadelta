@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Masanobu Koga */
-/* Layout: the settings on the left, the panels on the right */
-main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padding: 12px; align-items: start; }
-.settings { display: flex; flex-direction: column; gap: 10px; }
-.scard, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.scard h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+/* The layout: the settings on the left (their width --side, 490-panel-layout.ts), the views on the right, as
+   LambdaPhi; the settings narrow first on a narrow screen (one column only on a smartphone) */
+main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 340px), max(220px, 100vw - 360px)) minmax(0, 1fr); gap: 14px; padding: 14px 22px; align-items: start; }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.settings { padding: 12px 14px; }
+.scard { position: relative; }
+.scard h2 { font-size: 14px; margin: 0 0 8px; color: var(--accent); }
 .row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
 .row.check { grid-template-columns: auto 1fr; justify-content: start; }
 .row.wide { grid-template-columns: 70px 1fr; }
@@ -12,28 +14,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
 .row input.bad { border-color: var(--warn); background: #fdecea; }
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
-.panel h3 { font-size: 15px; margin: 0 0 6px; }
+.panel h3 { font-size: 15px; margin: 0 0 6px 14px; color: var(--accent); }
 .panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }
 .panel-controls input, .panel-controls select { font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; width: 90px; }
 .panel-controls select { width: auto; }
 .panel-controls label[hidden] { display: none; }
 .panel canvas { width: 100%; height: 300px; display: block; }
 .panel canvas.short { height: 200px; margin-top: 6px; }
-.panel[hidden] { display: none; }
-.results table { border-collapse: collapse; font-size: 14px; width: 100%; }
-.results td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.results td.v { font-family: 'JetBrains Mono', monospace; text-align: right; }
-.results h4 { font-size: 14px; margin: 12px 0 4px; }
-.results th { font-size: 12px; color: var(--muted); text-align: right; font-weight: 500; padding: 4px 6px; }
-.results td.poles { font-size: 12px; text-align: right; }
-.results .err { color: var(--warn); font-size: 13px; }
-.results .ok { color: #1b6e3a; }
-.results .top { font-weight: 700; }
-@media (max-width: 860px) {
-  main { grid-template-columns: 1fr; }
-  .panels { grid-template-columns: 1fr; }
-}
 .range-row { display: grid; grid-template-columns: 1fr 64px 10px 64px; gap: 4px; align-items: center; font-size: 13px; margin: 4px 0; }
 .range-row select, .range-row input { font: inherit; font-size: 13px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .btn { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--accent2); color: var(--accent); background: #f3eefb; border-radius: 6px; cursor: pointer; margin-top: 6px; }
@@ -44,9 +31,4 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
 .task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
 .task-verdict { font-weight: 700; margin: 8px 0 0; }
-.toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }
-/* the block diagram: across the area of the panels, at one scale whatever its parts (--dgw: the width of the drawing) */
-.panel.wide { grid-column: 1 / -1; }
-.diagram svg { display: block; width: min(100%, calc(var(--dgw, 800px) * 1.05)); height: auto; margin-inline: auto; }
-.diagram .dg-go { cursor: pointer; }
-.diagram .dg-go:hover, .diagram .dg-go:focus-visible { fill: rgba(80, 60, 160, 0.08); outline: none; }
+.toolbar-row .row.wide-sel { grid-template-columns: auto minmax(0, 300px); }

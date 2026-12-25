@@ -4,11 +4,19 @@
 import { T } from './020-i18n.ts';
 import type { Result } from './090-analysis.ts';
 
-/** An element of the page by its id */
+/** An element of the page by its id, in the page or in one of its separate windows (throws if there is none) */
 export function $<E extends HTMLElement = HTMLElement>(id: string): E {
-  const e = document.getElementById(id);
+  let e = document.getElementById(id);
+  for (const d of otherDocs) e ??= d.getElementById(id);
   if (!e) throw new Error(`no element #${id}`);
   return e as E;
+}
+// the documents of the separate windows that hold parts of the page (494-panel-windows.ts)
+const otherDocs = new Set<Document>();
+/** A document of a separate window joins the page (its ids found by $, its texts translated), or leaves it */
+export function addDocument(d: Document, on = true) {
+  if (on) otherDocs.add(d);
+  else otherDocs.delete(d);
 }
 /** A new element with a class and text */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {
@@ -21,12 +29,16 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text
 const ORIGINAL = new WeakMap<Element, string>();
 /** Translates the elements marked data-i18n (their text) and data-i18n-title (their title) */
 export function translatePage(root: ParentNode = document) {
+  // (the page: its separate windows too)
+  if (root === document) for (const d of otherDocs) translatePage(d);
   root.querySelectorAll('[data-i18n]').forEach(e => {
     if (!ORIGINAL.has(e)) ORIGINAL.set(e, e.textContent ?? '');
     e.textContent = T(ORIGINAL.get(e)!);
   });
   root.querySelectorAll<HTMLElement>('[data-i18n-title]').forEach(e => {
     e.title = T(e.dataset.i18nTitle!);
+    // the elements with no text of their own (the handles and buttons of the panels): their label too
+    if (!e.textContent?.trim() || e.textContent.trim().length <= 2) e.setAttribute('aria-label', e.title);
   });
 }
 let toastTimer = 0;
@@ -43,4 +55,6 @@ export const hooks = {
   update: (): void => {},
   /** the last results (440-update.ts) */
   result: (): Result | null => null,
+  /** keeps the settings in the browser without computing again (440-update.ts) */
+  save: (): void => {},
 };

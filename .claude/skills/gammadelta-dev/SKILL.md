@@ -22,8 +22,10 @@ description: Use when changing, testing or releasing the GammaDelta (Robust Cont
 
 - `src/index.html`（`@@VERSION@@`、`@@COPYRIGHT@@`、`@@ICON@@`、`@@ICON_URI@@`、`/*@@CSS@@*/`、`//@@JS@@`）、`src/icon.svg`、`src/css/NNN-*.css`、`src/i18n.json`（英語をキーにした辞書）、`src/ts/NNN-*.ts`。
 - `src/ts` は ES モジュール。`scripts/build.ts` が esbuild でファイル名の順に 1 つのスクリプトにまとめ、`index.html` を作る。各ファイルは番号の小さいファイルだけを import する（`tests/structure.test.ts`）。
-  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（LambdaPhi と同じファイル）、031 複素行列、032 特異値分解、033 リアプノフ・リカッチ、034 状態空間・LFT・S と T、035 H∞・H2 ノルム、036 H∞ 設計と混合感度の一般化プラント、037 H∞ ループ整形、038 平衡化打ち切り、039 ハリトノフ、050 例の制御対象・PID・重み `MODELS`、060 設定 `S`、070 ステップ応答、080 シナリオとリンク、090 結果 `analyze()`。単体テストはこれらを直接 import する。`npm run core` がこれらを `GammaDeltaCore`（`core/`）にまとめる。
-  - ページの層：400 要素・翻訳の適用・`hooks`、410 図（canvas）、420 設定パネル、430 パネルの描画と結果の表、440 `update()`、450 メニュー、460 言語、482 更新履歴、990 起動（`loadScenarioFromURL`）。
+  - 計算の層（400 未満、ページに触れない）：010 更新履歴、015 言語、020 翻訳 `T()`、030 行列（LambdaPhi と同じファイル）、031 複素行列、032 特異値分解、033 リアプノフ・リカッチ、034 状態空間・LFT・S と T、035 H∞・H2 ノルム、036 H∞ 設計と混合感度の一般化プラント、037 H∞ ループ整形、038 平衡化打ち切り、039 ハリトノフ、050 例の制御対象・PID・重み `MODELS`、057 パネルの表 `PANELS`（表示する図・解析・設計のメニュー、初めに表示するもの）、058 パネルの配置（行、高さ、設定パネルの下。LambdaPhi の 115・121 と同じ）、060 設定 `S`（`panels`、表示する区画 `card`）、070 ステップ応答、080 シナリオとリンク、090 結果 `analyze()`。単体テストはこれらを直接 import する。`npm run core` がこれらを `GammaDeltaCore`（`core/`）にまとめる。
+  - 094 ブロック線図（SVG の文字列）、095 書き出すファイルの文。
+  - ページの層（LambdaPhi と同じ作り）：400 要素・翻訳の適用・`hooks`・別ウィンドウの文書、401 フック（`viewsChanged`、`languageChanged`）、405 メニュー（`dropdown`、`fitMenubar`）、406 別ウィンドウの記録、410 図（canvas）、420 設定パネル、424 系の設定（区画を 1 つずつ）、430〜439 パネルの描画、440 `update()`、448 書き出し、450 ファイル、460 言語、480 利用者マニュアル（`docs/manual/manual.<lang>.md` をビルドが HTML にする）、482 更新履歴、488〜490 パネルの取っ手と配置、492 パネルのメニューと演習、494 別ウィンドウ、990 起動（`loadScenarioFromURL`）。
+  - パネルを足すときは `PANELS`（057）に 1 項目、`src/index.html` に `<section class="panel card" id="panel-<id>">`、描画を 440 の `update()` と `redraw()` に足す。
 - 例の制御対象を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す。表に置いて後で `T()` に渡す文字列は、その前の行に `// T: …` と書く（`tests/structure.test.ts` が辞書と照らす）。
 - 数値の計算を変えたら、解析解か参照値（`tests/reference/values.json`、`npm run reference`）と比べるテストを足し、`npm run accuracy` の表を `ACCURACY.md`・`ACCURACY.ja.md` に写す。
 

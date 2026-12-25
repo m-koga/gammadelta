@@ -1,0 +1,133 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The rules for the widths of the screen and reduced motion (@media), in the last file so that they override the
+   rules of every part: narrow screens (the views still at the right of the settings, 020-layout.css), the menu bar,
+   the buttons of the panels, the bar of a smartphone (as LambdaPhi) */
+
+/* The menu bar without room for all (fitMenubar of 405-menu.ts, as in SigmaOmega): no icons first, then the short
+   names */
+.toolbar.mb-noicons .menu .mb-ic {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-full {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-short {
+  display: inline;
+}
+@media (max-width: 760px) {
+  .toolbar {
+    gap: 0;
+    padding: 0 6px;
+    flex-wrap: wrap;
+  }
+  .toolbar .mb-full {
+    display: none;
+  }
+  .toolbar .mb-short {
+    display: inline;
+  }
+  .toolbar .menu .mb-ic {
+    display: none;
+  }
+  .toolbar > .menu > button,
+  .toolbar > .mb-help {
+    height: 40px;
+    padding: 0 8px;
+  }
+  .toolbar .mb-help > span {
+    display: none;
+  }
+}
+
+/* The bar at the bottom of a smartphone (489-phone-bar.ts): the settings or the views */
+.phone-bar {
+  display: none;
+}
+@media (max-width: 640px) {
+  .phone-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    gap: 8px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  }
+  .phone-bar button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .phone-bar button.on {
+    background: #efe9f8;
+    color: var(--accent);
+  }
+  .phone-bar svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* one column: the settings or the views, chosen in the bar */
+  main,
+  main.side-folded {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 10px 74px;
+  }
+  #sideWide,
+  .sgrip {
+    display: none;
+  }
+  body.m-plot .side {
+    display: none;
+  }
+  body.m-set .views {
+    display: none;
+  }
+  .grip,
+  .hgrip,
+  .wgrip,
+  #sideHide {
+    display: none;
+  }
+}
+/* a phone: the header keeps the name and the menu of the languages (as in SigmaOmega), so that a long subtitle
+   (as in Russian or German) does not widen the page */
+@media (max-width: 480px) {
+  header .ver,
+  header .app-sub {
+    display: none;
+  }
+  header h1 {
+    font-size: 15px;
+  }
+  header .lang-sel {
+    max-width: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolbar .menu-list {
+    animation: none;
+  }
+  .toolbar > .menu > button::after,
+  .toolbar .mb-caret {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .pwin-out {
+    display: none;
+  }
+}

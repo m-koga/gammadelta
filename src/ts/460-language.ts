@@ -4,9 +4,10 @@
 import { LANGUAGES } from './015-languages.ts';
 import { LANG, LANG_KEY, setLangCode, isLang, type Lang } from './020-i18n.ts';
 import { $, el, translatePage } from './400-dom.ts';
+import { emit } from './401-hooks.ts';
+import { fitMenubar } from './405-menu.ts';
 import { buildSettings } from './420-settings.ts';
 import { redraw } from './440-update.ts';
-import { buildPlotMenu } from './450-menus.ts';
 
 /** Shows the page in a language */
 export function setLang(l: Lang, save = true) {
@@ -19,8 +20,9 @@ export function setLang(l: Lang, save = true) {
     } catch (e) {}
   translatePage();
   buildSettings();
-  buildPlotMenu();
+  emit('languageChanged');
   redraw();
+  fitMenubar();
 }
 
 export function initLanguage() {

@@ -27,6 +27,20 @@ Terms and symbols (as in the textbook): plant $G$, controller $K$, generalized p
 
 The screen is made as LambdaPhi's: from the top, the header (icon, name and subtitle, language, version and changelog), the menu bar, the band of the scenario, the settings panel on the left and the panels on the right. The arrangement of the panels, the handles ⠿, ×, ⇤ and ⧉, zooming, panning and tooltips in the plots, the narrow screens and the bottom bar on phones, and the mathematics set by MathJax are as in LambdaPhi. The colour of the menu bar differs from the two sister apps (proposal: deep purple).
 
+Version 0.18: the menu bar, the settings panel (one section at a time; ≪, ⇔ and its right edge), the panels in rows (⠿, the edges, ×, ⇤ and ⧉; the presets of View settings), the separate windows, the bar on phones, the files, the exports and the user manual, as in LambdaPhi. The band of the scenario, the zoom of the plots and MathJax are not made yet. The menus as made:
+
+| Menu | Items (version 0.18) |
+| --- | --- |
+| File | Open file, Save to file, Copy link, Reset to defaults, Export results (step response and frequency responses as CSV; block diagram as PNG and SVG; plant and controller for MATLAB/Octave and Python) |
+| Plots to show | Block diagram, Step response, Sensitivity and complementary sensitivity, Bode diagram of the open loop, Nyquist plot |
+| System setup | Plant, Controller, Uncertainty, Design specifications, Interval polynomial, Simulation |
+| Analysis and design | Norms and singular values, Set of plants and weight, Robust stability, Robust performance and the limits, Interval polynomial and Kharitonov's theorem, Design specifications, H∞ design, Mixed-sensitivity design, H∞ loop shaping, Comparison of designs, Reduction and implementation, Results |
+| Exercises | The kinds of design task |
+| View settings | 1 column, 2 columns, Side by side, Reset the layout, Reopen the separate windows |
+| Help | The user manual (`docs/manual/manual.<lang>.md`) |
+
+The plan:
+
 | Menu | Items |
 | --- | --- |
 | File | Open file, Save to file, Copy link, Name and task of the scenario, Compare & reset, Reset to defaults, Export results (time response, frequency response and singular values as CSV; block diagram as PNG and SVG; matrices of the controller and the generalized plant for MATLAB/Octave and Python) |

@@ -7,7 +7,6 @@ import { isModel, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } 
 import {
   CTRL_KINDS,
   designOf,
-  PANEL_IDS,
   setState,
   TASK_KINDS,
   MAX_COEFFS,
@@ -20,6 +19,7 @@ import {
 } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { referenceDesign, startTask, TASKS, type TaskType } from './092-task.ts';
+import { PANEL_IDS } from './057-panels.ts';
 import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
@@ -309,6 +309,7 @@ export function initSettings() {
     const st = make(kind, n),
       shown = new Set([...S.panels, ...st.panels]);
     st.panels = PANEL_IDS.filter(id => shown.has(id));
+    st.card = S.card;
     setState(st);
     buildSettings();
     hooks.update();

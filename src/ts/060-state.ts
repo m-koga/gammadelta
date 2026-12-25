@@ -13,33 +13,15 @@ import {
   type ModelKey,
   type Param,
 } from './050-models.ts';
+import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
 
 /** The most parameters of the set of plants */
 export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
-/** The panels of the page, in their order */
-export const PANEL_IDS = [
-  'task',
-  'block',
-  'sens',
-  'loop',
-  'nyquist',
-  'step',
-  'norms',
-  'unc',
-  'robust',
-  'perf',
-  'interval',
-  'specs',
-  'hinf',
-  'mix',
-  'hls',
-  'compare',
-  'impl',
-  'results',
-] as const;
-export type PanelId = (typeof PANEL_IDS)[number];
+/** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup) */
+export const CARD_KEYS = ['plant', 'controller', 'uncertainty', 'spec', 'interval', 'simulation'] as const;
+export type CardKey = (typeof CARD_KEYS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
@@ -105,7 +87,10 @@ export interface State {
   disc: { Ts: number; method: 'zoh' | 'tustin' };
   /** the design task: its kind ('none': no task) and number */
   task: { kind: TaskKind; n: number };
+  /** the panels shown (the menus Plots to show and Analysis and design) */
   panels: PanelId[];
+  /** the section of the settings shown */
+  card: CardKey;
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
 export interface Design {
@@ -166,7 +151,8 @@ export function defaultState(): State {
     red: { order: 0 },
     disc: { Ts: 0, method: 'tustin' },
     task: { kind: 'none', n: 1 },
-    panels: PANEL_IDS.filter(id => id !== 'task'),
+    panels: [...FIRST_PANELS],
+    card: 'plant',
   };
 }
 /** The settings of the page */
@@ -319,7 +305,10 @@ export function readState(src: unknown): State {
     if (TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
     if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
   }
-  if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
+  // the panels shown: a list of them, or 'all' (as the links of the textbook give)
+  if (o.panels === 'all') st.panels = [...PANEL_IDS];
+  else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
+  if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
   return st;
 }
 /** Copies a state into S */

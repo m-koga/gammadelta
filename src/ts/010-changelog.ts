@@ -12,6 +12,22 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.18.0',
+    d: '2026-12-25',
+    en: [
+      'The layout and the interface of LambdaPhi: the menu bar with icons (File, Plots to show, System setup, Analysis and design, Exercises, View settings, Help), shortened on narrow screens.',
+      'The settings panel shows one section at a time (System setup: plant, controller, uncertainty, design specifications, interval polynomial, simulation); ≪ folds it, ⇔ widens it and its right edge sets its width. A part of the block diagram shows its section.',
+      'The panels in rows: ⠿ moves a panel (or the arrow keys), its bottom edge sets its height, the border of two panels side by side their widths; × hides it, ⇤ places it under the settings panel, ⧉ opens it (or a section of the settings) in a popup of its own. View settings: 1 column, 2 columns, side by side, reset the layout. At first the block diagram, the step response, S and T, the Bode diagram and the results are shown; links and files keep the panels and the section shown (panels: "all" shows every panel).',
+      'Exercises starts a design task of its kind and shows its panel at the top. File: open and save the settings as a file, and export the step response and the frequency responses (CSV), the block diagram (PNG, SVG) and the plant and the controller (MATLAB/Octave, Python). Help opens the user manual. On a phone a bar at the bottom shows the settings or the panels.',
+    ],
+    ja: [
+      'LambdaPhi と同じレイアウトとユーザーインターフェース：アイコン付きのメニューバー（ファイル，表示する図，系の設定，解析・設計，演習，表示の設定，使い方）。狭い画面では短くする。',
+      '設定パネルは区画を 1 つずつ表示する（系の設定：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション）。≪ でたたみ，⇔ で広げ，右端で幅を変える。ブロック線図の部分を押すと，その区画を表示する。',
+      'パネルは行に並ぶ：⠿ で動かし（矢印キーでも），下端で高さを，横に並んだ 2 つの境界で幅の割合を変える。× で隠し，⇤ で設定パネルの下に置き，⧉ で別ウィンドウに開く（設定の区画も）。表示の設定：1 列，2 列，横一列，配置を元に戻す。初めはブロック線図，ステップ応答，S と T，ボード線図，結果を表示する。リンクとファイルは表示するパネルと区画を保つ（panels: "all" ですべて表示）。',
+      '演習で設計課題の種類を選ぶと課題が始まり，そのパネルがいちばん上に出る。ファイル：設定をファイルに保存・ファイルから開く，ステップ応答と周波数応答（CSV），ブロック線図（PNG・SVG），制御対象と制御器（MATLAB/Octave・Python）の書き出し。使い方で利用者マニュアルを開く。スマートフォンでは下のバーで設定とパネルを切り替える。',
+    ],
+  },
+  {
     v: '0.17.0',
     d: '2026-12-25',
     en: [

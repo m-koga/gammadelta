@@ -3,8 +3,11 @@
 /* ================= update(): the results of S on the page =================
    Computes the results, draws the panels, shows or hides them, and saves the settings (localStorage). */
 import { analyze, type Result } from './090-analysis.ts';
-import { PANEL_IDS, S } from './060-state.ts';
+import { PANEL_IDS } from './057-panels.ts';
+import { S } from './060-state.ts';
 import { $, hooks } from './400-dom.ts';
+import { on } from './401-hooks.ts';
+import { showCard } from './424-settings-cards.ts';
 import { drawNorms, drawPanels, drawUncertainty, showResults } from './430-views.ts';
 import { drawInterval, drawPerformance, drawRobust, drawSpecs } from './435-robust-views.ts';
 import { drawHinf } from './437-hinf-views.ts';
@@ -19,9 +22,16 @@ export const STATE_KEY = 'gammadelta-settings';
 /** The last results (null before the first) */
 export let lastResult: Result | null = null;
 
-/** Shows the panels chosen in S.panels */
+/** Shows the section of the settings of S.card and the panels chosen in S.panels (the others have the class off) */
 export function applyPanels() {
-  for (const id of PANEL_IDS) $(`panel-${id}`).hidden = !S.panels.includes(id);
+  showCard();
+  for (const id of PANEL_IDS) $(`panel-${id}`).classList.toggle('off', !S.panels.includes(id));
+}
+// keeps the settings in the browser
+function save() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(S));
+  } catch (e) {}
 }
 /** Computes and shows the results of S */
 export function update() {
@@ -42,9 +52,7 @@ export function update() {
   drawTask(lastResult);
   drawBlock(S);
   showResults(lastResult);
-  try {
-    localStorage.setItem(STATE_KEY, JSON.stringify(S));
-  } catch (e) {}
+  save();
 }
 /** Draws the plots again (after a change of the size or of the language) */
 export function redraw() {
@@ -68,3 +76,6 @@ export function redraw() {
 }
 hooks.update = update;
 hooks.result = () => lastResult;
+hooks.save = save;
+// the panels shown, hidden, moved or resized: drawn again at their sizes
+on('viewsChanged', redraw);

@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The panels: the block diagram, the rows of panels and the smallest width of a panel (as LambdaPhi) */
+/* the block diagram: at one scale whatever its parts (--dgw: the width of the drawing), no wider than its panel */
+.diagram svg {
+  display: block;
+  width: min(100%, calc(var(--dgw, 800px) * 1.05));
+  height: auto;
+  margin-inline: auto;
+}
+.diagram .dg-go {
+  cursor: pointer;
+}
+.diagram .dg-go:hover,
+.diagram .dg-go:focus-visible {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: none;
+}
+/* the rows of panels (490-panel-layout.ts): the panels of a row side by side, at their shares of its width */
+.prow {
+  display: flex;
+  gap: 14px;
+}
+/* a panel is never narrower than its smallest width (--minw, from PANELS of 057-panels.ts) or its content */
+.prow > section {
+  min-width: auto;
+}
+.prow > section::after {
+  content: '';
+  display: block;
+  /* the panel's width less its paddings and borders (.card of 010-base.css) */
+  width: max(0px, calc(var(--minw, 0px) - 26px));
+  height: 0;
+}
+.card.off {
+  display: none !important;
+}
+.prow:not(:has(> section:not([hidden]):not(.off))) {
+  display: none;
+}

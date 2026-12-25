@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.17.0">
+<meta name="version" content="0.18.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -12,13 +12,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Base: colours, fonts, header and menu bar (deep purple) */
+/* The page: colours, fonts, the header, the cards, inputs and buttons, the messages (as LambdaPhi, in deep purple) */
 :root {
   --ink: #1f1a2b;
   --muted: #6b6478;
-  --line: #d9d3e6;
+  --line: #e0dbe9;
   --bg: #f6f4fa;
   --card: #fff;
+  --panel: #fff;
   --accent: #4a2a7a;
   --accent2: #6d47a8;
   --warn: #b3261e;
@@ -26,41 +27,174 @@
   color: var(--ink);
   background: var(--bg);
 }
-* { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
-header {
-  display: flex; align-items: center; gap: 12px; padding: 6px 14px;
-  background: linear-gradient(90deg, #22123d, #4a2a7a); color: #fff;
+* {
+  box-sizing: border-box;
 }
-header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; flex: 1; font-weight: 600; }
-.app-logo svg { width: 30px; height: 30px; display: block; }
-.app-sub { font-size: 13px; font-weight: 400; opacity: 0.85; }
-.lang-sel, .ver { font: inherit; font-size: 13px; border-radius: 6px; border: 1px solid #8f74c4; background: #2e1a4d; color: #fff; padding: 3px 8px; }
-.ver { cursor: pointer; }
-.toolbar { display: flex; align-items: center; gap: 4px; padding: 4px 10px; background: #3a2262; }
-.menu { position: relative; }
-.menu > button { font: inherit; font-size: 14px; color: #fff; background: transparent; border: 0; padding: 5px 10px; border-radius: 6px; cursor: pointer; }
-.menu > button:hover, .menu > button[aria-expanded='true'] { background: #5a3a8e; }
-.mb-caret { margin-left: 4px; font-size: 11px; opacity: 0.8; }
-.menu-list { position: absolute; top: 100%; left: 0; z-index: 10; min-width: 220px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.15); padding: 4px; }
-.menu-list button, .menu-list label { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 6px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--ink); }
-.menu-list button:hover, .menu-list label:hover { background: #efe9f8; }
-.toast { color: #fff; font-size: 13px; margin-left: 12px; opacity: 0; transition: opacity 0.3s; }
-.toast.show { opacity: 1; }
-footer { font-size: 12px; color: var(--muted); padding: 8px 14px; }
-footer a { color: var(--accent2); }
-dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 720px; width: 92vw; }
-dialog h2 { margin-top: 0; font-size: 18px; }
-#logBody { max-height: 60vh; overflow: auto; font-size: 14px; }
-#logBody h3 { font-size: 15px; margin: 12px 0 4px; }
-
 /* an element hidden by the page stays hidden whatever its display */
-[hidden] { display: none !important; }
-/* Layout: the settings on the left, the panels on the right */
-main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padding: 12px; align-items: start; }
-.settings { display: flex; flex-direction: column; gap: 10px; }
-.scard, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.scard h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+header {
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+}
+header h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.app-logo {
+  display: inline-flex;
+  align-self: center;
+}
+.app-logo svg {
+  width: 28px;
+  height: 28px;
+  display: block;
+}
+.app-sub {
+  font-size: 14px;
+  font-weight: 500;
+}
+.lang-sel {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.ver {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 3px 10px;
+  background: none;
+  cursor: pointer;
+}
+.ver:hover,
+.ver:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.toolbar {
+  display: flex;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  position: relative;
+}
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 70;
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #1f1a2b;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.toast.show {
+  opacity: 1;
+}
+footer {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 22px 16px;
+}
+footer a {
+  color: var(--accent2);
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-width: 720px;
+  width: 92vw;
+}
+dialog h2 {
+  margin-top: 0;
+  font-size: 18px;
+}
+#logBody {
+  max-height: 60vh;
+  overflow: auto;
+  font-size: 14px;
+}
+#logBody h3 {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+.results table {
+  border-collapse: collapse;
+  font-size: 14px;
+  width: 100%;
+}
+.results td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.results td.v {
+  font-family: 'JetBrains Mono', monospace;
+  text-align: right;
+}
+.results h4 {
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+.results th {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  font-weight: 500;
+  padding: 4px 6px;
+}
+.results td.poles {
+  font-size: 12px;
+  text-align: right;
+}
+.results .err {
+  color: var(--warn);
+  font-size: 13px;
+}
+.results .ok {
+  color: #1b6e3a;
+}
+.results .top {
+  font-weight: 700;
+}
+/* The layout: the settings on the left (their width --side, 490-panel-layout.ts), the views on the right, as
+   LambdaPhi; the settings narrow first on a narrow screen (one column only on a smartphone) */
+main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 340px), max(220px, 100vw - 360px)) minmax(0, 1fr); gap: 14px; padding: 14px 22px; align-items: start; }
+.views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.settings { padding: 12px 14px; }
+.scard { position: relative; }
+.scard h2 { font-size: 14px; margin: 0 0 8px; color: var(--accent); }
 .row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
 .row.check { grid-template-columns: auto 1fr; justify-content: start; }
 .row.wide { grid-template-columns: 70px 1fr; }
@@ -68,28 +202,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
 .row input.bad { border-color: var(--warn); background: #fdecea; }
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
-.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px; }
-.panel h3 { font-size: 15px; margin: 0 0 6px; }
+.panel h3 { font-size: 15px; margin: 0 0 6px 14px; color: var(--accent); }
 .panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }
 .panel-controls input, .panel-controls select { font: inherit; font-size: 13px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; width: 90px; }
 .panel-controls select { width: auto; }
 .panel-controls label[hidden] { display: none; }
 .panel canvas { width: 100%; height: 300px; display: block; }
 .panel canvas.short { height: 200px; margin-top: 6px; }
-.panel[hidden] { display: none; }
-.results table { border-collapse: collapse; font-size: 14px; width: 100%; }
-.results td { padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.results td.v { font-family: 'JetBrains Mono', monospace; text-align: right; }
-.results h4 { font-size: 14px; margin: 12px 0 4px; }
-.results th { font-size: 12px; color: var(--muted); text-align: right; font-weight: 500; padding: 4px 6px; }
-.results td.poles { font-size: 12px; text-align: right; }
-.results .err { color: var(--warn); font-size: 13px; }
-.results .ok { color: #1b6e3a; }
-.results .top { font-weight: 700; }
-@media (max-width: 860px) {
-  main { grid-template-columns: 1fr; }
-  .panels { grid-template-columns: 1fr; }
-}
 .range-row { display: grid; grid-template-columns: 1fr 64px 10px 64px; gap: 4px; align-items: center; font-size: 13px; margin: 4px 0; }
 .range-row select, .range-row input { font: inherit; font-size: 13px; padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .btn { font: inherit; font-size: 13px; padding: 5px 10px; border: 1px solid var(--accent2); color: var(--accent); background: #f3eefb; border-radius: 6px; cursor: pointer; margin-top: 6px; }
@@ -100,12 +219,741 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
 .task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
 .task-verdict { font-weight: 700; margin: 8px 0 0; }
-.toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }
-/* the block diagram: across the area of the panels, at one scale whatever its parts (--dgw: the width of the drawing) */
-.panel.wide { grid-column: 1 / -1; }
-.diagram svg { display: block; width: min(100%, calc(var(--dgw, 800px) * 1.05)); height: auto; margin-inline: auto; }
-.diagram .dg-go { cursor: pointer; }
-.diagram .dg-go:hover, .diagram .dg-go:focus-visible { fill: rgba(80, 60, 160, 0.08); outline: none; }
+.toolbar-row .row.wide-sel { grid-template-columns: auto minmax(0, 300px); }
+/* The menus of the toolbar (405-menu.ts and the files that build them) */
+/* the lists below their buttons, the item chosen checked (as LambdaPhi) */
+.menu {
+  position: relative;
+}
+.menu-list {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.menu-head {
+  padding: 6px 10px 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 7px 10px 7px 26px;
+  border-radius: 6px;
+  position: relative;
+}
+.menu-list button:hover,
+.menu-list button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  outline: none;
+}
+.menu-list button[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  left: 9px;
+  color: var(--accent);
+}
+/* an open list stays inside the window: its height set by keepOnScreen (405-menu.ts), the rest scrolling */
+.menu-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The icons of the menu bar, the short names shown on narrow screens, and Help as an icon on a smartphone */
+.toolbar > .menu > button,
+.toolbar > .mb-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mb-ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.mb-ic .mb-dot {
+  fill: var(--panel);
+}
+.mb-ic .mb-fill {
+  fill: currentColor;
+}
+.mb-short {
+  display: none;
+}
+.mb-caret {
+  font-size: 0.85em;
+}
+
+/* The button × of a panel, at its top right; the headings keep clear of it */
+.pclose {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pclose:hover,
+.pclose:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.views .card > h3:first-child,
+.under-settings .card > h3:first-child {
+  margin-right: 64px;
+}
+/* The menu bar: a dark tool bar under the header, as in LambdaPhi but in colours of its own (deep purple, with a gold
+   line under the open menu); its lists fade in below it */
+.toolbar {
+  --mb-bg: #2e1a4d;
+  --mb-ink: #e2d8f2;
+  --mb-line: #f0c45c;
+  gap: 2px;
+  padding: 0 14px;
+  border-bottom: 0;
+  background: linear-gradient(90deg, #22123d, #3a2262 60%, #4a2a7a);
+  box-shadow: 0 2px 8px rgb(30 10 50 / 22%);
+  position: relative;
+  z-index: 30;
+  align-items: stretch;
+}
+.toolbar > .menu {
+  display: flex;
+}
+.toolbar > .menu > button,
+.toolbar > .mb-help {
+  position: relative;
+  height: 42px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0 12px;
+  gap: 7px;
+  color: var(--mb-ink);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.toolbar > .menu > button::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--mb-line);
+  transform: scaleX(0);
+  transition: transform 0.18s ease-out;
+}
+.toolbar > .menu > button:hover,
+.toolbar > .mb-help:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.toolbar > .menu > button[aria-expanded='true'] {
+  background: rgb(255 255 255 / 13%);
+  color: #fff;
+}
+.toolbar > .menu > button[aria-expanded='true']::after {
+  transform: scaleX(1);
+}
+.toolbar > .menu > button:focus-visible,
+.toolbar > .mb-help:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.toolbar .mb-caret {
+  color: #b9a6d9;
+  transition: transform 0.18s;
+}
+.toolbar > .menu > button[aria-expanded='true'] .mb-caret {
+  transform: rotate(180deg);
+  color: #fff;
+}
+.toolbar .mb-ic .mb-dot {
+  fill: var(--mb-bg);
+}
+/* Help at the right end */
+.toolbar > .mb-help {
+  margin-left: auto;
+}
+/* the lists: rounded, a soft shadow, fading in; the item under the pointer and the check in teal */
+.toolbar .menu-list {
+  top: calc(100% + 6px);
+  padding: 6px;
+  border: 1px solid rgb(30 10 50 / 8%);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 34px rgb(30 10 50 / 22%),
+    0 2px 6px rgb(30 10 50 / 8%);
+  animation: mb-in 0.14s ease-out;
+}
+@keyframes mb-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toolbar .menu-list button:hover,
+.toolbar .menu-list button:focus-visible {
+  background: #efe9f8;
+}
+.toolbar .menu-list button[aria-checked='true']::before {
+  color: #4a2a7a;
+  font-weight: 700;
+}
+.toolbar .menu-head {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #7a6a95;
+}
+/* The panels: the block diagram, the rows of panels and the smallest width of a panel (as LambdaPhi) */
+/* the block diagram: at one scale whatever its parts (--dgw: the width of the drawing), no wider than its panel */
+.diagram svg {
+  display: block;
+  width: min(100%, calc(var(--dgw, 800px) * 1.05));
+  height: auto;
+  margin-inline: auto;
+}
+.diagram .dg-go {
+  cursor: pointer;
+}
+.diagram .dg-go:hover,
+.diagram .dg-go:focus-visible {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: none;
+}
+/* the rows of panels (490-panel-layout.ts): the panels of a row side by side, at their shares of its width */
+.prow {
+  display: flex;
+  gap: 14px;
+}
+/* a panel is never narrower than its smallest width (--minw, from PANELS of 057-panels.ts) or its content */
+.prow > section {
+  min-width: auto;
+}
+.prow > section::after {
+  content: '';
+  display: block;
+  /* the panel's width less its paddings and borders (.card of 010-base.css) */
+  width: max(0px, calc(var(--minw, 0px) - 26px));
+  height: 0;
+}
+.card.off {
+  display: none !important;
+}
+.prow:not(:has(> section:not([hidden]):not(.off))) {
+  display: none;
+}
+/* the handles: ⠿ moves a panel, its bottom edge sets its height (of its drawing or its body), the border at its right the widths
+   of the panels side by side, the right edge of the settings their width */
+.card {
+  position: relative;
+}
+.grip {
+  position: absolute;
+  left: 1px;
+  top: 12px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0.55;
+}
+.grip:hover,
+.grip:focus-visible,
+.grip.dragging {
+  opacity: 1;
+  color: var(--accent);
+}
+.grip.dragging {
+  cursor: grabbing;
+}
+.card.moving {
+  outline: 2px dashed var(--accent);
+}
+.hgrip,
+.wgrip,
+.sgrip {
+  position: absolute;
+  z-index: 2;
+}
+.hgrip {
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.wgrip,
+.sgrip {
+  top: 0;
+  bottom: 0;
+  right: -12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.wgrip {
+  display: none;
+}
+.prow > section:not([hidden]):not(.off):has(~ section:not([hidden]):not(.off)) > .wgrip {
+  display: block;
+}
+.hgrip:hover,
+.wgrip:hover,
+.sgrip:hover,
+.hgrip:focus-visible,
+.wgrip:focus-visible,
+.sgrip:focus-visible,
+.hgrip.dragging,
+.wgrip.dragging,
+.sgrip.dragging {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  outline: none;
+}
+.dropmark {
+  position: absolute;
+  z-index: 50;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* the settings panel as in LambdaPhi (490-panel-layout.ts): a bar above it (≪ hides it, ⇔ widens it) and, when it is
+   folded, a narrow button that shows it again */
+.side {
+  min-width: 0;
+}
+.side-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 2px 8px;
+}
+.st-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.side-tools .tool {
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+.side-tools .tool:hover,
+.side-tools .tool[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.side-open {
+  display: none;
+}
+main.side-folded {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+main.side-folded .side > :not(.side-open) {
+  display: none;
+}
+main.side-folded .side-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 180px;
+  padding: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+main.side-folded .side-open:hover {
+  border-color: var(--accent);
+}
+.so-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+}
+
+/* the panels placed under the settings panel, at its width (121-layout-under.ts); hidden with the folded panel */
+.under-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.under-settings:not(:has(> section:not([hidden]):not(.off))) {
+  display: none;
+}
+.under-settings > section {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* the buttons ⇤ (in the views) and ⇥ (under the settings), left of × */
+.pside {
+  position: absolute;
+  top: 9px;
+  right: 28px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pside:hover:not(:disabled),
+.pside:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.pside:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.card.under .pside-in,
+.card:not(.under) .pside-out {
+  display: none;
+}
+
+/* a panel in a separate window (494-panel-windows.ts): ⧉ before ⇤ in the page; in the window only ↩, at the top right */
+.pwin-out {
+  right: 48px;
+}
+:not(.popped) > .pwin-in,
+.popped > .pwin-out,
+.popped .pside-in,
+.popped .pside-out,
+.popped .pclose,
+.popped .grip,
+.popped .hgrip,
+.popped .wgrip {
+  display: none;
+}
+.popped .pwin-in {
+  right: 8px;
+}
+body.popwin {
+  margin: 0;
+  padding: 12px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.popwin > .card {
+  margin: 0;
+}
+.popwin > .card > h3:first-child {
+  margin-right: 24px;
+}
+/* a section of the settings panel: ⧉ at its top right; in its window, ↩ there; the note it leaves in the settings */
+.scard {
+  position: relative;
+}
+.scard > .pwin-out,
+.scard.popped > .pwin-in {
+  top: -2px;
+  right: -6px;
+}
+.settings .scard > h2:first-child {
+  margin-right: 24px;
+}
+.pop-note .note {
+  margin: 8px 0 10px;
+}
+.pop-note button + button {
+  margin-left: 8px;
+}
+/* a row whose panels do not fit side by side at their smallest widths: one above the other (490-panel-layout.ts) */
+.prow.stack {
+  flex-direction: column;
+}
+.prow.stack > section {
+  flex: none !important;
+}
+.prow.stack .wgrip {
+  display: none !important;
+}
+/* a height set by the bottom edge (--ph): the block diagram drawn at that height, the body of a panel of text and
+   tables scrolled within it */
+.sized .diagram svg {
+  height: var(--ph);
+  width: auto;
+  max-width: 100%;
+}
+.sized canvas.ph {
+  height: var(--ph);
+}
+.sized .results.ph {
+  height: var(--ph);
+  overflow: auto;
+}
+/* The dialog of the user manual (480-manual.ts) */
+dialog.manual {
+  width: min(900px, 94vw);
+  height: min(88vh, 1000px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: none;
+  flex-direction: column;
+}
+dialog.manual[open] {
+  display: flex;
+}
+dialog.manual::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.manual-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.manual-body {
+  overflow: auto;
+  padding: 4px 22px 22px;
+  line-height: 1.7;
+  font-size: 14px;
+}
+.manual-body h1 {
+  font-size: 22px;
+}
+.manual-body h2 {
+  font-size: 18px;
+  margin-top: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.manual-body h3 {
+  font-size: 15px;
+  margin-top: 18px;
+}
+.manual-body table {
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.manual-body th,
+.manual-body td {
+  border: 1px solid var(--line);
+  padding: 3px 8px;
+  vertical-align: top;
+  text-align: left;
+}
+.manual-body code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.92em;
+  background: var(--bg);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.manual-body blockquote {
+  margin: 8px 0;
+  padding: 2px 12px;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+}
+/* ⧉ beside Close: the manual in a separate window (494-panel-windows.ts), under a bar with its title and ↩ */
+.manual-tools {
+  display: flex;
+  gap: 6px;
+}
+body.popwin.popwin-manual {
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.popwin-manual > .manual-body {
+  flex: 1;
+  min-height: 0;
+  background: var(--panel);
+}
+.popwin-manual > .manual-bar {
+  background: var(--panel);
+}
+.manual-back {
+  border: 0;
+  background: none;
+  font-size: 16px;
+  color: var(--muted);
+}
+/* The rules for the widths of the screen and reduced motion (@media), in the last file so that they override the
+   rules of every part: narrow screens (the views still at the right of the settings, 020-layout.css), the menu bar,
+   the buttons of the panels, the bar of a smartphone (as LambdaPhi) */
+
+/* The menu bar without room for all (fitMenubar of 405-menu.ts, as in SigmaOmega): no icons first, then the short
+   names */
+.toolbar.mb-noicons .menu .mb-ic {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-full {
+  display: none;
+}
+.toolbar.mb-shortnames .mb-short {
+  display: inline;
+}
+@media (max-width: 760px) {
+  .toolbar {
+    gap: 0;
+    padding: 0 6px;
+    flex-wrap: wrap;
+  }
+  .toolbar .mb-full {
+    display: none;
+  }
+  .toolbar .mb-short {
+    display: inline;
+  }
+  .toolbar .menu .mb-ic {
+    display: none;
+  }
+  .toolbar > .menu > button,
+  .toolbar > .mb-help {
+    height: 40px;
+    padding: 0 8px;
+  }
+  .toolbar .mb-help > span {
+    display: none;
+  }
+}
+
+/* The bar at the bottom of a smartphone (489-phone-bar.ts): the settings or the views */
+.phone-bar {
+  display: none;
+}
+@media (max-width: 640px) {
+  .phone-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    gap: 8px;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 6%);
+  }
+  .phone-bar button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .phone-bar button.on {
+    background: #efe9f8;
+    color: var(--accent);
+  }
+  .phone-bar svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* one column: the settings or the views, chosen in the bar */
+  main,
+  main.side-folded {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 10px 74px;
+  }
+  #sideWide,
+  .sgrip {
+    display: none;
+  }
+  body.m-plot .side {
+    display: none;
+  }
+  body.m-set .views {
+    display: none;
+  }
+  .grip,
+  .hgrip,
+  .wgrip,
+  #sideHide {
+    display: none;
+  }
+}
+/* a phone: the header keeps the name and the menu of the languages (as in SigmaOmega), so that a long subtitle
+   (as in Russian or German) does not widen the page */
+@media (max-width: 480px) {
+  header .ver,
+  header .app-sub {
+    display: none;
+  }
+  header h1 {
+    font-size: 15px;
+  }
+  header .lang-sel {
+    max-width: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toolbar .menu-list {
+    animation: none;
+  }
+  .toolbar > .menu > button::after,
+  .toolbar .mb-caret {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .pwin-out {
+    display: none;
+  }
+}
 </style>
 </head>
 <body>
@@ -116,26 +964,56 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 </header>
 <nav class="toolbar" aria-label="Toolbar">
   <div class="menu" id="fileMenu">
-    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><span data-i18n>File</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h4.75L12 5v9.25H4z"/><path d="M8.75 1.75V5H12"/></svg><span class="mb-full" data-i18n>File</span><span class="mb-short" data-i18n>File</span><span class="mb-caret" aria-hidden="true">▾</span></button>
     <div class="menu-list" id="fileMenuList" role="menu" hidden>
+      <button type="button" role="menuitem" id="openFile" data-i18n>Open file</button>
+      <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
       <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
       <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
+      <div class="menu-head" id="exportHead" data-i18n>Export results</div>
     </div>
   </div>
   <div class="menu" id="plotMenu">
-    <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><span data-i18n>Plots to show</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3.25 11 6.5 6.75l2.75 2.75L13 4.5"/></svg><span class="mb-full" data-i18n>Plots to show</span><span class="mb-short" data-i18n>Plots</span><span class="mb-caret" aria-hidden="true">▾</span></button>
     <div class="menu-list" id="plotMenuList" role="menu" hidden></div>
   </div>
-  <span class="toast" id="toast" role="status" aria-live="polite"></span>
+  <div class="menu" id="sysMenu">
+    <button type="button" id="sysMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="sysMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5.5" cy="4" r="1.6" class="mb-dot"/><circle cx="10.5" cy="8" r="1.6" class="mb-dot"/><circle cx="6.5" cy="12" r="1.6" class="mb-dot"/></svg><span class="mb-full" data-i18n>System setup</span><span class="mb-short" data-i18n>System</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="sysMenuList" role="menu" hidden></div>
+  </div>
+  <div class="menu" id="analysisMenu">
+    <button type="button" id="analysisMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="analysisMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25"/><path d="M8 .75v2.5M8 12.75v2.5M.75 8h2.5M12.75 8h2.5"/></svg><span class="mb-full" data-i18n>Analysis and design</span><span class="mb-short" data-i18n>Analysis</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="analysisMenuList" role="menu" hidden></div>
+  </div>
+  <div class="menu" id="designMenu">
+    <button type="button" id="designMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="designMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.75 2.25l3 3-8 8H2.75v-3z"/><path d="M9.25 3.75l3 3"/></svg><span class="mb-full" data-i18n>Exercises</span><span class="mb-short" data-i18n>Exercises</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="designMenuList" role="menu" hidden></div>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <div class="menu" id="viewMenu">
+    <button type="button" id="viewMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>View settings</span><span class="mb-short" data-i18n>View</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="viewMenuList" role="menu" hidden>
+      <div class="menu-head" data-i18n>Arrangement of the panels</div>
+      <button type="button" role="menuitem" data-preset="1" data-i18n>1 column</button>
+      <button type="button" role="menuitem" data-preset="2" data-i18n>2 columns</button>
+      <button type="button" role="menuitem" data-preset="row" data-i18n>Side by side</button>
+      <button type="button" role="menuitem" id="resetLayout" data-i18n>Reset the layout</button>
+      <button type="button" role="menuitem" id="reopenWindows" data-i18n hidden>Reopen the separate windows</button>
+    </div>
+  </div>
+  <button type="button" id="openManual" class="mb-help"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.2-.8.6-.8 1.1v.35"/><circle cx="8" cy="11.6" r=".45" class="mb-fill"/></svg><span data-i18n>Help</span></button>
 </nav>
 <main>
-  <aside id="settings" class="settings" aria-label="Settings">
-    <section class="scard" id="plantCard">
+  <div class="side" id="side">
+  <button type="button" class="side-open" id="sideOpen" data-i18n-title="Show the settings panel"><span class="so-arrow">≫</span><span class="so-label" data-i18n>Settings</span></button>
+  <div class="side-tools"><span class="st-left"><button type="button" class="tool" id="sideHide" data-i18n-title="Hide the settings panel">≪</button><span data-i18n>Settings</span></span><button type="button" class="tool" id="sideWide" aria-pressed="false" data-i18n-title="Widen the settings panel (press again for the first width; its right edge can also be dragged)">⇔</button></div>
+  <aside id="settings" class="card settings" aria-label="Settings">
+    <section class="scard" id="plantCard" data-card="plant">
       <h2 data-i18n>Plant</h2>
       <label class="row wide"><span data-i18n>Example</span><select id="plantSel"></select></label>
       <div id="plantParams" class="params"></div>
     </section>
-    <section class="scard" id="ctrlCard">
+    <section class="scard" id="ctrlCard" data-card="controller">
       <h2 data-i18n>Controller</h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
       <div id="pidParams" class="params"></div>
@@ -155,7 +1033,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <label class="row"><span><span data-i18n>Bandwidth of the prefilter</span><span class="sym">ω_F</span></span><input type="number" id="preWf" step="any" min="0"></label>
       <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>
     </section>
-    <section class="scard" id="uncCard">
+    <section class="scard" id="uncCard" data-card="uncertainty">
       <h2 data-i18n>Uncertainty</h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
       <div id="uncBox">
@@ -171,7 +1049,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
-    <section class="scard" id="specCard">
+    <section class="scard" id="specCard" data-card="spec">
       <h2 data-i18n>Design specifications</h2>
       <p class="note" data-i18n>Limits of the step response from r₁ to y₁ (0: not required):</p>
       <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input type="number" id="specOs" step="any" min="0"></label>
@@ -182,14 +1060,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <label class="row check"><input type="checkbox" id="specRs"><span id="specRsText"></span></label>
       <label class="row check"><input type="checkbox" id="specRp"><span id="specRpText"></span></label>
     </section>
-    <section class="scard" id="khCard">
+    <section class="scard" id="khCard" data-card="interval">
       <h2 data-i18n>Interval polynomial</h2>
       <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
       <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
       <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
-    <section class="scard" id="simCard">
+    <section class="scard" id="simCard" data-card="simulation">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
       <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
@@ -206,8 +1084,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       </div>
     </section>
   </aside>
-  <div id="panels" class="panels">
-    <section class="panel" id="panel-task">
+  <div class="under-settings" id="underSettings"></div>
+  </div>
+  <div id="panels" class="views">
+    <section class="panel card" id="panel-task">
       <h3 data-i18n>Design task</h3>
       <div class="toolbar-row">
         <label class="row wide-sel"><span data-i18n>Kind</span><select id="taskKind"></select></label>
@@ -217,28 +1097,28 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       </div>
       <div id="taskInfo" class="results"></div>
     </section>
-    <section class="panel wide" id="panel-block">
+    <section class="panel card" id="panel-block">
       <h3 data-i18n>Block diagram</h3>
       <div id="blockBox" class="diagram" role="group"></div>
     </section>
-    <section class="panel" id="panel-sens">
+    <section class="panel card" id="panel-sens">
       <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
       <canvas id="sensPlot"></canvas>
     </section>
-    <section class="panel" id="panel-loop">
+    <section class="panel card" id="panel-loop">
       <h3 data-i18n>Bode diagram of the open loop</h3>
       <canvas id="loopPlot"></canvas>
       <canvas id="phasePlot" class="short"></canvas>
     </section>
-    <section class="panel" id="panel-nyquist">
+    <section class="panel card" id="panel-nyquist">
       <h3 data-i18n>Nyquist plot</h3>
       <canvas id="nyquistPlot"></canvas>
     </section>
-    <section class="panel" id="panel-step">
+    <section class="panel card" id="panel-step">
       <h3 data-i18n>Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
-    <section class="panel" id="panel-norms">
+    <section class="panel card" id="panel-norms">
       <h3 data-i18n>Norms and singular values</h3>
       <div class="panel-controls">
         <label><span data-i18n>System</span> <select id="normSys"></select></label>
@@ -248,49 +1128,49 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="normPlot"></canvas>
       <div id="normInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-unc">
+    <section class="panel card" id="panel-unc">
       <h3 data-i18n>Set of plants and weight</h3>
       <canvas id="uncGainPlot" class="short"></canvas>
       <canvas id="uncErrPlot"></canvas>
       <div id="uncInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-robust">
+    <section class="panel card" id="panel-robust">
       <h3 data-i18n>Robust stability</h3>
       <canvas id="robustPlot"></canvas>
       <div id="robustInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-perf">
+    <section class="panel card" id="panel-perf">
       <h3 data-i18n>Robust performance and the limits</h3>
       <canvas id="perfPlot"></canvas>
       <canvas id="lnSPlot" class="short"></canvas>
       <div id="perfInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-interval">
+    <section class="panel card" id="panel-interval">
       <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
       <canvas id="valueSetPlot"></canvas>
       <div id="khInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-specs">
+    <section class="panel card" id="panel-specs">
       <h3 data-i18n>Design specifications</h3>
       <div id="specInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-hinf">
+    <section class="panel card" id="panel-hinf">
       <h3 data-i18n>H∞ design</h3>
       <canvas id="hinfPlot" class="short"></canvas>
       <div id="hinfInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-mix">
+    <section class="panel card" id="panel-mix">
       <h3 data-i18n>Mixed-sensitivity design</h3>
       <canvas id="mixPlot" class="short"></canvas>
       <canvas id="mixGainPlot" class="short"></canvas>
       <div id="mixInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-hls">
+    <section class="panel card" id="panel-hls">
       <h3 data-i18n>H∞ loop shaping</h3>
       <canvas id="hlsPlot" class="short"></canvas>
       <div id="hlsInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-compare">
+    <section class="panel card" id="panel-compare">
       <h3 data-i18n>Comparison of designs</h3>
       <div class="toolbar-row">
         <button type="button" id="keepDesign" class="btn" data-i18n>Keep this design</button>
@@ -301,7 +1181,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="compareUPlot" class="short"></canvas>
       <div id="compareInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-impl">
+    <section class="panel card" id="panel-impl">
       <h3 data-i18n>Reduction and implementation</h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Order of the controller (0: full)</span><input type="number" id="redOrder" step="1" min="0"></label>
@@ -312,7 +1192,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="implStepPlot" class="short"></canvas>
       <div id="implInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-results">
+    <section class="panel card" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
     </section>
@@ -323,7 +1203,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   <div id="logBody"></div>
   <form method="dialog"><button data-i18n>Close</button></form>
 </dialog>
+<dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
+  <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><span class="manual-tools"><button type="button" id="manualOut" data-i18n-title="Open in a separate window">⧉</button><button type="button" id="closeManual" data-i18n>Close</button></span></div>
+  <div id="manualBody" class="manual-body"></div>
+</dialog>
 <footer>Copyright © 2026 Masanobu Koga · <a href="https://github.com/m-koga/gammadelta">GitHub</a> · Apache-2.0</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="phone-bar" id="phoneBar" aria-label="Settings or views">
+  <button type="button" data-m="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n>Settings</span></button>
+  <button type="button" data-m="plot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16c3-9 6-9 8-4s4 3 6-6"/></svg><span data-i18n>Views</span></button>
+</nav>
 <script>
 (() => {
   var __defProp = Object.defineProperty;
@@ -338,6 +1227,22 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.18.0",
+      d: "2026-12-25",
+      en: [
+        "The layout and the interface of LambdaPhi: the menu bar with icons (File, Plots to show, System setup, Analysis and design, Exercises, View settings, Help), shortened on narrow screens.",
+        "The settings panel shows one section at a time (System setup: plant, controller, uncertainty, design specifications, interval polynomial, simulation); ≪ folds it, ⇔ widens it and its right edge sets its width. A part of the block diagram shows its section.",
+        'The panels in rows: ⠿ moves a panel (or the arrow keys), its bottom edge sets its height, the border of two panels side by side their widths; × hides it, ⇤ places it under the settings panel, ⧉ opens it (or a section of the settings) in a popup of its own. View settings: 1 column, 2 columns, side by side, reset the layout. At first the block diagram, the step response, S and T, the Bode diagram and the results are shown; links and files keep the panels and the section shown (panels: "all" shows every panel).',
+        "Exercises starts a design task of its kind and shows its panel at the top. File: open and save the settings as a file, and export the step response and the frequency responses (CSV), the block diagram (PNG, SVG) and the plant and the controller (MATLAB/Octave, Python). Help opens the user manual. On a phone a bar at the bottom shows the settings or the panels."
+      ],
+      ja: [
+        "LambdaPhi と同じレイアウトとユーザーインターフェース：アイコン付きのメニューバー（ファイル，表示する図，系の設定，解析・設計，演習，表示の設定，使い方）。狭い画面では短くする。",
+        "設定パネルは区画を 1 つずつ表示する（系の設定：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション）。≪ でたたみ，⇔ で広げ，右端で幅を変える。ブロック線図の部分を押すと，その区画を表示する。",
+        'パネルは行に並ぶ：⠿ で動かし（矢印キーでも），下端で高さを，横に並んだ 2 つの境界で幅の割合を変える。× で隠し，⇤ で設定パネルの下に置き，⧉ で別ウィンドウに開く（設定の区画も）。表示の設定：1 列，2 列，横一列，配置を元に戻す。初めはブロック線図，ステップ応答，S と T，ボード線図，結果を表示する。リンクとファイルは表示するパネルと区画を保つ（panels: "all" ですべて表示）。',
+        "演習で設計課題の種類を選ぶと課題が始まり，そのパネルがいちばん上に出る。ファイル：設定をファイルに保存・ファイルから開く，ステップ応答と周波数応答（CSV），ブロック線図（PNG・SVG），制御対象と制御器（MATLAB/Octave・Python）の書き出し。使い方で利用者マニュアルを開く。スマートフォンでは下のバーで設定とパネルを切り替える。"
+      ]
+    },
     {
       v: "0.17.0",
       d: "2026-12-25",
@@ -613,6 +1518,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "(none)": {
   "ja": "（なし）"
  },
+ "1 column": {
+  "ja": "1 列"
+ },
+ "2 columns": {
+  "ja": "2 列"
+ },
  "A controller exists at γ": {
   "ja": "γ で制御器がある"
  },
@@ -627,6 +1538,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Additive error (dB)": {
   "ja": "加法的な誤差 (dB)"
+ },
+ "Analysis": {
+  "ja": "解析"
+ },
+ "Analysis and design": {
+  "ja": "解析・設計"
+ },
+ "Arrangement of the panels": {
+  "ja": "パネルの並べ方"
  },
  "At the input G(I + E)": {
   "ja": "入力側 G(I + E)"
@@ -651,6 +1571,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Block diagram": {
   "ja": "ブロック線図"
+ },
+ "Block diagram (PNG)": {
+  "ja": "ブロック線図（PNG）"
+ },
+ "Block diagram (SVG)": {
+  "ja": "ブロック線図（SVG）"
  },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
@@ -790,6 +1716,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Except for the H∞ design, the weights are used only to evaluate the performance.": {
   "ja": "H∞ 設計のほかでは，重みは性能の評価だけに使う。"
  },
+ "Exercises": {
+  "ja": "演習"
+ },
+ "Export results": {
+  "ja": "結果の書き出し"
+ },
  "Factor": {
   "ja": "倍率"
  },
@@ -798,6 +1730,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "File": {
   "ja": "ファイル"
+ },
+ "Files cannot be saved here": {
+  "ja": "ここではファイルを保存できません。"
  },
  "First-order lag": {
   "ja": "1 次遅れ系"
@@ -816,6 +1751,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Frequency of the notch": {
   "ja": "ノッチの周波数"
+ },
+ "Frequency responses (CSV)": {
+  "ja": "周波数応答（CSV）"
  },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
@@ -846,6 +1784,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Hankel singular value σᵢ (log₁₀)": {
   "ja": "ハンケル特異値 σᵢ（log₁₀）"
+ },
+ "Height of the panel (drag, or the arrow keys; double-click: back)": {
+  "ja": "パネルの高さ（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
+ },
+ "Help": {
+  "ja": "使い方"
+ },
+ "Hide the settings panel": {
+  "ja": "設定パネルを隠す"
+ },
+ "Hide this panel": {
+  "ja": "このパネルを隠す"
  },
  "H∞ design": {
   "ja": "H∞ 設計"
@@ -1015,6 +1965,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Motor inertia": {
   "ja": "モーターの慣性"
  },
+ "Move the panel (drag, or the arrow keys)": {
+  "ja": "パネルを動かす（ドラッグ，または矢印キー）"
+ },
  "No controller to reduce": {
   "ja": "低次元化する制御器がない"
  },
@@ -1027,6 +1980,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Nominal performance ‖W_S S‖∞ < 1": {
   "ja": "公称性能 ‖W_S S‖∞ < 1"
  },
+ "None (no exercise)": {
+  "ja": "なし（演習をしない）"
+ },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
  },
@@ -1035,6 +1991,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
+ },
+ "Open file": {
+  "ja": "ファイルを開く"
+ },
+ "Open in a separate window": {
+  "ja": "別のウィンドウで開く"
  },
  "Order of the controller": {
   "ja": "制御器の次数"
@@ -1084,11 +2046,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Phase margin (sampled)": {
   "ja": "位相余裕（サンプル値）"
  },
+ "Place under the settings panel": {
+  "ja": "設定パネルの下に置く"
+ },
  "Plant": {
   "ja": "制御対象"
  },
  "Plant G": {
   "ja": "制御対象 G"
+ },
+ "Plant and controller (MATLAB/Octave)": {
+  "ja": "制御対象と制御器（MATLAB/Octave）"
+ },
+ "Plant and controller (Python)": {
+  "ja": "制御対象と制御器（Python）"
  },
  "Plants in the set": {
   "ja": "集合の制御対象の数"
@@ -1098,6 +2069,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Plants of the set with a stable sampled loop": {
   "ja": "サンプル値の閉ループが安定な集合の制御対象"
+ },
+ "Plots": {
+  "ja": "図"
  },
  "Plots to show": {
   "ja": "表示する図"
@@ -1144,6 +2118,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Relative gain array Λ(ω₀)": {
   "ja": "相対ゲイン配列 Λ(ω₀)"
  },
+ "Reset the layout": {
+  "ja": "配置を元に戻す"
+ },
  "Reset to defaults": {
   "ja": "既定値に戻す"
  },
@@ -1152,6 +2129,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Results": {
   "ja": "結果"
+ },
+ "Return to the page": {
+  "ja": "ページに戻す"
+ },
+ "Return to the views": {
+  "ja": "図の区画に戻す"
  },
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
@@ -1198,6 +2181,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Sampling period Ts (0: none)": {
   "ja": "サンプリング周期 Ts（0：なし）"
  },
+ "Save to file": {
+  "ja": "ファイルに保存"
+ },
  "Sensitivity S": {
   "ja": "感度関数 S"
  },
@@ -1212,6 +2198,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
+ },
+ "Settings": {
+  "ja": "設定"
  },
  "Settling time (s)": {
   "ja": "整定時間 (s)"
@@ -1242,6 +2231,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Show the settings of {c}": {
   "ja": "{c}の設定を表示"
+ },
+ "Show the settings panel": {
+  "ja": "設定パネルを表示する"
+ },
+ "Show the window": {
+  "ja": "ウィンドウを表示"
+ },
+ "Side by side": {
+  "ja": "横一列"
  },
  "Simulation": {
   "ja": "シミュレーション"
@@ -1285,17 +2283,26 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Step response": {
   "ja": "ステップ応答"
  },
+ "Step response (CSV)": {
+  "ja": "ステップ応答（CSV）"
+ },
  "Stiffness": {
   "ja": "ばね定数"
  },
  "System": {
   "ja": "系"
  },
+ "System setup": {
+  "ja": "系の設定"
+ },
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
  },
  "The bounds of the coefficients are wrong": {
   "ja": "係数の範囲が正しくない"
+ },
+ "The browser did not open a new window (pop-up windows are blocked here).": {
+  "ja": "ブラウザが新しいウィンドウを開きませんでした（ここではポップアップウィンドウがブロックされています）。"
  },
  "The closed loop is unstable": {
   "ja": "閉ループが不安定"
@@ -1312,11 +2319,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
  },
+ "The file could not be saved": {
+  "ja": "ファイルを保存できませんでした。"
+ },
+ "The file was opened.": {
+  "ja": "ファイルを開きました。"
+ },
  "The link could not be copied.": {
   "ja": "リンクをコピーできませんでした。"
  },
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
+ },
+ "The loop is unstable: there is no step response.": {
+  "ja": "閉ループが不安定なため，ステップ応答がありません。"
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
@@ -1336,6 +2352,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
  },
+ "The settings have an error: nothing to export.": {
+  "ja": "設定に誤りがあるため，書き出せません。"
+ },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
  },
@@ -1353,6 +2372,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).": {
   "ja": "太線：公称の制御対象，細線：集合の制御対象（集合があるとき）。"
+ },
+ "This file cannot be opened.": {
+  "ja": "このファイルは開けません。"
+ },
+ "This section is shown in a separate window.": {
+  "ja": "この区画は別のウィンドウに表示しています。"
  },
  "Tick Make a set of plants in the card Uncertainty": {
   "ja": "「不確かさ」の「制御対象の集合を作る」に印を付ける"
@@ -1399,6 +2424,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Upper bounds": {
   "ja": "上限"
  },
+ "User manual": {
+  "ja": "利用者マニュアル"
+ },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
  },
@@ -1407,6 +2435,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Vector margin 1/‖S‖∞": {
   "ja": "ベクトル余裕 1/‖S‖∞"
+ },
+ "View": {
+  "ja": "表示"
+ },
+ "View settings": {
+  "ja": "表示の設定"
+ },
+ "Views": {
+  "ja": "図"
  },
  "Voltage at the operating point": {
   "ja": "動作点の電圧"
@@ -1419,6 +2456,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Where": {
   "ja": "場所"
+ },
+ "Widen the settings panel (press again for the first width; its right edge can also be dragged)": {
+  "ja": "設定パネルを広げる（もう一度押すと初めの幅に戻る。右の縁をドラッグしても変えられる）"
+ },
+ "Width of the settings (drag, or the arrow keys; double-click: back)": {
+  "ja": "設定の幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
+ },
+ "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
+  "ja": "並んだパネルの幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
  },
  "Worst in the set": {
   "ja": "集合の最悪"
@@ -2162,11 +3208,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   ];
   var hcat = (X, Y, r) => Array.from({ length: r }, (_, i) => [...X[i] ?? [], ...Y[i] ?? []]);
   var mulz = (X, Y, r, c) => rows(Y) === 0 ? zeros(r, c) : mul(X, Y);
-  function tf(num2, den) {
+  function tf(num3, den) {
     let d = den.slice();
     while (d.length > 1 && d[0] === 0) d = d.slice(1);
     if (!d.length || d[0] === 0) throw new Error("tf: the denominator is zero");
-    let nm = num2.slice();
+    let nm = num3.slice();
     while (nm.length > 1 && nm[0] === 0) nm = nm.slice(1);
     const n = d.length - 1;
     if (nm.length > d.length) throw new Error("tf: not proper");
@@ -2901,13 +3947,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     { key: "wf", sym: "ω_f", name: "Corner of the low-pass filter", def: 0, min: 0, max: 1e7 }
   ];
   function shapeCompensator(p) {
-    let num2 = [p.k], den = [1];
+    let num3 = [p.k], den = [1];
     const mulp = (a, b) => {
       const c = new Array(a.length + b.length - 1).fill(0);
       a.forEach((x, i) => b.forEach((y, j) => c[i + j] += x * y));
       return c;
     }, times = (n, d) => {
-      num2 = mulp(num2, n);
+      num3 = mulp(num3, n);
       den = mulp(den, d);
     };
     if (p.wi > 0) times([1, p.wi], [1, 0]);
@@ -2917,7 +3963,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     }
     if (p.wn > 0) times([1, 2 * p.zz * p.wn, p.wn * p.wn], [1, 2 * p.zp * p.wn, p.wn * p.wn]);
     if (p.wf > 0) times([1], [1 / p.wf, 1]);
-    return tf(num2, den);
+    return tf(num3, den);
   }
   var WEIGHT_PARAMS = [
     // T: Bandwidth of S
@@ -2940,16 +3986,224 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var weightU = (w) => tf([w.wu], [1]);
   var defaults = (ps) => Object.fromEntries(ps.map((p) => [p.key, p.def]));
 
+  // src/ts/057-panels.ts
+  var panels_exports = {};
+  __export(panels_exports, {
+    ANALYSIS_PANELS: () => ANALYSIS_PANELS,
+    FIRST_PANELS: () => FIRST_PANELS,
+    PANELS: () => PANELS,
+    PANEL_IDS: () => PANEL_IDS,
+    PLOT_PANELS: () => PLOT_PANELS,
+    firstRows: () => firstRows,
+    minWidth: () => minWidth,
+    panelName: () => panelName
+  });
+  var PANELS = {
+    task: { name: "Design task", min: 320, exercise: true },
+    block: { name: "Block diagram", min: 300, first: true, top: true },
+    step: { name: "Step response", min: 260, first: true },
+    sens: { name: "Sensitivity and complementary sensitivity", min: 260, first: true },
+    loop: { name: "Bode diagram of the open loop", min: 260, first: true },
+    nyquist: { name: "Nyquist plot", min: 240 },
+    norms: { name: "Norms and singular values", analysis: true, min: 300 },
+    unc: { name: "Set of plants and weight", analysis: true, min: 260 },
+    robust: { name: "Robust stability", analysis: true, min: 260 },
+    perf: { name: "Robust performance and the limits", analysis: true, min: 260 },
+    interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
+    specs: { name: "Design specifications", analysis: true, min: 260 },
+    hinf: { name: "H∞ design", analysis: true, min: 260 },
+    mix: { name: "Mixed-sensitivity design", analysis: true, min: 260 },
+    hls: { name: "H∞ loop shaping", analysis: true, min: 260 },
+    compare: { name: "Comparison of designs", analysis: true, min: 320 },
+    impl: { name: "Reduction and implementation", analysis: true, min: 320 },
+    results: { name: "Results", analysis: true, min: 240, first: true }
+  };
+  var def = (id) => PANELS[id];
+  var PANEL_IDS = Object.keys(PANELS);
+  var FIRST_PANELS = PANEL_IDS.filter((id) => def(id).first);
+  var ANALYSIS_PANELS = PANEL_IDS.filter((id) => def(id).analysis);
+  var PLOT_PANELS = PANEL_IDS.filter((id) => !def(id).analysis && !def(id).exercise);
+  var panelName = (id) => def(id).name;
+  var minWidth = (id) => def(id).min;
+  var firstRows = () => [...PANEL_IDS.filter((id) => def(id).top), ...PANEL_IDS.filter((id) => !def(id).top)].map((id) => [id]);
+
+  // src/ts/058-layout.ts
+  var layout_exports = {};
+  __export(layout_exports, {
+    HEIGHT: () => HEIGHT,
+    MAX_IN_ROW: () => MAX_IN_ROW,
+    SIDE: () => SIDE,
+    canLeaveViews: () => canLeaveViews,
+    defaultLayout: () => defaultLayout,
+    layoutOf: () => layoutOf,
+    movePanel: () => movePanel,
+    moveUnder: () => moveUnder,
+    presetLayout: () => presetLayout,
+    resetBorder: () => resetBorder,
+    resizeBorder: () => resizeBorder,
+    setFolded: () => setFolded,
+    setHeight: () => setHeight,
+    setSide: () => setSide,
+    stepPanel: () => stepPanel,
+    stepUnder: () => stepUnder,
+    weightOf: () => weightOf,
+    wideSide: () => wideSide
+  });
+  var MAX_IN_ROW = 4;
+  var HEIGHT = { min: 120, max: 1200 };
+  var SIDE = { min: 260, max: 900, first: 340 };
+  var WEIGHT = { min: 0.01, max: 6 };
+  function defaultLayout() {
+    return {
+      rows: firstRows(),
+      weights: {},
+      heights: {},
+      side: 0,
+      folded: false,
+      under: []
+    };
+  }
+  var weightOf = (l, id) => l.weights[id] ?? 1;
+  var copy = (l) => ({
+    rows: l.rows.map((r) => [...r]),
+    weights: { ...l.weights },
+    heights: { ...l.heights },
+    side: l.side,
+    folded: l.folded,
+    under: [...l.under]
+  });
+  var isPanel = (x) => PANEL_IDS.includes(x);
+  var within = (x, lim) => typeof x === "number" && Number.isFinite(x) && x >= lim.min && x <= lim.max;
+  function layoutOf(saved) {
+    const o = saved && typeof saved === "object" ? saved : {}, l = defaultLayout();
+    if (!Array.isArray(o.rows)) return l;
+    const seen2 = /* @__PURE__ */ new Set(), rows2 = [];
+    for (const r of o.rows) {
+      if (!Array.isArray(r)) continue;
+      const row = [];
+      for (const id of r)
+        if (isPanel(id) && !seen2.has(id) && row.length < MAX_IN_ROW) {
+          row.push(id);
+          seen2.add(id);
+        }
+      if (row.length) rows2.push(row);
+    }
+    for (const id of PANEL_IDS) if (!seen2.has(id)) rows2.push([id]);
+    l.rows = rows2;
+    for (const [f, lim] of [
+      ["weights", WEIGHT],
+      ["heights", HEIGHT]
+    ]) {
+      const v = o[f];
+      if (v && typeof v === "object") {
+        for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l[f][id] = x;
+      }
+    }
+    if (within(o.side, SIDE)) l.side = o.side;
+    l.folded = o.folded === true;
+    if (Array.isArray(o.under)) l.under = o.under.filter((id, i, a) => isPanel(id) && a.indexOf(id) === i);
+    return l;
+  }
+  var placeOf = (l, id) => {
+    const row = l.rows.findIndex((r) => r.includes(id));
+    return { row, at: row < 0 ? -1 : l.rows[row].indexOf(id) };
+  };
+  function movePanel(l, id, to) {
+    const from = placeOf(l, id);
+    if (from.row < 0 || to.row < 0 || to.row > l.rows.length) return l;
+    const target = to.newRow ? null : l.rows[to.row];
+    if (!to.newRow && (!target || to.row !== from.row && target.length >= MAX_IN_ROW)) return l;
+    const n = copy(l), marker = n.rows[to.row];
+    n.rows[from.row].splice(from.at, 1);
+    if (to.newRow || to.row !== from.row) delete n.weights[id];
+    if (to.newRow) n.rows.splice(to.row, 0, [id]);
+    else {
+      const at = to.at === void 0 ? marker.length : to.row === from.row && to.at > from.at ? to.at - 1 : to.at;
+      marker.splice(Math.min(at, marker.length), 0, id);
+    }
+    n.rows = n.rows.filter((r) => r.length);
+    n.under = n.under.filter((p) => p !== id);
+    return n;
+  }
+  function stepPanel(l, id, dir) {
+    const { row, at } = placeOf(l, id);
+    if (row < 0) return l;
+    if (dir === "left" || dir === "right") {
+      const to = at + (dir === "left" ? -1 : 2);
+      return to < 0 || to > l.rows[row].length ? l : movePanel(l, id, { row, at: to });
+    }
+    const alone = l.rows[row].length === 1, other = row + (dir === "up" ? -1 : 1);
+    if (other < 0 || other >= l.rows.length)
+      return alone ? l : movePanel(l, id, { row: dir === "up" ? row : row + 1, newRow: true });
+    if (l.rows[other].length >= MAX_IN_ROW)
+      return movePanel(l, id, { row: dir === "up" ? other : other + 1, newRow: true });
+    return movePanel(l, id, { row: other });
+  }
+  function resizeBorder(l, a, b, f, lo = 0, hi = 1) {
+    const sum = weightOf(l, a) + weightOf(l, b), g = lo <= hi ? Math.min(Math.max(f, lo), hi) : lo / (lo + 1 - hi), wa = Math.min(Math.max(g * sum, WEIGHT.min), sum - WEIGHT.min), n = copy(l);
+    n.weights[a] = wa;
+    n.weights[b] = sum - wa;
+    return n;
+  }
+  function resetBorder(l, a, b) {
+    const first = defaultLayout().weights, n = copy(l);
+    for (const id of [a, b]) {
+      if (first[id]) n.weights[id] = first[id];
+      else delete n.weights[id];
+    }
+    return n;
+  }
+  function setHeight(l, id, h) {
+    const n = copy(l);
+    if (h === null) delete n.heights[id];
+    else n.heights[id] = Math.round(Math.min(Math.max(h, HEIGHT.min), HEIGHT.max));
+    return n;
+  }
+  function presetLayout(l, preset, shown2) {
+    const n = copy(l), order = l.rows.flat(), on2 = order.filter((id) => shown2.includes(id)), top = on2.filter((id) => id === "block"), rest = on2.filter((id) => id !== "block"), k = preset === "1" ? 1 : preset === "2" ? 2 : MAX_IN_ROW;
+    n.rows = top.length ? [top] : [];
+    for (let i = 0; i < rest.length; i += k) n.rows.push(rest.slice(i, i + k));
+    for (const id of order) if (!shown2.includes(id)) n.rows.push([id]);
+    n.weights = {};
+    return n;
+  }
+  function setFolded(l, on2) {
+    if (l.folded === on2) return l;
+    const n = copy(l);
+    n.folded = on2;
+    return n;
+  }
+  var wideSide = (win, room) => Math.round(Math.max(SIDE.min, Math.min(win - room, SIDE.max, Math.max(480, win / 2))));
+  function setSide(l, w, room = Infinity) {
+    const n = copy(l);
+    n.side = w === 0 ? 0 : Math.round(Math.max(SIDE.min, Math.min(w, SIDE.max, room)));
+    return n;
+  }
+  var canLeaveViews = (l, id, shown2) => l.under.includes(id) || shown2.some((p) => p !== id && !l.under.includes(p));
+  function moveUnder(l, id, index, shown2) {
+    const under = l.under.filter((p) => p !== id);
+    if (index !== null) {
+      if (!canLeaveViews(l, id, shown2)) return l;
+      const on2 = under.filter((p) => shown2.includes(p));
+      under.splice(index >= on2.length ? under.length : under.indexOf(on2[index]), 0, id);
+    } else if (under.length === l.under.length) return l;
+    return { ...l, under };
+  }
+  function stepUnder(l, id, dir, shown2) {
+    const on2 = l.under.filter((p) => p === id || shown2.includes(p)), at = on2.indexOf(id) + (dir === "up" ? -1 : 1);
+    return at < 0 || at >= on2.length ? l : moveUnder(l, id, at, shown2);
+  }
+
   // src/ts/060-state.ts
   var state_exports = {};
   __export(state_exports, {
+    CARD_KEYS: () => CARD_KEYS,
     CTRL_KINDS: () => CTRL_KINDS,
     MAX_COEFFS: () => MAX_COEFFS,
     MAX_DESIGNS: () => MAX_DESIGNS,
     MAX_FACTORS: () => MAX_FACTORS,
     MAX_RANGES: () => MAX_RANGES,
     NORM_SYSTEMS: () => NORM_SYSTEMS,
-    PANEL_IDS: () => PANEL_IDS,
     S: () => S,
     TASK_KINDS: () => TASK_KINDS,
     defaultState: () => defaultState,
@@ -2959,26 +4213,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
-  var PANEL_IDS = [
-    "task",
-    "block",
-    "sens",
-    "loop",
-    "nyquist",
-    "step",
-    "norms",
-    "unc",
-    "robust",
-    "perf",
-    "interval",
-    "specs",
-    "hinf",
-    "mix",
-    "hls",
-    "compare",
-    "impl",
-    "results"
-  ];
+  var CARD_KEYS = ["plant", "controller", "uncertainty", "spec", "interval", "simulation"];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
   var TASK_KINDS = ["none", "twoinertia", "lagdelay"];
   var CTRL_KINDS = ["pid", "mixsyn", "decouple", "shape", "hinfls"];
@@ -3024,7 +4259,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       red: { order: 0 },
       disc: { Ts: 0, method: "tustin" },
       task: { kind: "none", n: 1 },
-      panels: PANEL_IDS.filter((id) => id !== "task")
+      panels: [...FIRST_PANELS],
+      card: "plant"
     };
   }
   var S = defaultState();
@@ -3143,7 +4379,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       if (TASK_KINDS.includes(t.kind)) st.task.kind = t.kind;
       if (typeof t.n === "number" && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
     }
-    if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
+    if (o.panels === "all") st.panels = [...PANEL_IDS];
+    else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
+    if (CARD_KEYS.includes(o.card)) st.card = o.card;
     return st;
   }
   function setState(st) {
@@ -4159,7 +5397,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   function taskOf(kind, n) {
     const key2 = `${kind}:${n}`, hit = cache.get(key2);
     if (hit) return hit;
-    const def = TASKS[kind], { setup, vars, kp, ki } = def.make(uniformOf(def.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = MODELS[setup.plant].sys(params), plantOf = (f) => MODELS[setup.plant].sys({
+    const def2 = TASKS[kind], { setup, vars, kp, ki } = def2.make(uniformOf(def2.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = MODELS[setup.plant].sys(params), plantOf = (f) => MODELS[setup.plant].sys({
       ...params,
       ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
     }), plants = setPlants(G, plantOf, setup.unc.ranges, setup.unc.n, setup.unc.delay);
@@ -4179,7 +5417,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     };
     setup.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
     reference.spec = structuredClone(setup.spec);
-    const out = { kind, n, setup, reference, goal: def.goal, vars, specs };
+    const out = { kind, n, setup, reference, goal: def2.goal, vars, specs };
     cache.set(key2, out);
     return out;
   }
@@ -4195,8 +5433,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   function gradeTask(st, r) {
     if (st.task.kind === "none") return null;
-    const def = taskOf(st.task.kind, st.task.n), s = def.setup, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), unchanged = st.plant === s.plant && same(st.p[st.plant], s.p[s.plant]) && st.unc.on && same(st.unc.ranges, s.unc.ranges) && st.unc.n === s.unc.n && st.unc.delay === s.unc.delay && same(st.spec, s.spec) && st.tEnd === s.tEnd;
-    return { def, unchanged, pass: unchanged && r.specs.all && !r.error };
+    const def2 = taskOf(st.task.kind, st.task.n), s = def2.setup, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), unchanged = st.plant === s.plant && same(st.p[st.plant], s.p[s.plant]) && st.unc.on && same(st.unc.ranges, s.unc.ranges) && st.unc.n === s.unc.n && st.unc.delay === s.unc.delay && same(st.spec, s.spec) && st.tEnd === s.tEnd;
+    return { def: def2, unchanged, pass: unchanged && r.specs.all && !r.error };
   }
 
   // src/ts/094-block-diagram.ts
@@ -4393,19 +5631,75 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     return { svg: d.svg(end + 20, h), w: end + 20, h };
   }
 
+  // src/ts/095-export.ts
+  var export_exports = {};
+  __export(export_exports, {
+    freqCSV: () => freqCSV,
+    matricesText: () => matricesText,
+    stepCSV: () => stepCSV
+  });
+  var num = (x) => Number.isFinite(x) ? String(+x.toPrecision(10)) : "NaN";
+  var csv = (head, rows2) => [head.join(","), ...rows2.map((r) => r.map(num).join(","))].join("\n") + "\n";
+  function stepCSV(r) {
+    const s = r.step;
+    if (!s) return null;
+    const outs = s.ys.map((_, i) => s.ys.length > 1 ? `y${i + 1}` : "y");
+    return csv(
+      ["t", ...outs, s.ys.length > 1 ? "u1" : "u"],
+      s.t.map((t, k) => [t, ...s.ys.map((y) => y[k]), s.u[k]])
+    );
+  }
+  function freqCSV(r) {
+    const g = r.gain, dB3 = (x) => 20 * Math.log10(x), phase = r.phaseL.length === r.w.length;
+    return csv(
+      ["omega_rad_s", "G_dB", "K_dB", "L_dB", "S_dB", "T_dB", ...phase ? ["L_phase_deg"] : []],
+      r.w.map((w, k) => [w, dB3(g.G[k]), dB3(g.K[k]), dB3(g.L[k]), dB3(g.S[k]), dB3(g.T[k]), ...phase ? [r.phaseL[k]] : []])
+    );
+  }
+  var matText = (M, lang) => lang === "matlab" ? `[${M.map((r) => r.map(num).join(" ")).join("; ")}]` : `np.array([${M.map((r) => `[${r.map(num).join(", ")}]`).join(", ")}])`;
+  var ssText = (name, P, lang) => ["A", "B", "C", "D"].map((k) => {
+    const M = P[k], empty = M.length === 0 || M[0].length === 0, rows2 = k === "A" || k === "B" ? P.n : P.p, cols2 = k === "A" || k === "C" ? P.n : P.m;
+    const text = empty ? lang === "matlab" ? `zeros(${rows2}, ${cols2})` : `np.zeros((${rows2}, ${cols2}))` : matText(M, lang);
+    return `${k}${name} = ${text}${lang === "matlab" ? ";" : ""}`;
+  }).join("\n");
+  function matricesText(r, lang) {
+    const c = lang === "matlab" ? "%" : "#", head = `${c} GammaDelta ${CHANGELOG[0].v}: the plant G and the controller K (u = K e, e = r - y)
+`;
+    if (lang === "matlab")
+      return `${head}${ssText("g", r.G, lang)}
+${ssText("k", r.K, lang)}
+G = ss(Ag, Bg, Cg, Dg);
+K = ss(Ak, Bk, Ck, Dk);
+`;
+    return `${head}import numpy as np
+import control as ct
+${ssText("g", r.G, lang)}
+${ssText("k", r.K, lang)}
+G = ct.ss(Ag, Bg, Cg, Dg)
+K = ct.ss(Ak, Bk, Ck, Dk)
+`;
+  }
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
     $: () => $,
+    addDocument: () => addDocument,
     el: () => el,
     hooks: () => hooks,
     toast: () => toast,
     translatePage: () => translatePage
   });
   function $(id) {
-    const e = document.getElementById(id);
+    let e = document.getElementById(id);
+    for (const d of otherDocs) e ??= d.getElementById(id);
     if (!e) throw new Error(`no element #${id}`);
     return e;
+  }
+  var otherDocs = /* @__PURE__ */ new Set();
+  function addDocument(d, on2 = true) {
+    if (on2) otherDocs.add(d);
+    else otherDocs.delete(d);
   }
   function el(tag, cls = "", text = "") {
     const e = document.createElement(tag);
@@ -4415,12 +5709,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   var ORIGINAL = /* @__PURE__ */ new WeakMap();
   function translatePage(root = document) {
+    if (root === document) for (const d of otherDocs) translatePage(d);
     root.querySelectorAll("[data-i18n]").forEach((e) => {
       if (!ORIGINAL.has(e)) ORIGINAL.set(e, e.textContent ?? "");
       e.textContent = T(ORIGINAL.get(e));
     });
     root.querySelectorAll("[data-i18n-title]").forEach((e) => {
       e.title = T(e.dataset.i18nTitle);
+      if (!e.textContent?.trim() || e.textContent.trim().length <= 2) e.setAttribute("aria-label", e.title);
     });
   }
   var toastTimer = 0;
@@ -4435,8 +5731,101 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     update: () => {
     },
     /** the last results (440-update.ts) */
-    result: () => null
+    result: () => null,
+    /** keeps the settings in the browser without computing again (440-update.ts) */
+    save: () => {
+    }
   };
+
+  // src/ts/401-hooks.ts
+  var hooks_exports = {};
+  __export(hooks_exports, {
+    emit: () => emit,
+    on: () => on
+  });
+  var handlers = {};
+  function on(name, fn) {
+    (handlers[name] ??= []).push(fn);
+  }
+  function emit(name, ...a) {
+    handlers[name]?.forEach((fn) => fn(...a));
+  }
+
+  // src/ts/405-menu.ts
+  var menu_exports = {};
+  __export(menu_exports, {
+    dropdown: () => dropdown,
+    fitMenubar: () => fitMenubar
+  });
+  function dropdown(menuId, btnId, listId, items2, focus = () => void 0, keepOpen = false) {
+    const menu = $(menuId), btn = $(btnId), list = $(listId);
+    const setOpen = (open) => {
+      list.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      keepOnScreen(list, open);
+      if (open) (focus() ?? items2()[0])?.focus();
+    };
+    btn.addEventListener("click", () => setOpen(list.hidden === true));
+    list.addEventListener("click", (e) => {
+      if (keepOpen || !items2().some((it) => it.contains(e.target))) return;
+      setOpen(false);
+      btn.focus();
+    });
+    list.addEventListener("keydown", (e) => {
+      const all = items2(), at = all.indexOf(document.activeElement), to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to !== void 0) {
+        e.preventDefault();
+        all[(to + all.length) % all.length].focus();
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setOpen(false);
+        btn.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!list.hidden && !menu.contains(e.target)) setOpen(false);
+    });
+    window.addEventListener("resize", () => keepOnScreen(list, !list.hidden));
+    return setOpen;
+  }
+  var FITS = ["", "mb-noicons", "mb-noicons mb-shortnames"];
+  function fitMenubar() {
+    const bar = document.querySelector(".toolbar");
+    if (!bar) return;
+    for (const fit of FITS) {
+      bar.classList.remove("mb-noicons", "mb-shortnames");
+      if (fit) bar.classList.add(...fit.split(" "));
+      const items2 = [...bar.children], top = items2[0]?.offsetTop ?? 0;
+      if (bar.scrollWidth <= bar.clientWidth && items2.every((el2) => el2.offsetTop === top)) return;
+    }
+  }
+  addEventListener("resize", fitMenubar);
+  function keepOnScreen(list, open) {
+    list.style.left = "";
+    list.style.maxHeight = "";
+    if (!open) return;
+    const bar = document.querySelector(".phone-bar"), barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0, room = (window.visualViewport?.height ?? window.innerHeight) - barH - 8 - list.getBoundingClientRect().top;
+    list.style.maxHeight = `${Math.max(160, room)}px`;
+    const over = list.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+    if (over > 0) list.style.left = `${list.offsetLeft - over}px`;
+  }
+
+  // src/ts/406-windows.ts
+  var windows_exports = {};
+  __export(windows_exports, {
+    inWindow: () => inWindow,
+    openWindows: () => openWindows,
+    setWindow: () => setWindow,
+    windowOf: () => windowOf
+  });
+  var windows = /* @__PURE__ */ new Map();
+  var inWindow = (id) => windows.has(id);
+  var windowOf = (id) => windows.get(id);
+  function setWindow(id, w) {
+    if (w) windows.set(id, w);
+    else windows.delete(id);
+  }
+  var openWindows = () => [...windows];
 
   // src/ts/410-plot.ts
   var plot_exports = {};
@@ -4795,7 +6184,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       buildSettings();
       hooks.update();
     });
-    const num2 = (id, lo, hi, set) => $(id).addEventListener("change", (e) => {
+    const num3 = (id, lo, hi, set) => $(id).addEventListener("change", (e) => {
       const inp = e.target, v = Number(inp.value), ok = inp.value.trim() !== "" && v >= lo && v <= hi;
       inp.classList.toggle("bad", !ok);
       if (ok) {
@@ -4803,9 +6192,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         hooks.update();
       }
     });
-    num2("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
-    num2("preWf", 0, 1e6, (v) => S.pre.wf = v);
-    num2("compareSat", 0, 1e6, (v) => S.compare.sat = v);
+    num3("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
+    num3("preWf", 0, 1e6, (v) => S.pre.wf = v);
+    num3("compareSat", 0, 1e6, (v) => S.compare.sat = v);
     const openTask = (make) => {
       const kind = $("taskKind").value, n = Math.round(Number($("taskNo").value));
       if (kind === "none" || !(n >= 1 && n <= 9999)) {
@@ -4813,16 +6202,17 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         hooks.update();
         return;
       }
-      const st = make(kind, n), shown = /* @__PURE__ */ new Set([...S.panels, ...st.panels]);
-      st.panels = PANEL_IDS.filter((id) => shown.has(id));
+      const st = make(kind, n), shown2 = /* @__PURE__ */ new Set([...S.panels, ...st.panels]);
+      st.panels = PANEL_IDS.filter((id) => shown2.has(id));
+      st.card = S.card;
       setState(st);
       buildSettings();
       hooks.update();
     };
     $("taskStart").addEventListener("click", () => openTask(startTask));
     $("taskRef").addEventListener("click", () => openTask(referenceDesign));
-    num2("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
-    num2("discTs", 0, 1e4, (v) => S.disc.Ts = v);
+    num3("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
+    num3("discTs", 0, 1e4, (v) => S.disc.Ts = v);
     $("discMethod").addEventListener("change", (e) => {
       S.disc.method = e.target.value === "zoh" ? "zoh" : "tustin";
       hooks.update();
@@ -4832,9 +6222,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       hooks.update();
     });
     $("keepDesign").addEventListener("click", () => {
-      const items = S.compare.items, n = items.length ? Math.max(...items.map((d) => parseInt(d.name, 10) || 0)) + 1 : 1;
-      items.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
-      if (items.length > MAX_DESIGNS) items.shift();
+      const items2 = S.compare.items, n = items2.length ? Math.max(...items2.map((d) => parseInt(d.name, 10) || 0)) + 1 : 1;
+      items2.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
+      if (items2.length > MAX_DESIGNS) items2.shift();
       hooks.update();
     });
     $("clearDesigns").addEventListener("click", () => {
@@ -4845,7 +6235,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       S.pre.order = Number(e.target.value) === 2 ? 2 : 1;
       hooks.update();
     });
-    num2("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
+    num3("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
     $("uncOn").addEventListener("change", (e) => {
       S.unc.on = e.target.checked;
       $("uncBox").hidden = !S.unc.on;
@@ -4862,11 +6252,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
           S.unc.ranges = readRanges();
           hooks.update();
         });
-    num2("uncN", 2, 9, (v) => S.unc.n = Math.round(v));
-    num2("uncDelay", 0, 1e4, (v) => S.unc.delay = v);
-    num2("uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v);
-    num2("uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v);
-    num2("uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v);
+    num3("uncN", 2, 9, (v) => S.unc.n = Math.round(v));
+    num3("uncDelay", 0, 1e4, (v) => S.unc.delay = v);
+    num3("uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v);
+    num3("uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v);
+    num3("uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v);
     $("uncFit").addEventListener("click", () => {
       const r = hooks.result();
       if (!r?.unc) return;
@@ -4875,7 +6265,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       buildUncertainty();
       hooks.update();
     });
-    num2("normTheta", -360, 360, (v) => S.norm.theta = v);
+    num3("normTheta", -360, 360, (v) => S.norm.theta = v);
     $("normSys").addEventListener("change", (e) => {
       const v = e.target.value;
       if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;
@@ -4898,7 +6288,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         hooks.update();
       }
     });
-    num2("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
+    num3("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
     $("gerrOn").addEventListener("change", (e) => {
       S.gerr.on = e.target.checked;
       $("gerrBox").hidden = !S.gerr.on;
@@ -4917,10 +6307,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         hooks.update();
       }
     });
-    num2("khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v);
-    num2("specOs", 0, 1e6, (v) => S.spec.os = v);
-    num2("specTs", 0, 1e6, (v) => S.spec.ts = v);
-    num2("specU", 0, 1e6, (v) => S.spec.umax = v);
+    num3("khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v);
+    num3("specOs", 0, 1e6, (v) => S.spec.os = v);
+    num3("specTs", 0, 1e6, (v) => S.spec.ts = v);
+    num3("specU", 0, 1e6, (v) => S.spec.umax = v);
     for (const [id, k] of SPEC_CHECKS)
       $(id).addEventListener("change", (e) => {
         S.spec[k] = e.target.checked;
@@ -4939,6 +6329,61 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       });
   }
 
+  // src/ts/424-settings-cards.ts
+  var settings_cards_exports = {};
+  __export(settings_cards_exports, {
+    CARD_NAMES: () => CARD_NAMES,
+    initCards: () => initCards,
+    openCard: () => openCard,
+    openCardOf: () => openCardOf,
+    showCard: () => showCard
+  });
+  var CARD_NAMES = {
+    plant: "Plant",
+    controller: "Controller",
+    uncertainty: "Uncertainty",
+    spec: "Design specifications",
+    interval: "Interval polynomial",
+    simulation: "Simulation"
+  };
+  var reveal = () => {
+  };
+  var cards = () => [...document.querySelectorAll("#settings .scard")];
+  var items = () => [...$("sysMenuList").querySelectorAll('[role="menuitemradio"]')];
+  function showCard() {
+    for (const c of cards()) c.hidden = c.dataset.card !== S.card;
+    for (const b of items()) b.setAttribute("aria-checked", String(b.dataset.card === S.card));
+  }
+  function openCard(key2) {
+    if (S.card !== key2) {
+      S.card = key2;
+      showCard();
+      hooks.save();
+    }
+    reveal();
+  }
+  function openCardOf(el2) {
+    const c = el2.closest(".scard");
+    if (c?.dataset.card && CARD_KEYS.includes(c.dataset.card)) openCard(c.dataset.card);
+  }
+  function initCards(show2) {
+    reveal = show2;
+    const list = $("sysMenuList");
+    for (const key2 of CARD_KEYS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitemradio");
+      b.dataset.card = key2;
+      b.dataset.i18n = "";
+      b.textContent = CARD_NAMES[key2];
+      b.addEventListener("click", () => openCard(key2));
+      list.append(b);
+    }
+    translatePage(list);
+    dropdown("sysMenu", "sysMenuBtn", "sysMenuList", items, () => items().find((b) => b.dataset.card === S.card));
+    showCard();
+  }
+
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
@@ -4950,7 +6395,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawNorms: () => drawNorms,
     drawPanels: () => drawPanels,
     drawUncertainty: () => drawUncertainty,
-    num: () => num,
+    num: () => num2,
     showResults: () => showResults
   });
   var dB = (v) => v.map((x) => 20 * Math.log10(x));
@@ -4964,7 +6409,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     y: "#2a6fdb",
     r: "#8a829a"
   };
-  var num = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
+  var num2 = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
   function dbRange(...vs) {
     const all = vs.flat().filter(Number.isFinite), hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);
     return [lo, hi];
@@ -5123,37 +6568,37 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     }
   }
   var MAX_POLES_SHOWN = 8;
-  var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num(z.re) : `${num(z.re)} ${z.im < 0 ? "−" : "+"} ${num(Math.abs(z.im))}j`;
+  var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num2(z.re) : `${num2(z.re)} ${z.im < 0 ? "−" : "+"} ${num2(Math.abs(z.im))}j`;
   function showResults(r) {
     const box = $("results"), table4 = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v " + cls, v));
       table4.append(tr);
     };
-    const items = [];
-    if (r.error) items.push(el("p", "err", T("The H∞ design failed: {msg}", { msg: r.error })));
+    const items2 = [];
+    if (r.error) items2.push(el("p", "err", T("The H∞ design failed: {msg}", { msg: r.error })));
     row(T("Closed loop"), r.stable ? T("stable") : T("unstable"), r.stable ? "ok" : "err");
     if (r.hinf) {
-      row("γ_opt", num(r.hinf.gammaOpt));
-      row(T("γ of the controller"), num(r.hinf.gamma));
-      row("‖[W_S S; W_u KS; W_T T]‖∞", num(r.hinf.achieved));
+      row("γ_opt", num2(r.hinf.gammaOpt));
+      row(T("γ of the controller"), num2(r.hinf.gamma));
+      row("‖[W_S S; W_u KS; W_T T]‖∞", num2(r.hinf.achieved));
     }
-    row("‖S‖∞", num(r.norms.S));
-    row("‖T‖∞", num(r.norms.T));
-    row("‖W_S S‖∞", num(r.norms.WSS));
-    row("‖W_T T‖∞", num(r.norms.WTT));
-    row("‖W_u KS‖∞", num(r.norms.WuKS));
-    const m = r.margins, at = (w) => Number.isFinite(w) ? ` (ω = ${num(w)})` : "";
+    row("‖S‖∞", num2(r.norms.S));
+    row("‖T‖∞", num2(r.norms.T));
+    row("‖W_S S‖∞", num2(r.norms.WSS));
+    row("‖W_T T‖∞", num2(r.norms.WTT));
+    row("‖W_u KS‖∞", num2(r.norms.WuKS));
+    const m = r.margins, at = (w) => Number.isFinite(w) ? ` (ω = ${num2(w)})` : "";
     if (m) {
-      row(T("Gain margin"), Number.isFinite(m.gmDb) ? `${num(m.gmDb)} dB${at(m.wpc)}` : "∞");
-      row(T("Phase margin"), Number.isFinite(m.pm) ? `${num(m.pm)}°${at(m.wgc)}` : "∞");
-      row(T("Vector margin 1/‖S‖∞"), `${num(m.vm)}${at(m.wvm)}`);
-    } else row(T("Vector margin 1/‖S‖∞"), num(1 / r.norms.S));
+      row(T("Gain margin"), Number.isFinite(m.gmDb) ? `${num2(m.gmDb)} dB${at(m.wpc)}` : "∞");
+      row(T("Phase margin"), Number.isFinite(m.pm) ? `${num2(m.pm)}°${at(m.wgc)}` : "∞");
+      row(T("Vector margin 1/‖S‖∞"), `${num2(m.vm)}${at(m.wvm)}`);
+    } else row(T("Vector margin 1/‖S‖∞"), num2(1 / r.norms.S));
     row(T("Order of the controller"), String(r.K.n));
-    if (r.step) row(T("Peak of |u| in the step response"), num(r.step.uPeak));
+    if (r.step) row(T("Peak of |u| in the step response"), num2(r.step.uPeak));
     const worst = r.poles.length ? Math.max(...r.poles.map((z) => z.re)) : -Infinity;
     if (r.poles.length) {
-      row(T("Largest real part of the closed-loop poles"), num(worst));
+      row(T("Largest real part of the closed-loop poles"), num2(worst));
       if (r.poles.length <= MAX_POLES_SHOWN) row(T("Closed-loop poles"), r.poles.map(complexText).join(", "), "poles");
     }
     if (r.gerr) {
@@ -5162,9 +6607,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         r.gerr.stable ? T("stable") : T("unstable"),
         r.gerr.stable ? "ok" : "err"
       );
-      row(T("Largest real part of its poles"), num(r.gerr.maxRe));
+      row(T("Largest real part of its poles"), num2(r.gerr.maxRe));
     }
-    items.push(table4);
+    items2.push(table4);
     if (r.variants.length) {
       const vt = el("table", "variants"), head = el("tr");
       for (const h of ["Factor", "Closed loop", "Largest real part of the poles"]) head.append(el("th", "", T(h)));
@@ -5172,15 +6617,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       for (const v of r.variants) {
         const tr = el("tr");
         tr.append(
-          el("td", "v", `×${v.factor} (${num(v.value)})`),
+          el("td", "v", `×${v.factor} (${num2(v.value)})`),
           el("td", "v " + (v.stable ? "ok" : "err"), v.stable ? T("stable") : T("unstable")),
-          el("td", "v", num(v.maxRe))
+          el("td", "v", num2(v.maxRe))
         );
         vt.append(tr);
       }
-      items.push(el("h4", "", T("The plant with the parameter varied")), vt);
+      items2.push(el("h4", "", T("The plant with the parameter varied")), vt);
     }
-    box.replaceChildren(...items);
+    box.replaceChildren(...items2);
   }
   function drawNorms(r) {
     const n = r.norm, dbs = n.sv.map((v) => v.map((x) => 20 * Math.log10(x))), hinfDb = 20 * Math.log10(n.hinf), all = dbs.flat().filter(Number.isFinite), hi = Math.min(120, Math.ceil(Math.max(...all, Number.isFinite(hinfDb) ? hinfDb : -Infinity) / 10) * 10 + 10), lo = Math.max(hi - 140, Math.floor(Math.min(...all) / 10) * 10);
@@ -5209,36 +6654,36 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       table4.append(tr);
     }, vec = (v) => "[" + v.re.map((re, i) => {
       const im = v.im[i], mag = Math.hypot(re, im);
-      return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num(re, 3) : `${num(mag, 3)}∠${num(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
+      return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num2(re, 3) : `${num2(mag, 3)}∠${num2(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
     }).join(", ") + "]";
     row(T("Inputs × outputs"), `${n.m} × ${n.p}`);
     row(
       "‖·‖∞",
-      Number.isFinite(n.hinf) ? `${num(n.hinf)} (${num(20 * Math.log10(n.hinf))} dB, ω = ${num(n.hinfFreq)})` : "∞"
+      Number.isFinite(n.hinf) ? `${num2(n.hinf)} (${num2(20 * Math.log10(n.hinf))} dB, ω = ${num2(n.hinfFreq)})` : "∞"
     );
-    row(T("Largest σ₁ on the grid of the plot"), num(Math.max(...n.sv[0].filter(Number.isFinite)), 6));
-    row("‖·‖₂", num(n.h2));
+    row(T("Largest σ₁ on the grid of the plot"), num2(Math.max(...n.sv[0].filter(Number.isFinite)), 6));
+    row("‖·‖₂", num2(n.h2));
     n.svd.s.forEach((sv, i) => {
       const k = "₁₂₃₄₅₆₇₈₉"[i] ?? String(i + 1);
-      row(`σ${k}(ω₀)`, num(sv));
+      row(`σ${k}(ω₀)`, num2(sv));
       if (n.svd.s.length > 1 || n.m > 1) {
         row(`v${k}`, vec(n.svd.V[i]));
         row(`u${k}`, vec(n.svd.U[i]));
       }
     });
-    if (n.svd.s.length > 1) row(T("Condition number σ₁/σ₂"), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
+    if (n.svd.s.length > 1) row(T("Condition number σ₁/σ₂"), num2(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
     if (n.rga) {
       const g = n.rga, real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
       row(
         T("Relative gain array Λ(ω₀)"),
         "[" + g.re.map(
           (r2, i) => r2.map(
-            (x, j) => real ? num(x, 4) : `${num(Math.hypot(x, g.im[i][j]), 3)}∠${num(Math.atan2(g.im[i][j], x) * 180 / Math.PI, 3)}°`
+            (x, j) => real ? num2(x, 4) : `${num2(Math.hypot(x, g.im[i][j]), 3)}∠${num2(Math.atan2(g.im[i][j], x) * 180 / Math.PI, 3)}°`
           ).join(", ")
         ).join("; ") + "]"
       );
     }
-    if (n.dirGain !== null) row(T("Gain in the direction θ"), num(n.dirGain));
+    if (n.dirGain !== null) row(T("Gain in the direction θ"), num2(n.dirGain));
     box.replaceChildren(table4);
     $("normThetaRow").hidden = n.m !== 2;
   }
@@ -5282,8 +6727,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     };
     row(T("Plants in the set"), String(u.count));
     row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
-    row(T("Largest ratio of the error to the weight"), num(u.ratio));
-    row("W_I(s)", `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
+    row(T("Largest ratio of the error to the weight"), num2(u.ratio));
+    row("W_I(s)", `(${num2(S.unc.wI.tau)} s + ${num2(S.unc.wI.r0)}) / (${num2(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
     info.replaceChildren(table4);
   }
 
@@ -5295,7 +6740,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var key = "";
   function goTo(target) {
     const id = target instanceof Element ? target.getAttribute("data-go") : null, el2 = id ? document.getElementById(id) : null;
-    if (!el2 || !el2.offsetParent) return;
+    if (!el2) return;
+    openCardOf(el2);
+    if (!el2.offsetParent) return;
     el2.scrollIntoView({ block: "center", behavior: "smooth" });
     el2.focus({ preventScroll: true });
   }
@@ -5334,18 +6781,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     const goal = el("p", "task-goal", T(g.def.goal, g.def.vars)), t = el("table", "variants"), head = el("tr");
     for (const k of ["Item", "Limit", "Worst of the set", "Met"]) head.append(el("th", "", T(k)));
     t.append(head);
-    const mark = (ok) => el("td", "v " + (ok ? "ok" : "err"), ok ? "✓" : "×");
+    const mark2 = (ok) => el("td", "v " + (ok ? "ok" : "err"), ok ? "✓" : "×");
     const cond = el("tr");
     cond.append(
       el("td", "", T("The plant, its set, the specifications and the end time of the task")),
       el("td", "v", "—")
     );
-    cond.append(el("td", "v", g.unchanged ? T("unchanged") : T("changed")), mark(g.unchanged));
+    cond.append(el("td", "v", g.unchanged ? T("unchanged") : T("changed")), mark2(g.unchanged));
     t.append(cond);
     for (const row of r.specs.rows) {
       if (!(row.key in ROW_NAMES)) continue;
-      const tr = el("tr"), worst = row.key === "setStable" ? `${row.set} / ${row.limit}` : num(row.set ?? row.nominal, 3), limit = row.key === "setStable" ? String(row.limit) : `≤ ${num(row.limit, 3)}`;
-      tr.append(el("td", "", T(ROW_NAMES[row.key])), el("td", "v", limit), el("td", "v", worst), mark(row.ok));
+      const tr = el("tr"), worst = row.key === "setStable" ? `${row.set} / ${row.limit}` : num2(row.set ?? row.nominal, 3), limit = row.key === "setStable" ? String(row.limit) : `≤ ${num2(row.limit, 3)}`;
+      tr.append(el("td", "", T(ROW_NAMES[row.key])), el("td", "v", limit), el("td", "v", worst), mark2(row.ok));
       t.append(tr);
     }
     const verdict = el(
@@ -5402,9 +6849,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     info.replaceChildren(
       table([
         [T("Closed loop of the nominal plant"), r.stable ? T("stable") : T("unstable"), r.stable ? "ok" : "err"],
-        [`‖${name.slice(1, -1)}‖∞`, Number.isFinite(rb.peak) ? `${num(rb.peak)} (ω = ${num(rb.peakFreq)})` : "∞"],
+        [`‖${name.slice(1, -1)}‖∞`, Number.isFinite(rb.peak) ? `${num2(rb.peak)} (ω = ${num2(rb.peakFreq)})` : "∞"],
         [T("Robustly stable (small-gain theorem)"), ...yesNo(rb.robust)],
-        [T("Stability margin 1/‖W_I T‖∞"), num(rb.margin)],
+        [T("Stability margin 1/‖W_I T‖∞"), num2(rb.margin)],
         [
           T("Plants of the set with a stable loop"),
           `${rb.setStable} / ${rb.setCount}`,
@@ -5417,7 +6864,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
   function polyText(a) {
     return a.map((c, i) => ({ c, i })).filter((t) => t.c !== 0).map(({ c, i }, k) => {
-      const mag = Math.abs(c), coef = i && mag === 1 ? "" : num(mag), pw = i === 0 ? "" : i === 1 ? "s" : "s" + String(i).replace(/\d/g, (d) => SUP[+d]);
+      const mag = Math.abs(c), coef = i && mag === 1 ? "" : num2(mag), pw = i === 0 ? "" : i === 1 ? "s" : "s" + String(i).replace(/\d/g, (d) => SUP[+d]);
       return (k ? c < 0 ? " − " : " + " : c < 0 ? "−" : "") + coef + pw;
     }).join("");
   }
@@ -5489,7 +6936,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: it.w, y: it.w.map(() => 0), color: "#b9b0c9", label: "", width: 1 }
       ]
     });
-    const at = (x, f) => Number.isFinite(x) ? `${num(x)} (ω = ${num(f)})` : "∞", verdict = (x) => [x < 1 ? T("yes") : T("no"), x < 1 ? "ok" : "err"], zs = (z) => z.length ? z.map(complexText).join(", ") : T("none");
+    const at = (x, f) => Number.isFinite(x) ? `${num2(x)} (ω = ${num2(f)})` : "∞", verdict = (x) => [x < 1 ? T("yes") : T("no"), x < 1 ? "ok" : "err"], zs = (z) => z.length ? z.map(complexText).join(", ") : T("none");
     const rows2 = [
       ["‖W_S S‖∞", at(p.np, p.npFreq)],
       [T("Nominal performance ‖W_S S‖∞ < 1"), ...verdict(p.np)],
@@ -5497,13 +6944,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       [T("Robust stability"), ...verdict(p.rs)],
       [`‖ |W_S S| + |${W} T| ‖∞`, at(p.rp, p.rpFreq)],
       [T("Robust performance"), ...verdict(p.rp)],
-      [T("Sensitivity integral ∫ ln|S| dω"), num(it.value)],
-      [T("π Σ Re(unstable poles of L) − (π/2) lim sL(s)"), it.formula === null ? "—" : num(it.formula)],
+      [T("Sensitivity integral ∫ ln|S| dω"), num2(it.value)],
+      [T("π Σ Re(unstable poles of L) − (π/2) lim sL(s)"), it.formula === null ? "—" : num2(it.formula)],
       [T("Unstable zeros of G"), zs(p.rhpZeros)]
     ];
-    if (p.boundS !== null) rows2.push([T("Lower bound of ‖W_S S‖∞: max |W_S(z)|"), num(p.boundS)]);
+    if (p.boundS !== null) rows2.push([T("Lower bound of ‖W_S S‖∞: max |W_S(z)|"), num2(p.boundS)]);
     rows2.push([T("Unstable poles of G"), zs(p.rhpPoles)]);
-    if (p.boundT !== null) rows2.push([T("Lower bound of ‖{w} T‖∞: max |{w}(p)|", { w: W }), num(p.boundT)]);
+    if (p.boundT !== null) rows2.push([T("Lower bound of ‖{w} T‖∞: max |{w}(p)|", { w: W }), num2(p.boundT)]);
     info.replaceChildren(table(rows2));
   }
   var SPEC_NAMES = {
@@ -5520,7 +6967,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     for (const h of ["Specification", "Limit", "Nominal", "Worst in the set", "Met"]) head.append(el("th", "", T(h)));
     t.append(head);
     for (const row of sp.rows) {
-      const tr = el("tr"), lim = row.key === "setStable" ? "" : `${["np", "rs", "rp"].includes(row.key) ? "<" : "≤"} ${num(row.limit)}`, nom = row.key === "setStable" ? "" : num(row.nominal), set = row.set === null ? "—" : row.key === "setStable" ? `${row.set} / ${row.limit}` : num(row.set);
+      const tr = el("tr"), lim = row.key === "setStable" ? "" : `${["np", "rs", "rp"].includes(row.key) ? "<" : "≤"} ${num2(row.limit)}`, nom = row.key === "setStable" ? "" : num2(row.nominal), set = row.set === null ? "—" : row.key === "setStable" ? `${row.set} / ${row.limit}` : num2(row.set);
       tr.append(
         el("td", "", T(SPEC_NAMES[row.key])),
         el("td", "v", lim),
@@ -5530,21 +6977,21 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       );
       t.append(tr);
     }
-    const m = sp.nominal, items = [
+    const m = sp.nominal, items2 = [
       table([
-        [T("Overshoot (%)"), num(m.overshoot)],
-        [T("Settling time (s)"), num(m.settling)],
-        [T("Largest |u|"), num(m.umax)]
+        [T("Overshoot (%)"), num2(m.overshoot)],
+        [T("Settling time (s)"), num2(m.settling)],
+        [T("Largest |u|"), num2(m.umax)]
       ])
     ];
     if (sp.rows.length)
-      items.unshift(
+      items2.unshift(
         el("p", sp.all ? "ok" : "err", sp.all ? T("Every specification is met.") : T("Some specifications are not met.")),
         t,
         el("h4", "", T("The nominal step response"))
       );
-    else items.unshift(el("p", "note", T("Write the specifications in the card Design specifications.")));
-    box.replaceChildren(...items);
+    else items2.unshift(el("p", "note", T("Write the specifications in the card Design specifications.")));
+    box.replaceChildren(...items2);
   }
 
   // src/ts/436-impl-views.ts
@@ -5561,7 +7008,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     }
     return t;
   }
-  var matText = (name, M) => `${name} = [` + M.map((r) => r.map((x) => (+x.toPrecision(6)).toString()).join(", ")).join(";\n      ") + "]";
+  var matText2 = (name, M) => `${name} = [` + M.map((r) => r.map((x) => (+x.toPrecision(6)).toString()).join(", ")).join(";\n      ") + "]";
   function drawImpl(r) {
     const ch = $("implHsvPlot"), cs = $("implStepPlot"), box = $("implInfo"), red = r.red, rows2 = [];
     if (red && red.hsv.length) {
@@ -5578,11 +7025,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       rows2.push(
         [T("Part reduced"), red.part === "Kinf" ? "K∞" : "K"],
         [T("Order: full → kept"), `${red.full} → ${red.order}`],
-        [T("Bound of the error 2 Σ σᵢ (removed)"), num(red.bound)],
-        [T("Error ‖K − K_r‖∞"), num(red.err)],
+        [T("Bound of the error 2 Σ σᵢ (removed)"), num2(red.bound)],
+        [T("Error ‖K − K_r‖∞"), num2(red.err)],
         [
           T("Error that keeps the loop stable for sure 1/‖S G_s‖∞"),
-          Number.isFinite(red.allowed) ? num(red.allowed) : "—",
+          Number.isFinite(red.allowed) ? num2(red.allowed) : "—",
           Number.isFinite(red.allowed) ? red.err < red.allowed ? "ok" : "err" : ""
         ]
       );
@@ -5600,14 +7047,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       ];
       drawPlot(cs, { xlabel: T("Time t (s)"), ylabel: "y", series: series2 });
       rows2.push(
-        [T("Sampling period Ts"), num(d.Ts)],
-        [T("Spectral radius of the sampled loop"), num(d.rho, 5), d.stable ? "ok" : "err"]
+        [T("Sampling period Ts"), num2(d.Ts)],
+        [T("Spectral radius of the sampled loop"), num2(d.rho, 5), d.stable ? "ok" : "err"]
       );
       if (d.margins)
         rows2.push(
-          [T("Phase margin (sampled)"), Number.isFinite(d.margins.pm) ? `${num(d.margins.pm, 3)}°` : "∞"],
-          [T("Gain margin (sampled)"), Number.isFinite(d.margins.gmDb) ? `${num(d.margins.gmDb, 3)} dB` : "∞"],
-          [T("Vector margin (sampled)"), num(d.margins.vm, 3)]
+          [T("Phase margin (sampled)"), Number.isFinite(d.margins.pm) ? `${num2(d.margins.pm, 3)}°` : "∞"],
+          [T("Gain margin (sampled)"), Number.isFinite(d.margins.gmDb) ? `${num2(d.margins.gmDb, 3)} dB` : "∞"],
+          [T("Vector margin (sampled)"), num2(d.margins.vm, 3)]
         );
       if (d.setStable !== null)
         rows2.push([
@@ -5622,7 +7069,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       pre.textContent = `${T("Update equations of the controller (every Ts, e = r − y)")}:
 x[k+1] = A x[k] + B e[k]
 u[k]   = C x[k] + D e[k]
-` + [matText("A", K.A), matText("B", K.B), matText("C", K.C), matText("D", K.D)].join("\n");
+` + [matText2("A", K.A), matText2("B", K.B), matText2("C", K.C), matText2("D", K.D)].join("\n");
       parts.push(pre);
     }
     if (S.red.order > 0 && red && red.order === red.full && !red.error)
@@ -5667,19 +7114,19 @@ u[k]   = C x[k] + D e[k]
       tr.append(el("td", "", k), el("td", "v " + cls, v));
       t.append(tr);
     };
-    row("γ_opt", num(h.gammaOpt));
-    row(T("γ of the controller"), `${num(h.gamma)} (γ/γ_opt = ${num(h.gamma / h.gammaOpt)})`);
+    row("γ_opt", num2(h.gammaOpt));
+    row(T("γ of the controller"), `${num2(h.gamma)} (γ/γ_opt = ${num2(h.gamma / h.gammaOpt)})`);
     row(
       T("A controller exists at γ"),
       h.at.ok ? T("yes") : `${T("no")}: ${reasonText(h.at.reason)}`,
       h.at.ok ? "ok" : "err"
     );
-    row(T("Least eigenvalue of X∞"), Number.isFinite(h.at.xmin) ? num(h.at.xmin) : "—");
-    row(T("Least eigenvalue of Y∞"), Number.isFinite(h.at.ymin) ? num(h.at.ymin) : "—");
-    row("ρ(X∞Y∞)", Number.isFinite(h.at.rho) ? num(h.at.rho) : "—");
-    row("γ²", num(h.at.g2));
+    row(T("Least eigenvalue of X∞"), Number.isFinite(h.at.xmin) ? num2(h.at.xmin) : "—");
+    row(T("Least eigenvalue of Y∞"), Number.isFinite(h.at.ymin) ? num2(h.at.ymin) : "—");
+    row("ρ(X∞Y∞)", Number.isFinite(h.at.rho) ? num2(h.at.rho) : "—");
+    row("γ²", num2(h.at.g2));
     if (h.at.ok) {
-      row("‖F_l(P, K)‖∞", num(h.achieved));
+      row("‖F_l(P, K)‖∞", num2(h.achieved));
       row(T("Order of the controller"), String(h.order));
       if (h.kpoles.length <= 10) row(T("Poles of the controller"), h.kpoles.map(complexText).join(", "), "poles");
     }
@@ -5690,7 +7137,7 @@ u[k]   = C x[k] + D e[k]
       const tr = el("tr");
       tr.append(
         el("td", "v", String(i + 1)),
-        el("td", "v", num(l.gamma, 6)),
+        el("td", "v", num2(l.gamma, 6)),
         el("td", "v " + (l.ok ? "ok" : "err"), l.ok ? T("a controller exists") : reasonText(l.reason))
       );
       lt.append(tr);
@@ -5749,27 +7196,27 @@ u[k]   = C x[k] + D e[k]
       tr.append(el("td", "", key2), el("td", "v " + cls, v));
       tb.append(tr);
     };
-    row("γ", r.hinf && !r.error ? num(gamma) : `1 (${T("the bounds of a controller other than the H∞ one")})`);
-    row("‖[W_S S; W_u KS; W_T T]‖∞", num(m.stacked));
+    row("γ", r.hinf && !r.error ? num2(gamma) : `1 (${T("the bounds of a controller other than the H∞ one")})`);
+    row("‖[W_S S; W_u KS; W_T T]‖∞", num2(m.stacked));
     for (const key2 of ["S", "u", "T"])
       row(
         `‖${TERM_NAMES[key2].slice(1, -1)}‖∞`,
-        `${num(m.peak[key2].value)} (ω = ${num(m.peak[key2].w)})`,
+        `${num2(m.peak[key2].value)} (ω = ${num2(m.peak[key2].w)})`,
         key2 === m.top ? "top" : ""
       );
     row(T("Largest term"), TERM_NAMES[m.top]);
-    row(T("Bandwidth of S (|S| = 1/√2)"), m.wbS === null ? "—" : `${num(m.wbS)} rad/s`);
-    row(T("Bandwidth of T (|T| = 1/√2)"), m.wbT === null ? "—" : `${num(m.wbT)} rad/s`);
-    row("‖S‖∞", num(r.norms.S));
-    row("‖T‖∞", num(r.norms.T));
-    if (r.step) row(T("Largest |u| of the step response"), num(r.step.uPeak));
-    row(T("Slope of |K| at high frequencies"), `${num(m.rolloff, 3)} dB/dec`);
+    row(T("Bandwidth of S (|S| = 1/√2)"), m.wbS === null ? "—" : `${num2(m.wbS)} rad/s`);
+    row(T("Bandwidth of T (|T| = 1/√2)"), m.wbT === null ? "—" : `${num2(m.wbT)} rad/s`);
+    row("‖S‖∞", num2(r.norms.S));
+    row("‖T‖∞", num2(r.norms.T));
+    if (r.step) row(T("Largest |u| of the step response"), num2(r.step.uPeak));
+    row(T("Slope of |K| at high frequencies"), `${num2(m.rolloff, 3)} dB/dec`);
     const o = m.orders;
     row(T("Orders of G, W_S, W_T, W_u"), `${o.G} + ${o.WS} + ${o.WT} + ${o.Wu} = ${o.G + o.WS + o.WT + o.Wu}`);
     if (r.hinf && !r.error) row(T("Order of the controller"), String(r.hinf.order));
     const rb = r.robust;
     if (rb) {
-      row("‖W_I T‖∞", num(rb.peak));
+      row("‖W_I T‖∞", num2(rb.peak));
       row(
         T("Plants of the set with a stable loop"),
         `${rb.setStable} / ${rb.setCount}`,
@@ -5815,17 +7262,17 @@ u[k]   = C x[k] + D e[k]
       ]
     });
     const rows2 = [
-      ["γ_min", num(h.gammaMin)],
-      [T("Largest stability margin ε_max = 1/γ_min"), num(h.epsMax), h.epsMax >= 0.25 ? "ok" : "err"],
-      [T("γ of the controller"), `${num(h.gamma)} (γ/γ_min = ${num(h.gamma / h.gammaMin)})`]
+      ["γ_min", num2(h.gammaMin)],
+      [T("Largest stability margin ε_max = 1/γ_min"), num2(h.epsMax), h.epsMax >= 0.25 ? "ok" : "err"],
+      [T("γ of the controller"), `${num2(h.gamma)} (γ/γ_min = ${num2(h.gamma / h.gammaMin)})`]
     ];
     if (!r.error) {
-      rows2.push([T("Stability margin of the controller ε = 1/γ"), num(h.eps)]);
+      rows2.push([T("Stability margin of the controller ε = 1/γ"), num2(h.eps)]);
       rows2.push([T("Order of the controller"), String(h.order)]);
       if (h.kpoles.length <= 10) rows2.push([T("Poles of the controller"), h.kpoles.map(complexText).join(", "), "poles"]);
       if (r.margins) {
-        rows2.push([T("Gain margin"), Number.isFinite(r.margins.gmDb) ? `${num(r.margins.gmDb, 3)} dB` : "∞"]);
-        rows2.push([T("Phase margin"), Number.isFinite(r.margins.pm) ? `${num(r.margins.pm, 3)}°` : "∞"]);
+        rows2.push([T("Gain margin"), Number.isFinite(r.margins.gmDb) ? `${num2(r.margins.gmDb, 3)} dB` : "∞"]);
+        rows2.push([T("Phase margin"), Number.isFinite(r.margins.pm) ? `${num2(r.margins.pm, 3)}°` : "∞"]);
       }
     } else rows2.push([T("Error"), r.error, "err"]);
     box.replaceChildren(
@@ -5885,7 +7332,7 @@ u[k]   = C x[k] + D e[k]
       const tr = el("tr"), name = el("td", "v");
       name.append(el("span", "swatch", "■"), document.createTextNode(" " + d.name));
       name.firstChild.style.color = color(i);
-      const cell = (v, digits = 3, cls = "") => el("td", "v " + cls, Number.isFinite(v) ? num(v, digits) : "∞");
+      const cell = (v, digits = 3, cls = "") => el("td", "v " + cls, Number.isFinite(v) ? num2(v, digits) : "∞");
       tr.append(
         name,
         cell(d.nominal.overshoot),
@@ -5896,7 +7343,7 @@ u[k]   = C x[k] + D e[k]
         d.set ? cell(d.set.settling) : el("td", "v", "—"),
         d.set ? cell(d.set.umax) : el("td", "v", "—"),
         cell(d.normS),
-        el("td", "v", d.eps === null ? "—" : num(d.eps, 3))
+        el("td", "v", d.eps === null ? "—" : num2(d.eps, 3))
       );
       const tiny = (v) => Math.abs(v) < 1e-9 ? 0 : v;
       if (r.G.p > 1) tr.append(cell(tiny(d.cross)), d.crossSet === null ? el("td", "v", "—") : cell(tiny(d.crossSet)));
@@ -5914,7 +7361,7 @@ u[k]   = C x[k] + D e[k]
       ) : T("Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).")
     ];
     if (r.compare.length && S.compare.sat > 0)
-      notes.push(T("The control input is limited to |u| ≤ {u}.", { u: num(S.compare.sat) }));
+      notes.push(T("The control input is limited to |u| ≤ {u}.", { u: num2(S.compare.sat) }));
     const wrap = el("div", "scroll-x");
     wrap.append(t);
     box.replaceChildren(wrap, ...notes.map((n) => el("p", "note", n)));
@@ -5932,7 +7379,14 @@ u[k]   = C x[k] + D e[k]
   var STATE_KEY = "gammadelta-settings";
   var lastResult = null;
   function applyPanels() {
-    for (const id of PANEL_IDS) $(`panel-${id}`).hidden = !S.panels.includes(id);
+    showCard();
+    for (const id of PANEL_IDS) $(`panel-${id}`).classList.toggle("off", !S.panels.includes(id));
+  }
+  function save() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(S));
+    } catch (e) {
+    }
   }
   function update() {
     lastResult = analyze(S);
@@ -5952,10 +7406,7 @@ u[k]   = C x[k] + D e[k]
     drawTask(lastResult);
     drawBlock(S);
     showResults(lastResult);
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(S));
-    } catch (e) {
-    }
+    save();
   }
   function redraw() {
     if (lastResult) {
@@ -5978,75 +7429,143 @@ u[k]   = C x[k] + D e[k]
   }
   hooks.update = update;
   hooks.result = () => lastResult;
+  hooks.save = save;
+  on("viewsChanged", redraw);
 
-  // src/ts/450-menus.ts
-  var menus_exports = {};
-  __export(menus_exports, {
-    buildPlotMenu: () => buildPlotMenu,
-    initMenus: () => initMenus
+  // src/ts/448-export.ts
+  var export_exports2 = {};
+  __export(export_exports2, {
+    initExport: () => initExport,
+    saveFile: () => saveFile,
+    viewerSaver: () => viewerSaver
   });
-  var PANEL_NAMES = {
-    task: "Design task",
-    block: "Block diagram",
-    sens: "Sensitivity and complementary sensitivity",
-    loop: "Bode diagram of the open loop",
-    nyquist: "Nyquist plot",
-    step: "Step response",
-    norms: "Norms and singular values",
-    unc: "Set of plants and weight",
-    robust: "Robust stability",
-    perf: "Robust performance and the limits",
-    interval: "Interval polynomial and Kharitonov's theorem",
-    specs: "Design specifications",
-    hinf: "H∞ design",
-    mix: "Mixed-sensitivity design",
-    hls: "H∞ loop shaping",
-    compare: "Comparison of designs",
-    impl: "Reduction and implementation",
-    results: "Results"
+  var saver = null;
+  function viewerSaver() {
+    const api = globalThis.claude;
+    if (!api || typeof api.use !== "function") return null;
+    saver ??= api.use("downloads").then((x) => x && typeof x.save === "function" ? x : null).catch(() => null);
+    return saver;
+  }
+  async function saveFile(filename, data, mime = "application/json") {
+    const viewer = viewerSaver();
+    if (viewer) {
+      const s = await viewer;
+      if (!s) {
+        toast(T("Files cannot be saved here"));
+        return;
+      }
+      try {
+        await s.save({ filename, data });
+      } catch (e) {
+        if (e?.code !== "declined") toast(T("The file could not be saved"));
+      }
+      return;
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: mime }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  }
+  function results() {
+    const r = hooks.result();
+    if (!r || r.error) toast(T("The settings have an error: nothing to export."));
+    return r && !r.error ? r : null;
+  }
+  function blockSVG() {
+    const d = diagramOf(partsOf(S)), svg = d.svg.replace(/<rect class="dg-go"[^]*?<\/rect>/g, "").replace("<svg ", `<svg width="${d.w}" height="${d.h}" `);
+    return { svg, w: d.w, h: d.h };
+  }
+  async function blockPNG() {
+    const { svg, w, h } = blockSVG(), url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const out = document.createElement("canvas");
+      out.width = 2 * w;
+      out.height = 2 * h;
+      const g = out.getContext("2d");
+      if (!g) return null;
+      g.fillStyle = "#fff";
+      g.fillRect(0, 0, out.width, out.height);
+      g.drawImage(img, 0, 0, out.width, out.height);
+      return await new Promise((res) => out.toBlob((b) => res(b), "image/png"));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  function matrices(lang) {
+    const r = results();
+    return r && [
+      lang === "matlab" ? "gammadelta_plant_controller.m" : "gammadelta_plant_controller.py",
+      matricesText(r, lang),
+      "text/plain"
+    ];
+  }
+  var EXPORTS = {
+    step: {
+      label: "Step response (CSV)",
+      file: () => {
+        const r = results(), text = r && stepCSV(r);
+        if (r && !text) toast(T("The loop is unstable: there is no step response."));
+        return text ? ["gammadelta_step_response.csv", text, "text/csv"] : null;
+      }
+    },
+    freq: {
+      label: "Frequency responses (CSV)",
+      file: () => {
+        const r = results();
+        return r && ["gammadelta_frequency_responses.csv", freqCSV(r), "text/csv"];
+      }
+    },
+    blockPng: {
+      label: "Block diagram (PNG)",
+      file: async () => {
+        const png = await blockPNG();
+        return png && ["gammadelta_block_diagram.png", png, "image/png"];
+      }
+    },
+    blockSvg: {
+      label: "Block diagram (SVG)",
+      file: () => ["gammadelta_block_diagram.svg", blockSVG().svg, "image/svg+xml"]
+    },
+    matlab: { label: "Plant and controller (MATLAB/Octave)", file: () => matrices("matlab") },
+    python: { label: "Plant and controller (Python)", file: () => matrices("python") }
   };
-  function dropdown(btnId, listId) {
-    const btn = $(btnId), list = $(listId), close = () => {
-      list.hidden = true;
-      btn.setAttribute("aria-expanded", "false");
-    };
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = list.hidden;
-      document.querySelectorAll(".menu-list").forEach((l) => l.hidden = true);
-      document.querySelectorAll(".menu > button").forEach((b) => b.setAttribute("aria-expanded", "false"));
-      list.hidden = !open;
-      btn.setAttribute("aria-expanded", String(open));
+  function initExport() {
+    const items2 = Object.entries(EXPORTS).map(([key2, x]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitem");
+      b.dataset.export = key2;
+      b.dataset.i18n = "";
+      b.textContent = x.label;
+      b.addEventListener("click", () => {
+        void Promise.resolve(x.file()).then((f) => f && saveFile(...f));
+      });
+      return b;
     });
-    list.addEventListener("click", (e) => {
-      if (e.target.closest("button")) close();
-    });
-    document.addEventListener("click", (e) => {
-      if (!list.contains(e.target)) close();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") close();
-    });
+    $("exportHead").after(...items2);
   }
-  function buildPlotMenu() {
-    $("plotMenuList").replaceChildren(
-      ...PANEL_IDS.map((id) => {
-        const lab = el("label"), cb = el("input");
-        cb.type = "checkbox";
-        cb.checked = S.panels.includes(id);
-        cb.dataset.panel = id;
-        cb.addEventListener("change", () => {
-          S.panels = PANEL_IDS.filter((p) => p === id ? cb.checked : S.panels.includes(p));
-          update();
-        });
-        lab.append(cb, document.createTextNode(T(PANEL_NAMES[id])));
-        return lab;
-      })
-    );
+
+  // src/ts/450-files.ts
+  var files_exports = {};
+  __export(files_exports, {
+    initFiles: () => initFiles,
+    useState: () => useState
+  });
+  function useState(st) {
+    setState(st);
+    buildSettings();
+    update();
   }
-  function initMenus() {
-    dropdown("fileMenuBtn", "fileMenuList");
-    dropdown("plotMenuBtn", "plotMenuList");
+  function initFiles() {
+    dropdown("fileMenu", "fileMenuBtn", "fileMenuList", () => [
+      ...$("fileMenuList").querySelectorAll('[role="menuitem"]')
+    ]);
+    viewerSaver();
+    initExport();
     $("copyLink").addEventListener("click", async () => {
       const url = location.href.split("#")[0] + "#" + linkHash(S, LANG);
       try {
@@ -6056,11 +7575,27 @@ u[k]   = C x[k] + D e[k]
         toast(T("The link could not be copied."));
       }
     });
+    $("saveFile").addEventListener(
+      "click",
+      () => saveFile("gammadelta.json", JSON.stringify({ format: 1, app: "GammaDelta", ...S }, null, 2))
+    );
+    const input = $("fileInput");
+    $("openFile").addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const f = input.files?.[0];
+      input.value = "";
+      if (!f) return;
+      try {
+        const o = JSON.parse(await f.text());
+        if (!o || typeof o !== "object") throw new Error("not an object");
+        useState(readState(o));
+        toast(T("The file was opened."));
+      } catch (e) {
+        toast(T("This file cannot be opened."));
+      }
+    });
     $("reset").addEventListener("click", () => {
-      setState(defaultState());
-      buildSettings();
-      buildPlotMenu();
-      update();
+      useState(defaultState());
       toast(T("The settings were reset."));
     });
   }
@@ -6071,19 +7606,20 @@ u[k]   = C x[k] + D e[k]
     initLanguage: () => initLanguage,
     setLang: () => setLang
   });
-  function setLang(l, save = true) {
+  function setLang(l, save3 = true) {
     setLangCode(l);
     document.documentElement.lang = LANGUAGES[l].tag;
     $("langSel").value = l;
-    if (save)
+    if (save3)
       try {
         localStorage.setItem(LANG_KEY, l);
       } catch (e) {
       }
     translatePage();
     buildSettings();
-    buildPlotMenu();
+    emit("languageChanged");
     redraw();
+    fitMenubar();
   }
   function initLanguage() {
     const sel = $("langSel");
@@ -6097,6 +7633,43 @@ u[k]   = C x[k] + D e[k]
     sel.value = LANG;
     sel.addEventListener("change", () => {
       if (isLang(sel.value)) setLang(sel.value);
+    });
+  }
+
+  // src/ts/480-manual.ts
+  var manual_exports = {};
+  __export(manual_exports, {
+    MANUAL: () => MANUAL,
+    initManual: () => initManual,
+    manualBody: () => manualBody,
+    openManual: () => openManual
+  });
+  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting.</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象と制御器の MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，制御対象の集合と重み，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
+  function openManual(id = "") {
+    const dlg = $("manualDlg"), body = $("manualBody");
+    body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";
+    if (inWindow("manual")) windowOf("manual")?.focus();
+    else if (!dlg.open) dlg.showModal();
+    const target = id ? body.querySelector(`[id="${CSS.escape(id)}"]`) : null;
+    if (target) target.scrollIntoView();
+    else body.scrollTop = 0;
+  }
+  var manualBody = {
+    take: () => {
+      $("manualDlg").close();
+      return $("manualBody");
+    },
+    put: (el2) => $("manualDlg").append(el2)
+  };
+  function initManual() {
+    $("openManual").addEventListener("click", () => openManual());
+    $("closeManual").addEventListener("click", () => $("manualDlg").close());
+    $("manualBody").addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      const href = a?.getAttribute("href") ?? "";
+      if (!href.startsWith("#")) return;
+      e.preventDefault();
+      $("manualBody").querySelector(`[id="${CSS.escape(decodeURIComponent(href.slice(1)))}"]`)?.scrollIntoView();
     });
   }
 
@@ -6120,6 +7693,790 @@ u[k]   = C x[k] + D e[k]
     });
   }
 
+  // src/ts/488-panel-handles.ts
+  var panel_handles_exports = {};
+  __export(panel_handles_exports, {
+    dragFrom: () => dragFrom,
+    handleEl: () => handleEl,
+    onArrows: () => onArrows,
+    smallest: () => smallest
+  });
+  var HANDLES = {
+    move: "Move the panel (drag, or the arrow keys)",
+    height: "Height of the panel (drag, or the arrow keys; double-click: back)",
+    width: "Widths of the panels side by side (drag, or the arrow keys; double-click: back)",
+    side: "Width of the settings (drag, or the arrow keys; double-click: back)"
+  };
+  function dragFrom(handle, start) {
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const x0 = e.clientX, y0 = e.clientY, d = start(e);
+      handle.setPointerCapture(e.pointerId);
+      handle.classList.add("dragging");
+      const onMove = (ev) => d.move(ev.clientX - x0, ev.clientY - y0, ev), stop = (keep2) => {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", up);
+        handle.removeEventListener("lostpointercapture", lost);
+        removeEventListener("keydown", esc2, true);
+        handle.classList.remove("dragging");
+        if (keep2) d.end();
+        else d.cancel?.();
+      }, up = () => stop(true), lost = () => stop(false), esc2 = (ev) => {
+        if (ev.key !== "Escape") return;
+        ev.preventDefault();
+        handle.removeEventListener("lostpointercapture", lost);
+        if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+        stop(false);
+      };
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", up);
+      handle.addEventListener("lostpointercapture", lost);
+      addEventListener("keydown", esc2, true);
+    });
+  }
+  function onArrows(handle, step) {
+    handle.addEventListener("keydown", (e) => {
+      const dir = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" }[e.key];
+      if (!dir) return;
+      e.preventDefault();
+      step(dir);
+      handle.focus();
+    });
+  }
+  function handleEl(cls, name, tag = "div") {
+    const el2 = document.createElement(tag);
+    el2.className = cls;
+    el2.dataset.i18nTitle = HANDLES[name];
+    if (tag === "button") {
+      el2.setAttribute("type", "button");
+      el2.textContent = "⠿";
+    } else {
+      el2.tabIndex = 0;
+      el2.setAttribute("role", "separator");
+    }
+    return el2;
+  }
+  function smallest(el2) {
+    const { flex, width } = el2.style;
+    el2.style.flex = "none";
+    el2.style.width = "min-content";
+    const w = el2.getBoundingClientRect().width;
+    el2.style.flex = flex;
+    el2.style.width = width;
+    return w;
+  }
+
+  // src/ts/489-phone-bar.ts
+  var phone_bar_exports = {};
+  __export(phone_bar_exports, {
+    initPhoneBar: () => initPhoneBar,
+    settingsOnPhone: () => settingsOnPhone,
+    viewsOnPhone: () => viewsOnPhone
+  });
+  var shown = "plot";
+  var unfold = () => {
+  };
+  var onPhone = () => getComputedStyle($("phoneBar")).display !== "none";
+  function show(v) {
+    shown = v;
+    document.body.classList.toggle("m-set", v === "set");
+    document.body.classList.toggle("m-plot", v === "plot");
+    for (const b of $("phoneBar").querySelectorAll("button[data-m]")) {
+      b.classList.toggle("on", b.dataset.m === v);
+      b.setAttribute("aria-pressed", String(b.dataset.m === v));
+    }
+    if (v === "plot") requestAnimationFrame(() => emit("viewsChanged"));
+    else unfold();
+  }
+  function settingsOnPhone() {
+    if (onPhone() && shown !== "set") show("set");
+  }
+  function viewsOnPhone() {
+    if (onPhone() && shown !== "plot") {
+      show("plot");
+      scrollTo(0, 0);
+    }
+  }
+  function initPhoneBar(open) {
+    unfold = open;
+    for (const b of $("phoneBar").querySelectorAll("button[data-m]"))
+      b.addEventListener("click", () => {
+        if (b.dataset.m === shown) return;
+        show(b.dataset.m === "set" ? "set" : "plot");
+        scrollTo(0, 0);
+      });
+    show("plot");
+  }
+
+  // src/ts/490-panel-layout.ts
+  var panel_layout_exports = {};
+  __export(panel_layout_exports, {
+    initLayout: () => initLayout,
+    mayLeave: () => mayLeave,
+    placeOnTop: () => placeOnTop,
+    relayout: () => relayout
+  });
+  var KEY = "gammadelta-layout-v1";
+  var VIEWS_MIN = 420;
+  var layout = defaultLayout();
+  var redraw2 = () => emit("viewsChanged");
+  function load() {
+    try {
+      return layoutOf(JSON.parse(localStorage.getItem(KEY) ?? "null"));
+    } catch {
+      return defaultLayout();
+    }
+  }
+  function save2() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(layout));
+    } catch {
+    }
+  }
+  var panelEl = (id) => $(`panel-${id}`);
+  var idOf = (el2) => el2.id.slice(6);
+  var viewsEl = () => $("panels");
+  var mainEl = () => document.querySelector("main");
+  var drawingOf = (id) => panelEl(id).querySelector("canvas, .diagram, .results");
+  var isShown = (el2) => !el2.hidden && !el2.classList.contains("off");
+  var visible = () => PANEL_IDS.filter((id) => isShown(panelEl(id)) && !inWindow(id));
+  function applySizes() {
+    for (const id of PANEL_IDS) {
+      if (inWindow(id)) continue;
+      const el2 = panelEl(id), h = layout.heights[id];
+      el2.style.flex = layout.under.includes(id) ? "" : `${weightOf(layout, id)} 1 ${300 * weightOf(layout, id)}px`;
+      el2.style.setProperty("--minw", `${minWidth(id)}px`);
+      if (h) el2.style.setProperty("--ph", `${h}px`);
+      else el2.style.removeProperty("--ph");
+      el2.classList.toggle("sized", !!h);
+      drawingOf(id)?.classList.add("ph");
+    }
+    if (layout.side) mainEl().style.setProperty("--side", `${layout.side}px`);
+    else mainEl().style.removeProperty("--side");
+    mainEl().classList.toggle("side-folded", layout.folded);
+    $("sideWide").setAttribute("aria-pressed", String(!!layout.side && layout.side >= wideNow() - 1));
+    markUnder();
+    fitRows();
+  }
+  function markUnder() {
+    const shown2 = visible();
+    for (const id of PANEL_IDS) {
+      panelEl(id).classList.toggle("under", layout.under.includes(id));
+      for (const b of panelEl(id).querySelectorAll(".pside-in, .pwin-out"))
+        b.disabled = !canLeaveViews(layout, id, shown2);
+    }
+  }
+  function fitRows() {
+    const width = viewsEl().clientWidth;
+    let changed = false;
+    for (const row of [...viewsEl().children]) {
+      const was = row.classList.contains("stack");
+      row.classList.remove("stack");
+      const shown2 = [...row.children].filter(isShown), need = shown2.reduce((s, el2) => s + smallest(el2), 0) + 14 * (shown2.length - 1);
+      row.classList.toggle("stack", shown2.length > 1 && need > width);
+      changed ||= was !== row.classList.contains("stack");
+    }
+    return changed;
+  }
+  function watchRows() {
+    const watch = new MutationObserver((records) => {
+      if (!records.some((r) => r.target.tagName === "SECTION")) return;
+      markUnder();
+      if (fitRows()) redraw2();
+    });
+    for (const el2 of [viewsEl(), $("underSettings")])
+      watch.observe(el2, { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+    for (const id of PANEL_IDS) watch.observe(panelEl(id), { attributes: true, attributeFilter: ["class"] });
+    addEventListener("resize", () => fitRows());
+  }
+  var wideNow = () => wideSide(window.innerWidth, VIEWS_MIN);
+  function apply() {
+    const here = (id) => !inWindow(id), under = layout.under.filter(here).map(panelEl);
+    viewsEl().replaceChildren(
+      ...layout.rows.map((r) => {
+        const row = document.createElement("div");
+        row.className = "prow";
+        row.append(...r.filter((id) => here(id) && !layout.under.includes(id)).map(panelEl));
+        return row;
+      })
+    );
+    $("underSettings").replaceChildren(...under);
+    applySizes();
+  }
+  function commit(l, moved = false) {
+    if (l === layout && !moved) return;
+    layout = l;
+    if (moved) apply();
+    else applySizes();
+    save2();
+    redraw2();
+  }
+  function dragLayout(handle, start) {
+    dragFrom(handle, (e) => {
+      const before = layout, d = start(e);
+      return {
+        ...d,
+        cancel() {
+          layout = before;
+          apply();
+          hideMark();
+        }
+      };
+    });
+  }
+  function dropAt(x, y) {
+    const rows2 = [...viewsEl().children];
+    for (let i = 0; i < rows2.length; i++) {
+      const r = rows2[i].getBoundingClientRect();
+      if (r.height === 0) continue;
+      if (y < r.top) return { row: i, newRow: true };
+      if (y > r.bottom) continue;
+      const edge = Math.min(24, r.height / 4);
+      if (y < r.top + edge) return { row: i, newRow: true };
+      if (y > r.bottom - edge) return { row: i + 1, newRow: true };
+      const shown2 = [...rows2[i].children].filter(isShown), before = shown2.find((c) => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
+      return { row: i, at: before ? layout.rows[i].indexOf(idOf(before)) : layout.rows[i].length };
+    }
+    return { row: rows2.length, newRow: true };
+  }
+  var mark = null;
+  function showMark(to) {
+    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
+    if (!mark.isConnected) document.body.append(mark);
+    const rows2 = [...viewsEl().children], v = viewsEl().getBoundingClientRect();
+    let box;
+    if (to.newRow) {
+      const shown2 = rows2.filter((r) => r.getBoundingClientRect().height > 0), next = rows2[to.row], y = next && next.getBoundingClientRect().height > 0 ? next.getBoundingClientRect().top - 7 : (shown2.at(-1)?.getBoundingClientRect().bottom ?? v.top) + 7;
+      box = { left: v.left, top: y - 2, width: v.width, height: 4 };
+    } else {
+      const row = rows2[to.row].getBoundingClientRect(), id = layout.rows[to.row][to.at], at = id && isShown(panelEl(id)) ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
+      box = { left: at - 2, top: row.top, width: 4, height: row.height };
+    }
+    Object.assign(mark.style, {
+      left: `${box.left + scrollX}px`,
+      top: `${box.top + scrollY}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`
+    });
+  }
+  var hideMark = () => mark?.remove();
+  function dropUnder(id, x, y) {
+    const r = $("settings").getBoundingClientRect();
+    if (layout.folded || x < r.left || x > r.right || !canLeaveViews(layout, id, visible())) return null;
+    return underShown(id).filter((c) => {
+      const cr = c.getBoundingClientRect();
+      return cr.top + cr.height / 2 < y;
+    }).length;
+  }
+  var underShown = (id) => [...$("underSettings").children].filter((c) => isShown(c) && idOf(c) !== id);
+  function showUnderMark(id, index) {
+    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
+    if (!mark.isConnected) document.body.append(mark);
+    const on2 = underShown(id), s = $("settings").getBoundingClientRect(), y = index < on2.length ? on2[index].getBoundingClientRect().top - 7 : (on2.at(-1) ?? $("settings")).getBoundingClientRect().bottom + 7;
+    Object.assign(mark.style, {
+      left: `${s.left + scrollX}px`,
+      top: `${y - 2 + scrollY}px`,
+      width: `${s.width}px`,
+      height: "4px"
+    });
+  }
+  function addMover(id) {
+    const grip = handleEl("grip", "move", "button");
+    panelEl(id).append(grip);
+    dragLayout(grip, () => {
+      let to = null, under = null;
+      panelEl(id).classList.add("moving");
+      return {
+        move(_dx, _dy, e) {
+          if (e.clientY < 40) scrollBy(0, -24);
+          else if (e.clientY > innerHeight - 40) scrollBy(0, 24);
+          under = dropUnder(id, e.clientX, e.clientY);
+          to = under === null ? dropAt(e.clientX, e.clientY) : null;
+          if (under === null) showMark(to);
+          else showUnderMark(id, under);
+        },
+        end() {
+          hideMark();
+          panelEl(id).classList.remove("moving");
+          if (under !== null) commit(moveUnder(layout, id, under, visible()), true);
+          else if (to) commit(movePanel(layout, id, to), true);
+        }
+      };
+    });
+    grip.addEventListener("lostpointercapture", () => panelEl(id).classList.remove("moving"));
+    onArrows(grip, (dir) => {
+      if (!layout.under.includes(id)) commit(stepPanel(layout, id, dir), true);
+      else if (dir === "up" || dir === "down") commit(stepUnder(layout, id, dir, visible()), true);
+    });
+  }
+  var UNDER = { in: "Place under the settings panel", out: "Return to the views" };
+  function addUnderButtons(id) {
+    for (const [cls, sign2, title, index] of [
+      ["pside-in", "⇤", UNDER.in, Infinity],
+      ["pside-out", "⇥", UNDER.out, null]
+    ]) {
+      const b = Object.assign(document.createElement("button"), {
+        type: "button",
+        className: `pside ${cls}`,
+        textContent: sign2
+      });
+      b.dataset.i18nTitle = title;
+      b.addEventListener("click", () => {
+        if (index !== null) layout = setFolded(layout, false);
+        commit(moveUnder(layout, id, index, visible()), true);
+        if (index !== null) panelEl(id).scrollIntoView({ block: "nearest" });
+      });
+      panelEl(id).append(b);
+    }
+  }
+  function sizeHandle(handle, h) {
+    dragLayout(handle, () => {
+      const to = h.drag();
+      return {
+        move(dx, dy) {
+          layout = to(dx, dy);
+          applySizes();
+        },
+        end: () => {
+          save2();
+          redraw2();
+        }
+      };
+    });
+    handle.addEventListener("dblclick", () => {
+      const l = h.reset();
+      if (l) commit(l);
+    });
+    onArrows(handle, (dir) => {
+      const l = h.step(dir);
+      if (l) commit(l);
+    });
+  }
+  function addHeight(id) {
+    const edge = handleEl("hgrip", "height"), height = () => drawingOf(id).getBoundingClientRect().height;
+    panelEl(id).append(edge);
+    sizeHandle(edge, {
+      drag: () => {
+        const h0 = height();
+        return (_dx, dy) => setHeight(layout, id, h0 + dy);
+      },
+      reset: () => setHeight(layout, id, null),
+      step: (dir) => dir === "up" || dir === "down" ? setHeight(layout, id, height() + (dir === "up" ? -10 : 10)) : null
+    });
+  }
+  var nextShown = (el2) => {
+    let n = el2.nextElementSibling;
+    while (n && !isShown(n)) n = n.nextElementSibling;
+    return n;
+  };
+  function addBorder(id) {
+    const border = handleEl("wgrip", "width");
+    panelEl(id).append(border);
+    const share = (dx) => {
+      const b = nextShown(panelEl(id));
+      if (!b) return null;
+      const wa = panelEl(id).getBoundingClientRect().width, wb = b.getBoundingClientRect().width;
+      return {
+        b: idOf(b),
+        f: (wa + dx) / (wa + wb),
+        lo: smallest(panelEl(id)) / (wa + wb),
+        hi: 1 - smallest(b) / (wa + wb),
+        wa,
+        wb
+      };
+    };
+    sizeHandle(border, {
+      drag: () => {
+        const start = layout, s0 = share(0);
+        return (dx) => s0 ? resizeBorder(start, id, s0.b, (s0.wa + dx) / (s0.wa + s0.wb), s0.lo, s0.hi) : layout;
+      },
+      reset: () => {
+        const b = nextShown(panelEl(id));
+        return b ? resetBorder(layout, id, idOf(b)) : null;
+      },
+      step: (dir) => {
+        const s = share(dir === "left" ? -20 : dir === "right" ? 20 : 0);
+        return s && (dir === "left" || dir === "right") ? resizeBorder(layout, id, s.b, s.f, s.lo, s.hi) : null;
+      }
+    });
+  }
+  function addSideTools() {
+    $("sideHide").addEventListener("click", () => commit(setFolded(layout, true)));
+    $("sideOpen").addEventListener("click", () => commit(setFolded(layout, false)));
+    $("sideWide").addEventListener("click", () => {
+      const w = wideNow();
+      commit(setSide(layout, layout.side && layout.side >= w - 1 ? 0 : w));
+    });
+  }
+  function showSide() {
+    commit(setFolded(layout, false));
+    settingsOnPhone();
+  }
+  function addSide() {
+    const edge = handleEl("sgrip", "side"), settings = $("settings"), width = () => settings.getBoundingClientRect().width, room = () => mainEl().getBoundingClientRect().width - VIEWS_MIN - 58;
+    settings.append(edge);
+    sizeHandle(edge, {
+      drag: () => {
+        const w0 = width();
+        return (dx) => setSide(layout, w0 + dx, room());
+      },
+      reset: () => setSide(layout, 0),
+      step: (dir) => dir === "left" || dir === "right" ? setSide(layout, width() + (dir === "left" ? -10 : 10), room()) : null
+    });
+  }
+  function initLayout() {
+    layout = load();
+    for (const id of PANEL_IDS) {
+      addMover(id);
+      addUnderButtons(id);
+      addHeight(id);
+      addBorder(id);
+    }
+    addSide();
+    addSideTools();
+    initCards(showSide);
+    apply();
+    watchRows();
+    $("resetLayout").addEventListener("click", () => commit(defaultLayout(), true));
+    for (const b of document.querySelectorAll("#viewMenuList [data-preset]"))
+      b.addEventListener(
+        "click",
+        () => commit(
+          presetLayout(
+            layout,
+            b.dataset.preset,
+            S.panels.filter((id) => !layout.under.includes(id) && !inWindow(id))
+          ),
+          true
+        )
+      );
+    initPhoneBar(() => commit(setFolded(layout, false)));
+  }
+  function relayout(draw2 = true) {
+    apply();
+    if (draw2) redraw2();
+  }
+  function placeOnTop(id) {
+    if (inWindow(id)) return;
+    commit(movePanel(layout, id, { row: 0, newRow: true }), true);
+    viewsOnPhone();
+    panelEl(id).scrollIntoView({ block: "nearest" });
+  }
+  var mayLeave = (id) => canLeaveViews(layout, id, visible());
+
+  // src/ts/492-panel-menus.ts
+  var panel_menus_exports = {};
+  __export(panel_menus_exports, {
+    buildExerciseMenu: () => buildExerciseMenu,
+    initPanelMenus: () => initPanelMenus,
+    setPanel: () => setPanel
+  });
+  function setPanel(id, on2) {
+    S.panels = PANEL_IDS.filter((p) => p === id ? on2 : S.panels.includes(p));
+    for (const p of PANEL_IDS) $(`panel-${p}`).classList.toggle("off", !S.panels.includes(p));
+    hooks.save();
+  }
+  var choices = (list) => [
+    ...list.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"], [role="menuitem"]')
+  ];
+  function panelMenu(menu, ids) {
+    const list = $(`${menu}List`), check = () => choices(list).forEach((b) => b.setAttribute("aria-checked", String(S.panels.includes(b.dataset.panel))));
+    for (const id of ids) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitemcheckbox");
+      b.dataset.panel = id;
+      b.dataset.i18n = "";
+      b.textContent = panelName(id);
+      b.addEventListener("click", () => {
+        const on2 = !S.panels.includes(id);
+        setPanel(id, on2);
+        check();
+        emit("viewsChanged");
+        if (on2) viewsOnPhone();
+      });
+      list.append(b);
+    }
+    translatePage(list);
+    dropdown(menu, `${menu}Btn`, `${menu}List`, () => choices(list), void 0, true);
+    $(`${menu}Btn`).addEventListener("click", check);
+    check();
+  }
+  function buildExerciseMenu() {
+    const list = $("designMenuList");
+    list.replaceChildren(
+      Object.assign(document.createElement("div"), { className: "menu-head", textContent: T("Design task") }),
+      ...TASK_KINDS.map((k) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "menuitemradio");
+        b.dataset.task = k;
+        b.textContent = T(k === "none" ? "None (no exercise)" : TASKS[k].name);
+        b.setAttribute("aria-checked", String(S.task.kind === k));
+        b.addEventListener("click", () => chooseTask(k));
+        return b;
+      })
+    );
+  }
+  function chooseTask(k) {
+    if (k === "none") {
+      S.task = { ...S.task, kind: "none" };
+      setPanel("task", false);
+      hooks.update();
+      return;
+    }
+    $("taskKind").value = k;
+    $("taskNo").value = String(S.task.n);
+    $("taskStart").click();
+    placeOnTop("task");
+  }
+  function closeButtons() {
+    for (const id of PANEL_IDS) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pclose";
+      b.dataset.close = id;
+      b.dataset.i18nTitle = "Hide this panel";
+      b.textContent = "×";
+      b.addEventListener("click", () => {
+        setPanel(id, false);
+        emit("viewsChanged");
+      });
+      $(`panel-${id}`).append(b);
+    }
+  }
+  function initPanelMenus() {
+    panelMenu("plotMenu", PLOT_PANELS);
+    panelMenu("analysisMenu", ANALYSIS_PANELS);
+    buildExerciseMenu();
+    $("designMenuBtn").addEventListener("click", buildExerciseMenu);
+    dropdown(
+      "designMenu",
+      "designMenuBtn",
+      "designMenuList",
+      () => choices($("designMenuList")),
+      () => choices($("designMenuList")).find((b) => b.getAttribute("aria-checked") === "true")
+    );
+    on("languageChanged", buildExerciseMenu);
+    closeButtons();
+    dropdown("viewMenu", "viewMenuBtn", "viewMenuList", () => choices($("viewMenuList")));
+  }
+
+  // src/ts/494-panel-windows.ts
+  var panel_windows_exports = {};
+  __export(panel_windows_exports, {
+    initPanelWindows: () => initPanelWindows
+  });
+  var KEY2 = "gammadelta-windows-v1";
+  var draw = () => emit("viewsChanged");
+  var leaving = false;
+  var cards2 = /* @__PURE__ */ new Map();
+  var MANUAL2 = "manual";
+  var manual = null;
+  var isPart = (id) => typeof id === "string" && (PANEL_IDS.includes(id) || cards2.has(id) || id === MANUAL2);
+  var isCard = (id) => cards2.has(id);
+  var elOf = (id) => cards2.get(id) ?? (id === MANUAL2 ? manual : $(`panel-${id}`));
+  var mayOpen = (id) => isCard(id) || id === MANUAL2 || isShown2(elOf(id)) && mayLeave(id);
+  function places() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY2) ?? "[]");
+      if (!Array.isArray(v)) return [];
+      return v.filter(
+        (p, i, a) => isPart(p?.id) && [p.x, p.y, p.w, p.h].every((n) => typeof n === "number" && Number.isFinite(n)) && a.findIndex((o) => o?.id === p.id) === i
+      );
+    } catch {
+      return [];
+    }
+  }
+  function keep(list) {
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(list));
+    } catch {
+    }
+  }
+  var remember = (id, w) => keep([...places().filter((p) => p.id !== id), { id, x: w.screenX, y: w.screenY, w: w.innerWidth, h: w.innerHeight }]);
+  var forget = (id) => keep(places().filter((p) => p.id !== id));
+  var isShown2 = (el2) => !el2.hidden && !el2.classList.contains("off");
+  function newWindow(el2, at) {
+    const r = el2.getBoundingClientRect(), where = at ? `left=${at.x},top=${at.y},width=${at.w},height=${at.h}` : `width=${Math.round(Math.max(r.width, 360) + 48)},height=${Math.round(Math.max(r.height, 240) + 48)}`, w = window.open("", "_blank", `popup,${where}`);
+    if (!w) return null;
+    const d = w.document;
+    d.title = `${el2 === manual ? T("User manual") : el2.querySelector("h2, h3")?.textContent?.trim() ?? ""} — GammaDelta`;
+    d.documentElement.lang = document.documentElement.lang;
+    document.querySelectorAll('style, link[rel="stylesheet"]').forEach((s) => d.head.append(s.cloneNode(true)));
+    d.body.className = `${document.body.className} popwin`;
+    return w;
+  }
+  var NOTE = { text: "This section is shown in a separate window.", show: "Show the window" };
+  function cardNote(id) {
+    const el2 = elOf(id), note = document.createElement("div"), h = document.createElement("h2"), p = document.createElement("p");
+    note.className = "scard pop-note";
+    note.dataset.card = el2.dataset.card;
+    note.hidden = el2.hidden;
+    h.textContent = el2.querySelector("h2")?.textContent ?? "";
+    p.className = "note";
+    p.dataset.i18n = "";
+    p.textContent = NOTE.text;
+    note.append(h, p);
+    for (const [text, act] of [
+      [NOTE.show, () => windowOf(id)?.focus()],
+      [WIN.back, () => returnPart(id)]
+    ]) {
+      const b = Object.assign(document.createElement("button"), { type: "button", textContent: text });
+      b.dataset.i18n = "";
+      b.addEventListener("click", act);
+      note.append(b);
+    }
+    translatePage(note);
+    return note;
+  }
+  function moveIn(id, d) {
+    const el2 = elOf(id);
+    el2.classList.add("popped");
+    if (id === MANUAL2) return moveManual(d);
+    if (!isCard(id)) return void d.body.append(el2);
+    el2.before(cardNote(id));
+    const box = d.createElement("section");
+    box.className = "card settings";
+    box.append(el2);
+    el2.hidden = false;
+    d.body.append(box);
+  }
+  function moveManual(d) {
+    manualBody.take();
+    const bar = d.createElement("div"), title = d.createElement("span"), back = d.createElement("button");
+    bar.className = "manual-bar";
+    title.dataset.i18n = "";
+    title.textContent = "User manual";
+    back.type = "button";
+    back.className = "manual-back";
+    back.textContent = "↩";
+    back.dataset.i18nTitle = WIN.back;
+    back.addEventListener("click", () => returnPart(MANUAL2));
+    bar.append(title, back);
+    d.body.classList.add("popwin-manual");
+    d.body.append(bar, manual);
+  }
+  function moveBack(id, el2) {
+    el2.classList.remove("popped");
+    document.adoptNode(el2);
+    if (id === MANUAL2) manualBody.put(el2);
+    else if (isCard(id)) {
+      document.querySelector(`#settings .pop-note[data-card="${el2.dataset.card}"]`)?.replaceWith(el2);
+      showCard();
+    } else $("panels").append(el2);
+  }
+  function fitHeight(el2, w) {
+    if (!el2.classList.contains("panel")) return false;
+    const was = el2.style.getPropertyValue("--ph"), avail = w.innerHeight - 24, at = (h) => {
+      el2.style.setProperty("--ph", `${h}px`);
+      return el2.offsetHeight;
+    };
+    el2.classList.add("sized");
+    const h0 = 200, H0 = at(h0), k = (at(h0 + 100) - H0) / 100;
+    at(k > 0.01 ? Math.max(80, Math.round(h0 + (avail - H0) / k)) : h0);
+    return el2.style.getPropertyValue("--ph") !== was;
+  }
+  function openPart(id, at) {
+    const open = windowOf(id);
+    if (open && !open.closed) {
+      open.focus();
+      return true;
+    }
+    if (!mayOpen(id)) return true;
+    const w = newWindow(elOf(id), at);
+    if (!w) return false;
+    setWindow(id, w);
+    moveIn(id, w.document);
+    addDocument(w.document);
+    translatePage(w.document);
+    fitHeight(elOf(id), w);
+    let timer = 0;
+    w.addEventListener("resize", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        fitHeight(elOf(id), w);
+        draw();
+        remember(id, w);
+      }, 100);
+    });
+    new w.ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (inWindow(id) && fitHeight(elOf(id), w)) draw();
+      }, 100);
+    }).observe(elOf(id));
+    w.addEventListener("pagehide", () => returnPart(id));
+    remember(id, w);
+    markReopen();
+    relayout();
+    return true;
+  }
+  function openFromButton(id) {
+    if (!openPart(id)) toast(T("The browser did not open a new window (pop-up windows are blocked here)."));
+  }
+  function returnPart(id) {
+    const w = windowOf(id);
+    if (!w) return;
+    const el2 = elOf(id);
+    setWindow(id, null);
+    if (!leaving) forget(id);
+    addDocument(w.document, false);
+    moveBack(id, el2);
+    if (!w.closed) w.close();
+    markReopen();
+    relayout();
+  }
+  var WIN = { out: "Open in a separate window", back: "Return to the page" };
+  function addButtons(id) {
+    const el2 = elOf(id);
+    for (const [cls, sign2, title, act] of [
+      ["pwin-out", "⧉", WIN.out, () => openFromButton(id)],
+      ["pwin-in", "↩", WIN.back, () => returnPart(id)]
+    ]) {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: `pside ${cls}` });
+      b.textContent = sign2;
+      b.dataset.i18nTitle = title;
+      b.addEventListener("click", act);
+      el2.append(b);
+    }
+    if (isCard(id)) return;
+    new MutationObserver(() => {
+      if (inWindow(id) && !isShown2(el2)) returnPart(id);
+    }).observe(el2, { attributes: true, attributeFilter: ["hidden", "class"] });
+  }
+  var pending = () => places().filter((p) => !inWindow(p.id));
+  var markReopen = () => $("reopenWindows").hidden = !pending().length;
+  function reopen() {
+    for (const p of pending().filter((q) => mayOpen(q.id)))
+      if (!openPart(p.id, p)) {
+        toast(T("The browser did not open a new window (pop-up windows are blocked here)."));
+        break;
+      }
+    markReopen();
+  }
+  function initPanelWindows() {
+    for (const key2 of Object.keys(CARD_NAMES)) {
+      const c = document.querySelector(`#settings .scard[data-card="${key2}"]`);
+      if (c) cards2.set(`card-${key2}`, c);
+    }
+    for (const id of [...PANEL_IDS, ...cards2.keys()]) addButtons(id);
+    manual = manualBody.take();
+    $("manualOut").addEventListener("click", () => openFromButton(MANUAL2));
+    translatePage();
+    $("reopenWindows").addEventListener("click", reopen);
+    markReopen();
+    relayout(false);
+    addEventListener("pagehide", () => {
+      leaving = true;
+      for (const [id, w] of openWindows()) {
+        if (!w.closed) remember(id, w);
+        w.close();
+      }
+    });
+  }
+
   // src/ts/990-init.ts
   var init_exports = {};
   __export(init_exports, {
@@ -6139,8 +8496,12 @@ u[k]   = C x[k] + D e[k]
   if (typeof document !== "undefined" && document.getElementById("settings")) {
     initLanguage();
     initSettings();
-    initMenus();
+    initFiles();
+    initManual();
     initChangeLog();
+    initLayout();
+    initPanelMenus();
+    initPanelWindows();
     if (!loadScenarioFromURL())
       try {
         const sv = localStorage.getItem(STATE_KEY);
@@ -6149,6 +8510,7 @@ u[k]   = C x[k] + D e[k]
       }
     setLang(LANG, false);
     update();
+    fitMenubar();
     initialized = true;
     let t = 0;
     window.addEventListener("resize", () => {
@@ -6162,7 +8524,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["094-block-diagram.ts", block_diagram_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

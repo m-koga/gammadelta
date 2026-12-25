@@ -7,13 +7,17 @@ import { LANG } from './020-i18n.ts';
 import type { State } from './060-state.ts';
 import { diagramOf, partsOf } from './094-block-diagram.ts';
 import { $ } from './400-dom.ts';
+import { openCardOf } from './424-settings-cards.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus (if it is shown)
 function goTo(target: EventTarget | null) {
   const id = target instanceof Element ? target.getAttribute('data-go') : null,
     el = id ? document.getElementById(id) : null;
-  if (!el || !el.offsetParent) return;
+  if (!el) return;
+  // in a section of the settings not shown: that section first
+  openCardOf(el);
+  if (!el.offsetParent) return;
   el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   el.focus({ preventScroll: true });
 }

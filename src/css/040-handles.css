@@ -1,0 +1,78 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* the handles: ⠿ moves a panel, its bottom edge sets its height (of its drawing or its body), the border at its right the widths
+   of the panels side by side, the right edge of the settings their width */
+.card {
+  position: relative;
+}
+.grip {
+  position: absolute;
+  left: 1px;
+  top: 12px;
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0.55;
+}
+.grip:hover,
+.grip:focus-visible,
+.grip.dragging {
+  opacity: 1;
+  color: var(--accent);
+}
+.grip.dragging {
+  cursor: grabbing;
+}
+.card.moving {
+  outline: 2px dashed var(--accent);
+}
+.hgrip,
+.wgrip,
+.sgrip {
+  position: absolute;
+  z-index: 2;
+}
+.hgrip {
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 10px;
+  cursor: ns-resize;
+}
+.wgrip,
+.sgrip {
+  top: 0;
+  bottom: 0;
+  right: -12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+.wgrip {
+  display: none;
+}
+.prow > section:not([hidden]):not(.off):has(~ section:not([hidden]):not(.off)) > .wgrip {
+  display: block;
+}
+.hgrip:hover,
+.wgrip:hover,
+.sgrip:hover,
+.hgrip:focus-visible,
+.wgrip:focus-visible,
+.sgrip:focus-visible,
+.hgrip.dragging,
+.wgrip.dragging,
+.sgrip.dragging {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+  outline: none;
+}
+.dropmark {
+  position: absolute;
+  z-index: 50;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+}

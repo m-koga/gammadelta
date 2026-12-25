@@ -5,6 +5,7 @@
 //   src/icon.svg     the icon (header and favicon)
 //   src/css/*.css    the style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    the dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
+//   docs/manual/manual.<lang>.md  the user manual, as HTML (scripts/manual-html.ts) at '@@MANUAL@@' of 480-manual.ts
 //   src/ts/*.ts      the script: ES modules bundled by esbuild in file-name order (each file imports only files with a
 //                    lower number; tests/modules.test.ts checks). The files below 400 are the computing layer (no
 //                    page): the unit tests import them and scripts/build-core.ts bundles them for other pages. The
@@ -15,11 +16,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
+import { mdToHtml } from './manual-html.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
 export const I18N_MARK = '"@@I18N@@"';
+export const MANUAL_MARK = '"@@MANUAL@@"';
+/** The user manual (docs/manual/manual.<lang>.md) as HTML for the page, by language */
+export function manualHtml(): Record<string, string> {
+  const dir = path.join(ROOT, 'docs', 'manual');
+  return Object.fromEntries(
+    fs
+      .readdirSync(dir)
+      .map(f => f.match(/^manual\.([\w-]+)\.md$/))
+      .filter(m => m !== null)
+      .map(m => [m[1], mdToHtml(fs.readFileSync(path.join(dir, m[0]), 'utf8'))]),
+  );
+}
 /** The first file of the page layer: the files below it are the computing layer */
 export const PAGE_LAYER = 400;
 const read = (f: string) => fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -95,12 +109,14 @@ export function copyright(): string {
 export function build(): { html: string; version: string; files: number } {
   const files = scriptFiles(),
     v = version(),
-    js = bundle(entry(files)),
+    page = bundle(entry(files)),
     svg = read('icon.svg')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/>\s+</g, '><')
       .trim(),
     uri = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ');
+  if (page.split(MANUAL_MARK).length !== 2) throw new Error('the placeholder of the manual must appear exactly once');
+  const js = page.replace(MANUAL_MARK, () => JSON.stringify(manualHtml()));
   let html = read('index.html');
   for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);

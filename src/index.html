@@ -23,26 +23,56 @@
 </header>
 <nav class="toolbar" aria-label="Toolbar">
   <div class="menu" id="fileMenu">
-    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><span data-i18n>File</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <button type="button" id="fileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.75h4.75L12 5v9.25H4z"/><path d="M8.75 1.75V5H12"/></svg><span class="mb-full" data-i18n>File</span><span class="mb-short" data-i18n>File</span><span class="mb-caret" aria-hidden="true">▾</span></button>
     <div class="menu-list" id="fileMenuList" role="menu" hidden>
+      <button type="button" role="menuitem" id="openFile" data-i18n>Open file</button>
+      <button type="button" role="menuitem" id="saveFile" data-i18n>Save to file</button>
       <button type="button" role="menuitem" id="copyLink" data-i18n>Copy link</button>
       <button type="button" role="menuitem" id="reset" data-i18n>Reset to defaults</button>
+      <div class="menu-head" id="exportHead" data-i18n>Export results</div>
     </div>
   </div>
   <div class="menu" id="plotMenu">
-    <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><span data-i18n>Plots to show</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <button type="button" id="plotMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="plotMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12"/><path d="M3.25 11 6.5 6.75l2.75 2.75L13 4.5"/></svg><span class="mb-full" data-i18n>Plots to show</span><span class="mb-short" data-i18n>Plots</span><span class="mb-caret" aria-hidden="true">▾</span></button>
     <div class="menu-list" id="plotMenuList" role="menu" hidden></div>
   </div>
-  <span class="toast" id="toast" role="status" aria-live="polite"></span>
+  <div class="menu" id="sysMenu">
+    <button type="button" id="sysMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="sysMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5.5" cy="4" r="1.6" class="mb-dot"/><circle cx="10.5" cy="8" r="1.6" class="mb-dot"/><circle cx="6.5" cy="12" r="1.6" class="mb-dot"/></svg><span class="mb-full" data-i18n>System setup</span><span class="mb-short" data-i18n>System</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="sysMenuList" role="menu" hidden></div>
+  </div>
+  <div class="menu" id="analysisMenu">
+    <button type="button" id="analysisMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="analysisMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/><circle cx="8" cy="8" r="2.25"/><path d="M8 .75v2.5M8 12.75v2.5M.75 8h2.5M12.75 8h2.5"/></svg><span class="mb-full" data-i18n>Analysis and design</span><span class="mb-short" data-i18n>Analysis</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="analysisMenuList" role="menu" hidden></div>
+  </div>
+  <div class="menu" id="designMenu">
+    <button type="button" id="designMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="designMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.75 2.25l3 3-8 8H2.75v-3z"/><path d="M9.25 3.75l3 3"/></svg><span class="mb-full" data-i18n>Exercises</span><span class="mb-short" data-i18n>Exercises</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="designMenuList" role="menu" hidden></div>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <div class="menu" id="viewMenu">
+    <button type="button" id="viewMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenuList"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="mb-full" data-i18n>View settings</span><span class="mb-short" data-i18n>View</span><span class="mb-caret" aria-hidden="true">▾</span></button>
+    <div class="menu-list" id="viewMenuList" role="menu" hidden>
+      <div class="menu-head" data-i18n>Arrangement of the panels</div>
+      <button type="button" role="menuitem" data-preset="1" data-i18n>1 column</button>
+      <button type="button" role="menuitem" data-preset="2" data-i18n>2 columns</button>
+      <button type="button" role="menuitem" data-preset="row" data-i18n>Side by side</button>
+      <button type="button" role="menuitem" id="resetLayout" data-i18n>Reset the layout</button>
+      <button type="button" role="menuitem" id="reopenWindows" data-i18n hidden>Reopen the separate windows</button>
+    </div>
+  </div>
+  <button type="button" id="openManual" class="mb-help"><svg class="mb-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M6.2 6.3a1.9 1.9 0 1 1 2.6 1.75c-.5.2-.8.6-.8 1.1v.35"/><circle cx="8" cy="11.6" r=".45" class="mb-fill"/></svg><span data-i18n>Help</span></button>
 </nav>
 <main>
-  <aside id="settings" class="settings" aria-label="Settings">
-    <section class="scard" id="plantCard">
+  <div class="side" id="side">
+  <button type="button" class="side-open" id="sideOpen" data-i18n-title="Show the settings panel"><span class="so-arrow">≫</span><span class="so-label" data-i18n>Settings</span></button>
+  <div class="side-tools"><span class="st-left"><button type="button" class="tool" id="sideHide" data-i18n-title="Hide the settings panel">≪</button><span data-i18n>Settings</span></span><button type="button" class="tool" id="sideWide" aria-pressed="false" data-i18n-title="Widen the settings panel (press again for the first width; its right edge can also be dragged)">⇔</button></div>
+  <aside id="settings" class="card settings" aria-label="Settings">
+    <section class="scard" id="plantCard" data-card="plant">
       <h2 data-i18n>Plant</h2>
       <label class="row wide"><span data-i18n>Example</span><select id="plantSel"></select></label>
       <div id="plantParams" class="params"></div>
     </section>
-    <section class="scard" id="ctrlCard">
+    <section class="scard" id="ctrlCard" data-card="controller">
       <h2 data-i18n>Controller</h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
       <div id="pidParams" class="params"></div>
@@ -62,7 +92,7 @@
       <label class="row"><span><span data-i18n>Bandwidth of the prefilter</span><span class="sym">ω_F</span></span><input type="number" id="preWf" step="any" min="0"></label>
       <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>
     </section>
-    <section class="scard" id="uncCard">
+    <section class="scard" id="uncCard" data-card="uncertainty">
       <h2 data-i18n>Uncertainty</h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
       <div id="uncBox">
@@ -78,7 +108,7 @@
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
-    <section class="scard" id="specCard">
+    <section class="scard" id="specCard" data-card="spec">
       <h2 data-i18n>Design specifications</h2>
       <p class="note" data-i18n>Limits of the step response from r₁ to y₁ (0: not required):</p>
       <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input type="number" id="specOs" step="any" min="0"></label>
@@ -89,14 +119,14 @@
       <label class="row check"><input type="checkbox" id="specRs"><span id="specRsText"></span></label>
       <label class="row check"><input type="checkbox" id="specRp"><span id="specRpText"></span></label>
     </section>
-    <section class="scard" id="khCard">
+    <section class="scard" id="khCard" data-card="interval">
       <h2 data-i18n>Interval polynomial</h2>
       <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
       <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
       <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
-    <section class="scard" id="simCard">
+    <section class="scard" id="simCard" data-card="simulation">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
       <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
@@ -113,8 +143,10 @@
       </div>
     </section>
   </aside>
-  <div id="panels" class="panels">
-    <section class="panel" id="panel-task">
+  <div class="under-settings" id="underSettings"></div>
+  </div>
+  <div id="panels" class="views">
+    <section class="panel card" id="panel-task">
       <h3 data-i18n>Design task</h3>
       <div class="toolbar-row">
         <label class="row wide-sel"><span data-i18n>Kind</span><select id="taskKind"></select></label>
@@ -124,28 +156,28 @@
       </div>
       <div id="taskInfo" class="results"></div>
     </section>
-    <section class="panel wide" id="panel-block">
+    <section class="panel card" id="panel-block">
       <h3 data-i18n>Block diagram</h3>
       <div id="blockBox" class="diagram" role="group"></div>
     </section>
-    <section class="panel" id="panel-sens">
+    <section class="panel card" id="panel-sens">
       <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
       <canvas id="sensPlot"></canvas>
     </section>
-    <section class="panel" id="panel-loop">
+    <section class="panel card" id="panel-loop">
       <h3 data-i18n>Bode diagram of the open loop</h3>
       <canvas id="loopPlot"></canvas>
       <canvas id="phasePlot" class="short"></canvas>
     </section>
-    <section class="panel" id="panel-nyquist">
+    <section class="panel card" id="panel-nyquist">
       <h3 data-i18n>Nyquist plot</h3>
       <canvas id="nyquistPlot"></canvas>
     </section>
-    <section class="panel" id="panel-step">
+    <section class="panel card" id="panel-step">
       <h3 data-i18n>Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
-    <section class="panel" id="panel-norms">
+    <section class="panel card" id="panel-norms">
       <h3 data-i18n>Norms and singular values</h3>
       <div class="panel-controls">
         <label><span data-i18n>System</span> <select id="normSys"></select></label>
@@ -155,49 +187,49 @@
       <canvas id="normPlot"></canvas>
       <div id="normInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-unc">
+    <section class="panel card" id="panel-unc">
       <h3 data-i18n>Set of plants and weight</h3>
       <canvas id="uncGainPlot" class="short"></canvas>
       <canvas id="uncErrPlot"></canvas>
       <div id="uncInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-robust">
+    <section class="panel card" id="panel-robust">
       <h3 data-i18n>Robust stability</h3>
       <canvas id="robustPlot"></canvas>
       <div id="robustInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-perf">
+    <section class="panel card" id="panel-perf">
       <h3 data-i18n>Robust performance and the limits</h3>
       <canvas id="perfPlot"></canvas>
       <canvas id="lnSPlot" class="short"></canvas>
       <div id="perfInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-interval">
+    <section class="panel card" id="panel-interval">
       <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
       <canvas id="valueSetPlot"></canvas>
       <div id="khInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-specs">
+    <section class="panel card" id="panel-specs">
       <h3 data-i18n>Design specifications</h3>
       <div id="specInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-hinf">
+    <section class="panel card" id="panel-hinf">
       <h3 data-i18n>H∞ design</h3>
       <canvas id="hinfPlot" class="short"></canvas>
       <div id="hinfInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-mix">
+    <section class="panel card" id="panel-mix">
       <h3 data-i18n>Mixed-sensitivity design</h3>
       <canvas id="mixPlot" class="short"></canvas>
       <canvas id="mixGainPlot" class="short"></canvas>
       <div id="mixInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-hls">
+    <section class="panel card" id="panel-hls">
       <h3 data-i18n>H∞ loop shaping</h3>
       <canvas id="hlsPlot" class="short"></canvas>
       <div id="hlsInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-compare">
+    <section class="panel card" id="panel-compare">
       <h3 data-i18n>Comparison of designs</h3>
       <div class="toolbar-row">
         <button type="button" id="keepDesign" class="btn" data-i18n>Keep this design</button>
@@ -208,7 +240,7 @@
       <canvas id="compareUPlot" class="short"></canvas>
       <div id="compareInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-impl">
+    <section class="panel card" id="panel-impl">
       <h3 data-i18n>Reduction and implementation</h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Order of the controller (0: full)</span><input type="number" id="redOrder" step="1" min="0"></label>
@@ -219,7 +251,7 @@
       <canvas id="implStepPlot" class="short"></canvas>
       <div id="implInfo" class="results"></div>
     </section>
-    <section class="panel" id="panel-results">
+    <section class="panel card" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
     </section>
@@ -230,7 +262,16 @@
   <div id="logBody"></div>
   <form method="dialog"><button data-i18n>Close</button></form>
 </dialog>
+<dialog id="manualDlg" class="manual" aria-labelledby="manualHead">
+  <div class="manual-bar"><span id="manualHead" data-i18n>User manual</span><span class="manual-tools"><button type="button" id="manualOut" data-i18n-title="Open in a separate window">⧉</button><button type="button" id="closeManual" data-i18n>Close</button></span></div>
+  <div id="manualBody" class="manual-body"></div>
+</dialog>
 <footer>@@COPYRIGHT@@ · <a href="https://github.com/m-koga/gammadelta">GitHub</a> · Apache-2.0</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="phone-bar" id="phoneBar" aria-label="Settings or views">
+  <button type="button" data-m="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-i18n>Settings</span></button>
+  <button type="button" data-m="plot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16c3-9 6-9 8-4s4 3 6-6"/></svg><span data-i18n>Views</span></button>
+</nav>
 <script>
 //@@JS@@
 </script>

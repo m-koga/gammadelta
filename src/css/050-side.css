@@ -1,0 +1,159 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* the settings panel as in LambdaPhi (490-panel-layout.ts): a bar above it (≪ hides it, ⇔ widens it) and, when it is
+   folded, a narrow button that shows it again */
+.side {
+  min-width: 0;
+}
+.side-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 2px 8px;
+}
+.st-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.side-tools .tool {
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+}
+.side-tools .tool:hover,
+.side-tools .tool[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.side-open {
+  display: none;
+}
+main.side-folded {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+main.side-folded .side > :not(.side-open) {
+  display: none;
+}
+main.side-folded .side-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 180px;
+  padding: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+main.side-folded .side-open:hover {
+  border-color: var(--accent);
+}
+.so-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+}
+
+/* the panels placed under the settings panel, at its width (121-layout-under.ts); hidden with the folded panel */
+.under-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.under-settings:not(:has(> section:not([hidden]):not(.off))) {
+  display: none;
+}
+.under-settings > section {
+  min-width: 0;
+  overflow-x: auto;
+}
+/* the buttons ⇤ (in the views) and ⇥ (under the settings), left of × */
+.pside {
+  position: absolute;
+  top: 9px;
+  right: 28px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pside:hover:not(:disabled),
+.pside:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.pside:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.card.under .pside-in,
+.card:not(.under) .pside-out {
+  display: none;
+}
+
+/* a panel in a separate window (494-panel-windows.ts): ⧉ before ⇤ in the page; in the window only ↩, at the top right */
+.pwin-out {
+  right: 48px;
+}
+:not(.popped) > .pwin-in,
+.popped > .pwin-out,
+.popped .pside-in,
+.popped .pside-out,
+.popped .pclose,
+.popped .grip,
+.popped .hgrip,
+.popped .wgrip {
+  display: none;
+}
+.popped .pwin-in {
+  right: 8px;
+}
+body.popwin {
+  margin: 0;
+  padding: 12px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.popwin > .card {
+  margin: 0;
+}
+.popwin > .card > h3:first-child {
+  margin-right: 24px;
+}
+/* a section of the settings panel: ⧉ at its top right; in its window, ↩ there; the note it leaves in the settings */
+.scard {
+  position: relative;
+}
+.scard > .pwin-out,
+.scard.popped > .pwin-in {
+  top: -2px;
+  right: -6px;
+}
+.settings .scard > h2:first-child {
+  margin-right: 24px;
+}
+.pop-note .note {
+  margin: 8px 0 10px;
+}
+.pop-note button + button {
+  margin-left: 8px;
+}

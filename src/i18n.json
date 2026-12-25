@@ -5,6 +5,12 @@
  "(none)": {
   "ja": "（なし）"
  },
+ "1 column": {
+  "ja": "1 列"
+ },
+ "2 columns": {
+  "ja": "2 列"
+ },
  "A controller exists at γ": {
   "ja": "γ で制御器がある"
  },
@@ -19,6 +25,15 @@
  },
  "Additive error (dB)": {
   "ja": "加法的な誤差 (dB)"
+ },
+ "Analysis": {
+  "ja": "解析"
+ },
+ "Analysis and design": {
+  "ja": "解析・設計"
+ },
+ "Arrangement of the panels": {
+  "ja": "パネルの並べ方"
  },
  "At the input G(I + E)": {
   "ja": "入力側 G(I + E)"
@@ -43,6 +58,12 @@
  },
  "Block diagram": {
   "ja": "ブロック線図"
+ },
+ "Block diagram (PNG)": {
+  "ja": "ブロック線図（PNG）"
+ },
+ "Block diagram (SVG)": {
+  "ja": "ブロック線図（SVG）"
  },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
@@ -182,6 +203,12 @@
  "Except for the H∞ design, the weights are used only to evaluate the performance.": {
   "ja": "H∞ 設計のほかでは，重みは性能の評価だけに使う。"
  },
+ "Exercises": {
+  "ja": "演習"
+ },
+ "Export results": {
+  "ja": "結果の書き出し"
+ },
  "Factor": {
   "ja": "倍率"
  },
@@ -190,6 +217,9 @@
  },
  "File": {
   "ja": "ファイル"
+ },
+ "Files cannot be saved here": {
+  "ja": "ここではファイルを保存できません。"
  },
  "First-order lag": {
   "ja": "1 次遅れ系"
@@ -208,6 +238,9 @@
  },
  "Frequency of the notch": {
   "ja": "ノッチの周波数"
+ },
+ "Frequency responses (CSV)": {
+  "ja": "周波数応答（CSV）"
  },
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
@@ -238,6 +271,18 @@
  },
  "Hankel singular value σᵢ (log₁₀)": {
   "ja": "ハンケル特異値 σᵢ（log₁₀）"
+ },
+ "Height of the panel (drag, or the arrow keys; double-click: back)": {
+  "ja": "パネルの高さ（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
+ },
+ "Help": {
+  "ja": "使い方"
+ },
+ "Hide the settings panel": {
+  "ja": "設定パネルを隠す"
+ },
+ "Hide this panel": {
+  "ja": "このパネルを隠す"
  },
  "H∞ design": {
   "ja": "H∞ 設計"
@@ -407,6 +452,9 @@
  "Motor inertia": {
   "ja": "モーターの慣性"
  },
+ "Move the panel (drag, or the arrow keys)": {
+  "ja": "パネルを動かす（ドラッグ，または矢印キー）"
+ },
  "No controller to reduce": {
   "ja": "低次元化する制御器がない"
  },
@@ -419,6 +467,9 @@
  "Nominal performance ‖W_S S‖∞ < 1": {
   "ja": "公称性能 ‖W_S S‖∞ < 1"
  },
+ "None (no exercise)": {
+  "ja": "なし（演習をしない）"
+ },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
  },
@@ -427,6 +478,12 @@
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
+ },
+ "Open file": {
+  "ja": "ファイルを開く"
+ },
+ "Open in a separate window": {
+  "ja": "別のウィンドウで開く"
  },
  "Order of the controller": {
   "ja": "制御器の次数"
@@ -476,11 +533,20 @@
  "Phase margin (sampled)": {
   "ja": "位相余裕（サンプル値）"
  },
+ "Place under the settings panel": {
+  "ja": "設定パネルの下に置く"
+ },
  "Plant": {
   "ja": "制御対象"
  },
  "Plant G": {
   "ja": "制御対象 G"
+ },
+ "Plant and controller (MATLAB/Octave)": {
+  "ja": "制御対象と制御器（MATLAB/Octave）"
+ },
+ "Plant and controller (Python)": {
+  "ja": "制御対象と制御器（Python）"
  },
  "Plants in the set": {
   "ja": "集合の制御対象の数"
@@ -490,6 +556,9 @@
  },
  "Plants of the set with a stable sampled loop": {
   "ja": "サンプル値の閉ループが安定な集合の制御対象"
+ },
+ "Plots": {
+  "ja": "図"
  },
  "Plots to show": {
   "ja": "表示する図"
@@ -536,6 +605,9 @@
  "Relative gain array Λ(ω₀)": {
   "ja": "相対ゲイン配列 Λ(ω₀)"
  },
+ "Reset the layout": {
+  "ja": "配置を元に戻す"
+ },
  "Reset to defaults": {
   "ja": "既定値に戻す"
  },
@@ -544,6 +616,12 @@
  },
  "Results": {
   "ja": "結果"
+ },
+ "Return to the page": {
+  "ja": "ページに戻す"
+ },
+ "Return to the views": {
+  "ja": "図の区画に戻す"
  },
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
@@ -590,6 +668,9 @@
  "Sampling period Ts (0: none)": {
   "ja": "サンプリング周期 Ts（0：なし）"
  },
+ "Save to file": {
+  "ja": "ファイルに保存"
+ },
  "Sensitivity S": {
   "ja": "感度関数 S"
  },
@@ -604,6 +685,9 @@
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
+ },
+ "Settings": {
+  "ja": "設定"
  },
  "Settling time (s)": {
   "ja": "整定時間 (s)"
@@ -634,6 +718,15 @@
  },
  "Show the settings of {c}": {
   "ja": "{c}の設定を表示"
+ },
+ "Show the settings panel": {
+  "ja": "設定パネルを表示する"
+ },
+ "Show the window": {
+  "ja": "ウィンドウを表示"
+ },
+ "Side by side": {
+  "ja": "横一列"
  },
  "Simulation": {
   "ja": "シミュレーション"
@@ -677,17 +770,26 @@
  "Step response": {
   "ja": "ステップ応答"
  },
+ "Step response (CSV)": {
+  "ja": "ステップ応答（CSV）"
+ },
  "Stiffness": {
   "ja": "ばね定数"
  },
  "System": {
   "ja": "系"
  },
+ "System setup": {
+  "ja": "系の設定"
+ },
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
  },
  "The bounds of the coefficients are wrong": {
   "ja": "係数の範囲が正しくない"
+ },
+ "The browser did not open a new window (pop-up windows are blocked here).": {
+  "ja": "ブラウザが新しいウィンドウを開きませんでした（ここではポップアップウィンドウがブロックされています）。"
  },
  "The closed loop is unstable": {
   "ja": "閉ループが不安定"
@@ -704,11 +806,20 @@
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
  },
+ "The file could not be saved": {
+  "ja": "ファイルを保存できませんでした。"
+ },
+ "The file was opened.": {
+  "ja": "ファイルを開きました。"
+ },
  "The link could not be copied.": {
   "ja": "リンクをコピーできませんでした。"
  },
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
+ },
+ "The loop is unstable: there is no step response.": {
+  "ja": "閉ループが不安定なため，ステップ応答がありません。"
  },
  "The nominal step response": {
   "ja": "公称のステップ応答"
@@ -728,6 +839,9 @@
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
  },
+ "The settings have an error: nothing to export.": {
+  "ja": "設定に誤りがあるため，書き出せません。"
+ },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
  },
@@ -745,6 +859,12 @@
  },
  "Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).": {
   "ja": "太線：公称の制御対象，細線：集合の制御対象（集合があるとき）。"
+ },
+ "This file cannot be opened.": {
+  "ja": "このファイルは開けません。"
+ },
+ "This section is shown in a separate window.": {
+  "ja": "この区画は別のウィンドウに表示しています。"
  },
  "Tick Make a set of plants in the card Uncertainty": {
   "ja": "「不確かさ」の「制御対象の集合を作る」に印を付ける"
@@ -791,6 +911,9 @@
  "Upper bounds": {
   "ja": "上限"
  },
+ "User manual": {
+  "ja": "利用者マニュアル"
+ },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
  },
@@ -799,6 +922,15 @@
  },
  "Vector margin 1/‖S‖∞": {
   "ja": "ベクトル余裕 1/‖S‖∞"
+ },
+ "View": {
+  "ja": "表示"
+ },
+ "View settings": {
+  "ja": "表示の設定"
+ },
+ "Views": {
+  "ja": "図"
  },
  "Voltage at the operating point": {
   "ja": "動作点の電圧"
@@ -811,6 +943,15 @@
  },
  "Where": {
   "ja": "場所"
+ },
+ "Widen the settings panel (press again for the first width; its right edge can also be dragged)": {
+  "ja": "設定パネルを広げる（もう一度押すと初めの幅に戻る。右の縁をドラッグしても変えられる）"
+ },
+ "Width of the settings (drag, or the arrow keys; double-click: back)": {
+  "ja": "設定の幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
+ },
+ "Widths of the panels side by side (drag, or the arrow keys; double-click: back)": {
+  "ja": "並んだパネルの幅（ドラッグ，または矢印キー。ダブルクリックで元に戻す）"
  },
  "Worst in the set": {
   "ja": "集合の最悪"

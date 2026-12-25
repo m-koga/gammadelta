@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The menus of the toolbar (405-menu.ts and the files that build them) */
+/* the lists below their buttons, the item chosen checked (as LambdaPhi) */
+.menu {
+  position: relative;
+}
+.menu-list {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.menu-head {
+  padding: 6px 10px 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.menu-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 7px 10px 7px 26px;
+  border-radius: 6px;
+  position: relative;
+}
+.menu-list button:hover,
+.menu-list button:focus-visible {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  outline: none;
+}
+.menu-list button[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  left: 9px;
+  color: var(--accent);
+}
+/* an open list stays inside the window: its height set by keepOnScreen (405-menu.ts), the rest scrolling */
+.menu-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The icons of the menu bar, the short names shown on narrow screens, and Help as an icon on a smartphone */
+.toolbar > .menu > button,
+.toolbar > .mb-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mb-ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.mb-ic .mb-dot {
+  fill: var(--panel);
+}
+.mb-ic .mb-fill {
+  fill: currentColor;
+}
+.mb-short {
+  display: none;
+}
+.mb-caret {
+  font-size: 0.85em;
+}
+
+/* The button × of a panel, at its top right; the headings keep clear of it */
+.pclose {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  z-index: 3;
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.pclose:hover,
+.pclose:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
+.views .card > h3:first-child,
+.under-settings .card > h3:first-child {
+  margin-right: 64px;
+}

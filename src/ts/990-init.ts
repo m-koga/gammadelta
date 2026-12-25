@@ -7,9 +7,14 @@ import { readState, setState } from './060-state.ts';
 import { readHash } from './080-scenario.ts';
 import { buildSettings, initSettings } from './420-settings.ts';
 import { redraw, STATE_KEY, update } from './440-update.ts';
-import { initMenus } from './450-menus.ts';
+import { initFiles } from './450-files.ts';
 import { initLanguage, setLang } from './460-language.ts';
+import { fitMenubar } from './405-menu.ts';
+import { initManual } from './480-manual.ts';
 import { initChangeLog } from './482-change-log.ts';
+import { initLayout } from './490-panel-layout.ts';
+import { initPanelMenus } from './492-panel-menus.ts';
+import { initPanelWindows } from './494-panel-windows.ts';
 
 // the page has been set up (a scenario opened later draws itself)
 let initialized = false;
@@ -28,8 +33,12 @@ export function loadScenarioFromURL(hash = location.hash) {
 if (typeof document !== 'undefined' && document.getElementById('settings')) {
   initLanguage();
   initSettings();
-  initMenus();
+  initFiles();
+  initManual();
   initChangeLog();
+  initLayout();
+  initPanelMenus();
+  initPanelWindows();
   if (!loadScenarioFromURL())
     try {
       const sv = localStorage.getItem(STATE_KEY);
@@ -37,6 +46,7 @@ if (typeof document !== 'undefined' && document.getElementById('settings')) {
     } catch (e) {}
   setLang(LANG, false);
   update();
+  fitMenubar();
   initialized = true;
   let t = 0;
   window.addEventListener('resize', () => {

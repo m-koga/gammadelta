@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* a row whose panels do not fit side by side at their smallest widths: one above the other (490-panel-layout.ts) */
+.prow.stack {
+  flex-direction: column;
+}
+.prow.stack > section {
+  flex: none !important;
+}
+.prow.stack .wgrip {
+  display: none !important;
+}
+/* a height set by the bottom edge (--ph): the block diagram drawn at that height, the body of a panel of text and
+   tables scrolled within it */
+.sized .diagram svg {
+  height: var(--ph);
+  width: auto;
+  max-width: 100%;
+}
+.sized canvas.ph {
+  height: var(--ph);
+}
+.sized .results.ph {
+  height: var(--ph);
+  overflow: auto;
+}

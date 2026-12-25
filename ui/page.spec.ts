@@ -15,6 +15,19 @@ const test = base.extend<{ page: Page }>({
   },
 });
 const result = (page: Page) => page.evaluate(() => (globalThis as unknown as { lastResult: unknown }).lastResult);
+// the section `key` of the settings shown from the menu System setup
+async function card(page: Page, key: string) {
+  await page.click('#sysMenuBtn');
+  await page.click(`#sysMenuList [data-card="${key}"]`);
+}
+// a panel shown from its menu (Plots to show or Analysis and design)
+async function panel(page: Page, id: string) {
+  const menu = (await page.locator(`#plotMenuList [data-panel="${id}"]`).count()) ? 'plotMenu' : 'analysisMenu';
+  await page.click(`#${menu}Btn`);
+  const item = page.locator(`#${menu}List [data-panel="${id}"]`);
+  if ((await item.getAttribute('aria-checked')) !== 'true') await item.click();
+  await page.keyboard.press('Escape');
+}
 
 test('opens with the H∞ design of the two-inertia system', async ({ page }) => {
   await page.goto(PAGE);
@@ -25,6 +38,7 @@ test('opens with the H∞ design of the two-inertia system', async ({ page }) =>
 
 test('a change of the settings changes the results and is kept', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'controller');
   await page.selectOption('#ctrlSel', 'pid');
   await expect(page.locator('#pidParams')).toBeVisible();
   await page.locator('#pidParams input[data-key="kp"]').fill('0.2');
@@ -33,6 +47,7 @@ test('a change of the settings changes the results and is kept', async ({ page }
   await page.reload();
   await expect(page.locator('#ctrlSel')).toHaveValue('pid');
   // an invalid value is marked and not used
+  await card(page, 'plant');
   await page.locator('#plantParams input[data-key="JM"]').fill('-1');
   await page.locator('#plantParams input[data-key="JM"]').dispatchEvent('change');
   await expect(page.locator('#plantParams input[data-key="JM"]')).toHaveClass(/bad/);
@@ -42,10 +57,16 @@ test('the language, the panels and the change log', async ({ page }) => {
   await page.goto(PAGE);
   await page.selectOption('#langSel', 'en');
   await expect(page.locator('#panel-sens h3')).toHaveText('Sensitivity and complementary sensitivity');
-  await page.click('#plotMenuBtn');
   await expect(page.locator('#panel-nyquist h3')).toHaveText('Nyquist plot');
-  await page.locator('#plotMenuList input[data-panel="loop"]').uncheck();
+  await expect(page.locator('#panel-nyquist')).toBeHidden();
+  await panel(page, 'nyquist');
+  await expect(page.locator('#panel-nyquist')).toBeVisible();
+  await page.click('#plotMenuBtn');
+  await page.locator('#plotMenuList [data-panel="loop"]').click();
   await expect(page.locator('#panel-loop')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.locator('#panel-step .pclose').click();
+  await expect(page.locator('#panel-step')).toBeHidden();
   await page.click('#ver');
   await expect(page.locator('#logDialog')).toBeVisible();
 });
@@ -63,6 +84,7 @@ test('a link opens its scenario', async ({ page }) => {
 
 test('varying a parameter of the plant', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'simulation');
   await expect(page.locator('#varyBox')).toBeHidden();
   await page.locator('#varyOn').check();
   await page.selectOption('#varyKey', 'JL');
@@ -76,6 +98,7 @@ test('varying a parameter of the plant', async ({ page }) => {
 
 test('the panel of norms and singular values', async ({ page }) => {
   await page.goto(PAGE);
+  await panel(page, 'norms');
   await page.selectOption('#plantSel', 'distill');
   await expect(page.locator('#normThetaRow')).toBeVisible();
   await expect(page.locator('#normInfo td').first()).toHaveText('入力数 × 出力数');
@@ -88,10 +111,12 @@ test('the panel of norms and singular values', async ({ page }) => {
 test('robust stability and the interval polynomial', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#robustInfo')).toBeEmpty();
+  await card(page, 'uncertainty');
   await page.locator('#uncOn').check();
   await expect(page.locator('#robustInfo td').first()).toHaveText('公称の制御対象の閉ループ');
   await expect(page.locator('#khInfo td.v').nth(4)).toHaveText('はい');
   // bounds of different lengths are marked and not used
+  await card(page, 'interval');
   await page.locator('#khLo').fill('0.5, 1, 1');
   await page.locator('#khLo').dispatchEvent('change');
   await expect(page.locator('#khLo')).toHaveClass(/bad/);
@@ -113,6 +138,7 @@ test('robust performance and the limits', async ({ page }) => {
 
 test('the set of plants and the fitted weight', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'uncertainty');
   await expect(page.locator('#uncBox')).toBeHidden();
   await page.locator('#uncOn').check();
   await expect(page.locator('#uncKey0')).toHaveValue('JL');
@@ -122,6 +148,7 @@ test('the set of plants and the fitted weight', async ({ page }) => {
 
 test('the controller of loop shaping', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'controller');
   await expect(page.locator('#shapeBox')).toBeHidden();
   await page.selectOption('#ctrlSel', 'shape');
   await expect(page.locator('#shapeBox')).toBeVisible();
@@ -134,6 +161,7 @@ test('the controller of loop shaping', async ({ page }) => {
 test('the panel of the H∞ design', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#hinfInfo td').first()).toHaveText('γ_opt');
+  await card(page, 'controller');
   await page.locator('#gammaFactor').fill('0.9');
   await page.locator('#gammaFactor').dispatchEvent('change');
   await expect(page.locator('#hinfInfo td.v.err').first()).toContainText('いいえ');
@@ -145,6 +173,7 @@ test('the panel of the mixed-sensitivity design', async ({ page }) => {
   await expect(top).toHaveCount(1);
   // the default weights: |W_T T| at low frequencies sets γ; a larger M_T leaves |W_S S| the largest term
   await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_T T|');
+  await card(page, 'controller');
   const mt = page.locator('#weightParams input[data-key="MT"]');
   await mt.fill('10');
   await mt.dispatchEvent('change');
@@ -153,7 +182,10 @@ test('the panel of the mixed-sensitivity design', async ({ page }) => {
 
 test('H∞ loop shaping and the comparison of designs', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'controller');
   await page.locator('#ctrlSel').selectOption('hinfls');
+  await panel(page, 'hls');
+  await panel(page, 'compare');
   await expect(page.locator('#hlsInfo td.v.ok').first()).toBeVisible();
   await expect(page.locator('#gammaLabel')).toHaveText('γ / γ_min');
   await page.locator('#keepDesign').click();
@@ -166,7 +198,9 @@ test('H∞ loop shaping and the comparison of designs', async ({ page }) => {
 
 test('the reduction of the controller and the sampled loop', async ({ page }) => {
   await page.goto(PAGE);
+  await card(page, 'controller');
   await page.locator('#ctrlSel').selectOption('hinfls');
+  await panel(page, 'impl');
   await page.locator('#redOrder').fill('2');
   await page.locator('#redOrder').dispatchEvent('change');
   await expect(page.locator('#implInfo tr', { hasText: '次数：元 → 残す' }).locator('td.v')).toHaveText(/→ 2/);
@@ -177,15 +211,13 @@ test('the reduction of the controller and the sampled loop', async ({ page }) =>
 
 test('the design task: start, then the reference design meets it', async ({ page }) => {
   await page.goto(PAGE);
-  // the panel is not shown by default: show it as the menu of the panels does
-  await page.evaluate(() => {
-    const g = globalThis as unknown as { S: { panels: string[] }; update: () => void };
-    g.S.panels.unshift('task');
-    g.update();
-  });
-  await page.locator('#taskKind').selectOption('twoinertia');
-  await page.locator('#taskStart').click();
+  // the panel is not shown by default: the menu Exercises starts the task and shows it at the top
+  await expect(page.locator('#panel-task')).toBeHidden();
+  await page.click('#designMenuBtn');
+  await page.click('#designMenuList [data-task="twoinertia"]');
   await expect(page.locator('#panel-task')).toBeVisible();
+  await expect(page.locator('#taskKind')).toHaveValue('twoinertia');
+  expect(await page.evaluate(() => document.querySelector('#panels .prow')?.firstElementChild?.id)).toBe('panel-task');
   await expect(page.locator('#taskInfo .task-verdict.err')).toBeVisible();
   await page.locator('#taskRef').click();
   await expect(page.locator('#taskInfo .task-verdict.ok')).toBeVisible();
@@ -194,6 +226,7 @@ test('the design task: start, then the reference design meets it', async ({ page
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');
+  await card(page, 'spec');
   await page.locator('#specOs').fill('20');
   await page.locator('#specOs').dispatchEvent('change');
   await expect(page.locator('#specInfo table.variants tr')).toHaveCount(2);
@@ -204,10 +237,12 @@ test('the design specifications', async ({ page }) => {
 test('gain errors and the decoupler', async ({ page }) => {
   await page.goto(PAGE);
   await page.selectOption('#plantSel', 'distill');
+  await card(page, 'controller');
   await page.selectOption('#ctrlSel', 'decouple');
   await expect(page.locator('#pidParams')).toBeVisible();
   await expect(page.locator('#normInfo')).toContainText('相対ゲイン配列');
   await expect(page.locator('#gerrBox')).toBeHidden();
+  await card(page, 'simulation');
   await page.locator('#gerrOn').check();
   await expect(page.locator('#results')).toContainText('ゲインの誤差がある閉ループ');
   await page.locator('#gerrE').fill('2, x');
@@ -219,8 +254,56 @@ test('the block diagram follows the settings and goes to them', async ({ page })
   await page.goto(PAGE);
   await expect(page.locator('#panel-block svg')).toBeVisible();
   await expect(page.locator('#panel-block [data-go="uncOn"]')).toHaveCount(0);
+  await card(page, 'uncertainty');
   await page.locator('#uncOn').check();
   await expect(page.locator('#panel-block [data-go="uncOn"]').first()).toBeAttached();
+  // a part in another section of the settings: that section shown, the input focused
   await page.locator('#panel-block [data-go="plantSel"]').click();
   await expect(page.locator('#plantSel')).toBeFocused();
+  await expect(page.locator('#uncCard')).toBeHidden();
+});
+
+test('the layout: the settings panel folded and widened, a panel moved, the layout reset', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.click('#sideHide');
+  await expect(page.locator('#settings')).toBeHidden();
+  await page.click('#sideOpen');
+  await expect(page.locator('#settings')).toBeVisible();
+  const first = () => page.evaluate(() => document.querySelector('#panels .prow section')?.id);
+  expect(await first()).toBe('panel-block');
+  // the step response moved up with the arrow keys of its handle (past the row of the hidden design task) into the row
+  // of the block diagram, then before it
+  await page.locator('#panel-step .grip').focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  expect(await first()).toBe('panel-step');
+  await page.click('#viewMenuBtn');
+  await page.click('#resetLayout');
+  expect(await first()).toBe('panel-block');
+  // a panel under the settings panel and back
+  await page.locator('#panel-results .pside-in').click();
+  await expect(page.locator('#underSettings #panel-results')).toBeVisible();
+  await page.locator('#panel-results .pside-out').click();
+  await expect(page.locator('#panels #panel-results')).toBeVisible();
+});
+
+test('the file: saved and opened, the exports, the manual', async ({ page }) => {
+  await page.goto(PAGE);
+  await card(page, 'controller');
+  await page.selectOption('#ctrlSel', 'pid');
+  await page.click('#fileMenuBtn');
+  const [save] = await Promise.all([page.waitForEvent('download'), page.click('#saveFile')]);
+  const file = await save.path();
+  await page.click('#fileMenuBtn');
+  await page.click('#reset');
+  await expect(page.locator('#ctrlSel')).toHaveValue('mixsyn');
+  await page.locator('#fileInput').setInputFiles(file);
+  await expect(page.locator('#ctrlSel')).toHaveValue('pid');
+  await page.click('#fileMenuBtn');
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="step"]')]);
+  expect(csv.suggestedFilename()).toBe('gammadelta_step_response.csv');
+  await page.click('#openManual');
+  await expect(page.locator('#manualDlg')).toBeVisible();
+  await expect(page.locator('#manualBody h1')).toHaveText('GammaDelta 利用者マニュアル');
 });

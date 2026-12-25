@@ -1,0 +1,116 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The menu bar: a dark tool bar under the header, as in LambdaPhi but in colours of its own (deep purple, with a gold
+   line under the open menu); its lists fade in below it */
+.toolbar {
+  --mb-bg: #2e1a4d;
+  --mb-ink: #e2d8f2;
+  --mb-line: #f0c45c;
+  gap: 2px;
+  padding: 0 14px;
+  border-bottom: 0;
+  background: linear-gradient(90deg, #22123d, #3a2262 60%, #4a2a7a);
+  box-shadow: 0 2px 8px rgb(30 10 50 / 22%);
+  position: relative;
+  z-index: 30;
+  align-items: stretch;
+}
+.toolbar > .menu {
+  display: flex;
+}
+.toolbar > .menu > button,
+.toolbar > .mb-help {
+  position: relative;
+  height: 42px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0 12px;
+  gap: 7px;
+  color: var(--mb-ink);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.toolbar > .menu > button::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--mb-line);
+  transform: scaleX(0);
+  transition: transform 0.18s ease-out;
+}
+.toolbar > .menu > button:hover,
+.toolbar > .mb-help:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+.toolbar > .menu > button[aria-expanded='true'] {
+  background: rgb(255 255 255 / 13%);
+  color: #fff;
+}
+.toolbar > .menu > button[aria-expanded='true']::after {
+  transform: scaleX(1);
+}
+.toolbar > .menu > button:focus-visible,
+.toolbar > .mb-help:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+.toolbar .mb-caret {
+  color: #b9a6d9;
+  transition: transform 0.18s;
+}
+.toolbar > .menu > button[aria-expanded='true'] .mb-caret {
+  transform: rotate(180deg);
+  color: #fff;
+}
+.toolbar .mb-ic .mb-dot {
+  fill: var(--mb-bg);
+}
+/* Help at the right end */
+.toolbar > .mb-help {
+  margin-left: auto;
+}
+/* the lists: rounded, a soft shadow, fading in; the item under the pointer and the check in teal */
+.toolbar .menu-list {
+  top: calc(100% + 6px);
+  padding: 6px;
+  border: 1px solid rgb(30 10 50 / 8%);
+  border-radius: 12px;
+  box-shadow:
+    0 14px 34px rgb(30 10 50 / 22%),
+    0 2px 6px rgb(30 10 50 / 8%);
+  animation: mb-in 0.14s ease-out;
+}
+@keyframes mb-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.toolbar .menu-list button:hover,
+.toolbar .menu-list button:focus-visible {
+  background: #efe9f8;
+}
+.toolbar .menu-list button[aria-checked='true']::before {
+  color: #4a2a7a;
+  font-weight: 700;
+}
+.toolbar .menu-head {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #7a6a95;
+}

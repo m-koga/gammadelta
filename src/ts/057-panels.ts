@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= The panels of the views: one table =================
+   As LambdaPhi: every panel of the page is one entry of PANELS, in the order of the page (its section in src/index.html
+   is #panel-<id>): its heading (the name its menu gives it), the menu that shows it (Plots to show or Analysis and
+   design; the design task is shown by the menu Exercises), its smallest width, whether it is shown at first, and
+   whether it is at the top of the first layout. The menus, the layout, the settings (S.panels) and the tests follow
+   from the table. */
+
+/** What the page knows of a panel */
+interface PanelDef {
+  /** its heading, and the name of its item in its menu */
+  name: string;
+  /** in the menu Analysis and design (else in Plots to show) */
+  analysis?: true;
+  /** the panel of the design task: in neither menu, shown by the menu Exercises */
+  exercise?: true;
+  /** the smallest width (px) */
+  min: number;
+  /** shown at first */
+  first?: true;
+  /** at the top of the first layout */
+  top?: true;
+}
+// T: Design task
+// T: Block diagram
+// T: Sensitivity and complementary sensitivity
+// T: Bode diagram of the open loop
+// T: Nyquist plot
+// T: Step response
+// T: Norms and singular values
+// T: Set of plants and weight
+// T: Robust stability
+// T: Robust performance and the limits
+// T: Interval polynomial and Kharitonov's theorem
+// T: Design specifications
+// T: H∞ design
+// T: Mixed-sensitivity design
+// T: H∞ loop shaping
+// T: Comparison of designs
+// T: Reduction and implementation
+// T: Results
+export const PANELS = {
+  task: { name: 'Design task', min: 320, exercise: true },
+  block: { name: 'Block diagram', min: 300, first: true, top: true },
+  step: { name: 'Step response', min: 260, first: true },
+  sens: { name: 'Sensitivity and complementary sensitivity', min: 260, first: true },
+  loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
+  nyquist: { name: 'Nyquist plot', min: 240 },
+  norms: { name: 'Norms and singular values', analysis: true, min: 300 },
+  unc: { name: 'Set of plants and weight', analysis: true, min: 260 },
+  robust: { name: 'Robust stability', analysis: true, min: 260 },
+  perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
+  interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
+  specs: { name: 'Design specifications', analysis: true, min: 260 },
+  hinf: { name: 'H∞ design', analysis: true, min: 260 },
+  mix: { name: 'Mixed-sensitivity design', analysis: true, min: 260 },
+  hls: { name: 'H∞ loop shaping', analysis: true, min: 260 },
+  compare: { name: 'Comparison of designs', analysis: true, min: 320 },
+  impl: { name: 'Reduction and implementation', analysis: true, min: 320 },
+  results: { name: 'Results', analysis: true, min: 240, first: true },
+} satisfies Record<string, PanelDef>;
+export type PanelId = keyof typeof PANELS;
+const def = (id: PanelId): PanelDef => PANELS[id];
+
+/** The panels of the page, in their order */
+export const PANEL_IDS = Object.keys(PANELS) as PanelId[];
+/** The panels shown at first */
+export const FIRST_PANELS = PANEL_IDS.filter(id => def(id).first);
+/** The panels of the menu Analysis and design, in its order */
+export const ANALYSIS_PANELS = PANEL_IDS.filter(id => def(id).analysis);
+/** The panels of the menu Plots to show, in its order */
+export const PLOT_PANELS = PANEL_IDS.filter(id => !def(id).analysis && !def(id).exercise);
+/** The name of a panel (its heading and its item in its menu) */
+export const panelName = (id: PanelId) => def(id).name;
+/** The smallest width of a panel (px) */
+export const minWidth = (id: PanelId) => def(id).min;
+/** The rows of the first layout: the panels at the top first, then one panel a row in the order of the page */
+export const firstRows = (): PanelId[][] =>
+  [...PANEL_IDS.filter(id => def(id).top), ...PANEL_IDS.filter(id => !def(id).top)].map(id => [id]);

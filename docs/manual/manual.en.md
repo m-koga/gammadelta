@@ -1,0 +1,42 @@
+# GammaDelta user manual
+
+GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook *Hands-On Robust Control* and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).
+
+## The screen
+
+The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.
+
+| Menu | What it does |
+| --- | --- |
+| File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python) |
+| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot |
+| System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
+| Analysis and design | Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
+| Exercises | The design tasks: a kind and a number make a task of one's own |
+| View settings | The panels in one column, two columns or side by side; reset the layout; reopen the separate windows |
+| Help | This manual |
+
+## The settings panel
+
+Only the section chosen in **System setup** is shown. **≪** above it folds it into a narrow button (**≫** shows it again), **⇔** widens it, and its right edge can be dragged. **⧉** at the top right of a section opens it in a separate window.
+
+- **Plant**: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.
+- **Controller**: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.
+- **Uncertainty**: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (**Fit the weight to the set**).
+- **Design specifications**: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.
+- **Interval polynomial**: the bounds of the coefficients for Kharitonov's theorem.
+- **Simulation**: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.
+
+## The panels
+
+Each panel has buttons at its top: **⠿** (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), **⧉** opens it in a separate window, **⇤** places it under the settings panel (**⇥** brings it back), and **×** hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; **View settings › Reset the layout** brings back the first one.
+
+The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting.
+
+## Design tasks
+
+Choose a kind in **Exercises**: the panel Design task appears at the top with the task of its number (change the number there and press **Start the task**). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. **Reference design** shows a PI controller that meets the task.
+
+## Links and files
+
+The settings are kept in the browser. **File › Copy link** gives a link with the language and the settings in its address (`#lang=…&s=…`); the links of the textbook have the same form. **Save to file** and **Open file** keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.
