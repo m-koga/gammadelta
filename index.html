@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.5.0">
+<meta name="version" content="0.6.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -145,6 +145,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
+    <section class="scard" id="khCard">
+      <h2 data-i18n>Interval polynomial</h2>
+      <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
+      <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
+      <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
+      <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
+    </section>
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
@@ -190,6 +197,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="uncErrPlot"></canvas>
       <div id="uncInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-robust">
+      <h3 data-i18n>Robust stability</h3>
+      <canvas id="robustPlot"></canvas>
+      <div id="robustInfo" class="results"></div>
+    </section>
+    <section class="panel" id="panel-interval">
+      <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
+      <canvas id="valueSetPlot"></canvas>
+      <div id="khInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -216,6 +233,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.6.0",
+      d: "2026-12-25",
+      en: [
+        "The panel Robust stability: for the weight W_I of the card Uncertainty, |T|, 1/|W_I| and |W_I T| (|W_A KS| with W_A = W_I G for additive errors) over frequency, ‖W_I T‖∞ with its frequency, the verdict of the small-gain theorem, the stability margin 1/‖W_I T‖∞, and how many plants of the set have a stable loop with the controller (a dead time by its Padé approximation of order 2). The Nyquist plot shows the discs |W_I L| around L(jω), in red where a disc contains −1.",
+        "The card Interval polynomial and the panel Interval polynomial and Kharitonov's theorem: the lower and upper bounds of the coefficients, Kharitonov's four polynomials with the stability of each (and their roots), the verdict, and the value sets p(jω) from ω = 0 to a largest ω with the origin."
+      ],
+      ja: [
+        "パネル「ロバスト安定」：カード「不確かさ」の重み W_I について，|T|，1/|W_I|，|W_I T|（加法的な誤差では W_A = W_I G として |W_A KS|）の周波数応答，‖W_I T‖∞ とその周波数，スモールゲイン定理による判定，安定余裕 1/‖W_I T‖∞，集合の制御対象のうち閉ループが安定なものの数（むだ時間は 2 次のパデ近似）を示す。ナイキスト線図に L(jω) を中心とする半径 |W_I L| の円を描き，−1 を含む円は赤くする。",
+        "カード「区間多項式」とパネル「区間多項式とハリトノフの定理」：係数の下限と上限から，ハリトノフの 4 つの多項式と各々の安定性（と根），判定，ω = 0 から最大値までの値集合 p(jω) と原点を示す。"
+      ]
+    },
     {
       v: "0.5.0",
       d: "2026-12-25",
@@ -320,6 +349,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "(none)": {
   "ja": "（なし）"
  },
+ "A dead time is checked by its Padé approximation of order 2.": {
+  "ja": "むだ時間は 2 次のパデ近似で調べている。"
+ },
+ "A value set contains the origin (0 ≤ ω ≤ ω_max)": {
+  "ja": "原点を含む値集合がある（0 ≤ ω ≤ ω_max）"
+ },
  "Additive": {
   "ja": "加法的"
  },
@@ -353,6 +388,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Closed loop": {
   "ja": "閉ループ"
  },
+ "Closed loop of the nominal plant": {
+  "ja": "公称の制御対象の閉ループ"
+ },
  "Closed-loop poles": {
   "ja": "閉ループ極"
  },
@@ -385,6 +423,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Error": {
   "ja": "誤差"
+ },
+ "Every polynomial of the interval is stable": {
+  "ja": "区間のすべての多項式が安定"
  },
  "Example": {
   "ja": "例"
@@ -434,6 +475,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Integral gain": {
   "ja": "積分ゲイン"
  },
+ "Interval polynomial": {
+  "ja": "区間多項式"
+ },
+ "Interval polynomial and Kharitonov's theorem": {
+  "ja": "区間多項式とハリトノフの定理"
+ },
  "KS (r to u)": {
   "ja": "KS（r から u）"
  },
@@ -455,6 +502,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Largest σ₁ on the grid of the plot": {
   "ja": "図の周波数での σ₁ の最大値"
  },
+ "Largest ω of the value sets": {
+  "ja": "値集合の ω の最大値"
+ },
  "Load friction": {
   "ja": "負荷側の摩擦"
  },
@@ -463,6 +513,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
+ },
+ "Lower bounds": {
+  "ja": "下限"
  },
  "Make a set of plants": {
   "ja": "制御対象の集合を作る"
@@ -515,6 +568,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Plants in the set": {
   "ja": "集合の制御対象の数"
  },
+ "Plants of the set with a stable loop": {
+  "ja": "閉ループが安定な集合の制御対象"
+ },
  "Plots to show": {
   "ja": "表示する図"
  },
@@ -538,6 +594,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
+ },
+ "Robust stability": {
+  "ja": "ロバスト安定"
+ },
+ "Robustly stable (small-gain theorem)": {
+  "ja": "ロバスト安定（スモールゲイン定理）"
+ },
+ "Roots of the four polynomials": {
+  "ja": "4 つの多項式の根"
  },
  "SVD at ω₀ (rad/s)": {
   "ja": "特異値分解の ω₀ (rad/s)"
@@ -569,6 +634,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
+ "Stability margin 1/‖W_I T‖∞": {
+  "ja": "安定余裕 1/‖W_I T‖∞"
+ },
  "Step response": {
   "ja": "ステップ応答"
  },
@@ -580,6 +648,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "The H∞ design failed: {msg}": {
   "ja": "H∞ 設計に失敗しました：{msg}"
+ },
+ "The bounds of the coefficients are wrong": {
+  "ja": "係数の範囲が正しくない"
  },
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
@@ -620,6 +691,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Uncertainty": {
   "ja": "不確かさ"
  },
+ "Upper bounds": {
+  "ja": "上限"
+ },
  "Vary a parameter of the plant": {
   "ja": "制御対象のパラメータを変える"
  },
@@ -631,6 +705,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ },
+ "discs |W_I L|": {
+  "ja": "円 |W_I L|"
  },
  "gain crossover": {
   "ja": "ゲイン交差"
@@ -647,11 +724,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "nominal |G|": {
   "ja": "公称の |G|"
  },
+ "origin": {
+  "ja": "原点"
+ },
+ "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
+  "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
+ },
  "stable": {
   "ja": "安定"
  },
  "unstable": {
   "ja": "不安定"
+ },
+ "value sets p(jω)": {
+  "ja": "値集合 p(jω)"
  },
  "vector margin": {
   "ja": "ベクトル余裕"
@@ -1894,6 +1980,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var state_exports = {};
   __export(state_exports, {
     CTRL_KINDS: () => CTRL_KINDS,
+    MAX_COEFFS: () => MAX_COEFFS,
     MAX_FACTORS: () => MAX_FACTORS,
     MAX_RANGES: () => MAX_RANGES,
     NORM_SYSTEMS: () => NORM_SYSTEMS,
@@ -1905,9 +1992,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
-  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "unc", "results"];
+  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "unc", "robust", "interval", "results"];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS"];
   var CTRL_KINDS = ["pid", "mixsyn"];
+  var MAX_COEFFS = 9;
   function defaultState() {
     return {
       plant: "twoMotor",
@@ -1927,6 +2015,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         delay: 0,
         wI: { r0: 0.1, rinf: 2, tau: 0.05 }
       },
+      kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
       panels: [...PANEL_IDS]
     };
   }
@@ -1980,6 +2069,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
         if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
       }
+    }
+    if (o.kh && typeof o.kh === "object") {
+      const k = o.kh, coeffs = (a) => Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => typeof x === "number" && Number.isFinite(x) && Math.abs(x) <= 1e9);
+      if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
+        st.kh.lo = k.lo.slice();
+        st.kh.hi = k.hi.slice();
+      }
+      if (typeof k.wmax === "number" && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
     }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
@@ -2204,6 +2301,69 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     return { r0, rinf, tau: hi };
   }
 
+  // src/ts/088-robust.ts
+  var robust_exports = {};
+  __export(robust_exports, {
+    intervalPolynomial: () => intervalPolynomial,
+    pade2: () => pade2,
+    robustStability: () => robustStability,
+    roots: () => roots,
+    weightISS: () => weightISS
+  });
+  function weightISS(w) {
+    const a = w.rinf / w.tau;
+    return ss([[-a]], [[1]], [[(w.r0 - w.rinf) * a]], [[w.rinf]]);
+  }
+  var pade2 = (theta) => tf([theta * theta / 12, -theta / 2, 1], [theta * theta / 12, theta / 2, 1]);
+  function robustStability(G, K, wI, w, plantOf, ranges, n, delay) {
+    const { T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), abs = (H, x) => {
+      const F = freq(H, x);
+      return Math.hypot(F.re[0][0], F.im[0][0]);
+    }, Tm = w.map((x) => abs(T2, x)), invW = w.map((x) => 1 / weightIGain(wI, x)), mag = Tm.map((t, i) => t / invW[i]), hn = stable ? hinfnorm(series(T2, weightISS(wI))) : { norm: Infinity, freq: NaN };
+    const pts = setPoints(ranges, n, delay);
+    let ok = 0;
+    for (const p of pts) {
+      let Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
+      if (p.theta > 0) Gk = series(pade2(p.theta), Gk);
+      if (isStable(loopFunctions(Gk, K).T)) ok++;
+    }
+    const discs = Array.from({ length: 40 }, (_, i) => {
+      const x = w[0] * (w[w.length - 1] / w[0]) ** (i / 39), F = freq(L, x), re = F.re[0][0], im = F.im[0][0], r = weightIGain(wI, x) * Math.hypot(re, im);
+      return { w: x, re, im, r, hit: Math.hypot(re + 1, im) < r };
+    });
+    return {
+      mag,
+      T: Tm,
+      invW,
+      peak: hn.norm,
+      peakFreq: hn.freq,
+      robust: stable && hn.norm < 1,
+      margin: 1 / hn.norm,
+      setStable: ok,
+      setCount: pts.length,
+      discs
+    };
+  }
+  function roots(a) {
+    const n = a.length - 1;
+    if (n < 1) return [];
+    const C = Array.from(
+      { length: n },
+      (_, i) => Array.from({ length: n }, (_2, j) => i === 0 ? -a[n - 1 - j] / a[n] : i === j + 1 ? 1 : 0)
+    );
+    return eig(C);
+  }
+  function intervalPolynomial(lo, hi, wmax) {
+    const t = kharitonovTest(lo, hi), sets = Array.from({ length: 31 }, (_, i) => {
+      const x = wmax * i / 30;
+      return { w: x, ...valueSet(lo, hi, x) };
+    }), fine = Array.from({ length: 4001 }, (_, i) => valueSet(lo, hi, wmax * i / 4e3)), zeroIn = fine.some((v, i) => {
+      const u = fine[Math.min(i + 1, fine.length - 1)];
+      return Math.min(v.re[0], u.re[0]) <= 0 && Math.max(v.re[1], u.re[1]) >= 0 && Math.min(v.im[0], u.im[0]) <= 0 && Math.max(v.im[1], u.im[1]) >= 0;
+    });
+    return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
+  }
+
   // src/ts/090-analysis.ts
   var analysis_exports = {};
   __export(analysis_exports, {
@@ -2256,6 +2416,13 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       dirGain
     };
   }
+  function intervalOf(st) {
+    try {
+      return intervalPolynomial(st.kh.lo, st.kh.hi, st.kh.wmax);
+    } catch (e) {
+      return { error: e.message };
+    }
+  }
   var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
   function analyze(st = S) {
     const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w);
@@ -2298,25 +2465,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       S: g(lv.S),
       T: g(lv.T)
     }));
-    const siso = L.m === 1 && L.p === 1, Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [];
+    const siso = L.m === 1 && L.p === 1, plantOf = (f) => MODELS[st.plant].sys({
+      ...params,
+      ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
+    }), uncOn = st.unc.on && G.m === 1 && G.p === 1, ranges = st.unc.ranges.filter((r) => r.key in params), Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [];
     return {
       margins: siso ? margins(L, a - 2, b + 2) : null,
       phaseL: siso ? unwrappedPhase(L, w) : [],
       nyquist: { re: Lw.map((F) => F.re[0][0]), im: Lw.map((F) => F.im[0][0]) },
       norm: normInfo({ G, L, S: S2, T: T2, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
-      unc: st.unc.on && G.m === 1 && G.p === 1 ? uncertainty(
-        G,
-        (f) => MODELS[st.plant].sys({
-          ...params,
-          ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
-        }),
-        st.unc.ranges.filter((r) => r.key in params),
-        st.unc.n,
-        st.unc.delay,
-        st.unc.mode,
-        st.unc.wI,
-        w
-      ) : null,
+      unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
+      robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
+      interval: intervalOf(st),
       variants,
       G,
       K,
@@ -2530,6 +2690,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   __export(settings_exports, {
     buildSettings: () => buildSettings,
     initSettings: () => initSettings,
+    parseCoeffs: () => parseCoeffs,
     parseFactors: () => parseFactors
   });
   var NORM_NAMES = {
@@ -2568,6 +2729,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   function parseFactors(text) {
     const parts = text.split(/[\s,]+/).filter(Boolean), f = parts.map(Number);
     return f.length && f.length <= MAX_FACTORS && f.every((x) => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
+  }
+  function parseCoeffs(text) {
+    const parts = text.split(/[\s,]+/).filter(Boolean), a = parts.map(Number);
+    return a.length >= 2 && a.length <= MAX_COEFFS && a.every((x) => Number.isFinite(x) && Math.abs(x) <= 1e9) ? a : null;
   }
   function buildSettings() {
     const ps = $("plantSel");
@@ -2623,6 +2788,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("normW0").value = String(S.norm.w0);
     $("normTheta").value = String(S.norm.theta);
     $("tEnd").value = String(S.tEnd);
+    $("khLo").value = S.kh.lo.join(", ");
+    $("khHi").value = S.kh.hi.join(", ");
+    $("khWmax").value = String(S.kh.wmax);
   }
   var UNC_MODES = { mult: "Relative (multiplicative)", add: "Additive" };
   function buildUncertainty() {
@@ -2745,11 +2913,24 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     });
     num2("tEnd", 1e-3, 1e4, (v) => S.tEnd = v);
+    num2("khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v);
+    for (const id of ["khLo", "khHi"])
+      $(id).addEventListener("change", () => {
+        const lo = parseCoeffs($("khLo").value), hi = parseCoeffs($("khHi").value), ok = !!lo && !!hi && lo.length === hi.length;
+        $("khLo").classList.toggle("bad", !lo || !ok);
+        $("khHi").classList.toggle("bad", !hi || !ok);
+        if (ok) {
+          S.kh.lo = lo;
+          S.kh.hi = hi;
+          hooks.update();
+        }
+      });
   }
 
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
+    clearPlot: () => clearPlot,
     complexText: () => complexText,
     drawNorms: () => drawNorms,
     drawPanels: () => drawPanels,
@@ -2778,6 +2959,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       const t = Array.from({ length: 121 }, (_, i) => 2 * Math.PI * i / 120);
       return { x: t.map((a) => cx + rad * Math.cos(a)), y: t.map((a) => rad * Math.sin(a)) };
     }, unit = circle(0, 1), vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
+    const discs = (r.robust?.discs ?? []).map((d, i) => {
+      const c = circle(d.re, d.r);
+      return {
+        x: c.x,
+        y: c.y.map((v) => v + d.im),
+        color: d.hit ? "#e8a093" : "#9dbbe8",
+        label: i ? "" : T("discs |W_I L|"),
+        width: 1
+      };
+    });
     const span = 2.4;
     drawPlot(cv, {
       xlabel: "Re L(jω)",
@@ -2785,6 +2976,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       xlim: [-4.6, 3.4],
       ylim: [-span, span],
       series: [
+        ...discs,
         { x: re, y: im, color: COLORS.L, label: "L(jω), ω > 0" },
         { x: re, y: im.map((v) => -v), color: COLORS.L, label: "ω < 0", dash: [4, 3], width: 1.2 },
         { x: unit.x, y: unit.y, color: "#b9b0c9", label: "|L| = 1", width: 1 },
@@ -2891,10 +3083,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var MAX_POLES_SHOWN = 8;
   var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num(z.re) : `${num(z.re)} ${z.im < 0 ? "−" : "+"} ${num(Math.abs(z.im))}j`;
   function showResults(r) {
-    const box = $("results"), table = el("table"), row = (k, v, cls = "") => {
+    const box = $("results"), table2 = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v " + cls, v));
-      table.append(tr);
+      table2.append(tr);
     };
     const items = [];
     if (r.error) items.push(el("p", "err", T("The H∞ design failed: {msg}", { msg: r.error })));
@@ -2922,7 +3114,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       row(T("Largest real part of the closed-loop poles"), num(worst));
       if (r.poles.length <= MAX_POLES_SHOWN) row(T("Closed-loop poles"), r.poles.map(complexText).join(", "), "poles");
     }
-    items.push(table);
+    items.push(table2);
     if (r.variants.length) {
       const vt = el("table", "variants"), head = el("tr");
       for (const h of ["Factor", "Closed loop", "Largest real part of the poles"]) head.append(el("th", "", T(h)));
@@ -2961,10 +3153,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: n.svd.s.map(() => n.w0), y: n.svd.s.map((x) => 20 * Math.log10(x)), color: COLORS.S, label: "ω₀", dots: true }
       ]
     });
-    const box = $("normInfo"), table = el("table"), row = (k, v) => {
+    const box = $("normInfo"), table2 = el("table"), row = (k, v) => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v", v));
-      table.append(tr);
+      table2.append(tr);
     }, vec = (v) => "[" + v.re.map((re, i) => {
       const im = v.im[i], mag = Math.hypot(re, im);
       return Math.abs(im) < 1e-9 * Math.max(1e-300, mag) ? num(re, 3) : `${num(mag, 3)}∠${num(Math.atan2(im, re) * 180 / Math.PI, 3)}°`;
@@ -2986,7 +3178,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     });
     if (n.svd.s.length > 1) row(T("Condition number σ₁/σ₂"), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
     if (n.dirGain !== null) row(T("Gain in the direction θ"), num(n.dirGain));
-    box.replaceChildren(table);
+    box.replaceChildren(table2);
     $("normThetaRow").hidden = n.m !== 2;
   }
   function drawUncertainty(r) {
@@ -2998,19 +3190,19 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       info.replaceChildren();
       return;
     }
-    const dB2 = (v) => v.map((x) => 20 * Math.log10(x)), step = Math.max(1, Math.ceil(u.gains.length / 60)), pick = (a) => a.filter((_, i) => i % step === 0), thin = { color: "#b9b0c9", label: "", width: 1 };
-    const gs = pick(u.gains).map(dB2);
+    const dB3 = (v) => v.map((x) => 20 * Math.log10(x)), step = Math.max(1, Math.ceil(u.gains.length / 60)), pick = (a) => a.filter((_, i) => i % step === 0), thin = { color: "#b9b0c9", label: "", width: 1 };
+    const gs = pick(u.gains).map(dB3);
     drawPlot(gcv, {
       xlog: true,
       xlabel: T("Frequency ω (rad/s)"),
       ylabel: T("Gain (dB)"),
-      ylim: dbRange(...gs, dB2(u.nominal)),
+      ylim: dbRange(...gs, dB3(u.nominal)),
       series: [
         ...gs.map((y) => ({ x: r.w, y, ...thin })),
-        { x: r.w, y: dB2(u.nominal), color: COLORS.L, label: T("nominal |G|") }
+        { x: r.w, y: dB3(u.nominal), color: COLORS.L, label: T("nominal |G|") }
       ]
     });
-    const es = pick(u.errors).map(dB2), env = dB2(u.envelope), wt = dB2(u.weight), add2 = S.unc.mode === "add";
+    const es = pick(u.errors).map(dB3), env = dB3(u.envelope), wt = dB3(u.weight), add2 = S.unc.mode === "add";
     drawPlot(ecv, {
       xlog: true,
       xlabel: T("Frequency ω (rad/s)"),
@@ -3022,16 +3214,117 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
       ]
     });
-    const table = el("table"), row = (k, v, cls = "") => {
+    const table2 = el("table"), row = (k, v, cls = "") => {
       const tr = el("tr");
       tr.append(el("td", "", k), el("td", "v " + cls, v));
-      table.append(tr);
+      table2.append(tr);
     };
     row(T("Plants in the set"), String(u.count));
     row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
     row(T("Largest ratio of the error to the weight"), num(u.ratio));
     row("W_I(s)", `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
-    info.replaceChildren(table);
+    info.replaceChildren(table2);
+  }
+
+  // src/ts/435-robust-views.ts
+  var robust_views_exports = {};
+  __export(robust_views_exports, {
+    drawInterval: () => drawInterval,
+    drawRobust: () => drawRobust
+  });
+  var dB2 = (v) => v.map((x) => 20 * Math.log10(x));
+  function table(rows2) {
+    const t = el("table");
+    for (const [k, v, cls] of rows2) {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + (cls ?? ""), v));
+      t.append(tr);
+    }
+    return t;
+  }
+  var yesNo = (ok) => [ok ? T("yes") : T("no"), ok ? "ok" : "err"];
+  function drawRobust(r) {
+    const rb = r.robust, cv = $("robustPlot"), info = $("robustInfo");
+    if (!rb) {
+      clearPlot(
+        cv,
+        r.G.m === 1 && r.G.p === 1 ? T("Tick Make a set of plants in the card Uncertainty") : T("For a single loop only (one input and one output)")
+      );
+      info.replaceChildren();
+      return;
+    }
+    const add2 = S.unc.mode === "add", name = add2 ? "|W_A KS|" : "|W_I T|", t = dB2(rb.T), iw = dB2(rb.invW), m = dB2(rb.mag), all = [...t, ...iw, ...m].filter(Number.isFinite), hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+    drawPlot(cv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: T("Gain (dB)"),
+      ylim: [lo, hi],
+      series: [
+        { x: r.w, y: t, color: "#d9452b", label: "|T|" },
+        { x: r.w, y: iw, color: "#2a6fdb", label: "1/|W_I|", dash: [6, 4] },
+        { x: r.w, y: m, color: "#1f1a2b", label: name, width: 2.2 },
+        { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 },
+        ...Number.isFinite(rb.peak) ? [{ x: [rb.peakFreq], y: [20 * Math.log10(rb.peak)], color: "#1f1a2b", label: "", dots: true }] : []
+      ]
+    });
+    info.replaceChildren(
+      table([
+        [T("Closed loop of the nominal plant"), r.stable ? T("stable") : T("unstable"), r.stable ? "ok" : "err"],
+        [`‖${name.slice(1, -1)}‖∞`, Number.isFinite(rb.peak) ? `${num(rb.peak)} (ω = ${num(rb.peakFreq)})` : "∞"],
+        [T("Robustly stable (small-gain theorem)"), ...yesNo(rb.robust)],
+        [T("Stability margin 1/‖W_I T‖∞"), num(rb.margin)],
+        [
+          T("Plants of the set with a stable loop"),
+          `${rb.setStable} / ${rb.setCount}`,
+          rb.setStable === rb.setCount ? "ok" : "err"
+        ]
+      ]),
+      ...S.unc.delay > 0 ? [el("p", "note", T("A dead time is checked by its Padé approximation of order 2."))] : []
+    );
+  }
+  var SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+  function polyText(a) {
+    return a.map((c, i) => ({ c, i })).filter((t) => t.c !== 0).map(({ c, i }, k) => {
+      const mag = Math.abs(c), coef = i && mag === 1 ? "" : num(mag), pw = i === 0 ? "" : i === 1 ? "s" : "s" + String(i).replace(/\d/g, (d) => SUP[+d]);
+      return (k ? c < 0 ? " − " : " + " : c < 0 ? "−" : "") + coef + pw;
+    }).join("");
+  }
+  function drawInterval(r) {
+    const cv = $("valueSetPlot"), info = $("khInfo"), iv = r.interval;
+    if ("error" in iv) {
+      clearPlot(cv, T("The bounds of the coefficients are wrong"));
+      info.replaceChildren(el("p", "err", iv.error));
+      return;
+    }
+    const rects = iv.sets.map((v, i) => ({
+      x: [v.re[0], v.re[1], v.re[1], v.re[0], v.re[0]],
+      y: [v.im[0], v.im[0], v.im[1], v.im[1], v.im[0]],
+      color: i % 5 === 0 ? "#2a6fdb" : "#9dbbe8",
+      label: i ? "" : T("value sets p(jω)"),
+      width: i % 5 === 0 ? 1.6 : 1
+    })), xs = [0, ...iv.sets.flatMap((v) => v.re)], ys = [0, ...iv.sets.flatMap((v) => v.im)], pad = (a, b) => {
+      const d = (b - a || 1) * 0.06;
+      return [a - d, b + d];
+    };
+    drawPlot(cv, {
+      xlabel: "Re p(jω)",
+      ylabel: "Im p(jω)",
+      xlim: pad(Math.min(...xs), Math.max(...xs)),
+      ylim: pad(Math.min(...ys), Math.max(...ys)),
+      series: [...rects, { x: [0], y: [0], color: "#d9452b", label: T("origin"), dots: true }]
+    });
+    const t = table([
+      ...iv.polys.map((p, i) => [
+        `K${"₁₂₃₄"[i]}(s)`,
+        `${polyText(p)} — ${iv.stable[i] ? T("stable") : T("unstable")}`,
+        iv.stable[i] ? "ok" : "err"
+      ]),
+      [T("Every polynomial of the interval is stable"), ...yesNo(iv.robust)],
+      [T("A value set contains the origin (0 ≤ ω ≤ ω_max)"), iv.zeroIn ? T("yes") : T("no"), iv.zeroIn ? "err" : "ok"]
+    ]);
+    const rt = el("details"), sum = el("summary", "", T("Roots of the four polynomials"));
+    rt.append(sum, table(iv.roots.map((z, i) => [`K${"₁₂₃₄"[i]}`, z.map(complexText).join(", ")])));
+    info.replaceChildren(t, rt);
   }
 
   // src/ts/440-update.ts
@@ -3054,6 +3347,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawPanels(lastResult);
     drawNorms(lastResult);
     drawUncertainty(lastResult);
+    drawRobust(lastResult);
+    drawInterval(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -3065,6 +3360,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       drawPanels(lastResult);
       drawNorms(lastResult);
       drawUncertainty(lastResult);
+      drawRobust(lastResult);
+      drawInterval(lastResult);
       showResults(lastResult);
     }
   }
@@ -3084,6 +3381,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     step: "Step response",
     norms: "Norms and singular values",
     unc: "Set of plants and weight",
+    robust: "Robust stability",
+    interval: "Interval polynomial and Kharitonov's theorem",
     results: "Results"
   };
   function dropdown(btnId, listId) {
@@ -3243,7 +3542,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["087-uncertainty.ts", uncertainty_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

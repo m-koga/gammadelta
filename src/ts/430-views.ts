@@ -48,6 +48,17 @@ function drawNyquist(r: Result) {
     },
     unit = circle(0, 1),
     vm = Number.isFinite(r.margins.vm) ? circle(-1, r.margins.vm) : null;
+  // the discs of uncertainty |W_I L| around L(jω) (red where a disc contains −1)
+  const discs = (r.robust?.discs ?? []).map((d, i) => {
+    const c = circle(d.re, d.r);
+    return {
+      x: c.x,
+      y: c.y.map(v => v + d.im),
+      color: d.hit ? '#e8a093' : '#9dbbe8',
+      label: i ? '' : T('discs |W_I L|'),
+      width: 1,
+    };
+  });
   // the view: around −1, wide enough for the unit circle; the plot outside it is cut (an aspect near 1.6 : 1)
   const span = 2.4;
   drawPlot(cv, {
@@ -56,6 +67,7 @@ function drawNyquist(r: Result) {
     xlim: [-4.6, 3.4],
     ylim: [-span, span],
     series: [
+      ...discs,
       { x: re, y: im, color: COLORS.L, label: 'L(jω), ω > 0' },
       { x: re, y: im.map(v => -v), color: COLORS.L, label: 'ω < 0', dash: [4, 3], width: 1.2 },
       { x: unit.x, y: unit.y, color: '#b9b0c9', label: '|L| = 1', width: 1 },
@@ -66,7 +78,7 @@ function drawNyquist(r: Result) {
 }
 
 /** Clears a plot and writes a short note in its middle */
-function clearPlot(cv: HTMLCanvasElement, note: string) {
+export function clearPlot(cv: HTMLCanvasElement, note: string) {
   const dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth || 600,
     H = cv.clientHeight || 300;

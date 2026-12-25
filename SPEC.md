@@ -53,7 +53,7 @@ The screen is made as LambdaPhi's: from the top, the header (icon, name and subt
 | Kind | Description | Ch. |
 | --- | --- | --- |
 | Intervals of parameters | A lower and an upper bound for each parameter of an example system. A set of models from points of the intervals (grid, random, vertices). Version 0.2 varies one parameter by a list of factors (with the nominal controller; the responses and |S| drawn together, and the stability of each closed loop) | 1, 4, 5 |
-| Interval polynomial | An interval for each coefficient of the characteristic polynomial (Kharitonov's test) | 5 |
+| Interval polynomial | An interval for each coefficient of the characteristic polynomial (Kharitonov's test). Version 0.6: the card Interval polynomial (lower and upper bounds from a₀ upwards, the largest ω of the value sets) | 5 |
 | Unstructured uncertainty | Additive $G+W_A\Delta$, multiplicative (output $(I+W_O\Delta)G$, input $G(I+W_I\Delta)$), $\|\Delta\|_\infty\le1$ | 4–7 |
 | Fitting a weight | A weight covering the relative (or additive) errors of the set of models, by its order, poles, zeros and gain; automatic fit (the smallest gain that covers) and adjustment by hand. Version 0.5: the first-order weight $W_I(s)=(\tau s+r_0)/((\tau/r_\infty)s+1)$, with $r_0$ from the largest error at low frequencies, $r_\infty$ from its largest value, and the smallest covering $\tau$ by bisection; the card Uncertainty (ranges of factors of up to two parameters, the points, the largest dead time) and the panel Set of plants and weight | 4 |
 
@@ -91,8 +91,8 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 | Margins | Gain, phase and vector margins ($1/\|S\|_\infty$), delay margin. Version 0.3: the three but the delay margin (in the results), the phase in the Bode diagram and the Nyquist plot (with the circle of the vector margin) | 2 |
 | Singular values and norms | Singular values against frequency, the H∞ norm and its frequency, the H2 norm, singular value decomposition and principal directions. Version 0.4: the panel Norms and singular values (G, L, S, T or KS; the SVD at ω₀, the condition number, and for two inputs the gain in a direction θ) | 3, 7 |
 | Uncertainty | Relative errors of the set of models with the weight, fitting | 4 |
-| Robust stability | The M–Δ structure, the values of $\|W_T T\|_\infty$ and others with the verdict, uncertainty disks on the Nyquist plot | 5, 7 |
-| Parametric uncertainty | Kharitonov's four polynomials and their test, the value set at each frequency with the origin | 5 |
+| Robust stability | The M–Δ structure, the values of $\|W_T T\|_\infty$ and others with the verdict, uncertainty disks on the Nyquist plot. Version 0.6: the panel Robust stability for the weight $W_I$ of the set ($|T|$, $1/|W_I|$, $|W_I T|$; $\|W_I T\|_\infty$, the verdict, the margin $1/\|W_I T\|_\infty$, and the plants of the set checked one by one, a dead time by its Padé approximation of order 2), and the discs $|W_I L|$ around $L(j\omega)$ on the Nyquist plot (red where a disc contains $-1$) | 5, 7 |
+| Parametric uncertainty | Kharitonov's four polynomials and their test, the value set at each frequency with the origin. Version 0.6: the panel Interval polynomial and Kharitonov's theorem (the four polynomials, their stability and roots, the verdict, the value sets at 31 frequencies, and whether one on a fine grid contains the origin) | 5 |
 | Robust performance | The three verdicts (nominal performance, robust stability, robust performance; $\| |W_S S|+|W_T T| \|_\infty$ for one input and output), against frequency | 6, 7 |
 | Limits of performance | Bode's sensitivity integral, bounds on the bandwidth from unstable zeros and poles and from dead time | 6 |
 | Several inputs and outputs | Condition number, RGA, verdicts for uncertainty at the input or the output | 7, 13 |

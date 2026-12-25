@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.6.0',
+    d: '2026-12-25',
+    en: [
+      'The panel Robust stability: for the weight W_I of the card Uncertainty, |T|, 1/|W_I| and |W_I T| (|W_A KS| with W_A = W_I G for additive errors) over frequency, ‖W_I T‖∞ with its frequency, the verdict of the small-gain theorem, the stability margin 1/‖W_I T‖∞, and how many plants of the set have a stable loop with the controller (a dead time by its Padé approximation of order 2). The Nyquist plot shows the discs |W_I L| around L(jω), in red where a disc contains −1.',
+      "The card Interval polynomial and the panel Interval polynomial and Kharitonov's theorem: the lower and upper bounds of the coefficients, Kharitonov's four polynomials with the stability of each (and their roots), the verdict, and the value sets p(jω) from ω = 0 to a largest ω with the origin.",
+    ],
+    ja: [
+      'パネル「ロバスト安定」：カード「不確かさ」の重み W_I について，|T|，1/|W_I|，|W_I T|（加法的な誤差では W_A = W_I G として |W_A KS|）の周波数応答，‖W_I T‖∞ とその周波数，スモールゲイン定理による判定，安定余裕 1/‖W_I T‖∞，集合の制御対象のうち閉ループが安定なものの数（むだ時間は 2 次のパデ近似）を示す。ナイキスト線図に L(jω) を中心とする半径 |W_I L| の円を描き，−1 を含む円は赤くする。',
+      'カード「区間多項式」とパネル「区間多項式とハリトノフの定理」：係数の下限と上限から，ハリトノフの 4 つの多項式と各々の安定性（と根），判定，ω = 0 から最大値までの値集合 p(jω) と原点を示す。',
+    ],
+  },
+  {
     v: '0.5.0',
     d: '2026-12-25',
     en: [

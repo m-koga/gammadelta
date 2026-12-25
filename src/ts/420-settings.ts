@@ -4,7 +4,7 @@
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
 import { isModel, MODELS, PID_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
+import { CTRL_KINDS, MAX_COEFFS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, el, hooks } from './400-dom.ts';
 
@@ -58,6 +58,13 @@ export function parseFactors(text: string): number[] | null {
   const parts = text.split(/[\s,]+/).filter(Boolean),
     f = parts.map(Number);
   return f.length && f.length <= MAX_FACTORS && f.every(x => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
+}
+
+/** The coefficients written in a text (numbers separated by commas or spaces, 2 to MAX_COEFFS of them), or null */
+export function parseCoeffs(text: string): number[] | null {
+  const parts = text.split(/[\s,]+/).filter(Boolean),
+    a = parts.map(Number);
+  return a.length >= 2 && a.length <= MAX_COEFFS && a.every(x => Number.isFinite(x) && Math.abs(x) <= 1e9) ? a : null;
 }
 
 /** Builds the settings panel from S (again after a change of the language or of the whole state) */
@@ -116,6 +123,9 @@ export function buildSettings() {
   $<HTMLInputElement>('normW0').value = String(S.norm.w0);
   $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
+  $<HTMLInputElement>('khLo').value = S.kh.lo.join(', ');
+  $<HTMLInputElement>('khHi').value = S.kh.hi.join(', ');
+  $<HTMLInputElement>('khWmax').value = String(S.kh.wmax);
 }
 
 // T: Relative (multiplicative)
@@ -257,4 +267,19 @@ export function initSettings() {
     }
   });
   num('tEnd', 1e-3, 1e4, v => (S.tEnd = v));
+  num('khWmax', 1e-9, 1e6, v => (S.kh.wmax = v));
+  // the bounds are used when both are valid and of the same length
+  for (const id of ['khLo', 'khHi'])
+    $<HTMLInputElement>(id).addEventListener('change', () => {
+      const lo = parseCoeffs($<HTMLInputElement>('khLo').value),
+        hi = parseCoeffs($<HTMLInputElement>('khHi').value),
+        ok = !!lo && !!hi && lo.length === hi.length;
+      $('khLo').classList.toggle('bad', !lo || !ok);
+      $('khHi').classList.toggle('bad', !hi || !ok);
+      if (ok) {
+        S.kh.lo = lo;
+        S.kh.hi = hi;
+        hooks.update();
+      }
+    });
 }

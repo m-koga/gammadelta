@@ -11,10 +11,12 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 - **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
 - **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the Bode diagram of the open loop (the gains of $G$, $K$ and $L = GK$, the phase of $L$); the Nyquist plot of $L$ with the circle of the vector margin; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the gain, phase and vector margins, the order of the controller).
 - **Uncertainty** (card and panel): a set of plants from ranges of up to two parameters and a dead time, its relative or additive errors, and a first-order weight $W_I$ that covers them, fitted at a click.
+- **Robust stability** (panel): $|T|$ under $1/|W_I|$ and $|W_I T|$ with $\|W_I T\|_\infty$, the verdict of the small-gain theorem and the stability margin, and the plants of the set checked one by one; discs of uncertainty $|W_I L|$ on the Nyquist plot.
+- **Interval polynomial** (card and panel): Kharitonov's four polynomials and their stability, and the value sets with the origin.
 - **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
-The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), balanced truncation and Kharitonov's theorem. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).
+The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), and balanced truncation. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).
 
 ## Use
 
@@ -44,10 +46,10 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), models of uncertainty (`087`), results |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), results |
 | `400-dom.ts` … `990-init.ts` | the page |
 
-Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
+Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
 
 ## License
 

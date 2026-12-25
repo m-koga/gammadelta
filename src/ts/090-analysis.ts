@@ -13,6 +13,7 @@ import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
+import { intervalPolynomial, robustStability, type IntervalResult, type RobustResult } from './088-robust.ts';
 import { S as SETTINGS, type NormSys, type State } from './060-state.ts';
 
 export interface Result {
@@ -42,6 +43,10 @@ export interface Result {
   norm: NormInfo;
   /** the set of plants and the weight that covers it (null when off, or for a multivariable plant) */
   unc: UncertaintyResult | null;
+  /** robust stability for the weight of the set (null when the set is off, or for a multivariable plant) */
+  robust: RobustResult | null;
+  /** the interval polynomial of the settings, or the error of its bounds */
+  interval: IntervalResult | { error: string };
   /** the plant with a parameter varied by each factor, with the same controller K */
   variants: Variant[];
   /** the stability margins of the loop L (null for a multivariable loop) */
@@ -147,6 +152,15 @@ export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: nu
   };
 }
 
+// the interval polynomial of a state, or the error of its bounds
+function intervalOf(st: State): IntervalResult | { error: string } {
+  try {
+    return intervalPolynomial(st.kh.lo, st.kh.hi, st.kh.wmax);
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
 const norm = (G: SS) => (isStable(G) ? hinfnorm(G).norm : Infinity);
 
 /** The results of a state */
@@ -216,29 +230,22 @@ export function analyze(st: State = SETTINGS): Result {
   }));
   // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
   const siso = L.m === 1 && L.p === 1,
+    plantOf = (f: Record<string, number>) =>
+      MODELS[st.plant].sys({
+        ...params,
+        ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
+      }),
+    uncOn = st.unc.on && G.m === 1 && G.p === 1,
+    ranges = st.unc.ranges.filter(r => r.key in params),
     Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [];
   return {
     margins: siso ? margins(L, a - 2, b + 2) : null,
     phaseL: siso ? unwrappedPhase(L, w) : [],
     nyquist: { re: Lw.map(F => F.re[0][0]), im: Lw.map(F => F.im[0][0]) },
     norm: normInfo({ G, L, S, T, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
-    unc:
-      st.unc.on && G.m === 1 && G.p === 1
-        ? uncertainty(
-            G,
-            f =>
-              MODELS[st.plant].sys({
-                ...params,
-                ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
-              }),
-            st.unc.ranges.filter(r => r.key in params),
-            st.unc.n,
-            st.unc.delay,
-            st.unc.mode,
-            st.unc.wI,
-            w,
-          )
-        : null,
+    unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
+    robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
+    interval: intervalOf(st),
     variants,
     G,
     K,

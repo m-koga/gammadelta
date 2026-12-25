@@ -68,6 +68,13 @@
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
+    <section class="scard" id="khCard">
+      <h2 data-i18n>Interval polynomial</h2>
+      <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
+      <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
+      <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
+      <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
+    </section>
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
@@ -112,6 +119,16 @@
       <canvas id="uncGainPlot" class="short"></canvas>
       <canvas id="uncErrPlot"></canvas>
       <div id="uncInfo" class="results"></div>
+    </section>
+    <section class="panel" id="panel-robust">
+      <h3 data-i18n>Robust stability</h3>
+      <canvas id="robustPlot"></canvas>
+      <div id="robustInfo" class="results"></div>
+    </section>
+    <section class="panel" id="panel-interval">
+      <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
+      <canvas id="valueSetPlot"></canvas>
+      <div id="khInfo" class="results"></div>
     </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>

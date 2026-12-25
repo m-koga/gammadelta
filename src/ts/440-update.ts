@@ -6,6 +6,7 @@ import { analyze, type Result } from './090-analysis.ts';
 import { PANEL_IDS, S } from './060-state.ts';
 import { $, hooks } from './400-dom.ts';
 import { drawNorms, drawPanels, drawUncertainty, showResults } from './430-views.ts';
+import { drawInterval, drawRobust } from './435-robust-views.ts';
 
 /** The key under which the page keeps the settings */
 export const STATE_KEY = 'gammadelta-settings';
@@ -23,6 +24,8 @@ export function update() {
   drawPanels(lastResult);
   drawNorms(lastResult);
   drawUncertainty(lastResult);
+  drawRobust(lastResult);
+  drawInterval(lastResult);
   showResults(lastResult);
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -34,6 +37,8 @@ export function redraw() {
     drawPanels(lastResult);
     drawNorms(lastResult);
     drawUncertainty(lastResult);
+    drawRobust(lastResult);
+    drawInterval(lastResult);
     showResults(lastResult);
   }
 }

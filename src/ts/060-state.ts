@@ -10,7 +10,7 @@ export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
-export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'unc', 'results'] as const;
+export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'unc', 'robust', 'interval', 'results'] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS'] as const;
@@ -45,8 +45,13 @@ export interface State {
     delay: number;
     wI: { r0: number; rinf: number; tau: number };
   };
+  /** an interval polynomial (039, 088): the lower and upper bounds of its coefficients from a₀ upwards, and the
+   *  largest frequency of its value sets (rad/s) */
+  kh: { lo: number[]; hi: number[]; wmax: number };
   panels: PanelId[];
 }
+/** The most coefficients of an interval polynomial */
+export const MAX_COEFFS = 9;
 
 export function defaultState(): State {
   return {
@@ -67,6 +72,7 @@ export function defaultState(): State {
       delay: 0,
       wI: { r0: 0.1, rinf: 2, tau: 0.05 },
     },
+    kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
     panels: [...PANEL_IDS],
   };
 }
@@ -138,6 +144,19 @@ export function readState(src: unknown): State {
       if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
       if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
     }
+  }
+  if (o.kh && typeof o.kh === 'object') {
+    const k = o.kh as Record<string, unknown>,
+      coeffs = (a: unknown): a is number[] =>
+        Array.isArray(a) &&
+        a.length >= 2 &&
+        a.length <= MAX_COEFFS &&
+        a.every(x => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= 1e9);
+    if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
+      st.kh.lo = k.lo.slice();
+      st.kh.hi = k.hi.slice();
+    }
+    if (typeof k.wmax === 'number' && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

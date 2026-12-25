@@ -85,6 +85,23 @@ test('the panel of norms and singular values', async ({ page }) => {
   expect(await page.evaluate(() => (globalThis as unknown as { S: { norm: { sys: string } } }).S.norm.sys)).toBe('T');
 });
 
+test('robust stability and the interval polynomial', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#robustInfo')).toBeEmpty();
+  await page.locator('#uncOn').check();
+  await expect(page.locator('#robustInfo td').first()).toHaveText('公称の制御対象の閉ループ');
+  await expect(page.locator('#khInfo td.v').nth(4)).toHaveText('はい');
+  // bounds of different lengths are marked and not used
+  await page.locator('#khLo').fill('0.5, 1, 1');
+  await page.locator('#khLo').dispatchEvent('change');
+  await expect(page.locator('#khLo')).toHaveClass(/bad/);
+  await page.locator('#khLo').fill('0.5, 1, 1, 1');
+  await page.locator('#khLo').dispatchEvent('change');
+  await page.locator('#khHi').fill('1.5, 1, 1, 1');
+  await page.locator('#khHi').dispatchEvent('change');
+  await expect(page.locator('#khInfo td.v').nth(4)).toHaveText('いいえ');
+});
+
 test('the set of plants and the fitted weight', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#uncBox')).toBeHidden();
