@@ -31,10 +31,17 @@ export const realForm = (A: CMat): Mat => [
   ...A.im.map((r, i) => [...r, ...A.re[i]]),
 ];
 
-/** X with A X = B (A square and nonsingular) */
+/** X with A X = B (A square and nonsingular); each row of the real form scaled to a largest element of 1 first, so
+ *  that a matrix with rows of very different sizes (as jωI − A of a companion form) is not taken for singular */
 export function csolve(A: CMat, B: CMat): CMat {
   const n = rows(A.re),
-    X = solve(realForm(A), [...B.re, ...B.im]);
+    M = realForm(A),
+    R = [...B.re, ...B.im],
+    k = M.map(r => 1 / (Math.max(...r.map(Math.abs)) || 1)),
+    X = solve(
+      M.map((r, i) => r.map(x => x * k[i])),
+      R.map((r, i) => r.map(x => x * k[i])),
+    );
   return { re: X.slice(0, n), im: X.slice(n) };
 }
 

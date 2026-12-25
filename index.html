@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.18.0">
+<meta name="version" content="0.19.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1228,6 +1228,18 @@ body.popwin.popwin-manual {
   });
   var CHANGELOG = [
     {
+      v: "0.19.0",
+      d: "2026-12-25",
+      en: [
+        "The block diagram shows the structure of the controller, in a dashed box named after its kind with the values of its parameters under it: the PID controller as its parallel terms K_P, K_I/s and K_D s/(τs + 1) (those not zero); the decoupler as these terms then G(0)⁻¹; the compensator of loop shaping as its elements in series (gain, PI, lead or lag, notch, filter: those used); H∞ loop shaping as K∞ then the shaping weight W₁ with its elements (and G(0)⁻¹ when aligned); the H∞ mixed-sensitivity controller with the weights it is designed for, W_S on e, W_u on u and W_T on y, and their outputs z₁, z₂, z₃.",
+        "Fix: the frequency response of a controller with a large spread of coefficients (a compensator with a notch and a filter) could fail as if its matrix were singular; the rows are now scaled before the solution."
+      ],
+      ja: [
+        "ブロック線図に制御器の構造を描く。制御器の種類の名前を付けた破線の枠の中に描き，パラメータの値を下に書く。PID 制御器は並列の項 K_P，K_I/s，K_D s/(τs + 1)（0 でないもの），非干渉化はその項と G(0)⁻¹，ループ整形の補償器は直列の要素（ゲイン，PI，進みまたは遅れ，ノッチ，フィルターのうち使うもの），H∞ ループ整形は K∞ と整形の重み W₁ とその要素（方向をそろえるときは G(0)⁻¹ も），H∞ 混合感度の制御器は設計に使う重み（e に W_S，u に W_u，y に W_T）とその出力 z₁，z₂，z₃。",
+        "修正：係数の大きさが大きく違う制御器（ノッチとフィルターを含む補償器）の周波数応答の計算が，行列が特異であるとして止まることがあった。解く前に行の大きさをそろえるようにした。"
+      ]
+    },
+    {
       v: "0.18.0",
       d: "2026-12-25",
       en: [
@@ -1734,6 +1746,9 @@ body.popwin.popwin-manual {
  "Files cannot be saved here": {
   "ja": "ここではファイルを保存できません。"
  },
+ "Filter": {
+  "ja": "フィルター"
+ },
  "First-order lag": {
   "ja": "1 次遅れ系"
  },
@@ -1854,6 +1869,9 @@ body.popwin.popwin-manual {
  "Kind": {
   "ja": "種類"
  },
+ "Lag": {
+  "ja": "遅れ"
+ },
  "Lag with an unstable zero": {
   "ja": "不安定な零点をもつ 1 次遅れ系"
  },
@@ -1895,6 +1913,9 @@ body.popwin.popwin-manual {
  },
  "Largest ω of the value sets": {
   "ja": "値集合の ω の最大値"
+ },
+ "Lead": {
+  "ja": "進み"
  },
  "Least eigenvalue of X∞": {
   "ja": "X∞ の最小固有値"
@@ -1986,6 +2007,9 @@ body.popwin.popwin-manual {
  "Norms and singular values": {
   "ja": "ノルムと特異値"
  },
+ "Notch": {
+  "ja": "ノッチ"
+ },
  "Number": {
   "ja": "番号"
  },
@@ -2022,8 +2046,8 @@ body.popwin.popwin-manual {
  "Overshoot ≤ (%)": {
   "ja": "行き過ぎ量 ≤ (%)"
  },
- "PID": {
-  "ja": "PID"
+ "PI": {
+  "ja": "PI"
  },
  "PID controller": {
   "ja": "PID 制御器"
@@ -2217,8 +2241,8 @@ body.popwin.popwin-manual {
  "Shaft stiffness": {
   "ja": "軸のばね定数"
  },
- "Shaping weight": {
-  "ja": "整形の重み"
+ "Shaping weight W₁": {
+  "ja": "整形の重み W₁"
  },
  "Share of pump 1 to tank 1": {
   "ja": "ポンプ 1 からタンク 1 への割合"
@@ -2450,6 +2474,9 @@ body.popwin.popwin-manual {
  },
  "Weight on u": {
   "ja": "u の重み"
+ },
+ "Weights of the design": {
+  "ja": "設計の重み"
  },
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。"
@@ -2963,7 +2990,10 @@ body.popwin.popwin-manual {
     ...A.im.map((r, i) => [...r, ...A.re[i]])
   ];
   function csolve(A, B) {
-    const n = rows(A.re), X = solve(realForm(A), [...B.re, ...B.im]);
+    const n = rows(A.re), M = realForm(A), R = [...B.re, ...B.im], k = M.map((r) => 1 / (Math.max(...r.map(Math.abs)) || 1)), X = solve(
+      M.map((r, i) => r.map((x) => x * k[i])),
+      R.map((r, i) => r.map((x) => x * k[i]))
+    );
     return { re: X.slice(0, n), im: X.slice(n) };
   }
   var cabs = (A) => A.re.map((r, i) => r.map((x, j) => Math.hypot(x, A.im[i][j])));
@@ -4771,13 +4801,13 @@ body.popwin.popwin-manual {
     return pts;
   }
   function uncertainty(G, plantOf, ranges, n, delay, mode, wI, w) {
-    const val = (H, x) => {
+    const val2 = (H, x) => {
       const F = freq(H, x);
       return { re: F.re[0][0], im: F.im[0][0] };
-    }, g0 = w.map((x) => val(G, x)), pts = setPoints(ranges, n, delay), gains = [], errors = [];
+    }, g0 = w.map((x) => val2(G, x)), pts = setPoints(ranges, n, delay), gains = [], errors = [];
     for (const p of pts) {
       const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G, gk = w.map((x, i) => {
-        const v = val(Gk, x), c = Math.cos(-x * p.theta), s = Math.sin(-x * p.theta);
+        const v = val2(Gk, x), c = Math.cos(-x * p.theta), s = Math.sin(-x * p.theta);
         return { re: v.re * c - v.im * s, im: v.re * s + v.im * c, i };
       });
       gains.push(gk.map((v) => Math.hypot(v.re, v.im)));
@@ -5456,7 +5486,12 @@ body.popwin.popwin-manual {
       gerr: st.gerr.on ? st.gerr.where : "none",
       vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
       red: st.red.order,
-      Ts: st.disc.Ts
+      Ts: st.disc.Ts,
+      pid: { ...st.pid },
+      shape: { ...st.shape },
+      w: { ...st.w },
+      align: st.align && G.m > 1,
+      wf: st.pre.wf
     };
   }
   var INK = "#1b1d22";
@@ -5467,7 +5502,7 @@ body.popwin.popwin-manual {
   var BH = 40;
   var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   var textW = (t, size) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size : 0.6 * size), 0);
-  var sub2 = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4"></tspan>`;
+  var sub2 = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4">​</tspan>`;
   var factorsText = (f) => f.map((x) => String(+x.toPrecision(4))).join(", ");
   function pen() {
     const L = [], X = [], G = [], D = [];
@@ -5501,39 +5536,173 @@ body.popwin.popwin-manual {
     d.text(cx + 5, second.from === "below" ? y + 28 : y - 17, second.sign, ' font-size="13"');
   }
   var KIND_NAMES = {
-    pid: "PID",
+    pid: "PID controller",
     mixsyn: "H∞ mixed sensitivity",
-    decouple: "PID",
+    decouple: "Decoupler G(0)⁻¹ with PID",
     shape: "Loop shaping",
     hinfls: "H∞ loop shaping"
   };
-  function controller(d, p, x, y) {
-    const blocks2 = p.ctrl === "decouple" ? [
-      { text: sub2("K", "PID") + "(s)", above: T("PID") },
-      { text: 'G(0)<tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"></tspan>', above: T("Decoupler") }
-    ] : p.ctrl === "hinfls" ? [
-      { text: sub2("K", "∞") + "(s)", above: T("H∞ loop shaping") },
-      { text: sub2("W", "1") + "(s)", above: T("Shaping weight") }
-    ] : [{ text: "K(s)", above: T(KIND_NAMES[p.ctrl]) }];
-    let cur = x;
-    const left = x;
-    blocks2.forEach((b, i) => {
-      const w = Math.max(64, textW(b.above, 11) + 12);
-      if (i > 0) {
-        d.line([cur, y, cur + 26, y]);
-        cur += 28;
-      }
-      cur = block(d, cur, y, w, b.text, b.above, "ctrlSel", "Controller");
+  var val = (x) => String(+x.toPrecision(3));
+  var sup = (base, s) => `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">​</tspan>`;
+  var G0INV = sup("G(0)", "−1");
+  function fracBlock(d, x, y, num3, den, above, id, name, w0 = 0) {
+    const plain = (t) => t.replace(/<[^>]+>/g, ""), w = Math.max(w0, 52, textW(plain(num3), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10);
+    d.rect(x, y - BH / 2, w, BH);
+    d.text(x + w / 2, y - 4, num3, MID + IT + ' font-size="13"');
+    d.line([x + 8, y, x + w - 8, y], false);
+    d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"');
+    if (above) d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
+    d.go(x, y - BH / 2, w, BH, id, name);
+    return x + w;
+  }
+  function textBlock(d, x, y, text, above, id, name) {
+    const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ""), 15) + 22, textW(above, 11) + 10);
+    return block(d, x, y, w, text, above, id, name);
+  }
+  function shapeElems(q) {
+    const elems = [{ num: "k", above: T("Gain") }], values = [`k = ${val(q.k)}`];
+    if (q.wi > 0) {
+      elems.push({ num: `s + ${sub2("ω", "I")}`, den: "s", above: T("PI") });
+      values.push(`ω_I = ${val(q.wi)}`);
+    }
+    if (q.wm > 0 && q.alpha !== 1) {
+      elems.push({
+        num: `1 + √α s/${sub2("ω", "m")}`,
+        den: `1 + s/(√α ${sub2("ω", "m")})`,
+        above: T(q.alpha > 1 ? "Lead" : "Lag")
+      });
+      values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
+    }
+    if (q.wn > 0) {
+      elems.push({
+        num: `s² + 2${sub2("ζ", "z")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
+        den: `s² + 2${sub2("ζ", "p")} ${sub2("ω", "n")} s + ${sup(sub2("ω", "n"), "2")}`,
+        above: T("Notch")
+      });
+      values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
+    }
+    if (q.wf > 0) {
+      elems.push({ num: "1", den: `s/${sub2("ω", "f")} + 1`, above: T("Filter") });
+      values.push(`ω_f = ${val(q.wf)}`);
+    }
+    return { elems, values };
+  }
+  function pidTerms(q) {
+    const t = [];
+    if (q.kp !== 0 || q.ki === 0 && q.kd === 0) t.push({ num: sub2("K", "P"), above: "" });
+    if (q.ki !== 0) t.push({ num: sub2("K", "I"), den: "s", above: "" });
+    if (q.kd !== 0) t.push({ num: `${sub2("K", "D")} s`, den: "τs + 1", above: "" });
+    return t;
+  }
+  function controllerExtent(p) {
+    const box = 30, vals = 18 + (p.red > 0 ? 16 : 0);
+    if (p.ctrl === "pid" || p.ctrl === "decouple") {
+      const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
+      return { up: half + box, down: half + 10 + vals };
+    }
+    const nested = p.ctrl === "hinfls" ? 18 : 0;
+    return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
+  }
+  function controller(d, p, x0, y) {
+    const ext = controllerExtent(p), values = [];
+    let x = x0;
+    const series2 = (elems) => elems.forEach((e) => {
+      d.line([x, y, x + 20, y]);
+      x += 22;
+      x = e.den ? fracBlock(d, x, y, e.num, e.den, e.above, "ctrlSel", "Controller") : textBlock(d, x, y, e.num, e.above, "ctrlSel", "Controller");
     });
+    if (p.ctrl === "pid" || p.ctrl === "decouple") {
+      const terms = pidTerms(p.pid), n = terms.length, bx = x + 16, ys = terms.map((_, i) => y + (i - (n - 1) / 2) * 52), w = Math.max(...terms.map((t) => t.den ? 70 : 52));
+      if (n > 1) {
+        d.dot(bx, y);
+        d.line([x, y, bx, y], false);
+      }
+      const sxs = bx + 24 + w + 30;
+      terms.forEach((t, i) => {
+        const yi = ys[i];
+        d.line([bx, y, bx, yi, bx + 22, yi]);
+        if (t.den) fracBlock(d, bx + 24, yi, t.num, t.den, "", "ctrlSel", "Controller", w);
+        else block(d, bx + 24, yi, w, t.num, "", "ctrlSel", "Controller");
+        if (n > 1)
+          d.line(yi === y ? [bx + 24 + w, y, sxs - 12, y] : [bx + 24 + w, yi, sxs, yi, sxs, yi < y ? y - 12 : y + 12]);
+      });
+      if (n > 1) {
+        d.sum(sxs, y);
+        x = sxs + 12;
+      } else x = bx + 24 + w;
+      values.push(`K_P = ${val(p.pid.kp)}`, `K_I = ${val(p.pid.ki)}`);
+      if (p.pid.kd !== 0) values.push(`K_D = ${val(p.pid.kd)}`, `τ = ${val(p.pid.tau)}`);
+      if (p.ctrl === "decouple") {
+        d.line([x, y, x + 22, y]);
+        x = textBlock(d, x + 24, y, G0INV, T("Decoupler"), "ctrlSel", "Controller");
+      }
+    } else if (p.ctrl === "shape") {
+      const s = shapeElems(p.shape);
+      series2(s.elems);
+      values.push(...s.values);
+    } else if (p.ctrl === "hinfls") {
+      series2([{ num: sub2("K", "∞") + "(s)", above: "" }]);
+      d.line([x, y, x + 30, y]);
+      x += 32;
+      const wl = x - 10, s = shapeElems(p.shape);
+      series2(s.elems);
+      if (p.align) {
+        d.line([x, y, x + 20, y]);
+        x = textBlock(d, x + 22, y, G0INV, "", "ctrlSel", "Controller");
+      }
+      const wt = y - BH / 2 - 26;
+      d.dashed(wl, wt, x + 10 - wl, BH + 46);
+      d.text(wl + 4, wt - 4, esc(T("Shaping weight W₁")), SMALL);
+      x += 10;
+      values.push(...s.values);
+    } else {
+      d.line([x, y, x + 52, y]);
+      x = textBlock(d, x + 54, y, "K(s)", "", "ctrlSel", "Controller");
+    }
+    const right = Math.max(x + 12, p.ctrl === "mixsyn" ? x0 + 170 : 0), top = y - ext.up + 16, bottom = y + ext.down - (p.red > 0 ? 34 : 18);
+    d.dashed(x0, top, right - x0, bottom - top);
+    d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
+    d.go(x0, top - 18, right - x0, 18, "ctrlSel", "Controller");
+    if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(", ")), SMALL);
     if (p.red > 0) {
       const t = esc(T("Reduced to order {n}", { n: p.red }));
-      d.text(left + (p.ctrl === "hinfls" ? 32 : (cur - left) / 2), y + BH / 2 + 15, t, MID + SMALL);
-      d.go(left, y + BH / 2 + 2, cur - left, 18, "redOrder", "Reduction and implementation");
+      d.text(x0 + 4, bottom + 30, t, SMALL);
+      d.go(x0, bottom + 18, right - x0, 16, "redOrder", "Reduction and implementation");
     }
-    return { left, right: cur };
+    d.line([x, y, right, y], false);
+    return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
+  }
+  function weights(d, p, y, wy, xe, xu, xy) {
+    const q = p.w, items2 = [
+      [xe, sub2("W", "S"), `${sub2("ω", "B")}`, `M s + A ${sub2("ω", "B")}`, sub2("z", "1")],
+      [xu, sub2("W", "u"), sub2("w", "u"), "", sub2("z", "2")],
+      [
+        xy,
+        sub2("W", "T"),
+        `s + ${sub2("ω", "T")}/${sub2("M", "T")}`,
+        `${sub2("A", "T")}s + ${sub2("ω", "T")}`,
+        sub2("z", "3")
+      ]
+    ];
+    let end = 0;
+    for (const [tx, name, num3, den, z] of items2) {
+      if (tx === xy) d.dot(tx, wy);
+      else {
+        d.dot(tx, y);
+        d.line([tx, y, tx, wy], false);
+      }
+      d.line([tx, wy, tx + 20, wy]);
+      const r = den ? fracBlock(d, tx + 22, wy, num3, den, "", "ctrlSel", "Controller") : textBlock(d, tx + 22, wy, num3, "", "ctrlSel", "Controller");
+      d.text(tx + 26, wy - BH / 2 - 5, name, IT + ' font-size="12"');
+      d.line([r, wy, r + 26, wy]);
+      d.text(r + 30, wy + 5, z, IT);
+      end = Math.max(end, r + 48);
+    }
+    const t = `${esc(T("Weights of the design"))}: ‖[W_S S; W_u KS; W_T T]‖∞ < γ  (ω_B = ${val(q.wb)}, M = ${val(q.M)}, A = ${val(q.A)}, w_u = ${val(q.wu)}, ω_T = ${val(q.wt)}, M_T = ${val(q.MT)}, A_T = ${val(q.AT)})`;
+    return { end, text: t };
   }
   function diagramOf(p) {
-    const d = pen(), up = p.unc !== "none", Y = up ? 128 : 66, UY = 44;
+    const d = pen(), up = p.unc !== "none", ext = controllerExtent(p), dig = p.Ts > 0, Y = Math.max(up ? 128 : 66, ext.up + (dig ? 34 : 14)), UY = 44;
     let cur = 24;
     d.text(12, Y - 8, "r", IT);
     if (p.pre > 0) {
@@ -5546,16 +5715,15 @@ body.popwin.popwin-manual {
     sumPoint(d, sx, Y, { from: "below", sign: "−" });
     cur = sx + 12;
     d.text(cur + 10, Y - 8, "e", IT);
-    const dig = p.Ts > 0;
     let boxL = 0;
     if (dig) {
       boxL = cur + 30;
       d.line([cur, Y, boxL + 4, Y], false);
       d.line([boxL + 4, Y, boxL + 20, Y - 10], false);
-      d.line([boxL + 22, Y, boxL + 40, Y]);
+      d.line([boxL + 22, Y, boxL + 42, Y], false);
       cur = boxL + 42;
     } else {
-      d.line([cur, Y, cur + 38, Y]);
+      d.line([cur, Y, cur + 40, Y], false);
       cur += 40;
     }
     const c = controller(d, p, cur, Y);
@@ -5574,12 +5742,13 @@ body.popwin.popwin-manual {
         ""
       );
       const boxR = cur + 10;
-      const top = Y - BH / 2 - 26, t = esc(T("Digital controller (Ts = {T} s)", { T: String(p.Ts) }));
-      d.dashed(boxL - 8, top, boxR - boxL + 8, BH + 46 + (p.red > 0 ? 12 : 0));
+      const top = Y - ext.up - 2, t = esc(T("Digital controller (Ts = {T} s)", { T: String(p.Ts) }));
+      d.dashed(boxL - 8, top, boxR - boxL + 8, c.bottom + 8 - top);
       d.text(boxL - 4, top - 5, t, SMALL);
       d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, "discTs", "Reduction and implementation");
       cur = boxR;
     }
+    const uX = cur;
     d.text(cur + 12, Y - 8, "u", IT);
     let x = cur;
     if (up) {
@@ -5620,14 +5789,20 @@ body.popwin.popwin-manual {
     }
     if (p.gerr === "output") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
     if (p.unc === "add") uncSum();
-    const yb = x + 40, end = yb + 40, FB = Y + BH / 2 + (p.vary || p.red > 0 || dig ? 52 : 34);
+    const yb = x + 40, mix = p.ctrl === "mixsyn", below = Math.max(c.bottom + (dig ? 12 : 4), Y + BH / 2 + (p.vary ? 22 : 4)), WY = below + 30, FB = mix ? WY + BH / 2 + 34 : below + 22;
+    let end = yb + 40;
     d.text(x + 12, Y - 8, "y", IT);
-    d.line([x, Y, end, Y]);
+    if (mix) {
+      const wt = weights(d, p, Y, WY, sx + 26, uX + 14, yb);
+      d.text(sx, FB + 20, esc(wt.text), SMALL);
+      end = Math.max(end, wt.end + 10, sx + textW(wt.text, 11));
+    }
+    d.line([x, Y, yb + 40, Y]);
     d.dot(yb, Y);
     d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
-    if (p.p > 1 || p.m > 1)
-      d.text(12, FB + 26, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
-    const h = FB + (p.p > 1 || p.m > 1 ? 36 : 16);
+    const noteY = FB + (mix ? 40 : 26);
+    if (p.p > 1 || p.m > 1) d.text(12, noteY, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+    const h = p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16);
     return { svg: d.svg(end + 20, h), w: end + 20, h };
   }
 

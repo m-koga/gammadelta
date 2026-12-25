@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.19.0',
+    d: '2026-12-25',
+    en: [
+      'The block diagram shows the structure of the controller, in a dashed box named after its kind with the values of its parameters under it: the PID controller as its parallel terms K_P, K_I/s and K_D s/(τs + 1) (those not zero); the decoupler as these terms then G(0)⁻¹; the compensator of loop shaping as its elements in series (gain, PI, lead or lag, notch, filter: those used); H∞ loop shaping as K∞ then the shaping weight W₁ with its elements (and G(0)⁻¹ when aligned); the H∞ mixed-sensitivity controller with the weights it is designed for, W_S on e, W_u on u and W_T on y, and their outputs z₁, z₂, z₃.',
+      'Fix: the frequency response of a controller with a large spread of coefficients (a compensator with a notch and a filter) could fail as if its matrix were singular; the rows are now scaled before the solution.',
+    ],
+    ja: [
+      'ブロック線図に制御器の構造を描く。制御器の種類の名前を付けた破線の枠の中に描き，パラメータの値を下に書く。PID 制御器は並列の項 K_P，K_I/s，K_D s/(τs + 1)（0 でないもの），非干渉化はその項と G(0)⁻¹，ループ整形の補償器は直列の要素（ゲイン，PI，進みまたは遅れ，ノッチ，フィルターのうち使うもの），H∞ ループ整形は K∞ と整形の重み W₁ とその要素（方向をそろえるときは G(0)⁻¹ も），H∞ 混合感度の制御器は設計に使う重み（e に W_S，u に W_u，y に W_T）とその出力 z₁，z₂，z₃。',
+      '修正：係数の大きさが大きく違う制御器（ノッチとフィルターを含む補償器）の周波数応答の計算が，行列が特異であるとして止まることがあった。解く前に行の大きさをそろえるようにした。',
+    ],
+  },
+  {
     v: '0.18.0',
     d: '2026-12-25',
     en: [

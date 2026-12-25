@@ -221,6 +221,9 @@
  "Files cannot be saved here": {
   "ja": "ここではファイルを保存できません。"
  },
+ "Filter": {
+  "ja": "フィルター"
+ },
  "First-order lag": {
   "ja": "1 次遅れ系"
  },
@@ -341,6 +344,9 @@
  "Kind": {
   "ja": "種類"
  },
+ "Lag": {
+  "ja": "遅れ"
+ },
  "Lag with an unstable zero": {
   "ja": "不安定な零点をもつ 1 次遅れ系"
  },
@@ -382,6 +388,9 @@
  },
  "Largest ω of the value sets": {
   "ja": "値集合の ω の最大値"
+ },
+ "Lead": {
+  "ja": "進み"
  },
  "Least eigenvalue of X∞": {
   "ja": "X∞ の最小固有値"
@@ -473,6 +482,9 @@
  "Norms and singular values": {
   "ja": "ノルムと特異値"
  },
+ "Notch": {
+  "ja": "ノッチ"
+ },
  "Number": {
   "ja": "番号"
  },
@@ -509,8 +521,8 @@
  "Overshoot ≤ (%)": {
   "ja": "行き過ぎ量 ≤ (%)"
  },
- "PID": {
-  "ja": "PID"
+ "PI": {
+  "ja": "PI"
  },
  "PID controller": {
   "ja": "PID 制御器"
@@ -704,8 +716,8 @@
  "Shaft stiffness": {
   "ja": "軸のばね定数"
  },
- "Shaping weight": {
-  "ja": "整形の重み"
+ "Shaping weight W₁": {
+  "ja": "整形の重み W₁"
  },
  "Share of pump 1 to tank 1": {
   "ja": "ポンプ 1 からタンク 1 への割合"
@@ -937,6 +949,9 @@
  },
  "Weight on u": {
   "ja": "u の重み"
+ },
+ "Weights of the design": {
+  "ja": "設計の重み"
  },
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。"

@@ -2,12 +2,17 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The block diagram of the system =================
    Drawn (as SVG text, no page) from the parts the settings use, so that it gets shorter without them. The row, left
-   to right: r -> [prefilter F] -> summing point -> e -> the controller (K, or PID then G(0)⁻¹, or K∞ then W₁; in a
-   dashed box with a sampler and a zero-order hold when it is implemented digitally) -> u -> [gain error I + E at the
-   input] -> the plant G -> [gain error at the output] -> y, fed back below to the summing point. The set of plants is
-   drawn as the uncertainty W Δ in a branch above the plant: from u into the input of G (relative error) or from u to
-   the output of G (additive error). Each part names the input of the settings it is set by (data-go: its id), so
-   that the page can go there (433-block-view.ts). */
+   to right: r -> [prefilter F] -> summing point -> e -> the controller -> u -> [gain error I + E at the input] -> the
+   plant G -> [gain error at the output] -> y, fed back below to the summing point. The controller shows its structure
+   in a dashed box named after its kind, with the values of its parameters under it: the PID controller as its
+   parallel terms K_P, K_I/s, K_D s/(τs + 1) (those not zero); the decoupler as the PID controller then G(0)⁻¹; the
+   compensator of loop shaping as its elements in series (gain, PI, lead or lag, notch, filter: those used); H∞ loop
+   shaping as K∞ then the shaping weight W₁ (its elements, and G(0)⁻¹ when aligned); the H∞ mixed-sensitivity
+   controller as K(s) with the weights it is designed for, W_S on e, W_u on u and W_T on y, drawn below the row with
+   their outputs z₁, z₂, z₃. A digital controller is in a dashed box with a sampler and a zero-order hold. The set of
+   plants is drawn as the uncertainty W Δ in a branch above the plant: from u into the input of G (relative error) or
+   from u to the output of G (additive error). Each part names the input of the settings it is set by (data-go: its
+   id), so that the page can go there (433-block-view.ts). */
 import { T } from './020-i18n.ts';
 import { MODELS } from './050-models.ts';
 import type { CtrlKind, State } from './060-state.ts';
@@ -32,6 +37,13 @@ export interface DiagramParts {
   red: number;
   /** the sampling period of the digital controller (0: continuous) */
   Ts: number;
+  /** the parameters of the PID controller, of the compensator of loop shaping (or the shaping weight), and of the
+   *  weights of mixed sensitivity; the shaping weight aligned by G(0)⁻¹; the bandwidth of the prefilter */
+  pid: Record<string, number>;
+  shape: Record<string, number>;
+  w: Record<string, number>;
+  align: boolean;
+  wf: number;
 }
 
 /** The parts of the block diagram of the state st */
@@ -51,6 +63,11 @@ export function partsOf(st: State): DiagramParts {
     vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
     red: st.red.order,
     Ts: st.disc.Ts,
+    pid: { ...st.pid },
+    shape: { ...st.shape },
+    w: { ...st.w },
+    align: st.align && G.m > 1,
+    wf: st.pre.wf,
   };
 }
 
@@ -65,7 +82,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 export const textW = (t: string, size: number) =>
   [...t].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? size : 0.6 * size), 0);
 // a symbol with a subscript in the text of the SVG
-const sub = (base: string, s: string) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4"></tspan>`;
+// (the text after it back on the line: a tspan with a zero-width space, as an empty one is not moved)
+const sub = (base: string, s: string) =>
+  `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4">\u200b</tspan>`;
 // the factors of a varied parameter, as text
 const factorsText = (f: number[]) => f.map(x => String(+x.toPrecision(4))).join(', ');
 
@@ -133,59 +152,259 @@ function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' | 'abov
 // T: Gain error
 // T: Vary a parameter of the plant
 // T: Reduction and implementation
-// T: PID
+// T: PID controller
 // T: H∞ mixed sensitivity
-// T: Decoupler
+// T: Decoupler G(0)⁻¹ with PID
 // T: Loop shaping
 // T: H∞ loop shaping
-// T: Shaping weight
+// T: Decoupler
+// T: Shaping weight W₁
+// T: Gain
+// T: PI
+// T: Lead
+// T: Lag
+// T: Notch
+// T: Filter
+// T: Weights of the design
 const KIND_NAMES: Record<CtrlKind, string> = {
-  pid: 'PID',
+  pid: 'PID controller',
   mixsyn: 'H∞ mixed sensitivity',
-  decouple: 'PID',
+  decouple: 'Decoupler G(0)⁻¹ with PID',
   shape: 'Loop shaping',
   hinfls: 'H∞ loop shaping',
 };
-
-// the controller from x on the row y: its blocks, and where u leaves it
-function controller(d: Pen, p: DiagramParts, x: number, y: number) {
-  const blocks: { text: string; above: string }[] =
-    p.ctrl === 'decouple'
-      ? [
-          { text: sub('K', 'PID') + '(s)', above: T('PID') },
-          { text: 'G(0)<tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"></tspan>', above: T('Decoupler') },
-        ]
-      : p.ctrl === 'hinfls'
-        ? [
-            { text: sub('K', '∞') + '(s)', above: T('H∞ loop shaping') },
-            { text: sub('W', '1') + '(s)', above: T('Shaping weight') },
-          ]
-        : [{ text: 'K(s)', above: T(KIND_NAMES[p.ctrl]) }];
-  let cur = x;
-  const left = x;
-  blocks.forEach((b, i) => {
-    const w = Math.max(64, textW(b.above, 11) + 12);
-    if (i > 0) {
-      d.line([cur, y, cur + 26, y]);
-      cur += 28;
+// a value of a parameter, as text
+const val = (x: number) => String(+x.toPrecision(3));
+// a symbol with a superscript
+const sup = (base: string, s: string) =>
+  `${base}<tspan font-size="11" dy="-7">${s}</tspan><tspan dy="7">\u200b</tspan>`;
+// G(0)⁻¹
+const G0INV = sup('G(0)', '−1');
+// a block of a fraction (numerator over denominator), its width from the longer of the two
+function fracBlock(
+  d: Pen,
+  x: number,
+  y: number,
+  num: string,
+  den: string,
+  above: string,
+  id: string,
+  name: string,
+  w0 = 0,
+) {
+  const plain = (t: string) => t.replace(/<[^>]+>/g, ''),
+    w = Math.max(w0, 52, textW(plain(num), 13) + 18, textW(plain(den), 13) + 18, textW(above, 11) + 10);
+  d.rect(x, y - BH / 2, w, BH);
+  d.text(x + w / 2, y - 4, num, MID + IT + ' font-size="13"');
+  d.line([x + 8, y, x + w - 8, y], false);
+  d.text(x + w / 2, y + 15, den, MID + IT + ' font-size="13"');
+  if (above) d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
+  d.go(x, y - BH / 2, w, BH, id, name);
+  return x + w;
+}
+// a block of a single line, its width from its text
+function textBlock(d: Pen, x: number, y: number, text: string, above: string, id: string, name: string) {
+  const w = Math.max(52, textW(text.replace(/<[^>]+>/g, ''), 15) + 22, textW(above, 11) + 10);
+  return block(d, x, y, w, text, above, id, name);
+}
+/** An element of a controller drawn in series: a fraction, or one line */
+interface Elem {
+  num: string;
+  den?: string;
+  above: string;
+}
+// the elements of the compensator of loop shaping that are used (a frequency of 0 leaves its element out)
+function shapeElems(q: Record<string, number>): { elems: Elem[]; values: string[] } {
+  const elems: Elem[] = [{ num: 'k', above: T('Gain') }],
+    values = [`k = ${val(q.k)}`];
+  if (q.wi > 0) {
+    elems.push({ num: `s + ${sub('ω', 'I')}`, den: 's', above: T('PI') });
+    values.push(`ω_I = ${val(q.wi)}`);
+  }
+  if (q.wm > 0 && q.alpha !== 1) {
+    elems.push({
+      num: `1 + √α s/${sub('ω', 'm')}`,
+      den: `1 + s/(√α ${sub('ω', 'm')})`,
+      above: T(q.alpha > 1 ? 'Lead' : 'Lag'),
+    });
+    values.push(`ω_m = ${val(q.wm)}`, `α = ${val(q.alpha)}`);
+  }
+  if (q.wn > 0) {
+    elems.push({
+      num: `s² + 2${sub('ζ', 'z')} ${sub('ω', 'n')} s + ${sup(sub('ω', 'n'), '2')}`,
+      den: `s² + 2${sub('ζ', 'p')} ${sub('ω', 'n')} s + ${sup(sub('ω', 'n'), '2')}`,
+      above: T('Notch'),
+    });
+    values.push(`ω_n = ${val(q.wn)}`, `ζ_z = ${val(q.zz)}`, `ζ_p = ${val(q.zp)}`);
+  }
+  if (q.wf > 0) {
+    elems.push({ num: '1', den: `s/${sub('ω', 'f')} + 1`, above: T('Filter') });
+    values.push(`ω_f = ${val(q.wf)}`);
+  }
+  return { elems, values };
+}
+// the terms of the PID controller that are not zero (at least the proportional one)
+function pidTerms(q: Record<string, number>): Elem[] {
+  const t: Elem[] = [];
+  if (q.kp !== 0 || (q.ki === 0 && q.kd === 0)) t.push({ num: sub('K', 'P'), above: '' });
+  if (q.ki !== 0) t.push({ num: sub('K', 'I'), den: 's', above: '' });
+  if (q.kd !== 0) t.push({ num: `${sub('K', 'D')} s`, den: 'τs + 1', above: '' });
+  return t;
+}
+/** How far the controller reaches above and below the row (px) */
+function controllerExtent(p: DiagramParts): { up: number; down: number } {
+  // the name of its box and the line of its values
+  const box = 30,
+    vals = 18 + (p.red > 0 ? 16 : 0);
+  if (p.ctrl === 'pid' || p.ctrl === 'decouple') {
+    const half = (pidTerms(p.pid).length - 1) * 26 + BH / 2;
+    return { up: half + box, down: half + 10 + vals };
+  }
+  const nested = p.ctrl === 'hinfls' ? 18 : 0;
+  return { up: BH / 2 + 16 + box + nested, down: BH / 2 + 10 + nested + vals };
+}
+// the controller from x on the row y: its structure in a dashed box named after its kind, the values of its
+// parameters under it; returns where u leaves it
+function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
+  const ext = controllerExtent(p),
+    values: string[] = [];
+  let x = x0;
+  // elements in series from x, each after an arrow
+  const series = (elems: Elem[]) =>
+    elems.forEach(e => {
+      d.line([x, y, x + 20, y]);
+      x += 22;
+      x = e.den
+        ? fracBlock(d, x, y, e.num, e.den, e.above, 'ctrlSel', 'Controller')
+        : textBlock(d, x, y, e.num, e.above, 'ctrlSel', 'Controller');
+    });
+  if (p.ctrl === 'pid' || p.ctrl === 'decouple') {
+    // the parallel terms: branched from e, summed into u
+    const terms = pidTerms(p.pid),
+      n = terms.length,
+      bx = x + 16,
+      ys = terms.map((_, i) => y + (i - (n - 1) / 2) * 52),
+      w = Math.max(...terms.map(t => (t.den ? 70 : 52)));
+    if (n > 1) {
+      d.dot(bx, y);
+      d.line([x, y, bx, y], false);
     }
-    cur = block(d, cur, y, w, b.text, b.above, 'ctrlSel', 'Controller');
-  });
+    const sxs = bx + 24 + w + 30;
+    terms.forEach((t, i) => {
+      const yi = ys[i];
+      d.line([bx, y, bx, yi, bx + 22, yi]);
+      if (t.den) fracBlock(d, bx + 24, yi, t.num, t.den, '', 'ctrlSel', 'Controller', w);
+      else block(d, bx + 24, yi, w, t.num, '', 'ctrlSel', 'Controller');
+      if (n > 1)
+        d.line(yi === y ? [bx + 24 + w, y, sxs - 12, y] : [bx + 24 + w, yi, sxs, yi, sxs, yi < y ? y - 12 : y + 12]);
+    });
+    if (n > 1) {
+      d.sum(sxs, y);
+      x = sxs + 12;
+    } else x = bx + 24 + w;
+    values.push(`K_P = ${val(p.pid.kp)}`, `K_I = ${val(p.pid.ki)}`);
+    if (p.pid.kd !== 0) values.push(`K_D = ${val(p.pid.kd)}`, `τ = ${val(p.pid.tau)}`);
+    if (p.ctrl === 'decouple') {
+      d.line([x, y, x + 22, y]);
+      x = textBlock(d, x + 24, y, G0INV, T('Decoupler'), 'ctrlSel', 'Controller');
+    }
+  } else if (p.ctrl === 'shape') {
+    const s = shapeElems(p.shape);
+    series(s.elems);
+    values.push(...s.values);
+  } else if (p.ctrl === 'hinfls') {
+    // K∞, then the shaping weight W₁ in a box of its own
+    series([{ num: sub('K', '∞') + '(s)', above: '' }]);
+    d.line([x, y, x + 30, y]);
+    x += 32;
+    const wl = x - 10,
+      s = shapeElems(p.shape);
+    series(s.elems);
+    if (p.align) {
+      d.line([x, y, x + 20, y]);
+      x = textBlock(d, x + 22, y, G0INV, '', 'ctrlSel', 'Controller');
+    }
+    const wt = y - BH / 2 - 26;
+    d.dashed(wl, wt, x + 10 - wl, BH + 46);
+    d.text(wl + 4, wt - 4, esc(T('Shaping weight W₁')), SMALL);
+    x += 10;
+    values.push(...s.values);
+  } else {
+    // the H∞ controller of mixed sensitivity (its weights below the row: diagramOf), in a box wide enough for the
+    // weight on e below it
+    d.line([x, y, x + 52, y]);
+    x = textBlock(d, x + 54, y, 'K(s)', '', 'ctrlSel', 'Controller');
+  }
+  // the box of the controller, named after its kind, and the values of its parameters under it
+  const right = Math.max(x + 12, p.ctrl === 'mixsyn' ? x0 + 170 : 0),
+    top = y - ext.up + 16,
+    bottom = y + ext.down - (p.red > 0 ? 34 : 18);
+  d.dashed(x0, top, right - x0, bottom - top);
+  d.text(x0 + 4, top - 5, esc(T(KIND_NAMES[p.ctrl])), SMALL);
+  d.go(x0, top - 18, right - x0, 18, 'ctrlSel', 'Controller');
+  if (values.length) d.text(x0 + 4, bottom + 14, esc(values.join(', ')), SMALL);
   // the reduced controller (for H∞ loop shaping its K∞)
   if (p.red > 0) {
     const t = esc(T('Reduced to order {n}', { n: p.red }));
-    d.text(left + (p.ctrl === 'hinfls' ? 32 : (cur - left) / 2), y + BH / 2 + 15, t, MID + SMALL);
-    d.go(left, y + BH / 2 + 2, cur - left, 18, 'redOrder', 'Reduction and implementation');
+    d.text(x0 + 4, bottom + 30, t, SMALL);
+    d.go(x0, bottom + 18, right - x0, 16, 'redOrder', 'Reduction and implementation');
   }
-  return { left, right: cur };
+  d.line([x, y, right, y], false);
+  return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };
+}
+
+// the weights of mixed sensitivity on e, u and y, on the row wy below the main row y (taps at xe, xu, xy); returns
+// the right end of the drawing and the text of the design and of the values of the weights (written under the feedback)
+function weights(
+  d: Pen,
+  p: DiagramParts,
+  y: number,
+  wy: number,
+  xe: number,
+  xu: number,
+  xy: number,
+): { end: number; text: string } {
+  const q = p.w,
+    items: [number, string, string, string, string][] = [
+      [xe, sub('W', 'S'), `${sub('ω', 'B')}`, `M s + A ${sub('ω', 'B')}`, sub('z', '1')],
+      [xu, sub('W', 'u'), sub('w', 'u'), '', sub('z', '2')],
+      [
+        xy,
+        sub('W', 'T'),
+        `s + ${sub('ω', 'T')}/${sub('M', 'T')}`,
+        `${sub('A', 'T')}s + ${sub('ω', 'T')}`,
+        sub('z', '3'),
+      ],
+    ];
+  let end = 0;
+  for (const [tx, name, num, den, z] of items) {
+    // (y: its branch from the feedback, which goes down from the same point)
+    if (tx === xy) d.dot(tx, wy);
+    else {
+      d.dot(tx, y);
+      d.line([tx, y, tx, wy], false);
+    }
+    d.line([tx, wy, tx + 20, wy]);
+    const r = den
+      ? fracBlock(d, tx + 22, wy, num, den, '', 'ctrlSel', 'Controller')
+      : textBlock(d, tx + 22, wy, num, '', 'ctrlSel', 'Controller');
+    d.text(tx + 26, wy - BH / 2 - 5, name, IT + ' font-size="12"');
+    d.line([r, wy, r + 26, wy]);
+    d.text(r + 30, wy + 5, z, IT);
+    end = Math.max(end, r + 48);
+  }
+  const t = `${esc(T('Weights of the design'))}: ‖[W_S S; W_u KS; W_T T]‖∞ < γ  (ω_B = ${val(q.wb)}, M = ${val(q.M)}, A = ${val(q.A)}, w_u = ${val(q.wu)}, ω_T = ${val(q.wt)}, M_T = ${val(q.MT)}, A_T = ${val(q.AT)})`;
+  return { end, text: t };
 }
 
 /** The block diagram of the parts: its SVG, width and height */
 export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number } {
   const d = pen(),
     up = p.unc !== 'none',
-    // the row, and the branch of the uncertainty above it
-    Y = up ? 128 : 66,
+    ext = controllerExtent(p),
+    dig = p.Ts > 0,
+    // the row (below the controller and its box, and the branch of the uncertainty above it)
+    Y = Math.max(up ? 128 : 66, ext.up + (dig ? 34 : 14)),
     UY = 44;
   let cur = 24;
   d.text(12, Y - 8, 'r', IT);
@@ -202,17 +421,16 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
   cur = sx + 12;
   d.text(cur + 10, Y - 8, 'e', IT);
   // the controller, in the box of the digital controller with a sampler and a zero-order hold
-  const dig = p.Ts > 0;
   let boxL = 0;
   if (dig) {
     // the sampler: a switch on the line of e
     boxL = cur + 30;
     d.line([cur, Y, boxL + 4, Y], false);
     d.line([boxL + 4, Y, boxL + 20, Y - 10], false);
-    d.line([boxL + 22, Y, boxL + 40, Y]);
+    d.line([boxL + 22, Y, boxL + 42, Y], false);
     cur = boxL + 42;
   } else {
-    d.line([cur, Y, cur + 38, Y]);
+    d.line([cur, Y, cur + 40, Y], false);
     cur += 40;
   }
   const c = controller(d, p, cur, Y);
@@ -231,14 +449,15 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
       '',
     );
     const boxR = cur + 10;
-    const top = Y - BH / 2 - 26,
+    const top = Y - ext.up - 2,
       t = esc(T('Digital controller (Ts = {T} s)', { T: String(p.Ts) }));
-    d.dashed(boxL - 8, top, boxR - boxL + 8, BH + 46 + (p.red > 0 ? 12 : 0));
+    d.dashed(boxL - 8, top, boxR - boxL + 8, c.bottom + 8 - top);
     d.text(boxL - 4, top - 5, t, SMALL);
     d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, 'discTs', 'Reduction and implementation');
     cur = boxR;
   }
   // u, and the branch of u to the uncertainty
+  const uX = cur;
   d.text(cur + 12, Y - 8, 'u', IT);
   let x = cur;
   if (up) {
@@ -285,17 +504,25 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
   }
   if (p.gerr === 'output') next(gerrW, 'I + E', gerrAbove, 'gerrOn', 'Gain error');
   if (p.unc === 'add') uncSum();
-  // y and the feedback
+  // y, the weights of mixed sensitivity below the row, and the feedback
   const yb = x + 40,
-    end = yb + 40,
-    FB = Y + BH / 2 + (p.vary || p.red > 0 || dig ? 52 : 34);
+    mix = p.ctrl === 'mixsyn',
+    below = Math.max(c.bottom + (dig ? 12 : 4), Y + BH / 2 + (p.vary ? 22 : 4)),
+    WY = below + 30,
+    FB = mix ? WY + BH / 2 + 34 : below + 22;
+  let end = yb + 40;
   d.text(x + 12, Y - 8, 'y', IT);
-  d.line([x, Y, end, Y]);
+  if (mix) {
+    const wt = weights(d, p, Y, WY, sx + 26, uX + 14, yb);
+    d.text(sx, FB + 20, esc(wt.text), SMALL);
+    end = Math.max(end, wt.end + 10, sx + textW(wt.text, 11));
+  }
+  d.line([x, Y, yb + 40, Y]);
   d.dot(yb, Y);
   d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
   // the sizes of the signals of a multivariable plant
-  if (p.p > 1 || p.m > 1)
-    d.text(12, FB + 26, esc(T('r, e, y: {p} signals; u: {m} signals', { p: p.p, m: p.m })), SMALL);
-  const h = FB + (p.p > 1 || p.m > 1 ? 36 : 16);
+  const noteY = FB + (mix ? 40 : 26);
+  if (p.p > 1 || p.m > 1) d.text(12, noteY, esc(T('r, e, y: {p} signals; u: {m} signals', { p: p.p, m: p.m })), SMALL);
+  const h = p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16);
   return { svg: d.svg(end + 20, h), w: end + 20, h };
 }

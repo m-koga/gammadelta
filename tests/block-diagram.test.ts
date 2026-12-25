@@ -37,8 +37,10 @@ test('every part the settings use is drawn, and the diagram gets longer with the
   assert.deepEqual(p.vary, { sym: 'J_L', factors: [0.5, 2] });
   for (const id of ['preWf', 'ctrlSel', 'uncOn', 'gerrOn', 'plantSel', 'varyOn', 'redOrder', 'discTs'])
     assert.ok(goes(d.svg).includes(id), id);
-  // K∞ then W₁, the uncertainty W_I Δ
-  assert.ok(d.svg.indexOf('∞') < d.svg.indexOf('>1</tspan>'));
+  // K∞ then the shaping weight W₁ with its elements (the gain), the uncertainty W_I Δ
+  const kinf = d.svg.indexOf('K<tspan font-size="11" dy="4">∞</tspan>');
+  assert.ok(kinf > 0 && kinf < d.svg.indexOf('>k<'));
+  assert.ok(d.svg.includes('Shaping weight W₁'));
   assert.ok(d.svg.includes('W<tspan font-size="11" dy="4">I</tspan>'));
   assert.ok(d.w > diagramOf(partsOf(readState({}))).w);
   // an additive error is drawn after the plant with W_A
@@ -53,4 +55,36 @@ test('a multivariable plant: no uncertainty, the decoupler, the numbers of signa
   const svg = diagramOf(p).svg;
   assert.ok(svg.includes('G(0)'));
   assert.ok(svg.includes('2 signals'));
+});
+
+test('the structure of the controller: the terms of PID, the elements of loop shaping, the weights of mixed sensitivity', () => {
+  const pid = diagramOf(partsOf(readState({ ctrl: 'pid', pid: { kp: 1, ki: 2, kd: 0.1, tau: 0.01 } }))).svg;
+  for (const t of [
+    'K<tspan font-size="11" dy="4">P',
+    'K<tspan font-size="11" dy="4">I',
+    'K<tspan font-size="11" dy="4">D',
+    'τs + 1',
+  ])
+    assert.ok(pid.includes(t), t);
+  assert.ok(pid.includes('K_P = 1, K_I = 2, K_D = 0.1, τ = 0.01'));
+  // a PI controller: no derivative term
+  assert.ok(!diagramOf(partsOf(readState({ ctrl: 'pid', pid: { kp: 1, ki: 2, kd: 0 } }))).svg.includes('τs + 1'));
+  const shape = diagramOf(
+    partsOf(readState({ ctrl: 'shape', shape: { k: 2, wi: 1, wm: 10, alpha: 4, wn: 30, zz: 0.05, zp: 0.7, wf: 100 } })),
+  ).svg;
+  for (const t of ['>Gain<', '>PI<', '>Lead<', '>Notch<', '>Filter<']) assert.ok(shape.includes(t), t);
+  assert.ok(
+    !diagramOf(partsOf(readState({ ctrl: 'shape', shape: { k: 2, wi: 0, wm: 0, wn: 0, wf: 0 } }))).svg.includes('>PI<'),
+  );
+  const mix = diagramOf(partsOf(readState({}))).svg;
+  for (const t of [
+    'z<tspan font-size="11" dy="4">1',
+    'z<tspan font-size="11" dy="4">2',
+    'z<tspan font-size="11" dy="4">3',
+    'ω_B = 5',
+  ])
+    assert.ok(mix.includes(t), t);
+  // the decoupler: the PID terms, then G(0)⁻¹
+  const dec = diagramOf(partsOf(readState({ plant: 'distill', ctrl: 'decouple' }))).svg;
+  assert.ok(dec.indexOf('K<tspan font-size="11" dy="4">P') < dec.indexOf('G(0)<tspan'));
 });
