@@ -29,8 +29,14 @@
  "Bandwidth of S": {
   "ja": "S の帯域"
  },
+ "Bandwidth of S (|S| = 1/√2)": {
+  "ja": "S の帯域（|S| = 1/√2）"
+ },
  "Bandwidth of T": {
   "ja": "T の帯域"
+ },
+ "Bandwidth of T (|T| = 1/√2)": {
+  "ja": "T の帯域（|T| = 1/√2）"
  },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
@@ -227,8 +233,14 @@
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
  },
+ "Largest term": {
+  "ja": "最も大きい項"
+ },
  "Largest |u|": {
   "ja": "|u| の最大値"
+ },
+ "Largest |u| of the step response": {
+  "ja": "ステップ応答の |u| の最大値"
  },
  "Largest |u| ≤": {
   "ja": "|u| の最大値 ≤"
@@ -287,6 +299,9 @@
  "Met": {
   "ja": "判定"
  },
+ "Mixed-sensitivity design": {
+  "ja": "混合感度設計"
+ },
  "Motor friction": {
   "ja": "モーター側の摩擦"
  },
@@ -310,6 +325,9 @@
  },
  "Order of the controller": {
   "ja": "制御器の次数"
+ },
+ "Orders of G, W_S, W_T, W_u": {
+  "ja": "G，W_S，W_T，W_u の次数"
  },
  "Output y": {
   "ja": "出力 y"
@@ -452,6 +470,9 @@
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
+ "Slope of |K| at high frequencies": {
+  "ja": "高い周波数での |K| の傾き"
+ },
  "Some specifications are not met.": {
   "ja": "満たさない仕様がある。"
  },
@@ -484,6 +505,9 @@
  },
  "The bounds of the coefficients are wrong": {
   "ja": "係数の範囲が正しくない"
+ },
+ "The closed loop is unstable": {
+  "ja": "閉ループが不安定"
  },
  "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
@@ -628,6 +652,9 @@
  },
  "stable": {
   "ja": "安定"
+ },
+ "the bounds of a controller other than the H∞ one": {
+  "ja": "H∞ 以外の制御器での境界"
  },
  "unstable": {
   "ja": "不安定"

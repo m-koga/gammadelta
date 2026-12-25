@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.11.0">
+<meta name="version" content="0.12.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -85,6 +85,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .results td.poles { font-size: 12px; text-align: right; }
 .results .err { color: var(--warn); font-size: 13px; }
 .results .ok { color: #1b6e3a; }
+.results .top { font-weight: 700; }
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; }
   .panels { grid-template-columns: 1fr; }
@@ -247,6 +248,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="hinfPlot" class="short"></canvas>
       <div id="hinfInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-mix">
+      <h3 data-i18n>Mixed-sensitivity design</h3>
+      <canvas id="mixPlot" class="short"></canvas>
+      <canvas id="mixGainPlot" class="short"></canvas>
+      <div id="mixInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -273,6 +280,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.12.0",
+      d: "2026-12-25",
+      en: [
+        "The panel Mixed-sensitivity design: |W_S S|, |W_u KS| and |W_T T| against γ (which term sets γ at each frequency), |S|, |T| and |KS| against the bounds γ/|W_S|, γ/|W_T|, γ/|W_u|, and the evaluation of the design: the peaks of the three terms and the largest, the bandwidths of S and T (|S|, |T| = 1/√2), ‖S‖∞, ‖T‖∞, the largest |u| of the step response, the slope of |K| at high frequencies, the orders of G and the weights against the order of the controller, and with the set of plants ‖W_I T‖∞ and the stable loops of the set. For another controller the bounds are drawn for γ = 1."
+      ],
+      ja: [
+        "パネル「混合感度設計」：|W_S S|，|W_u KS|，|W_T T| と γ（各周波数でどの項が γ を決めるか），|S|，|T|，|KS| と境界 γ/|W_S|，γ/|W_T|，γ/|W_u|，設計の評価（3 つの項の最大値と最も大きい項，S と T の帯域（|S|，|T| = 1/√2），‖S‖∞，‖T‖∞，ステップ応答の |u| の最大値，高い周波数での |K| の傾き，G と重みの次数と制御器の次数，制御対象の集合があれば ‖W_I T‖∞ と安定な集合の数）を示す。H∞ 以外の制御器では γ = 1 の境界を描く。"
+      ]
+    },
     {
       v: "0.11.0",
       d: "2026-12-25",
@@ -494,8 +511,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Bandwidth of S": {
   "ja": "S の帯域"
  },
+ "Bandwidth of S (|S| = 1/√2)": {
+  "ja": "S の帯域（|S| = 1/√2）"
+ },
  "Bandwidth of T": {
   "ja": "T の帯域"
+ },
+ "Bandwidth of T (|T| = 1/√2)": {
+  "ja": "T の帯域（|T| = 1/√2）"
  },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
@@ -692,8 +715,14 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
  },
+ "Largest term": {
+  "ja": "最も大きい項"
+ },
  "Largest |u|": {
   "ja": "|u| の最大値"
+ },
+ "Largest |u| of the step response": {
+  "ja": "ステップ応答の |u| の最大値"
  },
  "Largest |u| ≤": {
   "ja": "|u| の最大値 ≤"
@@ -752,6 +781,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Met": {
   "ja": "判定"
  },
+ "Mixed-sensitivity design": {
+  "ja": "混合感度設計"
+ },
  "Motor friction": {
   "ja": "モーター側の摩擦"
  },
@@ -775,6 +807,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Order of the controller": {
   "ja": "制御器の次数"
+ },
+ "Orders of G, W_S, W_T, W_u": {
+  "ja": "G，W_S，W_T，W_u の次数"
  },
  "Output y": {
   "ja": "出力 y"
@@ -917,6 +952,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Slope factor of W_S": {
   "ja": "W_S の傾きの係数"
  },
+ "Slope of |K| at high frequencies": {
+  "ja": "高い周波数での |K| の傾き"
+ },
  "Some specifications are not met.": {
   "ja": "満たさない仕様がある。"
  },
@@ -949,6 +987,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "The bounds of the coefficients are wrong": {
   "ja": "係数の範囲が正しくない"
+ },
+ "The closed loop is unstable": {
+  "ja": "閉ループが不安定"
  },
  "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
@@ -1093,6 +1134,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "stable": {
   "ja": "安定"
+ },
+ "the bounds of a controller other than the H∞ one": {
+  "ja": "H∞ 以外の制御器での境界"
  },
  "unstable": {
   "ja": "不安定"
@@ -2438,6 +2482,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     "interval",
     "specs",
     "hinf",
+    "mix",
     "results"
   ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
@@ -2609,6 +2654,55 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     const l = q.get("lang");
     return { state, lang: isLang(l) ? l : null };
+  }
+
+  // src/ts/084-mixed.ts
+  var mixed_exports = {};
+  __export(mixed_exports, {
+    mixedSensitivity: () => mixedSensitivity
+  });
+  function crossing(w, y, level2, i) {
+    const a = Math.log(y[i - 1] / level2), b = Math.log(y[i] / level2), f = a === b ? 0 : a / (a - b);
+    return Math.exp(Math.log(w[i - 1]) + f * (Math.log(w[i]) - Math.log(w[i - 1])));
+  }
+  function mixedSensitivity(gains, KS, WS, WT, Wu, G, w) {
+    const g = (H) => w.map((x) => csigmaMax(freq(H, x))), ws = g(WS), wt = g(WT), wu = g(Wu), ks = g(KS);
+    const wss = gains.S.map((s, i) => s * ws[i]), wuks = ks.map((k, i) => k * wu[i]), wtt = gains.T.map((t, i) => t * wt[i]);
+    const active = w.map((_, i) => {
+      const m = Math.max(wss[i], wuks[i], wtt[i]);
+      return m === wss[i] ? "S" : m === wuks[i] ? "u" : "T";
+    });
+    const peakOf = (y) => {
+      let k = 0;
+      y.forEach((v, i) => {
+        if (v > y[k]) k = i;
+      });
+      return { value: y[k], w: w[k] };
+    };
+    const peak = { S: peakOf(wss), u: peakOf(wuks), T: peakOf(wtt) }, top = ["S", "u", "T"].reduce((a, b) => peak[b].value > peak[a].value ? b : a);
+    const lv = Math.SQRT1_2, iS = gains.S.findIndex((s, i) => i > 0 && gains.S[i - 1] < lv && s >= lv);
+    let iT = -1;
+    for (let i = gains.T.length - 1; i > 0; i--)
+      if (gains.T[i - 1] >= lv && gains.T[i] < lv) {
+        iT = i;
+        break;
+      }
+    const n = w.length - 1, j = w.findIndex((x) => x >= w[n] / 10), rolloff = 20 * Math.log10(gains.K[n] / gains.K[j]) / Math.log10(w[n] / w[j]);
+    return {
+      wss,
+      wuks,
+      wtt,
+      ks,
+      invWu: wu.map((x) => 1 / x),
+      active,
+      peak,
+      top,
+      stacked: Math.max(...wss.map((v, i) => Math.hypot(v, wuks[i], wtt[i]))),
+      wbS: iS > 0 ? crossing(w, gains.S, lv, iS) : null,
+      wbT: iT > 0 ? crossing(w, gains.T, lv, iT) : null,
+      rolloff,
+      orders: { G: G.n, WS: WS.n * G.p, WT: WT.n * G.p, Wu: Wu.n * G.m }
+    };
   }
 
   // src/ts/085-margins.ts
@@ -3181,6 +3275,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       step: step && us ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) } : null,
       stepTimes: Array.from({ length: N + 1 }, (_, k) => k * st.tEnd / N),
       hinf,
+      mix: mixedSensitivity(gain2, KS, WS, WT, Wu, G, w),
       norms: {
         S: stable ? norm(S2) : Infinity,
         T: stable ? norm(T2) : Infinity,
@@ -3677,8 +3772,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   // src/ts/430-views.ts
   var views_exports = {};
   __export(views_exports, {
+    COLORS: () => COLORS,
     clearPlot: () => clearPlot,
     complexText: () => complexText,
+    dB: () => dB,
+    dbRange: () => dbRange,
     drawNorms: () => drawNorms,
     drawPanels: () => drawPanels,
     drawUncertainty: () => drawUncertainty,
@@ -3687,7 +3785,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   });
   var dB = (v) => v.map((x) => 20 * Math.log10(x));
   var VARY_COLORS = ["#e08a1e", "#2e9d6a", "#b0368f", "#5b8bd9", "#8c6d1f", "#d9452b", "#5a5a5a", "#7a49c7"];
-  var COLORS = { S: "#2a6fdb", T: "#d9452b", G: "#8a829a", K: "#6d47a8", L: "#1f1a2b", y: "#2a6fdb", r: "#8a829a" };
+  var COLORS = {
+    S: "#2a6fdb",
+    T: "#d9452b",
+    G: "#8a829a",
+    K: "#6d47a8",
+    L: "#1f1a2b",
+    y: "#2a6fdb",
+    r: "#8a829a"
+  };
   var num = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
   function dbRange(...vs) {
     const all = vs.flat().filter(Number.isFinite), hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);
@@ -4272,6 +4378,85 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     box.replaceChildren(t, det);
   }
 
+  // src/ts/438-mix-views.ts
+  var mix_views_exports = {};
+  __export(mix_views_exports, {
+    drawMix: () => drawMix
+  });
+  var KS_COLOR = "#2e9d6a";
+  var TERM_NAMES = { S: "|W_S S|", u: "|W_u KS|", T: "|W_T T|" };
+  function drawMix(r) {
+    const c1 = $("mixPlot"), c2 = $("mixGainPlot"), box = $("mixInfo");
+    if (!r.stable) {
+      const note = T("The closed loop is unstable");
+      clearPlot(c1, note);
+      clearPlot(c2, note);
+      box.replaceChildren();
+      return;
+    }
+    const m = r.mix, gamma = r.hinf && !r.error ? r.hinf.gamma : 1, gdb = 20 * Math.log10(gamma), xl = T("Frequency ω (rad/s)"), yl = T("Gain (dB)"), a = dB(m.wss), b = dB(m.wuks), c = dB(m.wtt);
+    drawPlot(c1, {
+      xlog: true,
+      xlabel: xl,
+      ylabel: yl,
+      ylim: dbRange(a, b, c, [gdb + 10]),
+      series: [
+        { x: r.w, y: a, color: COLORS.S, label: TERM_NAMES.S },
+        { x: r.w, y: b, color: KS_COLOR, label: TERM_NAMES.u },
+        { x: r.w, y: c, color: COLORS.T, label: TERM_NAMES.T },
+        { x: r.w, y: r.w.map(() => gdb), color: COLORS.L, label: "γ", dash: [6, 4], width: 1.4 }
+      ]
+    });
+    const s = dB(r.gain.S), t = dB(r.gain.T), k = dB(m.ks), bound = (inv2) => inv2.map((x) => gdb + 20 * Math.log10(x));
+    drawPlot(c2, {
+      xlog: true,
+      xlabel: xl,
+      ylabel: yl,
+      ylim: dbRange(s, t, k),
+      series: [
+        { x: r.w, y: s, color: COLORS.S, label: "|S|" },
+        { x: r.w, y: t, color: COLORS.T, label: "|T|" },
+        { x: r.w, y: k, color: KS_COLOR, label: "|KS|" },
+        { x: r.w, y: bound(r.gain.invWS), color: COLORS.S, label: "γ/|W_S|", dash: [6, 4], width: 1.4 },
+        { x: r.w, y: bound(r.gain.invWT), color: COLORS.T, label: "γ/|W_T|", dash: [6, 4], width: 1.4 },
+        { x: r.w, y: bound(m.invWu), color: KS_COLOR, label: "γ/|W_u|", dash: [6, 4], width: 1.4 }
+      ]
+    });
+    const tb = el("table"), row = (key, v, cls = "") => {
+      const tr = el("tr");
+      tr.append(el("td", "", key), el("td", "v " + cls, v));
+      tb.append(tr);
+    };
+    row("γ", r.hinf && !r.error ? num(gamma) : `1 (${T("the bounds of a controller other than the H∞ one")})`);
+    row("‖[W_S S; W_u KS; W_T T]‖∞", num(m.stacked));
+    for (const key of ["S", "u", "T"])
+      row(
+        `‖${TERM_NAMES[key].slice(1, -1)}‖∞`,
+        `${num(m.peak[key].value)} (ω = ${num(m.peak[key].w)})`,
+        key === m.top ? "top" : ""
+      );
+    row(T("Largest term"), TERM_NAMES[m.top]);
+    row(T("Bandwidth of S (|S| = 1/√2)"), m.wbS === null ? "—" : `${num(m.wbS)} rad/s`);
+    row(T("Bandwidth of T (|T| = 1/√2)"), m.wbT === null ? "—" : `${num(m.wbT)} rad/s`);
+    row("‖S‖∞", num(r.norms.S));
+    row("‖T‖∞", num(r.norms.T));
+    if (r.step) row(T("Largest |u| of the step response"), num(r.step.uPeak));
+    row(T("Slope of |K| at high frequencies"), `${num(m.rolloff, 3)} dB/dec`);
+    const o = m.orders;
+    row(T("Orders of G, W_S, W_T, W_u"), `${o.G} + ${o.WS} + ${o.WT} + ${o.Wu} = ${o.G + o.WS + o.WT + o.Wu}`);
+    if (r.hinf && !r.error) row(T("Order of the controller"), String(r.hinf.order));
+    const rb = r.robust;
+    if (rb) {
+      row("‖W_I T‖∞", num(rb.peak));
+      row(
+        T("Plants of the set with a stable loop"),
+        `${rb.setStable} / ${rb.setCount}`,
+        rb.setStable === rb.setCount ? "ok" : "err"
+      );
+    }
+    box.replaceChildren(tb);
+  }
+
   // src/ts/440-update.ts
   var update_exports = {};
   __export(update_exports, {
@@ -4297,6 +4482,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawInterval(lastResult);
     drawSpecs(lastResult);
     drawHinf(lastResult);
+    drawMix(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -4313,6 +4499,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       drawInterval(lastResult);
       drawSpecs(lastResult);
       drawHinf(lastResult);
+      drawMix(lastResult);
+      drawMix(lastResult);
       showResults(lastResult);
     }
   }
@@ -4337,6 +4525,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     interval: "Interval polynomial and Kharitonov's theorem",
     specs: "Design specifications",
     hinf: "H∞ design",
+    mix: "Mixed-sensitivity design",
     results: "Results"
   };
   function dropdown(btnId, listId) {
@@ -4496,7 +4685,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

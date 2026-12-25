@@ -65,7 +65,7 @@ The screen is made as LambdaPhi's: from the top, the header (icon, name and subt
 | Transfer function or state space | Any controller | all |
 | H∞ state feedback | One Riccati equation | 10 |
 | H∞ output feedback | Two Riccati equations for a generalized plant, bisection on γ, and a suboptimal γ to choose | 10 |
-| Mixed sensitivity | The generalized plant built from the weights $W_S, W_T, W_u$, and its H∞ design | 11, 13 |
+| Mixed sensitivity | The generalized plant built from the weights $W_S, W_T, W_u$, and its H∞ design. Version 0.12: the panel Mixed-sensitivity design ($|W_S S|$, $|W_u KS|$, $|W_T T|$ against γ; $|S|$, $|T|$, $|KS|$ against γ/|W|; the peaks of the terms and the largest one, the bandwidths of S and T, ‖S‖∞, ‖T‖∞, the largest $|u|$, the slope of $|K|$ at high frequencies, the orders of G and the weights, and with the set of plants ‖W_I T‖∞ and the stable loops of the set) | 11, 13 |
 | H∞ loop shaping | Shaping weights (pre and post) and the robust stabilization of Glover–McFarlane, stability margin $\epsilon$ | 12, 13 |
 | Two degrees of freedom | A prefilter on the reference | 12 |
 | Decentralized and inverse-based control | For comparison with several inputs and outputs | 7, 13 |

@@ -8,10 +8,18 @@ import { $, el } from './400-dom.ts';
 import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 
-const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
+export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
 /** The colours of the varied plants */
 const VARY_COLORS = ['#e08a1e', '#2e9d6a', '#b0368f', '#5b8bd9', '#8c6d1f', '#d9452b', '#5a5a5a', '#7a49c7'];
-const COLORS = { S: '#2a6fdb', T: '#d9452b', G: '#8a829a', K: '#6d47a8', L: '#1f1a2b', y: '#2a6fdb', r: '#8a829a' };
+export const COLORS = {
+  S: '#2a6fdb',
+  T: '#d9452b',
+  G: '#8a829a',
+  K: '#6d47a8',
+  L: '#1f1a2b',
+  y: '#2a6fdb',
+  r: '#8a829a',
+};
 /** The number as the panels write it */
 export const num = (x: number, digits = 4): string =>
   !Number.isFinite(x)
@@ -21,7 +29,7 @@ export const num = (x: number, digits = 4): string =>
       : String(+x.toPrecision(digits));
 
 // a sensible range of dB: the data, but not below −80 dB under the highest gain
-function dbRange(...vs: number[][]): [number, number] {
+export function dbRange(...vs: number[][]): [number, number] {
   const all = vs.flat().filter(Number.isFinite),
     hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10),
     lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);

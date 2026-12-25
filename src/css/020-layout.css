@@ -29,6 +29,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .results td.poles { font-size: 12px; text-align: right; }
 .results .err { color: var(--warn); font-size: 13px; }
 .results .ok { color: #1b6e3a; }
+.results .top { font-weight: 700; }
 @media (max-width: 860px) {
   main { grid-template-columns: 1fr; }
   .panels { grid-template-columns: 1fr; }

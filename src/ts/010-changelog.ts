@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.12.0',
+    d: '2026-12-25',
+    en: [
+      'The panel Mixed-sensitivity design: |W_S S|, |W_u KS| and |W_T T| against γ (which term sets γ at each frequency), |S|, |T| and |KS| against the bounds γ/|W_S|, γ/|W_T|, γ/|W_u|, and the evaluation of the design: the peaks of the three terms and the largest, the bandwidths of S and T (|S|, |T| = 1/√2), ‖S‖∞, ‖T‖∞, the largest |u| of the step response, the slope of |K| at high frequencies, the orders of G and the weights against the order of the controller, and with the set of plants ‖W_I T‖∞ and the stable loops of the set. For another controller the bounds are drawn for γ = 1.',
+    ],
+    ja: [
+      'パネル「混合感度設計」：|W_S S|，|W_u KS|，|W_T T| と γ（各周波数でどの項が γ を決めるか），|S|，|T|，|KS| と境界 γ/|W_S|，γ/|W_T|，γ/|W_u|，設計の評価（3 つの項の最大値と最も大きい項，S と T の帯域（|S|，|T| = 1/√2），‖S‖∞，‖T‖∞，ステップ応答の |u| の最大値，高い周波数での |K| の傾き，G と重みの次数と制御器の次数，制御対象の集合があれば ‖W_I T‖∞ と安定な集合の数）を示す。H∞ 以外の制御器では γ = 1 の境界を描く。',
+    ],
+  },
+  {
     v: '0.11.0',
     d: '2026-12-25',
     en: [

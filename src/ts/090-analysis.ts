@@ -13,6 +13,7 @@ import { hinfLevel, hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { minEig } from './033-riccati.ts';
 import { MODELS, pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
+import { mixedSensitivity, type MixResult } from './084-mixed.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { checkSpecs, loopMeasures, setMeasures, type SpecRow, type StepMeasures } from './086-specs.ts';
 import { setPoints, uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
@@ -64,6 +65,8 @@ export interface Result {
   } | null;
   /** H∞ norms (Infinity when the loop is unstable) */
   norms: { S: number; T: number; WSS: number; WTT: number; WuKS: number };
+  /** the evaluation of the weighted functions of the mixed-sensitivity problem (for any controller) */
+  mix: MixResult;
   /** an error of the design, if any (the results are then those of K = 0) */
   error: string | null;
   /** the norms and singular values of the system chosen in the panel Norms and singular values */
@@ -421,6 +424,7 @@ export function analyze(st: State = SETTINGS): Result {
         : null,
     stepTimes: Array.from({ length: N + 1 }, (_, k) => (k * st.tEnd) / N),
     hinf,
+    mix: mixedSensitivity(gain, KS, WS, WT, Wu, G, w),
     norms: {
       S: stable ? norm(S) : Infinity,
       T: stable ? norm(T) : Infinity,

@@ -31,6 +31,7 @@ export const PANEL_IDS = [
   'interval',
   'specs',
   'hinf',
+  'mix',
   'results',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];

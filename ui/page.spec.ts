@@ -139,6 +139,18 @@ test('the panel of the H∞ design', async ({ page }) => {
   await expect(page.locator('#hinfInfo td.v.err').first()).toContainText('いいえ');
 });
 
+test('the panel of the mixed-sensitivity design', async ({ page }) => {
+  await page.goto(PAGE);
+  const top = page.locator('#mixInfo td.v.top');
+  await expect(top).toHaveCount(1);
+  // the default weights: |W_T T| at low frequencies sets γ; a larger M_T leaves |W_S S| the largest term
+  await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_T T|');
+  const mt = page.locator('#weightParams input[data-key="MT"]');
+  await mt.fill('10');
+  await mt.dispatchEvent('change');
+  await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_S S|');
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');

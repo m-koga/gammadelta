@@ -15,6 +15,7 @@
 - **ロバスト性能と性能の限界**（パネル）：$|W_S S|$，$|W T|$ とその和，3 つの判定（公称性能・ロバスト安定・ロバスト性能），線形の軸の $\ln|S|$ とボードの感度積分，$G$ の不安定な零点と極による下限。
 - **区間多項式**（カードとパネル）：ハリトノフの 4 つの多項式とその安定性，原点と値集合の図。
 - **多入出力系のロバスト性**：指定した周波数での相対ゲイン配列，入力側の感度関数 $S_I$ と相補感度関数 $T_I$，非干渉化 $G(0)^{-1}$ と PID，シミュレーションでの制御対象の入力側・出力側のゲインの誤差。
+- **混合感度設計**（パネル）：重み付きの関数 |W_S S|・|W_u KS|・|W_T T| と γ（γ を決める項），|S|・|T|・|KS| と γ/|W|，S と T の帯域，|S|・|T|・|u| の最大値，K の高い周波数での傾き，G と重みの次数，制御対象の集合でのロバスト安定。
 - **H∞ 設計**（パネル）：γ の二分法で調べた値と失敗の理由，選んだ γ でのリカッチ方程式の解 X∞・Y∞ と結合の条件，制御器の次数と極。γ/γ_opt を 1 より小さくすると制御器がない理由を示す。
 - **古典的なループ整形**：ゲイン・PI・進み／遅れ・ノッチ・ローパスフィルターの補償器と，ボード線図の重みから決まる $|L|$ の境界。
 - **設計仕様**（カードとパネル）：ステップ応答の行き過ぎ量・整定時間・|u| の最大値の上限を，公称の制御対象と集合のすべての制御対象で判定し，公称性能・ロバスト安定・ロバスト性能の判定も加える。
@@ -54,7 +55,7 @@
 | `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、設定、ステップ応答、リンク、安定余裕（`085`）、設計仕様（`086`）、不確かさのモデル（`087`）、ロバスト安定と区間多項式（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
 | `400-dom.ts` 〜 `990-init.ts` | ページ |
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
+テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
 
 ## ライセンス
 
