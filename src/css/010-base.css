@@ -41,3 +41,6 @@ dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 720px; w
 dialog h2 { margin-top: 0; font-size: 18px; }
 #logBody { max-height: 60vh; overflow: auto; font-size: 14px; }
 #logBody h3 { font-size: 15px; margin: 12px 0 4px; }
+
+/* an element hidden by the page stays hidden whatever its display */
+[hidden] { display: none !important; }

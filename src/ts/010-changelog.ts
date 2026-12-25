@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.10.1',
+    d: '2026-12-25',
+    en: [
+      'Fix: the row γ/γ_opt was shown for every controller (an element of the settings with a display of its own stayed visible when hidden); the note of the weights tells the H∞ design only for that controller.',
+    ],
+    ja: [
+      '修正：γ/γ_opt の行がどの制御器でも表示されていた（独自の表示をもつ設定の要素が，隠しても見えていた）。重みの説明の H∞ 設計の文は，その制御器のときだけ示す。',
+    ],
+  },
+  {
     v: '0.10.0',
     d: '2026-12-25',
     en: [

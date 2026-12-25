@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.10.0">
+<meta name="version" content="0.10.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -53,6 +53,9 @@ dialog { border: 1px solid var(--line); border-radius: 10px; max-width: 720px; w
 dialog h2 { margin-top: 0; font-size: 18px; }
 #logBody { max-height: 60vh; overflow: auto; font-size: 14px; }
 #logBody h3 { font-size: 15px; margin: 12px 0 4px; }
+
+/* an element hidden by the page stays hidden whatever its display */
+[hidden] { display: none !important; }
 /* Layout: the settings on the left, the panels on the right */
 main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padding: 12px; align-items: start; }
 .settings { display: flex; flex-direction: column; gap: 10px; }
@@ -131,7 +134,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         <p class="note" id="mixNote"></p>
         <div id="weightParams" class="params"></div>
         <label class="row" id="gammaRow"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="1" max="100"></label>
-        <p class="note" id="pidWeightNote" data-i18n>With the PID controller the weights are used only to evaluate the performance.</p>
+        <p class="note" id="pidWeightNote" data-i18n>Except for the H∞ design, the weights are used only to evaluate the performance.</p>
       </div>
     </section>
     <section class="scard" id="uncCard">
@@ -265,6 +268,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.10.1",
+      d: "2026-12-25",
+      en: [
+        "Fix: the row γ/γ_opt was shown for every controller (an element of the settings with a display of its own stayed visible when hidden); the note of the weights tells the H∞ design only for that controller."
+      ],
+      ja: [
+        "修正：γ/γ_opt の行がどの制御器でも表示されていた（独自の表示をもつ設定の要素が，隠しても見えていた）。重みの説明の H∞ 設計の文は，その制御器のときだけ示す。"
+      ]
+    },
     {
       v: "0.10.0",
       d: "2026-12-25",
@@ -553,6 +566,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Example": {
   "ja": "例"
+ },
+ "Except for the H∞ design, the weights are used only to evaluate the performance.": {
+  "ja": "H∞ 設計のほかでは，重みは性能の評価だけに使う。"
  },
  "Factor": {
   "ja": "倍率"
@@ -887,6 +903,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The bounds of the coefficients are wrong": {
   "ja": "係数の範囲が正しくない"
  },
+ "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
+  "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ },
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
  },
@@ -962,14 +981,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Weight on u": {
   "ja": "u の重み"
  },
- "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
-  "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.": {
+  "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。"
  },
  "Where": {
   "ja": "場所"
- },
- "With the PID controller the weights are used only to evaluate the performance.": {
-  "ja": "PID 制御器では，重みは性能の評価だけに使う。"
  },
  "Worst in the set": {
   "ja": "集合の最悪"
@@ -3353,9 +3369,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("pidParams").hidden = S.ctrl === "mixsyn" || S.ctrl === "shape";
     $("gammaRow").hidden = S.ctrl !== "mixsyn";
     $("pidWeightNote").hidden = S.ctrl === "mixsyn";
-    $("mixNote").textContent = T(
-      "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ."
-    );
+    $("mixNote").textContent = T("Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.") + (S.ctrl === "mixsyn" ? " " + T("The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.") : "");
     const vk = $("varyKey"), ps2 = MODELS[S.plant].params;
     vk.replaceChildren(
       ...ps2.map((p) => {
