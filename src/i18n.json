@@ -279,10 +279,10 @@
   "ja": "ゲイン余裕（サンプル値）"
  },
  "Generalized plant": {
-  "ja": "一般化制御対象"
+  "ja": "一般化プラント"
  },
  "Generalized plant P": {
-  "ja": "一般化制御対象 P"
+  "ja": "一般化プラント P"
  },
  "Hankel singular value σᵢ (log₁₀)": {
   "ja": "ハンケル特異値 σᵢ（log₁₀）"
@@ -486,7 +486,7 @@
   "ja": "低次元化する制御器がない"
  },
  "No generalized plant: the loop-shaping weight W₁ could not be made.": {
-  "ja": "一般化制御対象がありません：ループ整形の重み W₁ を作れませんでした。"
+  "ja": "一般化プラントがありません：ループ整形の重み W₁ を作れませんでした。"
  },
  "Nominal": {
   "ja": "公称"
@@ -576,10 +576,10 @@
   "ja": "制御対象 G"
  },
  "Plant, controller and generalized plant (MATLAB/Octave)": {
-  "ja": "制御対象・制御器・一般化制御対象（MATLAB/Octave）"
+  "ja": "制御対象・制御器・一般化プラント（MATLAB/Octave）"
  },
  "Plant, controller and generalized plant (Python)": {
-  "ja": "制御対象・制御器・一般化制御対象（Python）"
+  "ja": "制御対象・制御器・一般化プラント（Python）"
  },
  "Plants in the set": {
   "ja": "集合の制御対象の数"
@@ -801,7 +801,7 @@
   "ja": "制御器の状態空間表現"
  },
  "State-space model of the generalized plant": {
-  "ja": "一般化制御対象の状態空間表現"
+  "ja": "一般化プラントの状態空間表現"
  },
  "State-space model of the plant": {
   "ja": "制御対象の状態空間表現"

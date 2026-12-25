@@ -12,6 +12,12 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.1',
+    d: '2026-12-25',
+    en: ['The Japanese screen writes the generalized plant as 一般化プラント, as the textbook does.'],
+    ja: ['日本語の画面で，一般化制御対象を教科書と同じ「一般化プラント」と書く。'],
+  },
+  {
     v: '0.23.0',
     d: '2026-12-25',
     en: [

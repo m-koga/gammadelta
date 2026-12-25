@@ -263,9 +263,9 @@ test('the block diagram follows the settings and goes to them', async ({ page })
   await expect(page.locator('#uncCard')).toBeHidden();
   // the generalized plant
   await page.selectOption('#blockMode', 'plant');
-  await expect(page.locator('#panel-block svg')).toContainText('一般化制御対象 P');
+  await expect(page.locator('#panel-block svg')).toContainText('一般化プラント P');
   await page.selectOption('#blockMode', 'loop');
-  await expect(page.locator('#panel-block svg')).not.toContainText('一般化制御対象 P');
+  await expect(page.locator('#panel-block svg')).not.toContainText('一般化プラント P');
 });
 
 test('the state-space models of the plant and of the generalized plant', async ({ page }) => {
