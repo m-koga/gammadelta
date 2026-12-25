@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.22.2">
+<meta name="version" content="0.22.3">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1292,6 +1292,12 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.22.3",
+      d: "2026-12-25",
+      en: ["The block of the plant in the block diagram is named only “Plant” (no longer by the example chosen)."],
+      ja: ["ブロック線図の制御対象のブロックは，選んだ例の名前ではなく，単に「制御対象」と書く。"]
+    },
     {
       v: "0.22.2",
       d: "2026-12-25",
@@ -5778,7 +5784,6 @@ body.popwin.popwin-manual {
       ctrl: st.ctrl,
       p: G.p,
       m: G.m,
-      plant: model.name,
       pre: st.pre.wf > 0 ? st.pre.order : 0,
       unc: st.unc.on && siso ? st.unc.mode : "none",
       gerr: st.gerr.on ? st.gerr.where : "none",
@@ -6025,7 +6030,7 @@ body.popwin.popwin-manual {
     return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant2(p);
   }
   function mixedPlant2(p) {
-    const d = pen(), unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, RD = 46, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, RK = bottom + 54, SX = BL + 64, BE = SX + 46, BU = BL + 26, pname = T(p.plant), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(BE + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46, yTop = T0 - 20, XM = XO + 44;
+    const d = pen(), unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, RD = 46, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, RK = bottom + 54, SX = BL + 64, BE = SX + 46, BU = BL + 26, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(BE + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46, yTop = T0 - 20, XM = XO + 44;
     d.dashed(BL, T0, BR - BL, bottom - T0);
     d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
     d.line([BL - 46, R1, SX - 13, R1]);
@@ -6087,7 +6092,7 @@ body.popwin.popwin-manual {
     return { svg: d.svg(XM + 40, h), w: XM + 40, h };
   }
   function ncfPlant2(p) {
-    const d = pen(), BL = 76, T0 = 70, Rb = T0 + 34, Ra = Rb + 34, R1 = Ra + 60, R2 = R1 + 62, bottom = R2 + 32, RK = bottom + 54, BU = BL + 26, S1 = BU + 46, pname = T(p.plant), gw = Math.max(70, textW(pname, 11) + 12), XW1 = S1 + 34, W1R = XW1 + 70, XG = W1R + 30, GR = XG + gw, S2 = GR + 40, BY = S2 + 40, BR = BY + 60, XO = BR + 40, yTop = T0 - 26, XM = XO + 50;
+    const d = pen(), BL = 76, T0 = 70, Rb = T0 + 34, Ra = Rb + 34, R1 = Ra + 60, R2 = R1 + 62, bottom = R2 + 32, RK = bottom + 54, BU = BL + 26, S1 = BU + 46, pname = T("Plant"), gw = Math.max(70, textW(pname, 11) + 12), XW1 = S1 + 34, W1R = XW1 + 70, XG = W1R + 30, GR = XG + gw, S2 = GR + 40, BY = S2 + 40, BR = BY + 60, XO = BR + 40, yTop = T0 - 26, XM = XO + 50;
     d.dashed(BL, T0, BR - BL, bottom - T0);
     d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
     d.line([BL - 46, Rb, S2, Rb, S2, R1 - 13]);
@@ -6205,7 +6210,7 @@ body.popwin.popwin-manual {
     const gerrAbove = T("Gain error"), gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
     if (p.gerr === "input") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
     if (p.unc === "mult") uncSum();
-    const pname = T(p.plant), pw = Math.max(84, textW(pname, 11) + 16);
+    const pname = T("Plant"), pw = Math.max(84, textW(pname, 11) + 16);
     next(pw, "G(s)", pname, "plantSel", "Plant");
     if (p.vary) {
       const t = `${esc(p.vary.sym)} × ${esc(factorsText(p.vary.factors))}`;

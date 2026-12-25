@@ -3,7 +3,7 @@
 /* ================= The block diagram of the system =================
    Drawn (as SVG text, no page) from the parts the settings use, so that it gets shorter without them. The row, left
    to right: r -> [prefilter F] -> summing point -> e -> the controller -> u -> [gain error I + E at the input] -> the
-   plant G -> [gain error at the output] -> y, fed back below to the summing point. The controller shows its structure
+   plant G (named only "Plant") -> [gain error at the output] -> y, fed back below to the summing point. The controller shows its structure
    in a dashed box named after its kind, with the values of its parameters under it: the PID controller as its
    parallel terms K_P, K_I/s, K_D s/(τs + 1) (those not zero); the decoupler as the PID controller then G(0)⁻¹; the
    compensator of loop shaping as its elements in series (gain, PI, lead or lag, notch, filter: those used); H∞ loop
@@ -23,8 +23,6 @@ export interface DiagramParts {
   /** the numbers of outputs and inputs of the plant */
   p: number;
   m: number;
-  /** the name of the plant (English) */
-  plant: string;
   /** the order of the prefilter (0: none) */
   pre: number;
   /** the set of plants as an uncertainty (single loops only): none, relative or additive */
@@ -58,7 +56,6 @@ export function partsOf(st: State): DiagramParts {
     ctrl: st.ctrl,
     p: G.p,
     m: G.m,
-    plant: model.name,
     pre: st.pre.wf > 0 ? st.pre.order : 0,
     unc: st.unc.on && siso ? st.unc.mode : 'none',
     gerr: st.gerr.on ? st.gerr.where : 'none',
@@ -456,7 +453,7 @@ function mixedPlant(p: DiagramParts): { svg: string; w: number; h: number } {
     SX = BL + 64,
     BE = SX + 46,
     BU = BL + 26,
-    pname = T(p.plant),
+    pname = T('Plant'),
     gw = Math.max(70, textW(pname, 11) + 12),
     XG = BU + 44,
     GR = XG + gw,
@@ -556,7 +553,7 @@ function ncfPlant(p: DiagramParts): { svg: string; w: number; h: number } {
     RK = bottom + 54,
     BU = BL + 26,
     S1 = BU + 46,
-    pname = T(p.plant),
+    pname = T('Plant'),
     gw = Math.max(70, textW(pname, 11) + 12),
     XW1 = S1 + 34,
     W1R = XW1 + 70,
@@ -707,8 +704,8 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
     gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
   if (p.gerr === 'input') next(gerrW, 'I + E', gerrAbove, 'gerrOn', 'Gain error');
   if (p.unc === 'mult') uncSum();
-  // the plant, with its name and the parameter varied
-  const pname = T(p.plant),
+  // the plant, named only "Plant" (not its example), with the parameter varied
+  const pname = T('Plant'),
     pw = Math.max(84, textW(pname, 11) + 16);
   next(pw, 'G(s)', pname, 'plantSel', 'Plant');
   if (p.vary) {

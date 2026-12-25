@@ -12,6 +12,12 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.22.3',
+    d: '2026-12-25',
+    en: ['The block of the plant in the block diagram is named only “Plant” (no longer by the example chosen).'],
+    ja: ['ブロック線図の制御対象のブロックは，選んだ例の名前ではなく，単に「制御対象」と書く。'],
+  },
+  {
     v: '0.22.2',
     d: '2026-12-25',
     en: ['The panel Set of plants and weight is in the menu Plots to show (no longer in Analysis and design).'],

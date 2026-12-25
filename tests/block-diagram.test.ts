@@ -47,6 +47,16 @@ test('every part the settings use is drawn, and the diagram gets longer with the
   assert.ok(diagramOf(partsOf(readState({ unc: { ...unc, mode: 'add' } }))).svg.includes('>A</tspan>'));
 });
 
+test('the plant block is named only "Plant", not by its example', () => {
+  for (const plant of ['twoMotor', 'distill'])
+    for (const mode of ['loop', 'plant'] as const) {
+      const st = readState({ plant, block: { mode } }),
+        svg = diagramOf(partsOf(st)).svg;
+      assert.match(svg, />Plant</);
+      assert.doesNotMatch(svg, /inertia|Distillation/);
+    }
+});
+
 test('a multivariable plant: no uncertainty, the decoupler, the numbers of signals', () => {
   const p = partsOf(readState({ plant: 'distill', ctrl: 'decouple', unc: { on: true } }));
   assert.equal(p.p, 2);
