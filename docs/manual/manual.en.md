@@ -31,7 +31,7 @@ Only the section chosen in **System setup** is shown. **≪** above it folds it 
 
 Each panel has buttons at its top: **⠿** (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), **⧉** opens it in a separate window, **⇤** places it under the settings panel (**⇥** brings it back), and **×** hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; **View settings › Reset the layout** brings back the first one.
 
-The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting.
+The **block diagram** shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. **Show: Generalized plant** draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.
 
 ## Design tasks
 

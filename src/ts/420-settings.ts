@@ -171,6 +171,7 @@ export function buildSettings() {
     }),
   );
   ns.value = S.norm.sys;
+  $<HTMLSelectElement>('blockMode').value = S.block.mode;
   $<HTMLInputElement>('normW0').value = String(S.norm.w0);
   $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
@@ -374,6 +375,10 @@ export function initSettings() {
     hooks.update();
   });
   num('normTheta', -360, 360, v => (S.norm.theta = v));
+  $<HTMLSelectElement>('blockMode').addEventListener('change', e => {
+    S.block.mode = (e.target as HTMLSelectElement).value === 'plant' ? 'plant' : 'loop';
+    hooks.update();
+  });
   $<HTMLSelectElement>('normSys').addEventListener('change', e => {
     const v = (e.target as HTMLSelectElement).value as NormSys;
     if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;

@@ -91,6 +91,8 @@ export interface State {
   panels: PanelId[];
   /** the section of the settings shown */
   card: CardKey;
+  /** the panel Block diagram: the control system ('loop') or the generalized plant P with the controller ('plant') */
+  block: { mode: 'loop' | 'plant' };
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
 export interface Design {
@@ -153,6 +155,7 @@ export function defaultState(): State {
     task: { kind: 'none', n: 1 },
     panels: [...FIRST_PANELS],
     card: 'plant',
+    block: { mode: 'loop' },
   };
 }
 /** The settings of the page */
@@ -309,6 +312,8 @@ export function readState(src: unknown): State {
   if (o.panels === 'all') st.panels = [...PANEL_IDS];
   else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
+  const bm = (o.block as Record<string, unknown> | undefined)?.mode;
+  if (bm === 'loop' || bm === 'plant') st.block.mode = bm;
   return st;
 }
 /** Copies a state into S */

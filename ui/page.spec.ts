@@ -261,6 +261,11 @@ test('the block diagram follows the settings and goes to them', async ({ page })
   await page.locator('#panel-block [data-go="plantSel"]').click();
   await expect(page.locator('#plantSel')).toBeFocused();
   await expect(page.locator('#uncCard')).toBeHidden();
+  // the generalized plant
+  await page.selectOption('#blockMode', 'plant');
+  await expect(page.locator('#panel-block svg')).toContainText('一般化制御対象 P');
+  await page.selectOption('#blockMode', 'loop');
+  await expect(page.locator('#panel-block svg')).not.toContainText('一般化制御対象 P');
 });
 
 test('the layout: the settings panel folded and widened, a panel moved, the layout reset', async ({ page }) => {

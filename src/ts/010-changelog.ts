@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.21.0',
+    d: '2026-12-25',
+    en: [
+      'The block diagram can show the generalized plant (Show: Generalized plant, kept in links and files): the plant P in a dashed box with its inputs w, u and outputs z, y, and the controller below it (the standard problem F_l(P, K)). For H∞ loop shaping, the plant of the robust stabilization of the normalized coprime factors of G_s = G W₁ (w₁ at its input, w₂ at its output, z = [y_s; u_s], e = −y_s, the controller K∞); for the other controllers, the plant of mixed sensitivity (w = r, z = [W_S e; W_u u; W_T G u], y = e), with, for a single loop with a set of plants, its uncertainty z_Δ = W_I G u, w_Δ = Δ z_Δ and Δ above P (lines crossing others are drawn with a gap).',
+    ],
+    ja: [
+      'ブロック線図に一般化制御対象を描くモードを加えた（表示：一般化制御対象。リンクとファイルに保つ）。一般化制御対象 P を破線の枠に描き，入力 w，u と出力 z，y を示し，制御器をその下に置く（標準問題 F_l(P, K)）。H∞ ループ整形では G_s = G W₁ の正規化既約分解のロバスト安定化の一般化制御対象（入力側に w₁，出力側に w₂，z = [y_s; u_s]，e = −y_s，制御器 K∞），ほかの制御器では混合感度の一般化制御対象（w = r，z = [W_S e; W_u u; W_T G u]，y = e）。1 入出力で制御対象の集合があるときは，その不確かさ z_Δ = W_I G u，w_Δ = Δ z_Δ を加え，Δ を P の上に描く（ほかの線と交わる線は切れ目を入れて描く）。',
+    ],
+  },
+  {
     v: '0.20.1',
     d: '2026-12-25',
     en: [

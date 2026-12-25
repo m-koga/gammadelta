@@ -122,6 +122,9 @@
  "Condition number σ₁/σ₂": {
   "ja": "条件数 σ₁/σ₂"
  },
+ "Control system": {
+  "ja": "制御系"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -271,6 +274,12 @@
  },
  "Gain margin (sampled)": {
   "ja": "ゲイン余裕（サンプル値）"
+ },
+ "Generalized plant": {
+  "ja": "一般化制御対象"
+ },
+ "Generalized plant P": {
+  "ja": "一般化制御対象 P"
  },
  "Hankel singular value σᵢ (log₁₀)": {
   "ja": "ハンケル特異値 σᵢ（log₁₀）"
@@ -725,6 +734,9 @@
  "Share of pump 2 to tank 2": {
   "ja": "ポンプ 2 からタンク 2 への割合"
  },
+ "Show": {
+  "ja": "表示"
+ },
  "Show the change log": {
   "ja": "更新履歴を表示"
  },
@@ -1034,6 +1046,9 @@
  "loop |G K|": {
   "ja": "ループ |G K|"
  },
+ "measures the weighted performance of the controller": {
+  "ja": "で制御器の重み付きの性能を測る"
+ },
  "no": {
   "ja": "いいえ"
  },
@@ -1075,6 +1090,18 @@
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
+ },
+ "the controller makes": {
+  "ja": "制御器が満たす"
+ },
+ "the reference": {
+  "ja": "目標値"
+ },
+ "the set of plants": {
+  "ja": "制御対象の集合"
+ },
+ "the uncertainty of the set of plants": {
+  "ja": "制御対象の集合の不確かさ"
  },
  "unchanged": {
   "ja": "変更なし"

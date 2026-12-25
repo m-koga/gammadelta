@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.20.1">
+<meta name="version" content="0.21.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1099,6 +1099,9 @@ body.popwin.popwin-manual {
     </section>
     <section class="panel card" id="panel-block">
       <h3 data-i18n>Block diagram</h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Show</span> <select id="blockMode"><option value="loop" data-i18n>Control system</option><option value="plant" data-i18n>Generalized plant</option></select></label>
+      </div>
       <div id="blockBox" class="diagram" role="group"></div>
     </section>
     <section class="panel card" id="panel-sens">
@@ -1227,6 +1230,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.21.0",
+      d: "2026-12-25",
+      en: [
+        "The block diagram can show the generalized plant (Show: Generalized plant, kept in links and files): the plant P in a dashed box with its inputs w, u and outputs z, y, and the controller below it (the standard problem F_l(P, K)). For H∞ loop shaping, the plant of the robust stabilization of the normalized coprime factors of G_s = G W₁ (w₁ at its input, w₂ at its output, z = [y_s; u_s], e = −y_s, the controller K∞); for the other controllers, the plant of mixed sensitivity (w = r, z = [W_S e; W_u u; W_T G u], y = e), with, for a single loop with a set of plants, its uncertainty z_Δ = W_I G u, w_Δ = Δ z_Δ and Δ above P (lines crossing others are drawn with a gap)."
+      ],
+      ja: [
+        "ブロック線図に一般化制御対象を描くモードを加えた（表示：一般化制御対象。リンクとファイルに保つ）。一般化制御対象 P を破線の枠に描き，入力 w，u と出力 z，y を示し，制御器をその下に置く（標準問題 F_l(P, K)）。H∞ ループ整形では G_s = G W₁ の正規化既約分解のロバスト安定化の一般化制御対象（入力側に w₁，出力側に w₂，z = [y_s; u_s]，e = −y_s，制御器 K∞），ほかの制御器では混合感度の一般化制御対象（w = r，z = [W_S e; W_u u; W_T G u]，y = e）。1 入出力で制御対象の集合があるときは，その不確かさ z_Δ = W_I G u，w_Δ = Δ z_Δ を加え，Δ を P の上に描く（ほかの線と交わる線は切れ目を入れて描く）。"
+      ]
+    },
     {
       v: "0.20.1",
       d: "2026-12-25",
@@ -1669,6 +1682,9 @@ body.popwin.popwin-manual {
  "Condition number σ₁/σ₂": {
   "ja": "条件数 σ₁/σ₂"
  },
+ "Control system": {
+  "ja": "制御系"
+ },
  "Controller": {
   "ja": "制御器"
  },
@@ -1818,6 +1834,12 @@ body.popwin.popwin-manual {
  },
  "Gain margin (sampled)": {
   "ja": "ゲイン余裕（サンプル値）"
+ },
+ "Generalized plant": {
+  "ja": "一般化制御対象"
+ },
+ "Generalized plant P": {
+  "ja": "一般化制御対象 P"
  },
  "Hankel singular value σᵢ (log₁₀)": {
   "ja": "ハンケル特異値 σᵢ（log₁₀）"
@@ -2272,6 +2294,9 @@ body.popwin.popwin-manual {
  "Share of pump 2 to tank 2": {
   "ja": "ポンプ 2 からタンク 2 への割合"
  },
+ "Show": {
+  "ja": "表示"
+ },
  "Show the change log": {
   "ja": "更新履歴を表示"
  },
@@ -2581,6 +2606,9 @@ body.popwin.popwin-manual {
  "loop |G K|": {
   "ja": "ループ |G K|"
  },
+ "measures the weighted performance of the controller": {
+  "ja": "で制御器の重み付きの性能を測る"
+ },
  "no": {
   "ja": "いいえ"
  },
@@ -2622,6 +2650,18 @@ body.popwin.popwin-manual {
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
+ },
+ "the controller makes": {
+  "ja": "制御器が満たす"
+ },
+ "the reference": {
+  "ja": "目標値"
+ },
+ "the set of plants": {
+  "ja": "制御対象の集合"
+ },
+ "the uncertainty of the set of plants": {
+  "ja": "制御対象の集合の不確かさ"
  },
  "unchanged": {
   "ja": "変更なし"
@@ -3562,9 +3602,9 @@ body.popwin.popwin-manual {
     if (!isStable(CL)) throw new Error("H∞ synthesis: the closed loop is not stable");
     return { gammaOpt: hi, gamma, K, achieved: hinfnorm(CL).norm, steps };
   }
-  function mixsynPlant(G, WS, Wu, WT) {
+  function mixsynPlant(G, WS2, Wu, WT2) {
     const p = G.p, m = G.m;
-    const parts = [G, WS, Wu, WT].map((s) => s ? s.n : 0), nTot = parts.reduce((s, x) => s + x, 0), off = parts.map((_, i) => parts.slice(0, i).reduce((s, x) => s + x, 0)), A = zeros(nTot, nTot), B = zeros(nTot, p + m), put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x));
+    const parts = [G, WS2, Wu, WT2].map((s) => s ? s.n : 0), nTot = parts.reduce((s, x) => s + x, 0), off = parts.map((_, i) => parts.slice(0, i).reduce((s, x) => s + x, 0)), A = zeros(nTot, nTot), B = zeros(nTot, p + m), put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x, j) => M[r0 + i][c0 + j] += k * x));
     const eRow = { C: zeros(p, nTot), D: zeros(p, p + m) };
     put(eRow.C, 0, off[0], G.C, -1);
     put(eRow.D, 0, 0, eye(p));
@@ -3589,9 +3629,9 @@ body.popwin.popwin-manual {
       C.push(...Cz);
       D.push(...mul(W.D, input.D));
     };
-    weight(WS, 1, eRow);
+    weight(WS2, 1, eRow);
     weight(Wu, 2, uRow);
-    weight(WT, 3, yRow);
+    weight(WT2, 3, yRow);
     C.push(...eRow.C);
     D.push(...eRow.D);
     return { sys: { A, B, C, D, n: nTot, m: p + m, p: D.length }, nu: m, ny: p };
@@ -4312,7 +4352,8 @@ body.popwin.popwin-manual {
       disc: { Ts: 0, method: "tustin" },
       task: { kind: "none", n: 1 },
       panels: [...FIRST_PANELS],
-      card: "plant"
+      card: "plant",
+      block: { mode: "loop" }
     };
   }
   var S = defaultState();
@@ -4434,6 +4475,8 @@ body.popwin.popwin-manual {
     if (o.panels === "all") st.panels = [...PANEL_IDS];
     else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     if (CARD_KEYS.includes(o.card)) st.card = o.card;
+    const bm = o.block?.mode;
+    if (bm === "loop" || bm === "plant") st.block.mode = bm;
     return st;
   }
   function setState(st) {
@@ -4610,8 +4653,8 @@ body.popwin.popwin-manual {
     const a = Math.log(y[i - 1] / level2), b = Math.log(y[i] / level2), f = a === b ? 0 : a / (a - b);
     return Math.exp(Math.log(w[i - 1]) + f * (Math.log(w[i]) - Math.log(w[i - 1])));
   }
-  function mixedSensitivity(gains, KS, WS, WT, Wu, G, w) {
-    const g = (H) => w.map((x) => csigmaMax(freq(H, x))), ws = g(WS), wt = g(WT), wu = g(Wu), ks = g(KS);
+  function mixedSensitivity(gains, KS, WS2, WT2, Wu, G, w) {
+    const g = (H) => w.map((x) => csigmaMax(freq(H, x))), ws = g(WS2), wt = g(WT2), wu = g(Wu), ks = g(KS);
     const wss = gains.S.map((s, i) => s * ws[i]), wuks = ks.map((k, i) => k * wu[i]), wtt = gains.T.map((t, i) => t * wt[i]);
     const active = w.map((_, i) => {
       const m = Math.max(wss[i], wuks[i], wtt[i]);
@@ -4646,7 +4689,7 @@ body.popwin.popwin-manual {
       wbS: iS > 0 ? crossing(w, gains.S, lv, iS) : null,
       wbT: iT > 0 ? crossing(w, gains.T, lv, iT) : null,
       rolloff,
-      orders: { G: G.n, WS: WS.n * G.p, WT: WT.n * G.p, Wu: Wu.n * G.m }
+      orders: { G: G.n, WS: WS2.n * G.p, WT: WT2.n * G.p, Wu: Wu.n * G.m }
     };
   }
 
@@ -4965,11 +5008,11 @@ body.popwin.popwin-manual {
     while (m > 1 && Math.abs(n[m - 1]) <= 1e-9 * big) m--;
     return roots(n.slice(0, m));
   }
-  function performance(G, K, WS, W, w) {
+  function performance(G, K, WS2, W, w) {
     const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), abs = (H, x) => {
       const F = freq(H, x);
       return Math.hypot(F.re[0][0], F.im[0][0]);
-    }, ws = w.map((x) => abs(WS, x) * abs(S2, x)), wt = w.map((x) => abs(W, x) * abs(T2, x)), norm2 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm2(series(S2, WS)), rs = norm2(series(T2, W)), sumAt = (x) => abs(WS, x) * abs(S2, x) + abs(W, x) * abs(T2, x);
+    }, ws = w.map((x) => abs(WS2, x) * abs(S2, x)), wt = w.map((x) => abs(W, x) * abs(T2, x)), norm2 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm2(series(S2, WS2)), rs = norm2(series(T2, W)), sumAt = (x) => abs(WS2, x) * abs(S2, x) + abs(W, x) * abs(T2, x);
     let rp = Infinity, rpFreq = NaN;
     if (stable) {
       const g = Array.from({ length: 2e3 }, (_, i) => w[0] * (w[w.length - 1] / w[0]) ** (i / 1999)), v = g.map(sumAt);
@@ -5006,7 +5049,7 @@ body.popwin.popwin-manual {
       integral: { value: stable ? value2 : NaN, formula, w: lw, lnS },
       rhpZeros: rz,
       rhpPoles: rpG,
-      boundS: rz.length ? Math.max(...rz.map((z) => mag(WS, z))) : null,
+      boundS: rz.length ? Math.max(...rz.map((z) => mag(WS2, z))) : null,
       boundT: rpG.length ? Math.max(...rpG.map((p) => mag(W, p))) : null
     };
   }
@@ -5266,7 +5309,7 @@ body.popwin.popwin-manual {
     return { K: b.sys, red: { ...base, hsv, order: r, bound: b.bound, err, allowed, error: null } };
   }
   function analyze(st = S) {
-    const G = MODELS[st.plant].sys(st.p[st.plant]), WS = weightS(st.w), WT = weightT(st.w), Wu = weightU(st.w), WSd = diag(WS, G.p), WTd = diag(WT, G.p), Wud = diag(Wu, G.m), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
+    const G = MODELS[st.plant].sys(st.p[st.plant]), WS2 = weightS(st.w), WT2 = weightT(st.w), Wu = weightU(st.w), WSd = diag(WS2, G.p), WTd = diag(WT2, G.p), Wud = diag(Wu, G.m), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
     const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
     const [a, b] = range(G, st.ctrl === "mixsyn" ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x)));
     const gain2 = {
@@ -5275,8 +5318,8 @@ body.popwin.popwin-manual {
       L: g(L),
       S: g(S2),
       T: g(T2),
-      invWS: g(WS).map((x) => 1 / x),
-      invWT: g(WT).map((x) => 1 / x)
+      invWS: g(WS2).map((x) => 1 / x),
+      invWT: g(WT2).map((x) => 1 / x)
     };
     const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
       const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
@@ -5301,7 +5344,7 @@ body.popwin.popwin-manual {
       ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
     }), uncOn = st.unc.on && G.m === 1 && G.p === 1, ranges = st.unc.ranges.filter((r) => r.key in params), Lw = siso ? logspace(a, b, 2e3).map((x) => freq(L, x)) : [];
     const setOf = uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null;
-    const perf = siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null;
+    const perf = siso ? performance(G, K, WS2, uncOn ? weightISS(st.unc.wI) : WT2, w) : null;
     return {
       margins: siso ? margins(L, a - 2, b + 2) : null,
       phaseL: siso ? unwrappedPhase(L, w) : [],
@@ -5346,7 +5389,7 @@ body.popwin.popwin-manual {
       red,
       disc: discOf(st, G, K, setOf),
       hlsGain: hls ? { Ls: g(hls.Gs), L: gain2.L } : null,
-      mix: mixedSensitivity(gain2, KS, WS, WT, Wu, G, w),
+      mix: mixedSensitivity(gain2, KS, WS2, WT2, Wu, G, w),
       norms: {
         S: stable ? norm(S2) : Infinity,
         T: stable ? norm(T2) : Infinity,
@@ -5513,7 +5556,8 @@ body.popwin.popwin-manual {
       shape: { ...st.shape },
       w: { ...st.w },
       align: st.align && G.m > 1,
-      wf: st.pre.wf
+      wf: st.pre.wf,
+      mode: st.block.mode
     };
   }
   var INK = "#1b1d22";
@@ -5529,7 +5573,7 @@ body.popwin.popwin-manual {
   function pen() {
     const L = [], X = [], G = [], D = [];
     return {
-      line: (pts, arrow = true) => L.push(`<polyline points="${pts.join(",")}"${arrow ? ' marker-end="url(#ar)"' : ""}/>`),
+      line: (pts, arrow = true, attrs = "") => L.push(`<polyline points="${pts.join(",")}"${arrow ? ' marker-end="url(#ar)"' : ""}${attrs}/>`),
       rect: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`),
       dashed: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" stroke="${GRAY}" stroke-dasharray="6 4"/>`),
       sum: (cx, cy) => L.push(`<circle cx="${cx}" cy="${cy}" r="12"/>`),
@@ -5723,7 +5767,133 @@ body.popwin.popwin-manual {
     const t = `${esc(T("Weights of the design"))}: ‖[W_S S; W_u KS; W_T T]‖∞ < γ  (ω_B = ${val(q.wb)}, M = ${val(q.M)}, A = ${val(q.A)}, w_u = ${val(q.wu)}, ω_T = ${val(q.wt)}, M_T = ${val(q.MT)}, A_T = ${val(q.AT)})`;
     return { end, text: t };
   }
+  function bridge(d, pts, arrow = true) {
+    d.line(pts, false, ' stroke="#fff" stroke-width="7"');
+    d.line(pts, arrow);
+  }
+  function output(d, x, y, xr, name) {
+    d.line([x, y, xr, y]);
+    d.text(xr + 6, y + 5, name, IT);
+  }
+  var WS = { num: sub2("ω", "B"), den: `M s + A ${sub2("ω", "B")}`, above: "" };
+  var WU = { num: sub2("w", "u"), above: "" };
+  var WT = { num: `s + ${sub2("ω", "T")}/${sub2("M", "T")}`, den: `${sub2("A", "T")}s + ${sub2("ω", "T")}`, above: "" };
+  var WI = { num: `τ s + ${sub2("r", "0")}`, den: `(τ/${sub2("r", "∞")}) s + 1`, above: "" };
+  var elemW = (e) => {
+    const plain = (t) => t.replace(/<[^>]+>/g, "");
+    return e.den ? Math.max(52, textW(plain(e.num), 13) + 18, textW(plain(e.den), 13) + 18) : Math.max(52, textW(plain(e.num), 15) + 22);
+  };
+  var elemAt = (d, e, x, y, name, id, title, w = elemW(e)) => {
+    const r = e.den ? fracBlock(d, x, y, e.num, e.den, "", id, title, w) : block(d, x, y, w, e.num, "", id, title);
+    d.text(x + 4, y - BH / 2 - 5, name, IT + ' font-size="12"');
+    return r;
+  };
+  function plantDiagram(p) {
+    return p.ctrl === "hinfls" ? ncfPlant2(p) : mixedPlant(p);
+  }
+  function mixedPlant(p) {
+    const d = pen(), unc = p.unc !== "none", BL = 76, T0 = unc ? 118 : 40, RD = 46, R0 = T0 + 34, R1 = unc ? R0 + 58 : T0 + 40, R2 = R1 + 78, R3 = R2 + 62, bottom = R3 + 34, RK = bottom + 54, SX = BL + 64, BE = SX + 46, BU = BL + 26, pname = T(p.plant), gw = Math.max(70, textW(pname, 11) + 12), XG = BU + 44, GR = XG + gw, BG = GR + 24, SD = BG + 46, BY = unc ? SD + 40 : GR + 32, ww = Math.max(...[WS, WU, WT, ...unc ? [WI] : []].map(elemW)), XW = Math.max(BE + 130, BY + 46), WR = XW + ww, BR = WR + 34, XO = BR + 46, yTop = T0 - 20, XM = XO + 44;
+    d.dashed(BL, T0, BR - BL, bottom - T0);
+    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
+    d.line([BL - 46, R1, SX - 13, R1]);
+    d.text(BL - 60, R1 + 5, "w", IT);
+    d.text(BL - 40, R1 + 20, esc(`(= r: ${T("the reference")})`), SMALL);
+    sumPoint(d, SX, R1, { from: "below", sign: "−" });
+    d.line([SX + 12, R1, XW - 2, R1]);
+    d.text(SX + 18, R1 - 7, "e", IT);
+    d.dot(BE, R1);
+    elemAt(d, WS, XW, R1, sub2("W", "S"), "ctrlSel", "Controller", ww);
+    output(d, WR, R1, XO, sub2("z", "1"));
+    d.dot(BU, R2);
+    d.line([BU, R2, XG - 2, R2]);
+    block(d, XG, R2, gw, "G(s)", pname, "plantSel", "Plant");
+    d.line([BU, R2, BU, R3, XW - 2, R3]);
+    elemAt(d, WU, XW, R3, sub2("W", "u"), "ctrlSel", "Controller", ww);
+    output(d, WR, R3, XO, sub2("z", "2"));
+    if (unc) {
+      d.line([GR, R2, SD - 13, R2]);
+      d.dot(BG, R2);
+      sumPoint(d, SD, R2, { from: "above", sign: "+" });
+      d.line([SD + 12, R2, BY, R2], false);
+    } else d.line([GR, R2, BY, R2], false);
+    d.dot(BY, R2);
+    d.line([BY, R2, XW - 2, R2]);
+    elemAt(d, WT, XW, R2, sub2("W", "T"), "ctrlSel", "Controller", ww);
+    output(d, WR, R2, XO, sub2("z", "3"));
+    const mid = (R1 + R2) / 2;
+    d.line([BY, R2, BY, mid, SX, mid, SX, R1 + 13]);
+    const kname = T(KIND_NAMES[p.ctrl]), kw = Math.max(52, textW("K(s)", 15) + 22, textW(kname, 11) + 10), KX = (BL + BR) / 2 - kw / 2;
+    d.line([BE, R1, BE, yTop, XM, yTop, XM, RK, KX + kw + 2, RK]);
+    d.text(BE + 6, yTop - 6, "y = e", IT);
+    textBlock(d, KX, RK, "K(s)", kname, "ctrlSel", "Controller");
+    d.line([KX, RK, BL - 30, RK, BL - 30, R2, BU, R2], false);
+    d.text(BL - 24, R2 - 8, "u", IT);
+    let h = RK + BH / 2 + 22;
+    if (unc) {
+      const DX = SD + 70;
+      elemAt(d, WI, XW, R0, sub2("W", "I"), "uncOn", "Uncertainty", ww);
+      d.line([WR, R0, XO - 20, R0, XO - 20, RD, DX + 62, RD]);
+      d.text(WR + 6, R0 - 6, sub2("z", "Δ"), IT);
+      block(d, DX, RD, 60, "Δ", T("the set of plants"), "uncOn", "Uncertainty");
+      d.text(DX + 66, RD + 18, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
+      bridge(d, [BG, R2, BG, R0, XW - 2, R0]);
+      bridge(d, [DX, RD, SD, RD, SD, R2 - 13]);
+      d.text(SD + 6, R0 + 30, sub2("w", "Δ"), IT);
+    }
+    const t = p.ctrl === "mixsyn" ? `z = [W_S e; W_u u; W_T G u], y = e: ${T("the controller makes")} ‖F_l(P, K)‖∞ < γ` : `z = [W_S e; W_u u; W_T G u], y = e: ‖F_l(P, K)‖∞ ${T("measures the weighted performance of the controller")}`;
+    d.text(BL - 60, h, esc(t), SMALL);
+    h += 16;
+    if (unc) {
+      d.text(BL - 60, h, esc(`z_Δ = W_I G u, w_Δ = Δ z_Δ (${T("the uncertainty of the set of plants")})`), SMALL);
+      h += 16;
+    }
+    if (p.p > 1 || p.m > 1) {
+      d.text(BL - 60, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+      h += 16;
+    }
+    return { svg: d.svg(XM + 40, h), w: XM + 40, h };
+  }
+  function ncfPlant2(p) {
+    const d = pen(), BL = 76, T0 = 70, Rb = T0 + 34, Ra = Rb + 34, R1 = Ra + 60, R2 = R1 + 62, bottom = R2 + 32, RK = bottom + 54, BU = BL + 26, S1 = BU + 46, pname = T(p.plant), gw = Math.max(70, textW(pname, 11) + 12), XW1 = S1 + 34, W1R = XW1 + 70, XG = W1R + 30, GR = XG + gw, S2 = GR + 40, BY = S2 + 40, BR = BY + 60, XO = BR + 40, yTop = T0 - 26, XM = XO + 50;
+    d.dashed(BL, T0, BR - BL, bottom - T0);
+    d.text(BL + 6, T0 + 16, esc(T("Generalized plant P")), SMALL);
+    d.line([BL - 46, Rb, S2, Rb, S2, R1 - 13]);
+    d.text(BL - 64, Rb + 5, sub2("w", "2"), IT);
+    d.line([BL - 46, Ra, S1, Ra, S1, R1 - 13]);
+    d.text(BL - 64, Ra + 5, sub2("w", "1"), IT);
+    d.dot(BU, R1);
+    d.line([BU, R1, S1 - 13, R1]);
+    sumPoint(d, S1, R1, { from: "above", sign: "+" });
+    d.line([S1 + 12, R1, XW1 - 2, R1]);
+    block(d, XW1, R1, 70, sub2("W", "1") + "(s)", T("Shaping weight W₁"), "ctrlSel", "Controller");
+    d.line([W1R, R1, XG - 2, R1]);
+    block(d, XG, R1, gw, "G(s)", pname, "plantSel", "Plant");
+    d.line([GR, R1, S2 - 13, R1]);
+    sumPoint(d, S2, R1, { from: "above", sign: "+" });
+    d.line([S2 + 12, R1, BY, R1], false);
+    d.dot(BY, R1);
+    output(d, BY, R1, XO, `${sub2("z", "1")} = ${sub2("y", "s")}`);
+    d.line([BU, R1, BU, R2, XO, R2]);
+    d.text(XO + 6, R2 + 5, `${sub2("z", "2")} = ${sub2("u", "s")}`, IT);
+    const kw = 70, KX = (BL + BR) / 2 - kw / 2;
+    d.line([BY, R1, BY, yTop, XM + 30, yTop, XM + 30, RK, KX + kw + 2, RK]);
+    d.text(BY + 6, yTop - 6, `e = −${sub2("y", "s")}`, IT);
+    block(d, KX, RK, kw, sub2("K", "∞") + "(s)", T("H∞ loop shaping"), "ctrlSel", "Controller");
+    d.line([KX, RK, BL - 30, RK, BL - 30, R1, BU, R1], false);
+    d.text(BL - 24, R1 - 8, sub2("u", "s"), IT);
+    let h = RK + BH / 2 + 22;
+    const t = `z = [y_s; u_s], w = [w₂; w₁]: ‖F_l(P, K∞)‖∞ = ‖[I; K∞](I + G_s K∞)⁻¹[I  G_s]‖∞ < γ (G_s = G W₁, K = W₁ K∞)`;
+    d.text(BL - 64, h, esc(t), SMALL);
+    h += 16;
+    if (p.p > 1 || p.m > 1) {
+      d.text(BL - 64, h, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+      h += 16;
+    }
+    const w = Math.max(XM + 70, BL - 64 + textW(t, 11) + 10);
+    return { svg: d.svg(w, h), w, h };
+  }
   function diagramOf(p) {
+    if (p.mode === "plant") return plantDiagram(p);
     const d = pen(), up = p.unc !== "none", ext = controllerExtent(p), dig = p.Ts > 0, Y = Math.max(up ? 128 : 66, ext.up + (dig ? 34 : 14)), UY = 44;
     let cur = 24;
     d.text(12, Y - 8, "r", IT);
@@ -6290,6 +6460,7 @@ K = ct.ss(Ak, Bk, Ck, Dk)
       })
     );
     ns.value = S.norm.sys;
+    $("blockMode").value = S.block.mode;
     $("normW0").value = String(S.norm.w0);
     $("normTheta").value = String(S.norm.theta);
     $("tEnd").value = String(S.tEnd);
@@ -6463,6 +6634,10 @@ K = ct.ss(Ak, Bk, Ck, Dk)
       hooks.update();
     });
     num3("normTheta", -360, 360, (v) => S.norm.theta = v);
+    $("blockMode").addEventListener("change", (e) => {
+      S.block.mode = e.target.value === "plant" ? "plant" : "loop";
+      hooks.update();
+    });
     $("normSys").addEventListener("change", (e) => {
       const v = e.target.value;
       if (NORM_SYSTEMS.includes(v)) S.norm.sys = v;
@@ -7841,7 +8016,7 @@ u[k]   = C x[k] + D e[k]
     manualBody: () => manualBody,
     openManual: () => openManual
   });
-  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting.</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象と制御器の MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，制御対象の集合と重み，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
+  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant and the controller for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, the set of plants and its weight, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. <b>Show: Generalized plant</b> draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象と制御器の MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，制御対象の集合と重み，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．<b>表示：一般化制御対象</b> にすると，一般化制御対象 P（入力 w，u，出力 z，y）とその下の制御器を描く：混合感度の一般化制御対象（制御対象の集合の不確かさ Δ を含む），H∞ ループ整形では既約分解の問題の一般化制御対象．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
   function openManual(id = "") {
     const dlg = $("manualDlg"), body = $("manualBody");
     body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";

@@ -89,3 +89,31 @@ test('the structure of the controller: the terms of PID, the elements of loop sh
   const dec = diagramOf(partsOf(readState({ plant: 'distill', ctrl: 'decouple' }))).svg;
   assert.ok(dec.indexOf('K<tspan font-size="11" dy="4">P') < dec.indexOf('G(0)<tspan'));
 });
+
+test('the generalized plant: mixed sensitivity (with the uncertainty of the set), and H∞ loop shaping', () => {
+  const mix = diagramOf(partsOf(readState({ block: { mode: 'plant' } }))).svg;
+  for (const t of [
+    'Generalized plant P',
+    'y = e',
+    'z<tspan font-size="11" dy="4">1',
+    'z<tspan font-size="11" dy="4">3',
+    'F_l(P, K)',
+  ])
+    assert.ok(mix.includes(t), t);
+  assert.ok(!mix.includes('>Δ<'));
+  const unc = { on: true, mode: 'mult', ranges: [{ key: 'JL', lo: 0.5, hi: 2 }], n: 5, delay: 0 },
+    withSet = diagramOf(partsOf(readState({ block: { mode: 'plant' }, ctrl: 'pid', unc }))).svg;
+  for (const t of ['>Δ<', 'z<tspan font-size="11" dy="4">Δ', 'w<tspan font-size="11" dy="4">Δ', 'stroke="#fff"'])
+    assert.ok(withSet.includes(t), t);
+  assert.ok(withSet.includes('measures the weighted performance'));
+  const ncf = diagramOf(partsOf(readState({ block: { mode: 'plant' }, ctrl: 'hinfls' }))).svg;
+  for (const t of [
+    'w<tspan font-size="11" dy="4">1',
+    'w<tspan font-size="11" dy="4">2',
+    'K<tspan font-size="11" dy="4">∞',
+    'G_s = G W₁',
+  ])
+    assert.ok(ncf.includes(t), t);
+  // the mode is kept in a link, and a wrong one read as the control system
+  assert.equal(readState({ block: { mode: 'x' } }).block.mode, 'loop');
+});
