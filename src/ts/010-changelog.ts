@@ -12,6 +12,22 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.8.0',
+    d: '2026-12-25',
+    en: [
+      'A controller kind, the decoupler G(0)⁻¹ with PID: the same PID controller on every channel followed by the inverse of the steady-state gain (with K_P/K_I equal to the time constant of the distillation column it is the inverse-based controller (K_I/s)G⁻¹).',
+      'Gain errors of the plant (card Simulation): the plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …) and the same controller; its step responses are drawn dashed, and the results tell whether its loop is stable.',
+      'The panel Norms and singular values shows the relative gain array at ω₀ of a square system, and can show the input sensitivity S_I and the input complementary sensitivity T_I.',
+      'A PID controller of a multivariable plant takes on each channel the sign of the diagonal element of G(0), so that each loop has negative feedback.',
+    ],
+    ja: [
+      '制御器の種類「非干渉化 G(0)⁻¹ と PID」：各チャンネルに同じ PID 制御器を置き，定常ゲインの逆行列をつなぐ（K_P/K_I を蒸留塔の時定数にすると，逆系による制御器 (K_I/s)G⁻¹ になる）。',
+      '制御対象のゲインの誤差（カード「シミュレーション」）：E = diag(e₁, e₂, …) として G(I + E) または (I + E)G に同じ制御器をつなぎ，ステップ応答を破線で描き，閉ループが安定かを結果に示す。',
+      'パネル「ノルムと特異値」で，正方の系の ω₀ での相対ゲイン配列を示し，入力側の感度関数 S_I と相補感度関数 T_I も選べるようにした。',
+      '多入出力の制御対象の PID 制御器は，各チャンネルで G(0) の対角要素の符号をとり，各ループが負のフィードバックになるようにした。',
+    ],
+  },
+  {
     v: '0.7.1',
     d: '2026-12-25',
     en: ['The weights W_S, W_T and W_u are shown with the PID controller too, to evaluate its performance.'],

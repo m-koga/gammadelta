@@ -79,6 +79,12 @@
     <section class="scard" id="simCard">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
+      <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
+      <div id="gerrBox">
+        <label class="row wide"><span data-i18n>Where</span><select id="gerrWhere"></select></label>
+        <label class="row"><span data-i18n>Relative errors</span><input type="text" id="gerrE" spellcheck="false"></label>
+        <p class="note" data-i18n>The plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …), with the same controller; its step responses are drawn dashed.</p>
+      </div>
       <label class="row check"><input type="checkbox" id="varyOn"><span data-i18n>Vary a parameter of the plant</span></label>
       <div id="varyBox">
         <label class="row wide"><span data-i18n>Parameter</span><select id="varyKey"></select></label>

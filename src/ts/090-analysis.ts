@@ -4,9 +4,10 @@
    analyze(st) computes everything the panels show: the plant G, the controller K (PID, or the H∞ mixed-sensitivity
    controller of the weights), the loop functions L = GK, S = (1 + L)⁻¹, T = L(1 + L)⁻¹, their gains on a grid of
    frequencies, the step response from r to y and u, and the H∞ norms of the weighted functions. */
-import { eig } from './030-matrix.ts';
+import { eig, eye, inv } from './030-matrix.ts';
+import { cmat, csolve } from './031-complex.ts';
 import { csigmaMax, csvd, type CVec } from './032-svd.ts';
-import { append, freq, loopFunctions, series, type SS } from './034-ss.ts';
+import { append, freq, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
 import { h2norm, hinfnorm, isStable } from './035-norms.ts';
 import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
@@ -57,6 +58,9 @@ export interface Result {
   perf: PerformanceResult | null;
   /** the interval polynomial of the settings, or the error of its bounds */
   interval: IntervalResult | { error: string };
+  /** the plant with gain errors at its input or output (the settings gerr), with the same controller K: whether the
+   *  loop is stable, the largest real part of its poles and the step responses of every output from r₁ */
+  gerr: { stable: boolean; maxRe: number; ys: number[][] } | null;
   /** the plant with a parameter varied by each factor, with the same controller K */
   variants: Variant[];
   /** the stability margins of the loop L (null for a multivariable loop) */
@@ -77,6 +81,8 @@ export interface NormInfo {
   hinf: number;
   hinfFreq: number;
   h2: number;
+  /** the relative gain array Λ = G(jw0) ∘ (G(jw0)⁻¹)ᵀ of a square system with two or more inputs (null otherwise) */
+  rga: { re: number[][]; im: number[][] } | null;
   /** the singular value decomposition at the frequency w0: G(jw0) V[i] = s[i] U[i] */
   w0: number;
   svd: { s: number[]; U: CVec[]; V: CVec[] };
@@ -148,7 +154,21 @@ export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: nu
     d.V[i] = rot(v, c, sn);
     d.U[i] = rot(d.U[i], c, sn);
   });
+  let rga: NormInfo['rga'] = null;
+  if (H.m === H.p && H.m >= 2) {
+    try {
+      const X = csolve(F0, cmat(eye(H.m)));
+      // Λ_ij = G_ij (G⁻¹)_ji
+      rga = {
+        re: F0.re.map((r, i) => r.map((g, j) => g * X.re[j][i] - F0.im[i][j] * X.im[j][i])),
+        im: F0.re.map((r, i) => r.map((g, j) => g * X.im[j][i] + F0.im[i][j] * X.re[j][i])),
+      };
+    } catch (e) {
+      rga = null;
+    }
+  }
   return {
+    rga,
     sys,
     m: H.m,
     p: H.p,
@@ -187,7 +207,23 @@ export function analyze(st: State = SETTINGS): Result {
   const WSd = diag(WS, G.p),
     WTd = diag(WT, G.p),
     Wud = diag(Wu, G.m);
-  if (st.ctrl === 'pid') K = diag(pid(st.pid), G.p);
+  // a multivariable PID: one loop per channel, with the sign of the diagonal element of G(0) (negative feedback on
+  // each loop); the decoupler: G(0)⁻¹ after the same PID on every channel
+  const G0 = freq(G, 0).re,
+    pidLoops = () =>
+      Array.from({ length: G.p }, (_, i) => scaled(pid(st.pid), G.p > 1 && G0[i][i] < 0 ? -1 : 1)).reduce((a, h) =>
+        append(a, h),
+      );
+  if (st.ctrl === 'pid') K = pidLoops();
+  else if (st.ctrl === 'decouple')
+    try {
+      if (G.m !== G.p) throw new Error('the decoupler needs as many inputs as outputs');
+      K = series(diag(pid(st.pid), G.p), staticGain(inv(G0)));
+      if (!K.D.flat().every(Number.isFinite) || !K.C.flat().every(Number.isFinite)) throw new Error('G(0) is singular');
+    } catch (e) {
+      error = (e as Error).message;
+      K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
+    }
   else
     try {
       const r = hinfsyn(mixsynPlant(G, WSd, Wud, WTd), { factor: st.gammaFactor });
@@ -224,7 +260,21 @@ export function analyze(st: State = SETTINGS): Result {
             return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
           })
         : [],
-    N = samples(st.tEnd, [poles, ...loops.map(l => l.poles)].flat());
+    gerrLoop = st.gerr.on
+      ? (() => {
+          const E = staticGain(
+              Array.from({ length: st.gerr.where === 'input' ? G.m : G.p }, (_, i) =>
+                Array.from({ length: st.gerr.where === 'input' ? G.m : G.p }, (_, j) =>
+                  i === j ? 1 + (st.gerr.e[i] ?? st.gerr.e[st.gerr.e.length - 1]) : 0,
+                ),
+              ),
+            ),
+            Gp = st.gerr.where === 'input' ? series(E, G) : series(G, E),
+            T = loopFunctions(Gp, K).T;
+          return { T, poles: T.n ? eig(T.A) : [] };
+        })()
+      : null,
+    N = samples(st.tEnd, [poles, ...loops.map(l => l.poles), ...(gerrLoop?.poles ?? [])].flat());
   const step = stable ? stepResponse(T, st.tEnd, N) : null,
     us = stable ? stepResponse(KS, st.tEnd, N).y : null;
   // the plant with the varied parameter, the same controller
@@ -252,12 +302,25 @@ export function analyze(st: State = SETTINGS): Result {
     margins: siso ? margins(L, a - 2, b + 2) : null,
     phaseL: siso ? unwrappedPhase(L, w) : [],
     nyquist: { re: Lw.map(F => F.re[0][0]), im: Lw.map(F => F.im[0][0]) },
-    norm: normInfo({ G, L, S, T, KS }[st.norm.sys], st.norm.sys, w, st.norm.w0, st.norm.theta),
+    norm: normInfo(
+      { G, L, S, T, KS, SI: loopFunctions(K, G).S, TI: loopFunctions(K, G).T }[st.norm.sys],
+      st.norm.sys,
+      w,
+      st.norm.w0,
+      st.norm.theta,
+    ),
     unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
     robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
     interval: intervalOf(st),
     perf: siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null,
     variants,
+    gerr: gerrLoop
+      ? {
+          stable: isStable(gerrLoop.T),
+          maxRe: gerrLoop.poles.length ? Math.max(...gerrLoop.poles.map(z => z.re)) : -Infinity,
+          ys: stepResponse(gerrLoop.T, st.tEnd, N).y,
+        }
+      : null,
     G,
     K,
     L,

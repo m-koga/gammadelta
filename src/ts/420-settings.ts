@@ -10,21 +10,27 @@ import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
 // T: H∞ mixed sensitivity
+// T: Decoupler G(0)⁻¹ with PID
 // T: Plant G
 // T: Loop L = GK
 // T: Sensitivity S
 // T: Complementary sensitivity T
 // T: KS (r to u)
+// T: Input sensitivity S_I = (I + KG)⁻¹
+// T: Input complementary sensitivity T_I = KG(I + KG)⁻¹
 const NORM_NAMES: Record<NormSys, string> = {
   G: 'Plant G',
   L: 'Loop L = GK',
   S: 'Sensitivity S',
   T: 'Complementary sensitivity T',
   KS: 'KS (r to u)',
+  SI: 'Input sensitivity S_I = (I + KG)⁻¹',
+  TI: 'Input complementary sensitivity T_I = KG(I + KG)⁻¹',
 };
 const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
   pid: 'PID controller',
   mixsyn: 'H∞ mixed sensitivity',
+  decouple: 'Decoupler G(0)⁻¹ with PID',
 };
 
 // the rows of a list of parameters, bound to an object
@@ -90,10 +96,10 @@ export function buildSettings() {
   cs.value = S.ctrl;
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
-  $('pidParams').hidden = S.ctrl !== 'pid';
+  $('pidParams').hidden = S.ctrl === 'mixsyn';
   // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
   $('gammaRow').hidden = S.ctrl !== 'mixsyn';
-  $('pidWeightNote').hidden = S.ctrl !== 'pid';
+  $('pidWeightNote').hidden = S.ctrl === 'mixsyn';
   $('mixNote').textContent = T(
     'Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.',
   );
@@ -125,10 +131,26 @@ export function buildSettings() {
   $<HTMLInputElement>('normW0').value = String(S.norm.w0);
   $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
+  $<HTMLInputElement>('gerrOn').checked = S.gerr.on;
+  $('gerrBox').hidden = !S.gerr.on;
+  const gw = $<HTMLSelectElement>('gerrWhere');
+  gw.replaceChildren(
+    ...(['input', 'output'] as const).map(k => {
+      const o = el('option', '', T(GERR_WHERE[k]));
+      o.value = k;
+      return o;
+    }),
+  );
+  gw.value = S.gerr.where;
+  $<HTMLInputElement>('gerrE').value = S.gerr.e.join(', ');
   $<HTMLInputElement>('khLo').value = S.kh.lo.join(', ');
   $<HTMLInputElement>('khHi').value = S.kh.hi.join(', ');
   $<HTMLInputElement>('khWmax').value = String(S.kh.wmax);
 }
+
+// T: At the input G(I + E)
+// T: At the output (I + E)G
+const GERR_WHERE = { input: 'At the input G(I + E)', output: 'At the output (I + E)G' } as const;
 
 // T: Relative (multiplicative)
 // T: Additive
@@ -269,6 +291,29 @@ export function initSettings() {
     }
   });
   num('tEnd', 1e-3, 1e4, v => (S.tEnd = v));
+  $<HTMLInputElement>('gerrOn').addEventListener('change', e => {
+    S.gerr.on = (e.target as HTMLInputElement).checked;
+    $('gerrBox').hidden = !S.gerr.on;
+    hooks.update();
+  });
+  $<HTMLSelectElement>('gerrWhere').addEventListener('change', e => {
+    const v = (e.target as HTMLSelectElement).value;
+    if (v === 'input' || v === 'output') S.gerr.where = v;
+    hooks.update();
+  });
+  $<HTMLInputElement>('gerrE').addEventListener('change', e => {
+    const inp = e.target as HTMLInputElement,
+      parts = inp.value
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map(Number),
+      ok = parts.length >= 1 && parts.length <= 4 && parts.every(x => Number.isFinite(x) && x > -1 && x <= 100);
+    inp.classList.toggle('bad', !ok);
+    if (ok) {
+      S.gerr.e = parts;
+      hooks.update();
+    }
+  });
   num('khWmax', 1e-9, 1e6, v => (S.kh.wmax = v));
   // the bounds are used when both are valid and of the same length
   for (const id of ['khLo', 'khHi'])

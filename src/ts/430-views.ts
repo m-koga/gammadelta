@@ -169,16 +169,23 @@ export function drawPanels(r: Result) {
       label: `y ×${v.factor}`,
       width: 1.4,
     }));
-  if (r.step || vs.length) {
+  if (r.step || vs.length || r.gerr) {
     // the range of the stable responses (an unstable one is cut at three times it)
-    const ok = [...(r.step ? r.step.ys : []), ...r.variants.filter(v => v.stable).map(v => v.y)].flat(),
+    const ok = [
+        ...(r.step ? r.step.ys : []),
+        ...r.variants.filter(v => v.stable).map(v => v.y),
+        ...(r.gerr?.stable ? r.gerr.ys : []),
+      ].flat(),
       lo = Math.min(0, ...ok),
       hi = Math.max(1, ...ok),
       span = hi - lo;
     drawPlot(cv, {
       xlabel: T('Time t (s)'),
       ylabel: T('Output y'),
-      ylim: [lo - 0.1 * span, hi + 0.1 * span + (r.variants.some(v => !v.stable) ? span : 0)],
+      ylim: [
+        lo - 0.1 * span,
+        hi + 0.1 * span + (r.variants.some(v => !v.stable) || r.gerr?.stable === false ? span : 0),
+      ],
       series: [
         ...(r.step
           ? r.step.ys.map((y, i) => ({
@@ -190,6 +197,17 @@ export function drawPanels(r: Result) {
           : []),
         { x: tt, y: tt.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
         ...vs,
+        // the plant with gain errors, dashed
+        ...(r.gerr
+          ? r.gerr.ys.map((y, i) => ({
+              x: tt,
+              y,
+              color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
+              label: `${r.gerr!.ys.length > 1 ? `y${i + 1}` : 'y'} ${T('(gain errors)')}`,
+              dash: [5, 3],
+              width: 1.4,
+            }))
+          : []),
       ],
     });
   } else {
@@ -241,6 +259,14 @@ export function showResults(r: Result) {
   if (r.poles.length) {
     row(T('Largest real part of the closed-loop poles'), num(worst));
     if (r.poles.length <= MAX_POLES_SHOWN) row(T('Closed-loop poles'), r.poles.map(complexText).join(', '), 'poles');
+  }
+  if (r.gerr) {
+    row(
+      T('Closed loop with the gain errors'),
+      r.gerr.stable ? T('stable') : T('unstable'),
+      r.gerr.stable ? 'ok' : 'err',
+    );
+    row(T('Largest real part of its poles'), num(r.gerr.maxRe));
   }
   items.push(table);
   if (r.variants.length) {
@@ -331,6 +357,27 @@ export function drawNorms(r: Result) {
     }
   });
   if (n.svd.s.length > 1) row(T('Condition number σ₁/σ₂'), num(n.svd.s[0] / n.svd.s[n.svd.s.length - 1]));
+  // the relative gain array at ω₀: real values when the imaginary parts are negligible, else magnitudes and angles
+  if (n.rga) {
+    const g = n.rga,
+      real = g.im.flat().every((x, k) => Math.abs(x) <= 1e-6 * Math.max(1, Math.abs(g.re.flat()[k])));
+    row(
+      T('Relative gain array Λ(ω₀)'),
+      '[' +
+        g.re
+          .map((r, i) =>
+            r
+              .map((x, j) =>
+                real
+                  ? num(x, 4)
+                  : `${num(Math.hypot(x, g.im[i][j]), 3)}∠${num((Math.atan2(g.im[i][j], x) * 180) / Math.PI, 3)}°`,
+              )
+              .join(', '),
+          )
+          .join('; ') +
+        ']',
+    );
+  }
   if (n.dirGain !== null) row(T('Gain in the direction θ'), num(n.dirGain));
   box.replaceChildren(table);
   $('normThetaRow').hidden = n.m !== 2;

@@ -14,6 +14,7 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 - **Robust stability** (panel): $|T|$ under $1/|W_I|$ and $|W_I T|$ with $\|W_I T\|_\infty$, the verdict of the small-gain theorem and the stability margin, and the plants of the set checked one by one; discs of uncertainty $|W_I L|$ on the Nyquist plot.
 - **Robust performance and the limits** (panel): $|W_S S|$, $|W T|$ and their sum with the three verdicts (nominal performance, robust stability, robust performance), $\ln|S|$ on a linear axis with Bode's sensitivity integral, and the bounds from the unstable zeros and poles of $G$.
 - **Interval polynomial** (card and panel): Kharitonov's four polynomials and their stability, and the value sets with the origin.
+- **Multivariable robustness**: the relative gain array at a chosen frequency, the input sensitivity $S_I$ and complementary sensitivity $T_I$, the decoupler $G(0)^{-1}$ with PID, and gain errors at the input or the output of the plant in the simulation.
 - **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
@@ -50,7 +51,7 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `050-models.ts` … `090-analysis.ts` | example plants and weights, settings, step response, links, stability margins (`085`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), robust performance and the limits (`089`), results |
 | `400-dom.ts` … `990-init.ts` | the page |
 
-Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
+Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/mimo.test.ts` (RGA, decoupler, gain errors), `tests/structure.test.ts` (module order, license lines, dictionary, build), `ui/page.spec.ts` (the page).
 
 ## License
 

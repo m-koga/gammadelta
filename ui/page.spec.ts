@@ -119,3 +119,17 @@ test('the set of plants and the fitted weight', async ({ page }) => {
   await page.click('#uncFit');
   await expect(page.locator('#uncInfo td.v').nth(1)).toHaveText('はい');
 });
+
+test('gain errors and the decoupler', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.selectOption('#plantSel', 'distill');
+  await page.selectOption('#ctrlSel', 'decouple');
+  await expect(page.locator('#pidParams')).toBeVisible();
+  await expect(page.locator('#normInfo')).toContainText('相対ゲイン配列');
+  await expect(page.locator('#gerrBox')).toBeHidden();
+  await page.locator('#gerrOn').check();
+  await expect(page.locator('#results')).toContainText('ゲインの誤差がある閉ループ');
+  await page.locator('#gerrE').fill('2, x');
+  await page.locator('#gerrE').dispatchEvent('change');
+  await expect(page.locator('#gerrE')).toHaveClass(/bad/);
+});

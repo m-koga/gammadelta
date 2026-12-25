@@ -24,10 +24,10 @@ export const PANEL_IDS = [
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
-export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS'] as const;
+export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of controller */
-export const CTRL_KINDS = ['pid', 'mixsyn'] as const;
+export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple'] as const;
 export type CtrlKind = (typeof CTRL_KINDS)[number];
 
 export interface State {
@@ -56,6 +56,9 @@ export interface State {
     delay: number;
     wI: { r0: number; rinf: number; tau: number };
   };
+  /** gain errors of the plant for the simulation: on, at the input G(I + E) or at the output (I + E)G, and the
+   *  relative errors of the channels E = diag(e) */
+  gerr: { on: boolean; where: 'input' | 'output'; e: number[] };
   /** an interval polynomial (039, 088): the lower and upper bounds of its coefficients from a₀ upwards, and the
    *  largest frequency of its value sets (rad/s) */
   kh: { lo: number[]; hi: number[]; wmax: number };
@@ -83,6 +86,7 @@ export function defaultState(): State {
       delay: 0,
       wI: { r0: 0.1, rinf: 2, tau: 0.05 },
     },
+    gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
     panels: [...PANEL_IDS],
   };
@@ -155,6 +159,18 @@ export function readState(src: unknown): State {
       if (pos(wi.rinf)) st.unc.wI.rinf = wi.rinf;
       if (pos(wi.tau)) st.unc.wI.tau = wi.tau;
     }
+  }
+  if (o.gerr && typeof o.gerr === 'object') {
+    const g = o.gerr as Record<string, unknown>;
+    if (typeof g.on === 'boolean') st.gerr.on = g.on;
+    if (g.where === 'input' || g.where === 'output') st.gerr.where = g.where;
+    if (
+      Array.isArray(g.e) &&
+      g.e.length >= 1 &&
+      g.e.length <= 4 &&
+      g.e.every(x => typeof x === 'number' && Number.isFinite(x) && x > -1 && x <= 100)
+    )
+      st.gerr.e = g.e.slice();
   }
   if (o.kh && typeof o.kh === 'object') {
     const k = o.kh as Record<string, unknown>,

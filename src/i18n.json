@@ -1,4 +1,7 @@
 {
+ "(gain errors)": {
+  "ja": "（ゲインの誤差）"
+ },
  "(none)": {
   "ja": "（なし）"
  },
@@ -13,6 +16,12 @@
  },
  "Additive error (dB)": {
   "ja": "加法的な誤差 (dB)"
+ },
+ "At the input G(I + E)": {
+  "ja": "入力側 G(I + E)"
+ },
+ "At the output (I + E)G": {
+  "ja": "出力側 (I + E)G"
  },
  "Bandwidth of S": {
   "ja": "S の帯域"
@@ -44,6 +53,9 @@
  "Closed loop of the nominal plant": {
   "ja": "公称の制御対象の閉ループ"
  },
+ "Closed loop with the gain errors": {
+  "ja": "ゲインの誤差がある閉ループ"
+ },
  "Closed-loop poles": {
   "ja": "閉ループ極"
  },
@@ -61,6 +73,9 @@
  },
  "Damping": {
   "ja": "減衰係数"
+ },
+ "Decoupler G(0)⁻¹ with PID": {
+  "ja": "非干渉化 G(0)⁻¹ と PID"
  },
  "Derivative filter": {
   "ja": "微分のフィルタ"
@@ -113,6 +128,9 @@
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
  },
+ "Gain errors of the plant": {
+  "ja": "制御対象のゲインの誤差"
+ },
  "Gain in the direction θ": {
   "ja": "方向 θ のゲイン"
  },
@@ -122,8 +140,14 @@
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
+ "Input complementary sensitivity T_I = KG(I + KG)⁻¹": {
+  "ja": "入力側の相補感度関数 T_I = KG(I + KG)⁻¹"
+ },
  "Input direction θ (deg)": {
   "ja": "入力の方向 θ (°)"
+ },
+ "Input sensitivity S_I = (I + KG)⁻¹": {
+  "ja": "入力側の感度関数 S_I = (I + KG)⁻¹"
  },
  "Inputs × outputs": {
   "ja": "入力数 × 出力数"
@@ -151,6 +175,9 @@
  },
  "Largest ratio of the error to the weight": {
   "ja": "誤差と重みの比の最大値"
+ },
+ "Largest real part of its poles": {
+  "ja": "その極の実部の最大値"
  },
  "Largest real part of the closed-loop poles": {
   "ja": "閉ループ極の実部の最大値"
@@ -254,6 +281,12 @@
  "Relative error (dB)": {
   "ja": "相対誤差 (dB)"
  },
+ "Relative errors": {
+  "ja": "相対誤差"
+ },
+ "Relative gain array Λ(ω₀)": {
+  "ja": "相対ゲイン配列 Λ(ω₀)"
+ },
  "Reset to defaults": {
   "ja": "既定値に戻す"
  },
@@ -338,6 +371,9 @@
  "The link was copied.": {
   "ja": "リンクをコピーしました。"
  },
+ "The plant G(I + E) or (I + E)G with E = diag(e₁, e₂, …), with the same controller; its step responses are drawn dashed.": {
+  "ja": "E = diag(e₁, e₂, …) として G(I + E) または (I + E)G に同じ制御器をつなぎ，ステップ応答を破線で描く。"
+ },
  "The plant with the parameter varied": {
   "ja": "パラメータを変えた制御対象"
  },
@@ -400,6 +436,9 @@
  },
  "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u. The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ },
+ "Where": {
+  "ja": "場所"
  },
  "With the PID controller the weights are used only to evaluate the performance.": {
   "ja": "PID 制御器では，重みは性能の評価だけに使う。"
