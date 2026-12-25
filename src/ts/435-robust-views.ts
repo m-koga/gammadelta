@@ -264,7 +264,7 @@ function drawSpecs(r: Result) {
   box.replaceChildren(...items);
 }
 
-addView('robust', drawRobust);
-addView('perf', drawPerformance);
-addView('interval', drawInterval);
-addView('specs', drawSpecs);
+addView('robust', { draw: drawRobust });
+addView('perf', { draw: drawPerformance });
+addView('interval', { draw: drawInterval });
+addView('specs', { draw: drawSpecs });

@@ -222,8 +222,8 @@ function drawTfCtrl(r: Result) {
   );
 }
 
-addView('ssplant', drawSsPlant);
-addView('tfplant', drawTfPlant);
-addView('ssctrl', drawSsCtrl);
-addView('tfctrl', drawTfCtrl);
-addView('ssgen', drawSsGen);
+addView('ssplant', { draw: drawSsPlant });
+addView('tfplant', { draw: drawTfPlant });
+addView('ssctrl', { draw: drawSsCtrl });
+addView('tfctrl', { draw: drawTfCtrl });
+addView('ssgen', { draw: drawSsGen });

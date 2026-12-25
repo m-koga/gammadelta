@@ -90,4 +90,4 @@ function drawHinf(r: Result) {
   box.replaceChildren(t, det);
 }
 
-addView('hinf', drawHinf);
+addView('hinf', { draw: drawHinf });

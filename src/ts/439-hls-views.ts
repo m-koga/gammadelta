@@ -5,12 +5,14 @@
    ε of the controller, its order and poles. Comparison of designs: the step responses of the kept designs (nominal,
    and the plants of the set) and their measures. */
 import { T } from './020-i18n.ts';
-import { S } from './060-state.ts';
+import { designOf, MAX_DESIGNS, S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { $, el } from './400-dom.ts';
+import { $, el, hooks } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
+import { ctrlName } from './420-settings.ts';
+import { numberInput } from './422-settings-events.ts';
 
 /** The colours of the kept designs */
 const DESIGN_COLORS = ['#2a6fdb', '#d9452b', '#2e9d6a', '#b0368f'];
@@ -187,5 +189,27 @@ function compareTable(r: Result, color: (i: number) => string): HTMLElement[] {
   return [wrap, ...notes.map(n => el('p', 'note', n))];
 }
 
-addView('hls', drawHls);
-addView('compare', drawCompare);
+addView('hls', { draw: drawHls });
+// the panel Comparison of designs: keep the design of the settings (the oldest goes when the list is full), or none
+function initCompare() {
+  $('keepDesign').addEventListener('click', () => {
+    const items = S.compare.items,
+      n = items.length ? Math.max(...items.map(d => parseInt(d.name, 10) || 0)) + 1 : 1;
+    items.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
+    if (items.length > MAX_DESIGNS) items.shift();
+    hooks.update();
+  });
+  $('clearDesigns').addEventListener('click', () => {
+    S.compare.items = [];
+    hooks.update();
+  });
+}
+
+addView('compare', {
+  draw: drawCompare,
+  build: () => ($<HTMLInputElement>('compareSat').value = String(S.compare.sat)),
+  init: () => {
+    numberInput('compareSat', 0, 1e6, v => (S.compare.sat = v));
+    initCompare();
+  },
+});

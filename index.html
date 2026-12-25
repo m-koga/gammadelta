@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.6">
+<meta name="version" content="0.23.7">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.7",
+      d: "2026-12-25",
+      en: [
+        "Development: the inputs inside the panels (the block diagram, the norms, the design task, the comparison of designs, the reduction and implementation) are set up by the views of their panels, registered with their drawing (408-panel-views.ts: build writes their values from the settings, init their events), instead of the settings panel (420, 422); the panel Norms and singular values has its own file (431-norm-views.ts). A panel with inputs is now added in the file of its view only."
+      ],
+      ja: [
+        "開発：パネル内の入力（ブロック線図，ノルム，設計課題，設計の比較，低次元化と実装）を，設定パネル（420，422）ではなく各パネルの描画と一緒に登録するようにした（408-panel-views.ts：build が設定から値を書き，init がイベントを設定する）。パネル「ノルムと特異値」は専用のファイル（431-norm-views.ts）に分けた。入力のあるパネルも，描画のファイルだけで足せるようになった。"
+      ]
+    },
     {
       v: "0.23.6",
       d: "2026-12-25",
@@ -6713,16 +6723,24 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   var panel_views_exports = {};
   __export(panel_views_exports, {
     addView: () => addView,
+    buildViews: () => buildViews,
     drawViews: () => drawViews,
+    initViews: () => initViews,
     missingViews: () => missingViews
   });
   var VIEWS = {};
-  function addView(id, draw2) {
+  function addView(id, view) {
     if (VIEWS[id]) throw new Error(`the view of ${id} is registered twice`);
-    VIEWS[id] = draw2;
+    VIEWS[id] = view;
   }
   function drawViews(r, st) {
-    for (const id of PANEL_IDS) VIEWS[id]?.(r, st);
+    for (const id of PANEL_IDS) VIEWS[id]?.draw(r, st);
+  }
+  function buildViews() {
+    for (const id of PANEL_IDS) VIEWS[id]?.build?.();
+  }
+  function initViews() {
+    for (const id of PANEL_IDS) VIEWS[id]?.init?.();
   }
   var missingViews = () => PANEL_IDS.filter((id) => !VIEWS[id]);
 
@@ -6889,17 +6907,9 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     SPEC_CHECKS: () => SPEC_CHECKS,
     buildSettings: () => buildSettings,
     buildUncertainty: () => buildUncertainty,
-    ctrlName: () => ctrlName
+    ctrlName: () => ctrlName,
+    options: () => options
   });
-  var NORM_NAMES = {
-    G: "Plant G",
-    L: "Loop L = GK",
-    S: "Sensitivity S",
-    T: "Complementary sensitivity T",
-    KS: "KS (r to u)",
-    SI: "Input sensitivity S_I = (I + KG)⁻¹",
-    TI: "Input complementary sensitivity T_I = KG(I + KG)⁻¹"
-  };
   var CTRL_NAMES = {
     pid: "PID controller",
     mixsyn: "H∞ mixed sensitivity",
@@ -6990,25 +7000,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     );
     $("gerrE").value = S.gerr.e.join(", ");
   }
-  function buildPanelsAndSpecs() {
-    $("compareSat").value = String(S.compare.sat);
-    options(
-      "taskKind",
-      TASK_KINDS.map((k) => [k, T(k === "none" ? "(none)" : TASKS[k].name)]),
-      S.task.kind
-    );
-    $("taskNo").value = String(S.task.n);
-    $("redOrder").value = String(S.red.order);
-    $("discTs").value = String(S.disc.Ts);
-    $("discMethod").value = S.disc.method;
-    options(
-      "normSys",
-      NORM_SYSTEMS.map((k) => [k, T(NORM_NAMES[k])]),
-      S.norm.sys
-    );
-    $("blockMode").value = S.block.mode;
-    $("normW0").value = String(S.norm.w0);
-    $("normTheta").value = String(S.norm.theta);
+  function buildSpecs() {
     $("specOs").value = String(S.spec.os);
     $("specTs").value = String(S.spec.ts);
     $("specU").value = String(S.spec.umax);
@@ -7023,8 +7015,9 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   function buildSettings() {
     buildPlantAndController();
     buildSimulation();
-    buildPanelsAndSpecs();
+    buildSpecs();
     buildUncertainty();
+    buildViews();
   }
   var SPEC_CHECKS = [
     ["specSet", "set"],
@@ -7069,7 +7062,9 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   // src/ts/422-settings-events.ts
   var settings_events_exports = {};
   __export(settings_events_exports, {
-    initSettings: () => initSettings
+    initSettings: () => initSettings,
+    numberInput: () => numberInput,
+    onChange: () => onChange
   });
   function parseFactors(text) {
     const parts = text.split(/[\s,]+/).filter(Boolean), f = parts.map(Number);
@@ -7091,16 +7086,11 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   var NUMBERS = [
     ["gammaFactor", 0.5, 100, (v) => S.gammaFactor = v],
     ["preWf", 0, 1e6, (v) => S.pre.wf = v],
-    ["compareSat", 0, 1e6, (v) => S.compare.sat = v],
-    ["redOrder", 0, 100, (v) => S.red.order = Math.round(v)],
-    ["discTs", 0, 1e4, (v) => S.disc.Ts = v],
-    ["normW0", 1e-6, 1e7, (v) => S.norm.w0 = v],
     ["uncN", 2, 9, (v) => S.unc.n = Math.round(v)],
     ["uncDelay", 0, 1e4, (v) => S.unc.delay = v],
     ["uncR0", 1e-9, 1e6, (v) => S.unc.wI.r0 = v],
     ["uncRinf", 1e-9, 1e6, (v) => S.unc.wI.rinf = v],
     ["uncTau", 1e-9, 1e9, (v) => S.unc.wI.tau = v],
-    ["normTheta", -360, 360, (v) => S.norm.theta = v],
     ["tEnd", 1e-3, 1e4, (v) => S.tEnd = v],
     ["khWmax", 1e-9, 1e6, (v) => S.kh.wmax = v],
     ["specOs", 0, 1e6, (v) => S.spec.os = v],
@@ -7149,37 +7139,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     });
     onChange("shapeAlign", (c) => S.align = c.checked);
     onChange("preOrder", (s) => S.pre.order = Number(s.value) === 2 ? 2 : 1);
-    onChange("discMethod", (s) => S.disc.method = s.value === "zoh" ? "zoh" : "tustin");
-  }
-  function initTask() {
-    const openTask = (make) => {
-      const kind = $("taskKind").value, n = Math.round(Number($("taskNo").value));
-      if (kind === "none" || !(n >= 1 && n <= 9999)) {
-        S.task = { kind: "none", n: n >= 1 && n <= 9999 ? n : 1 };
-        hooks.update();
-        return;
-      }
-      const st = make(kind, n), shown2 = /* @__PURE__ */ new Set([...S.panels, ...st.panels]);
-      st.panels = PANEL_IDS.filter((id) => shown2.has(id));
-      st.card = S.card;
-      setState(st);
-      buildSettings();
-      hooks.update();
-    };
-    $("taskStart").addEventListener("click", () => openTask(startTask));
-    $("taskRef").addEventListener("click", () => openTask(referenceDesign));
-  }
-  function initCompare() {
-    $("keepDesign").addEventListener("click", () => {
-      const items2 = S.compare.items, n = items2.length ? Math.max(...items2.map((d) => parseInt(d.name, 10) || 0)) + 1 : 1;
-      items2.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
-      if (items2.length > MAX_DESIGNS) items2.shift();
-      hooks.update();
-    });
-    $("clearDesigns").addEventListener("click", () => {
-      S.compare.items = [];
-      hooks.update();
-    });
   }
   function initUncertainty() {
     onChange("uncOn", (c) => {
@@ -7216,11 +7175,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     });
     listInput("gerrE", parseErrors, (e) => S.gerr.e = e);
   }
-  function initViewsAndSpecs() {
-    onChange("blockMode", (s) => S.block.mode = s.value === "plant" ? "plant" : "loop");
-    onChange("normSys", (s) => {
-      if (NORM_SYSTEMS.includes(s.value)) S.norm.sys = s.value;
-    });
+  function initSpecs() {
     for (const [id, k] of SPEC_CHECKS) onChange(id, (c) => S.spec[k] = c.checked);
     for (const id of ["khLo", "khHi"])
       $(id).addEventListener("change", () => {
@@ -7237,11 +7192,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   function initSettings() {
     for (const [id, lo, hi, set] of NUMBERS) numberInput(id, lo, hi, set);
     initKinds();
-    initTask();
-    initCompare();
     initUncertainty();
     initSimulation();
-    initViewsAndSpecs();
+    initSpecs();
+    initViews();
   }
 
   // src/ts/424-settings-cards.ts
@@ -7302,6 +7256,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   var views_exports = {};
   __export(views_exports, {
     COLORS: () => COLORS,
+    VARY_COLORS: () => VARY_COLORS,
     clearPlot: () => clearPlot,
     complexText: () => complexText,
     dB: () => dB,
@@ -7531,6 +7486,68 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     }
     box.replaceChildren(...items2);
   }
+  function drawUncertainty(r) {
+    const u = r.unc, gcv = $("uncGainPlot"), ecv = $("uncErrPlot"), info = $("uncInfo");
+    if (!u) {
+      const note = r.G.m === 1 && r.G.p === 1 ? T("Tick Make a set of plants in the card Uncertainty") : T("For a single loop only (one input and one output)");
+      clearPlot(gcv, note);
+      clearPlot(ecv, "");
+      info.replaceChildren();
+      return;
+    }
+    const dB3 = (v) => v.map((x) => 20 * Math.log10(x)), step = Math.max(1, Math.ceil(u.gains.length / 60)), pick = (a) => a.filter((_, i) => i % step === 0), thin = { color: "#b9b0c9", label: "", width: 1 };
+    const gs = pick(u.gains).map(dB3);
+    drawPlot(gcv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: T("Gain (dB)"),
+      ylim: dbRange(...gs, dB3(u.nominal)),
+      series: [
+        ...gs.map((y) => ({ x: r.w, y, ...thin })),
+        { x: r.w, y: dB3(u.nominal), color: COLORS.L, label: T("nominal |G|") }
+      ]
+    });
+    const es = pick(u.errors).map(dB3), env = dB3(u.envelope), wt = dB3(u.weight), add2 = S.unc.mode === "add";
+    drawPlot(ecv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: add2 ? T("Additive error (dB)") : T("Relative error (dB)"),
+      ylim: dbRange(env, wt),
+      series: [
+        ...es.map((y) => ({ x: r.w, y, ...thin })),
+        { x: r.w, y: env, color: COLORS.T, label: add2 ? T("largest |G_k − G|") : T("largest |G_k − G|/|G|") },
+        { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
+      ]
+    });
+    const table4 = el("table"), row = (k, v, cls = "") => {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + cls, v));
+      table4.append(tr);
+    };
+    row(T("Plants in the set"), String(u.count));
+    row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
+    row(T("Largest ratio of the error to the weight"), num2(u.ratio));
+    row("W_I(s)", `(${num2(S.unc.wI.tau)} s + ${num2(S.unc.wI.r0)}) / (${num2(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
+    info.replaceChildren(table4);
+  }
+  addView("sens", { draw: (r) => drawSens(r, T("Frequency ω (rad/s)"), T("Gain (dB)")) });
+  addView("loop", { draw: (r) => drawLoop(r, T("Frequency ω (rad/s)"), T("Gain (dB)")) });
+  addView("nyquist", { draw: drawNyquist });
+  addView("step", { draw: drawStep });
+  addView("unc", { draw: drawUncertainty });
+  addView("results", { draw: showResults });
+
+  // src/ts/431-norm-views.ts
+  var norm_views_exports = {};
+  var NORM_NAMES = {
+    G: "Plant G",
+    L: "Loop L = GK",
+    S: "Sensitivity S",
+    T: "Complementary sensitivity T",
+    KS: "KS (r to u)",
+    SI: "Input sensitivity S_I = (I + KG)⁻¹",
+    TI: "Input complementary sensitivity T_I = KG(I + KG)⁻¹"
+  };
   function drawNorms(r) {
     const n = r.norm, dbs = n.sv.map((v) => v.map((x) => 20 * Math.log10(x))), hinfDb = 20 * Math.log10(n.hinf), all = dbs.flat().filter(Number.isFinite), hi = Math.min(120, Math.ceil(Math.max(...all, Number.isFinite(hinfDb) ? hinfDb : -Infinity) / 10) * 10 + 10), lo = Math.max(hi - 140, Math.floor(Math.min(...all) / 10) * 10);
     drawPlot($("normPlot"), {
@@ -7593,57 +7610,25 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     if (n.dirGain !== null) row(T("Gain in the direction θ"), num2(n.dirGain));
     box.replaceChildren(table4);
   }
-  function drawUncertainty(r) {
-    const u = r.unc, gcv = $("uncGainPlot"), ecv = $("uncErrPlot"), info = $("uncInfo");
-    if (!u) {
-      const note = r.G.m === 1 && r.G.p === 1 ? T("Tick Make a set of plants in the card Uncertainty") : T("For a single loop only (one input and one output)");
-      clearPlot(gcv, note);
-      clearPlot(ecv, "");
-      info.replaceChildren();
-      return;
+  addView("norms", {
+    draw: drawNorms,
+    build: () => {
+      options(
+        "normSys",
+        NORM_SYSTEMS.map((k) => [k, T(NORM_NAMES[k])]),
+        S.norm.sys
+      );
+      $("normW0").value = String(S.norm.w0);
+      $("normTheta").value = String(S.norm.theta);
+    },
+    init: () => {
+      onChange("normSys", (s) => {
+        if (NORM_SYSTEMS.includes(s.value)) S.norm.sys = s.value;
+      });
+      numberInput("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
+      numberInput("normTheta", -360, 360, (v) => S.norm.theta = v);
     }
-    const dB3 = (v) => v.map((x) => 20 * Math.log10(x)), step = Math.max(1, Math.ceil(u.gains.length / 60)), pick = (a) => a.filter((_, i) => i % step === 0), thin = { color: "#b9b0c9", label: "", width: 1 };
-    const gs = pick(u.gains).map(dB3);
-    drawPlot(gcv, {
-      xlog: true,
-      xlabel: T("Frequency ω (rad/s)"),
-      ylabel: T("Gain (dB)"),
-      ylim: dbRange(...gs, dB3(u.nominal)),
-      series: [
-        ...gs.map((y) => ({ x: r.w, y, ...thin })),
-        { x: r.w, y: dB3(u.nominal), color: COLORS.L, label: T("nominal |G|") }
-      ]
-    });
-    const es = pick(u.errors).map(dB3), env = dB3(u.envelope), wt = dB3(u.weight), add2 = S.unc.mode === "add";
-    drawPlot(ecv, {
-      xlog: true,
-      xlabel: T("Frequency ω (rad/s)"),
-      ylabel: add2 ? T("Additive error (dB)") : T("Relative error (dB)"),
-      ylim: dbRange(env, wt),
-      series: [
-        ...es.map((y) => ({ x: r.w, y, ...thin })),
-        { x: r.w, y: env, color: COLORS.T, label: add2 ? T("largest |G_k − G|") : T("largest |G_k − G|/|G|") },
-        { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
-      ]
-    });
-    const table4 = el("table"), row = (k, v, cls = "") => {
-      const tr = el("tr");
-      tr.append(el("td", "", k), el("td", "v " + cls, v));
-      table4.append(tr);
-    };
-    row(T("Plants in the set"), String(u.count));
-    row(T("The weight covers the set"), u.covers ? T("yes") : T("no"), u.covers ? "ok" : "err");
-    row(T("Largest ratio of the error to the weight"), num2(u.ratio));
-    row("W_I(s)", `(${num2(S.unc.wI.tau)} s + ${num2(S.unc.wI.r0)}) / (${num2(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
-    info.replaceChildren(table4);
-  }
-  addView("sens", (r) => drawSens(r, T("Frequency ω (rad/s)"), T("Gain (dB)")));
-  addView("loop", (r) => drawLoop(r, T("Frequency ω (rad/s)"), T("Gain (dB)")));
-  addView("nyquist", drawNyquist);
-  addView("step", drawStep);
-  addView("norms", drawNorms);
-  addView("unc", drawUncertainty);
-  addView("results", showResults);
+  });
 
   // src/ts/432-ss-views.ts
   var ss_views_exports = {};
@@ -7795,11 +7780,11 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       `${T("The entry K_ij is from the error e_j to the input u_i.")}`
     );
   }
-  addView("ssplant", drawSsPlant);
-  addView("tfplant", drawTfPlant);
-  addView("ssctrl", drawSsCtrl);
-  addView("tfctrl", drawTfCtrl);
-  addView("ssgen", drawSsGen);
+  addView("ssplant", { draw: drawSsPlant });
+  addView("tfplant", { draw: drawTfPlant });
+  addView("ssctrl", { draw: drawSsCtrl });
+  addView("tfctrl", { draw: drawTfCtrl });
+  addView("ssgen", { draw: drawSsGen });
 
   // src/ts/433-block-view.ts
   var block_view_exports = {};
@@ -7826,7 +7811,11 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       goTo(e.target);
     };
   }
-  addView("block", (_r, st) => drawBlock(st));
+  addView("block", {
+    draw: (_r, st) => drawBlock(st),
+    build: () => $("blockMode").value = S.block.mode,
+    init: () => onChange("blockMode", (s) => S.block.mode = s.value === "plant" ? "plant" : "loop")
+  });
 
   // src/ts/434-task-views.ts
   var task_views_exports = {};
@@ -7866,7 +7855,36 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     );
     box.replaceChildren(goal, t, verdict);
   }
-  addView("task", drawTask);
+  function initTask() {
+    const openTask = (make) => {
+      const kind = $("taskKind").value, n = Math.round(Number($("taskNo").value));
+      if (kind === "none" || !(n >= 1 && n <= 9999)) {
+        S.task = { kind: "none", n: n >= 1 && n <= 9999 ? n : 1 };
+        hooks.update();
+        return;
+      }
+      const st = make(kind, n), shown2 = /* @__PURE__ */ new Set([...S.panels, ...st.panels]);
+      st.panels = PANEL_IDS.filter((id) => shown2.has(id));
+      st.card = S.card;
+      setState(st);
+      buildSettings();
+      hooks.update();
+    };
+    $("taskStart").addEventListener("click", () => openTask(startTask));
+    $("taskRef").addEventListener("click", () => openTask(referenceDesign));
+  }
+  addView("task", {
+    draw: drawTask,
+    build: () => {
+      options(
+        "taskKind",
+        TASK_KINDS.map((k) => [k, T(k === "none" ? "(none)" : TASKS[k].name)]),
+        S.task.kind
+      );
+      $("taskNo").value = String(S.task.n);
+    },
+    init: initTask
+  });
 
   // src/ts/435-robust-views.ts
   var robust_views_exports = {};
@@ -8052,10 +8070,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     else items2.unshift(el("p", "note", T("Write the specifications in the card Design specifications.")));
     box.replaceChildren(...items2);
   }
-  addView("robust", drawRobust);
-  addView("perf", drawPerformance);
-  addView("interval", drawInterval);
-  addView("specs", drawSpecs);
+  addView("robust", { draw: drawRobust });
+  addView("perf", { draw: drawPerformance });
+  addView("interval", { draw: drawInterval });
+  addView("specs", { draw: drawSpecs });
 
   // src/ts/436-impl-views.ts
   var impl_views_exports = {};
@@ -8136,7 +8154,19 @@ u[k]   = C x[k] + D e[k]
       parts.push(el("p", "note", T("The order asked for is not below the order of the controller.")));
     box.replaceChildren(...parts);
   }
-  addView("impl", drawImpl);
+  addView("impl", {
+    draw: drawImpl,
+    build: () => {
+      $("redOrder").value = String(S.red.order);
+      $("discTs").value = String(S.disc.Ts);
+      $("discMethod").value = S.disc.method;
+    },
+    init: () => {
+      numberInput("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
+      numberInput("discTs", 0, 1e4, (v) => S.disc.Ts = v);
+      onChange("discMethod", (s) => S.disc.method = s.value === "zoh" ? "zoh" : "tustin");
+    }
+  });
 
   // src/ts/437-hinf-views.ts
   var hinf_views_exports = {};
@@ -8203,7 +8233,7 @@ u[k]   = C x[k] + D e[k]
     det.append(sum, lt);
     box.replaceChildren(t, det);
   }
-  addView("hinf", drawHinf);
+  addView("hinf", { draw: drawHinf });
 
   // src/ts/438-mix-views.ts
   var mix_views_exports = {};
@@ -8283,7 +8313,7 @@ u[k]   = C x[k] + D e[k]
     }
     return tb;
   }
-  addView("mix", drawMix);
+  addView("mix", { draw: drawMix });
 
   // src/ts/439-hls-views.ts
   var hls_views_exports = {};
@@ -8423,8 +8453,27 @@ u[k]   = C x[k] + D e[k]
     wrap.append(t);
     return [wrap, ...notes.map((n) => el("p", "note", n))];
   }
-  addView("hls", drawHls);
-  addView("compare", drawCompare);
+  addView("hls", { draw: drawHls });
+  function initCompare() {
+    $("keepDesign").addEventListener("click", () => {
+      const items2 = S.compare.items, n = items2.length ? Math.max(...items2.map((d) => parseInt(d.name, 10) || 0)) + 1 : 1;
+      items2.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
+      if (items2.length > MAX_DESIGNS) items2.shift();
+      hooks.update();
+    });
+    $("clearDesigns").addEventListener("click", () => {
+      S.compare.items = [];
+      hooks.update();
+    });
+  }
+  addView("compare", {
+    draw: drawCompare,
+    build: () => $("compareSat").value = String(S.compare.sat),
+    init: () => {
+      numberInput("compareSat", 0, 1e6, (v) => S.compare.sat = v);
+      initCompare();
+    }
+  });
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -9549,7 +9598,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

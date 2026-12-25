@@ -4,12 +4,13 @@
    The block diagram of the system (094-block-diagram.ts), drawn again when its parts or the language change. A click
    on a part (or Enter on it) goes to the input of the settings it is set by. */
 import { LANG } from './020-i18n.ts';
-import type { State } from './060-state.ts';
+import { S, type State } from './060-state.ts';
 import { partsOf } from './094-block-diagram.ts';
 import { diagramOf } from './098-diagram.ts';
 import { $ } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
 import { addView } from './408-panel-views.ts';
+import { onChange } from './422-settings-events.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus (if it is shown)
@@ -43,4 +44,8 @@ function drawBlock(st: State) {
   };
 }
 
-addView('block', (_r, st) => drawBlock(st));
+addView('block', {
+  draw: (_r, st) => drawBlock(st),
+  build: () => ($<HTMLSelectElement>('blockMode').value = S.block.mode),
+  init: () => onChange<HTMLSelectElement>('blockMode', s => (S.block.mode = s.value === 'plant' ? 'plant' : 'loop')),
+});

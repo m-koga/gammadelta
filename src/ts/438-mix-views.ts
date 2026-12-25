@@ -108,4 +108,4 @@ function mixTable(r: Result, gamma: number): HTMLTableElement {
   return tb;
 }
 
-addView('mix', drawMix);
+addView('mix', { draw: drawMix });

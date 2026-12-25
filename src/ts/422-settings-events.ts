@@ -4,15 +4,14 @@
    A change of an input outside the tables of parameters (420-settings.ts makes those) writes into S and calls
    update(): the numbers within their limits (marked when not), the selects and the checkboxes, the lists written as
    text (the factors of a varied parameter, the gain errors, the bounds of an interval polynomial), the ranges of the
-   set of plants and the fit of its weight, the design task, and the designs kept for comparison. */
+   set of plants and the fit of its weight. The inputs of the panels are set up by their views (408-panel-views.ts). */
 import { isModel } from './050-models.ts';
-import { PANEL_IDS } from './057-panels.ts';
-import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, TASK_KINDS, type NormSys } from './059-kinds.ts';
-import { designOf, MAX_COEFFS, MAX_DESIGNS, S, setState } from './060-state.ts';
+import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES } from './059-kinds.ts';
+import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
-import { referenceDesign, startTask, type TaskType } from './092-task.ts';
 import { $, hooks } from './400-dom.ts';
-import { buildSettings, buildUncertainty, ctrlName, SPEC_CHECKS } from './420-settings.ts';
+import { initViews } from './408-panel-views.ts';
+import { buildSettings, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
 
 /** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
 function parseFactors(text: string): number[] | null {
@@ -45,24 +44,19 @@ function readRanges() {
 const NUMBERS: [id: string, lo: number, hi: number, set: (v: number) => void][] = [
   ['gammaFactor', 0.5, 100, v => (S.gammaFactor = v)],
   ['preWf', 0, 1e6, v => (S.pre.wf = v)],
-  ['compareSat', 0, 1e6, v => (S.compare.sat = v)],
-  ['redOrder', 0, 100, v => (S.red.order = Math.round(v))],
-  ['discTs', 0, 1e4, v => (S.disc.Ts = v)],
-  ['normW0', 1e-6, 1e7, v => (S.norm.w0 = v)],
   ['uncN', 2, 9, v => (S.unc.n = Math.round(v))],
   ['uncDelay', 0, 1e4, v => (S.unc.delay = v)],
   ['uncR0', 1e-9, 1e6, v => (S.unc.wI.r0 = v)],
   ['uncRinf', 1e-9, 1e6, v => (S.unc.wI.rinf = v)],
   ['uncTau', 1e-9, 1e9, v => (S.unc.wI.tau = v)],
-  ['normTheta', -360, 360, v => (S.norm.theta = v)],
   ['tEnd', 1e-3, 1e4, v => (S.tEnd = v)],
   ['khWmax', 1e-9, 1e6, v => (S.kh.wmax = v)],
   ['specOs', 0, 1e6, v => (S.spec.os = v)],
   ['specTs', 0, 1e6, v => (S.spec.ts = v)],
   ['specU', 0, 1e6, v => (S.spec.umax = v)],
 ];
-// a number input: written by set when within [lo, hi], marked otherwise
-function numberInput(id: string, lo: number, hi: number, set: (v: number) => void) {
+/** A number input: written by set when within [lo, hi], marked otherwise (also for the inputs of the panels) */
+export function numberInput(id: string, lo: number, hi: number, set: (v: number) => void) {
   $<HTMLInputElement>(id).addEventListener('change', e => {
     const inp = e.target as HTMLInputElement,
       v = Number(inp.value),
@@ -74,8 +68,8 @@ function numberInput(id: string, lo: number, hi: number, set: (v: number) => voi
     }
   });
 }
-// a select or a checkbox: its element given to set, then the results updated
-function onChange<E extends HTMLInputElement | HTMLSelectElement>(id: string, set: (el: E) => void) {
+/** A select or a checkbox: its element given to set, then the results updated (also for the inputs of the panels) */
+export function onChange<E extends HTMLInputElement | HTMLSelectElement>(id: string, set: (el: E) => void) {
   $<E>(id).addEventListener('change', e => {
     set(e.target as E);
     hooks.update();
@@ -117,43 +111,6 @@ function initKinds() {
   });
   onChange<HTMLInputElement>('shapeAlign', c => (S.align = c.checked));
   onChange<HTMLSelectElement>('preOrder', s => (S.pre.order = Number(s.value) === 2 ? 2 : 1));
-  onChange<HTMLSelectElement>('discMethod', s => (S.disc.method = s.value === 'zoh' ? 'zoh' : 'tustin'));
-}
-// the design task: start it (the plant, its set and the specifications of the task, no controller) or show its
-// reference design; the panels the task needs are added to those shown
-function initTask() {
-  const openTask = (make: (k: TaskType, n: number) => ReturnType<typeof startTask>) => {
-    const kind = $<HTMLSelectElement>('taskKind').value as (typeof TASK_KINDS)[number],
-      n = Math.round(Number($<HTMLInputElement>('taskNo').value));
-    if (kind === 'none' || !(n >= 1 && n <= 9999)) {
-      S.task = { kind: 'none', n: n >= 1 && n <= 9999 ? n : 1 };
-      hooks.update();
-      return;
-    }
-    const st = make(kind, n),
-      shown = new Set([...S.panels, ...st.panels]);
-    st.panels = PANEL_IDS.filter(id => shown.has(id));
-    st.card = S.card;
-    setState(st);
-    buildSettings();
-    hooks.update();
-  };
-  $('taskStart').addEventListener('click', () => openTask(startTask));
-  $('taskRef').addEventListener('click', () => openTask(referenceDesign));
-}
-// the panel Comparison of designs: keep the design of the settings (the oldest goes when the list is full), or none
-function initCompare() {
-  $('keepDesign').addEventListener('click', () => {
-    const items = S.compare.items,
-      n = items.length ? Math.max(...items.map(d => parseInt(d.name, 10) || 0)) + 1 : 1;
-    items.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
-    if (items.length > MAX_DESIGNS) items.shift();
-    hooks.update();
-  });
-  $('clearDesigns').addEventListener('click', () => {
-    S.compare.items = [];
-    hooks.update();
-  });
 }
 // the set of plants: on, its error, its ranges, and its weight fitted to the set
 function initUncertainty() {
@@ -193,13 +150,9 @@ function initSimulation() {
   });
   listInput('gerrE', parseErrors, e => (S.gerr.e = e));
 }
-// the views (the mode of the block diagram, the system of the norms), the checks of the specifications, and the
-// bounds of the interval polynomial (used when both are valid and of the same length)
-function initViewsAndSpecs() {
-  onChange<HTMLSelectElement>('blockMode', s => (S.block.mode = s.value === 'plant' ? 'plant' : 'loop'));
-  onChange<HTMLSelectElement>('normSys', s => {
-    if (NORM_SYSTEMS.includes(s.value as NormSys)) S.norm.sys = s.value as NormSys;
-  });
+// the checks of the specifications, and the bounds of the interval polynomial (used when both are valid and of the
+// same length)
+function initSpecs() {
   for (const [id, k] of SPEC_CHECKS) onChange<HTMLInputElement>(id, c => (S.spec[k] = c.checked));
   for (const id of ['khLo', 'khHi'])
     $<HTMLInputElement>(id).addEventListener('change', () => {
@@ -216,13 +169,13 @@ function initViewsAndSpecs() {
     });
 }
 
-/** The events of the selects and of the inputs outside the tables */
+/** The events of the selects and of the inputs of the settings panel outside the tables, then those of the panels
+ *  (set up by their views: 408-panel-views.ts) */
 export function initSettings() {
   for (const [id, lo, hi, set] of NUMBERS) numberInput(id, lo, hi, set);
   initKinds();
-  initTask();
-  initCompare();
   initUncertainty();
   initSimulation();
-  initViewsAndSpecs();
+  initSpecs();
+  initViews();
 }

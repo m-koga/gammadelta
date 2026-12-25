@@ -12,6 +12,7 @@ import { $, el } from './400-dom.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
+import { numberInput, onChange } from './422-settings-events.ts';
 
 // a table of rows [key, value, class]
 function table(rows: [string, string, string?][]): HTMLTableElement {
@@ -103,4 +104,16 @@ function drawImpl(r: Result) {
   box.replaceChildren(...parts);
 }
 
-addView('impl', drawImpl);
+addView('impl', {
+  draw: drawImpl,
+  build: () => {
+    $<HTMLInputElement>('redOrder').value = String(S.red.order);
+    $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
+    $<HTMLSelectElement>('discMethod').value = S.disc.method;
+  },
+  init: () => {
+    numberInput('redOrder', 0, 100, v => (S.red.order = Math.round(v)));
+    numberInput('discTs', 0, 1e4, v => (S.disc.Ts = v));
+    onChange<HTMLSelectElement>('discMethod', s => (S.disc.method = s.value === 'zoh' ? 'zoh' : 'tustin'));
+  },
+});

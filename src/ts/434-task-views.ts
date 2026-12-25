@@ -2,14 +2,18 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panel Design task =================
    The goal of the task, whether its conditions (the plant, its set, the specifications, the end time) are unchanged,
-   the verdict of each specification on the worst plant of the set, and the verdict of the task. */
+   the verdict of each specification on the worst plant of the set, and the verdict of the task; its inputs (the kind
+   and the number of the task, Start the task and the reference design). */
 import { T } from './020-i18n.ts';
-import { S } from './060-state.ts';
+import { PANEL_IDS } from './057-panels.ts';
+import { TASK_KINDS } from './059-kinds.ts';
+import { S, setState } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { gradeTask } from './092-task.ts';
-import { $, el } from './400-dom.ts';
+import { gradeTask, referenceDesign, startTask, TASKS, type TaskType } from './092-task.ts';
+import { $, el, hooks } from './400-dom.ts';
 import { num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
+import { buildSettings, options } from './420-settings.ts';
 
 // T: Overshoot (%)
 // T: Settling time (s)
@@ -63,4 +67,39 @@ function drawTask(r: Result) {
   box.replaceChildren(goal, t, verdict);
 }
 
-addView('task', drawTask);
+// the design task: start it (the plant, its set and the specifications of the task, no controller) or show its
+// reference design; the panels the task needs are added to those shown
+function initTask() {
+  const openTask = (make: (k: TaskType, n: number) => ReturnType<typeof startTask>) => {
+    const kind = $<HTMLSelectElement>('taskKind').value as (typeof TASK_KINDS)[number],
+      n = Math.round(Number($<HTMLInputElement>('taskNo').value));
+    if (kind === 'none' || !(n >= 1 && n <= 9999)) {
+      S.task = { kind: 'none', n: n >= 1 && n <= 9999 ? n : 1 };
+      hooks.update();
+      return;
+    }
+    const st = make(kind, n),
+      shown = new Set([...S.panels, ...st.panels]);
+    st.panels = PANEL_IDS.filter(id => shown.has(id));
+    st.card = S.card;
+    setState(st);
+    buildSettings();
+    hooks.update();
+  };
+  $('taskStart').addEventListener('click', () => openTask(startTask));
+  $('taskRef').addEventListener('click', () => openTask(referenceDesign));
+}
+
+addView('task', {
+  draw: drawTask,
+  build: () => {
+    // T: (none)
+    options(
+      'taskKind',
+      TASK_KINDS.map(k => [k, T(k === 'none' ? '(none)' : TASKS[k].name)]),
+      S.task.kind,
+    );
+    $<HTMLInputElement>('taskNo').value = String(S.task.n);
+  },
+  init: initTask,
+});

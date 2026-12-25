@@ -3,35 +3,19 @@
 /* ================= The settings panel =================
    The settings panel made from S: the inputs of the tables of 050 (plants, PID, the compensator, weights), each
    change of which writes into S and calls update(), and the values of the other inputs, whose events are in
-   422-settings-events.ts. */
+   422-settings-events.ts (the inputs of the panels are written by their views: 408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_RANGES, NORM_SYSTEMS, TASK_KINDS, type NormSys } from './059-kinds.ts';
+import { CTRL_KINDS, MAX_RANGES } from './059-kinds.ts';
 import { S } from './060-state.ts';
-import { TASKS } from './092-task.ts';
 import { $, el, hooks } from './400-dom.ts';
+import { buildViews } from './408-panel-views.ts';
 
 // T: PID controller
 // T: H∞ mixed sensitivity
 // T: Decoupler G(0)⁻¹ with PID
 // T: Loop shaping (gain, PI, lead, notch, filter)
 // T: H∞ loop shaping (Glover–McFarlane)
-// T: Plant G
-// T: Loop L = GK
-// T: Sensitivity S
-// T: Complementary sensitivity T
-// T: KS (r to u)
-// T: Input sensitivity S_I = (I + KG)⁻¹
-// T: Input complementary sensitivity T_I = KG(I + KG)⁻¹
-const NORM_NAMES: Record<NormSys, string> = {
-  G: 'Plant G',
-  L: 'Loop L = GK',
-  S: 'Sensitivity S',
-  T: 'Complementary sensitivity T',
-  KS: 'KS (r to u)',
-  SI: 'Input sensitivity S_I = (I + KG)⁻¹',
-  TI: 'Input complementary sensitivity T_I = KG(I + KG)⁻¹',
-};
 const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
   pid: 'PID controller',
   mixsyn: 'H∞ mixed sensitivity',
@@ -68,8 +52,8 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
   );
 }
 
-// the options of a select (value, text) and its value
-function options(id: string, items: [string, string][], value: string) {
+/** The options of a select (value, text) and its value (also for the selects of the panels) */
+export function options(id: string, items: [string, string][], value: string) {
   const sel = $<HTMLSelectElement>(id);
   sel.replaceChildren(
     ...items.map(([k, text]) => {
@@ -134,28 +118,8 @@ function buildSimulation() {
   );
   $<HTMLInputElement>('gerrE').value = S.gerr.e.join(', ');
 }
-// the inputs of the panels (the comparison, the task, the reduction and implementation, the norms, the block diagram),
-// and the cards Design specifications and Interval polynomial
-function buildPanelsAndSpecs() {
-  $<HTMLInputElement>('compareSat').value = String(S.compare.sat);
-  // T: (none)
-  options(
-    'taskKind',
-    TASK_KINDS.map(k => [k, T(k === 'none' ? '(none)' : TASKS[k].name)]),
-    S.task.kind,
-  );
-  $<HTMLInputElement>('taskNo').value = String(S.task.n);
-  $<HTMLInputElement>('redOrder').value = String(S.red.order);
-  $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
-  $<HTMLSelectElement>('discMethod').value = S.disc.method;
-  options(
-    'normSys',
-    NORM_SYSTEMS.map(k => [k, T(NORM_NAMES[k])]),
-    S.norm.sys,
-  );
-  $<HTMLSelectElement>('blockMode').value = S.block.mode;
-  $<HTMLInputElement>('normW0').value = String(S.norm.w0);
-  $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
+// the cards Design specifications and Interval polynomial
+function buildSpecs() {
   $<HTMLInputElement>('specOs').value = String(S.spec.os);
   $<HTMLInputElement>('specTs').value = String(S.spec.ts);
   $<HTMLInputElement>('specU').value = String(S.spec.umax);
@@ -173,8 +137,9 @@ function buildPanelsAndSpecs() {
 export function buildSettings() {
   buildPlantAndController();
   buildSimulation();
-  buildPanelsAndSpecs();
+  buildSpecs();
   buildUncertainty();
+  buildViews();
 }
 
 // the checkboxes of the card Design specifications and their settings

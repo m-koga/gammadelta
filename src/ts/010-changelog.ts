@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.7',
+    d: '2026-12-25',
+    en: [
+      'Development: the inputs inside the panels (the block diagram, the norms, the design task, the comparison of designs, the reduction and implementation) are set up by the views of their panels, registered with their drawing (408-panel-views.ts: build writes their values from the settings, init their events), instead of the settings panel (420, 422); the panel Norms and singular values has its own file (431-norm-views.ts). A panel with inputs is now added in the file of its view only.',
+    ],
+    ja: [
+      '開発：パネル内の入力（ブロック線図，ノルム，設計課題，設計の比較，低次元化と実装）を，設定パネル（420，422）ではなく各パネルの描画と一緒に登録するようにした（408-panel-views.ts：build が設定から値を書き，init がイベントを設定する）。パネル「ノルムと特異値」は専用のファイル（431-norm-views.ts）に分けた。入力のあるパネルも，描画のファイルだけで足せるようになった。',
+    ],
+  },
+  {
     v: '0.23.6',
     d: '2026-12-25',
     en: [
