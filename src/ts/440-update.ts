@@ -9,6 +9,7 @@ import { drawNorms, drawPanels, drawUncertainty, showResults } from './430-views
 import { drawInterval, drawPerformance, drawRobust, drawSpecs } from './435-robust-views.ts';
 import { drawHinf } from './437-hinf-views.ts';
 import { drawMix } from './438-mix-views.ts';
+import { drawCompare, drawHls } from './439-hls-views.ts';
 
 /** The key under which the page keeps the settings */
 export const STATE_KEY = 'gammadelta-settings';
@@ -32,6 +33,8 @@ export function update() {
   drawSpecs(lastResult);
   drawHinf(lastResult);
   drawMix(lastResult);
+  drawHls(lastResult);
+  drawCompare(lastResult);
   showResults(lastResult);
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -49,7 +52,8 @@ export function redraw() {
     drawSpecs(lastResult);
     drawHinf(lastResult);
     drawMix(lastResult);
-    drawMix(lastResult);
+    drawHls(lastResult);
+    drawCompare(lastResult);
     showResults(lastResult);
   }
 }

@@ -20,6 +20,8 @@ import { update } from './440-update.ts';
 // T: Design specifications
 // T: H∞ design
 // T: Mixed-sensitivity design
+// T: H∞ loop shaping
+// T: Comparison of designs
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   sens: 'Sensitivity and complementary sensitivity',
@@ -34,6 +36,8 @@ const PANEL_NAMES: Record<PanelId, string> = {
   specs: 'Design specifications',
   hinf: 'H∞ design',
   mix: 'Mixed-sensitivity design',
+  hls: 'H∞ loop shaping',
+  compare: 'Comparison of designs',
   results: 'Results',
 };
 

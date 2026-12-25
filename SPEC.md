@@ -66,7 +66,7 @@ The screen is made as LambdaPhi's: from the top, the header (icon, name and subt
 | H∞ state feedback | One Riccati equation | 10 |
 | H∞ output feedback | Two Riccati equations for a generalized plant, bisection on γ, and a suboptimal γ to choose | 10 |
 | Mixed sensitivity | The generalized plant built from the weights $W_S, W_T, W_u$, and its H∞ design. Version 0.12: the panel Mixed-sensitivity design ($|W_S S|$, $|W_u KS|$, $|W_T T|$ against γ; $|S|$, $|T|$, $|KS|$ against γ/|W|; the peaks of the terms and the largest one, the bandwidths of S and T, ‖S‖∞, ‖T‖∞, the largest $|u|$, the slope of $|K|$ at high frequencies, the orders of G and the weights, and with the set of plants ‖W_I T‖∞ and the stable loops of the set) | 11, 13 |
-| H∞ loop shaping | Shaping weights (pre and post) and the robust stabilization of Glover–McFarlane, stability margin $\epsilon$ | 12, 13 |
+| H∞ loop shaping | Shaping weights (pre and post) and the robust stabilization of Glover–McFarlane, stability margin $\epsilon$. Version 0.13: the controller kind H∞ loop shaping (the compensator of loop shaping as $W_1$, $K = W_1K_\infty$, γ/γ_min), the panel H∞ loop shaping ($|GW_1|$ and $|GK|$, γ_min, $\epsilon_{\max}$, $\epsilon$, the order and poles of the controller, the margins), and a prefilter of the reference $F(s) = 1/(s/\omega_F + 1)^n$ for every controller (two degrees of freedom) | 12, 13 |
 | Two degrees of freedom | A prefilter on the reference | 12 |
 | Decentralized and inverse-based control | For comparison with several inputs and outputs | 7, 13 |
 | Order reduction | The controller's order lowered by balanced truncation | 14 |
@@ -99,7 +99,7 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 | H∞ design | Version 0.11: the panel H∞ design (the bisection on γ with the reason of each failure; X∞, Y∞, ρ(X∞Y∞) and γ² at the chosen γ; the order and poles of the controller; γ/γ_opt down to 0.5 to see a level without a controller) | 10 |
 | Loop shaping | Bounds for the loop transfer function, adding compensators. Version 0.10: the controller kind Loop shaping (gain, PI, lead or lag, notch, low-pass filter) and the bounds $|W_S|+1$ and $1/(|W_T|+1)$ on the Bode diagram | 9 |
 | H∞ design | The generalized plant, the steps of the iteration on γ (each condition of existence), the solutions of the Riccati equations, the controller's poles and order | 10–13 |
-| Comparing designs | Several controllers on the same set of models (frequency responses, verdicts, time responses), search for the worst case | 12, 13 |
+| Comparing designs | Several controllers on the same set of models (frequency responses, verdicts, time responses), search for the worst case. Version 0.13: the panel Comparison of designs (up to 4 kept designs, each with its controller and prefilter, on the plant and the set of the settings: the step responses of y and u, the nominal and worst measures, the stable loops of the set, ‖S‖∞, ε; a limit of |u| simulated with the plant and the controller held over each sample) | 12, 13 |
 | Order reduction | Hankel singular values, the order kept and the error bound $2\sum\sigma_i$, comparison with the full controller | 14 |
 | Digital control | The discretized controller, sampling period and robustness, update equations | 14 |
 | Calculation steps (by hand) | The steps of the textbook's examples: H∞ norm (first and second order), Kharitonov's polynomials, conditions of robust stability, and others | 3, 5, 10 |

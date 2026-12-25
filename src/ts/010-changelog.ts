@@ -12,6 +12,20 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.13.0',
+    d: '2026-12-25',
+    en: [
+      'The controller kind H∞ loop shaping (Glover–McFarlane): the compensator of loop shaping is the shaping weight W₁, the shaped plant G W₁ is robustly stabilized against perturbations of its normalized coprime factors, and K = W₁ K∞; γ/γ_min sets its γ. The panel H∞ loop shaping shows |G W₁| and |G K|, γ_min, ε_max = 1/γ_min, ε = 1/γ, the order and poles of the controller and the margins.',
+      'A prefilter of the reference F(s) = 1/(s/ω_F + 1)ⁿ (n = 1 or 2) for every controller (two degrees of freedom): it shapes the step responses without changing S and T.',
+      'The panel Comparison of designs: keep up to four designs (controller and prefilter) and compare them on the plant and the set of the settings: the step responses of y and u, the nominal and worst overshoot, settling time and |u|, the stable loops of the set, ‖S‖∞ and ε; optionally with the control input limited to |u| ≤ a limit.',
+    ],
+    ja: [
+      '制御器の種類「H∞ ループ整形」（Glover–McFarlane）：ループ整形の補償要素を整形の重み W₁ とし，整形した制御対象 G W₁ を正規化既約因子の摂動に対してロバスト安定化して K = W₁ K∞ とする。γ は γ/γ_min で決める。パネル「H∞ ループ整形」に |G W₁| と |G K|，γ_min，ε_max = 1/γ_min，ε = 1/γ，制御器の次数と極，余裕を示す。',
+      'どの制御器にも使える目標値の前置補償器 F(s) = 1/(s/ω_F + 1)ⁿ（n = 1 または 2，2 自由度）：S と T を変えずにステップ応答を整える。',
+      'パネル「設計の比較」：設計（制御器と前置補償器）を 4 つまで残し，設定の制御対象と集合で比べる：y と u のステップ応答，公称と最悪の行き過ぎ量・整定時間・|u|，安定な集合の数，‖S‖∞，ε。操作量を |u| ≤ 制限値に制限することもできる。',
+    ],
+  },
+  {
     v: '0.12.0',
     d: '2026-12-25',
     en: [

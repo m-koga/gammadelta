@@ -151,6 +151,19 @@ test('the panel of the mixed-sensitivity design', async ({ page }) => {
   await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_S S|');
 });
 
+test('H∞ loop shaping and the comparison of designs', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.locator('#ctrlSel').selectOption('hinfls');
+  await expect(page.locator('#hlsInfo td.v.ok').first()).toBeVisible();
+  await expect(page.locator('#gammaLabel')).toHaveText('γ / γ_min');
+  await page.locator('#keepDesign').click();
+  await page.locator('#ctrlSel').selectOption('pid');
+  await page.locator('#keepDesign').click();
+  await expect(page.locator('#compareInfo table.variants tr')).toHaveCount(3);
+  await page.locator('#clearDesigns').click();
+  await expect(page.locator('#compareInfo table')).toHaveCount(0);
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');

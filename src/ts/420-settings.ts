@@ -4,7 +4,17 @@
    The inputs are made from the tables of 050 (plants, PID, weights); a change writes into S and calls update(). */
 import { T } from './020-i18n.ts';
 import { isModel, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { CTRL_KINDS, MAX_COEFFS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, S, type NormSys } from './060-state.ts';
+import {
+  CTRL_KINDS,
+  designOf,
+  MAX_COEFFS,
+  MAX_DESIGNS,
+  MAX_FACTORS,
+  MAX_RANGES,
+  NORM_SYSTEMS,
+  S,
+  type NormSys,
+} from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, el, hooks } from './400-dom.ts';
 
@@ -12,6 +22,7 @@ import { $, el, hooks } from './400-dom.ts';
 // T: H∞ mixed sensitivity
 // T: Decoupler G(0)⁻¹ with PID
 // T: Loop shaping (gain, PI, lead, notch, filter)
+// T: H∞ loop shaping (Glover–McFarlane)
 // T: Plant G
 // T: Loop L = GK
 // T: Sensitivity S
@@ -33,7 +44,10 @@ const CTRL_NAMES: Record<(typeof CTRL_KINDS)[number], string> = {
   mixsyn: 'H∞ mixed sensitivity',
   decouple: 'Decoupler G(0)⁻¹ with PID',
   shape: 'Loop shaping (gain, PI, lead, notch, filter)',
+  hinfls: 'H∞ loop shaping (Glover–McFarlane)',
 };
+/** The name of a kind of controller, in the language of the page */
+export const ctrlName = (k: (typeof CTRL_KINDS)[number]): string => T(CTRL_NAMES[k]);
 
 // the rows of a list of parameters, bound to an object
 function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, number>) {
@@ -98,11 +112,13 @@ export function buildSettings() {
   cs.value = S.ctrl;
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
-  $('shapeBox').hidden = S.ctrl !== 'shape';
+  $('shapeBox').hidden = S.ctrl !== 'shape' && S.ctrl !== 'hinfls';
+  $('shapeW1Note').hidden = S.ctrl !== 'hinfls';
   paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
-  $('pidParams').hidden = S.ctrl === 'mixsyn' || S.ctrl === 'shape';
+  $('pidParams').hidden = S.ctrl === 'mixsyn' || S.ctrl === 'shape' || S.ctrl === 'hinfls';
   // the weights are shown for both controllers: they design the H∞ controller and evaluate the performance
-  $('gammaRow').hidden = S.ctrl !== 'mixsyn';
+  $('gammaRow').hidden = S.ctrl !== 'mixsyn' && S.ctrl !== 'hinfls';
+  $('gammaLabel').textContent = S.ctrl === 'hinfls' ? 'γ / γ_min' : 'γ / γ_opt';
   $('pidWeightNote').hidden = S.ctrl === 'mixsyn';
   $('mixNote').textContent =
     T('Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.') +
@@ -122,6 +138,9 @@ export function buildSettings() {
   $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
   $('varyBox').hidden = !S.vary.on;
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
+  $<HTMLInputElement>('preWf').value = String(S.pre.wf);
+  $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
+  $<HTMLInputElement>('compareSat').value = String(S.compare.sat);
   buildUncertainty();
   const ns = $<HTMLSelectElement>('normSys');
   ns.replaceChildren(
@@ -255,6 +274,24 @@ export function initSettings() {
       }
     });
   num('gammaFactor', 0.5, 100, v => (S.gammaFactor = v));
+  num('preWf', 0, 1e6, v => (S.pre.wf = v));
+  num('compareSat', 0, 1e6, v => (S.compare.sat = v));
+  // the panel Comparison of designs: keep the design of the settings (the oldest goes when the list is full)
+  $('keepDesign').addEventListener('click', () => {
+    const items = S.compare.items,
+      n = items.length ? Math.max(...items.map(d => parseInt(d.name, 10) || 0)) + 1 : 1;
+    items.push(designOf(S, `${n}: ${ctrlName(S.ctrl)}`));
+    if (items.length > MAX_DESIGNS) items.shift();
+    hooks.update();
+  });
+  $('clearDesigns').addEventListener('click', () => {
+    S.compare.items = [];
+    hooks.update();
+  });
+  $<HTMLSelectElement>('preOrder').addEventListener('change', e => {
+    S.pre.order = Number((e.target as HTMLSelectElement).value) === 2 ? 2 : 1;
+    hooks.update();
+  });
   num('normW0', 1e-6, 1e7, v => (S.norm.w0 = v));
   $<HTMLInputElement>('uncOn').addEventListener('change', e => {
     S.unc.on = (e.target as HTMLInputElement).checked;

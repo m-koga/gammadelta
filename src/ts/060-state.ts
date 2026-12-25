@@ -32,6 +32,8 @@ export const PANEL_IDS = [
   'specs',
   'hinf',
   'mix',
+  'hls',
+  'compare',
   'results',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -39,7 +41,7 @@ export type PanelId = (typeof PANEL_IDS)[number];
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of controller */
-export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape'] as const;
+export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape', 'hinfls'] as const;
 export type CtrlKind = (typeof CTRL_KINDS)[number];
 
 export interface State {
@@ -80,8 +82,37 @@ export interface State {
   /** an interval polynomial (039, 088): the lower and upper bounds of its coefficients from a₀ upwards, and the
    *  largest frequency of its value sets (rad/s) */
   kh: { lo: number[]; hi: number[]; wmax: number };
+  /** the prefilter of the reference (two degrees of freedom): F(s) = 1/(s/ω_F + 1)^order on every channel (ω_F = 0:
+   *  none) */
+  pre: { wf: number; order: number };
+  /** the designs kept for the panel Comparison of designs (their controllers on the plant of the state), and the
+   *  limit of |u| of their step responses (0: none) */
+  compare: { items: Design[]; sat: number };
   panels: PanelId[];
 }
+/** A design kept for comparison: the settings that make its controller and prefilter */
+export interface Design {
+  name: string;
+  ctrl: CtrlKind;
+  pid: Record<string, number>;
+  shape: Record<string, number>;
+  w: Record<string, number>;
+  gammaFactor: number;
+  pre: { wf: number; order: number };
+}
+/** The most designs kept for comparison */
+export const MAX_DESIGNS = 4;
+/** The design of a state (to keep it for comparison) */
+export const designOf = (st: State, name: string): Design =>
+  structuredClone({
+    name,
+    ctrl: st.ctrl,
+    pid: st.pid,
+    shape: st.shape,
+    w: st.w,
+    gammaFactor: st.gammaFactor,
+    pre: st.pre,
+  });
 /** The most coefficients of an interval polynomial */
 export const MAX_COEFFS = 9;
 
@@ -108,6 +139,8 @@ export function defaultState(): State {
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
+    pre: { wf: 0, order: 1 },
+    compare: { items: [], sat: 0 },
     panels: [...PANEL_IDS],
   };
 }
@@ -121,6 +154,14 @@ function readParams(ps: Param[], src: unknown, into: Record<string, number>) {
   if (!src || typeof src !== 'object') return;
   const o = src as Record<string, unknown>;
   for (const p of ps) if (valid(p, o[p.key])) into[p.key] = o[p.key] as number;
+}
+
+// the prefilter of a saved or linked object, if valid
+function readPre(src: unknown, into: { wf: number; order: number }) {
+  if (!src || typeof src !== 'object') return;
+  const q = src as Record<string, unknown>;
+  if (typeof q.wf === 'number' && Number.isFinite(q.wf) && q.wf >= 0 && q.wf <= 1e6) into.wf = q.wf;
+  if (q.order === 1 || q.order === 2) into.order = q.order;
 }
 
 /** A state from a saved or linked object: every valid value of it over the defaults */
@@ -213,6 +254,27 @@ export function readState(src: unknown): State {
       st.kh.hi = k.hi.slice();
     }
     if (typeof k.wmax === 'number' && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
+  }
+  if (o.pre && typeof o.pre === 'object') readPre(o.pre, st.pre);
+  if (o.compare && typeof o.compare === 'object') {
+    const c = o.compare as Record<string, unknown>;
+    if (typeof c.sat === 'number' && Number.isFinite(c.sat) && c.sat >= 0 && c.sat <= 1e6) st.compare.sat = c.sat;
+    if (Array.isArray(c.items))
+      st.compare.items = c.items
+        .filter((d): d is Record<string, unknown> => !!d && typeof d === 'object')
+        .slice(0, MAX_DESIGNS)
+        .map(d => {
+          const base = defaultState(),
+            x: Design = designOf(base, typeof d.name === 'string' ? d.name.slice(0, 40) : '');
+          if (CTRL_KINDS.includes(d.ctrl as CtrlKind)) x.ctrl = d.ctrl as CtrlKind;
+          readParams(PID_PARAMS, d.pid, x.pid);
+          readParams(SHAPE_PARAMS, d.shape, x.shape);
+          readParams(WEIGHT_PARAMS, d.w, x.w);
+          if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100)
+            x.gammaFactor = d.gammaFactor;
+          readPre(d.pre, x.pre);
+          return x;
+        });
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

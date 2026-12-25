@@ -38,6 +38,9 @@
  "Bandwidth of T (|T| = 1/√2)": {
   "ja": "T の帯域（|T| = 1/√2）"
  },
+ "Bandwidth of the prefilter": {
+  "ja": "前置補償器の帯域"
+ },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
  },
@@ -56,8 +59,14 @@
  "Change log": {
   "ja": "更新履歴"
  },
+ "Choose the H∞ loop shaping controller": {
+  "ja": "制御器に H∞ ループ整形を選ぶ"
+ },
  "Choose the H∞ mixed-sensitivity controller": {
   "ja": "H∞ 混合感度の制御器を選ぶ"
+ },
+ "Clear the kept designs": {
+  "ja": "残した設計を消す"
  },
  "Close": {
   "ja": "閉じる"
@@ -73,6 +82,9 @@
  },
  "Closed-loop poles": {
   "ja": "閉ループ極"
+ },
+ "Comparison of designs": {
+  "ja": "設計の比較"
  },
  "Complementary sensitivity T": {
   "ja": "相補感度関数 T"
@@ -109,6 +121,9 @@
  },
  "Derivative gain": {
   "ja": "微分ゲイン"
+ },
+ "Design": {
+  "ja": "設計"
  },
  "Design specifications": {
   "ja": "設計仕様"
@@ -182,6 +197,15 @@
  "H∞ design": {
   "ja": "H∞ 設計"
  },
+ "H∞ loop shaping": {
+  "ja": "H∞ ループ整形"
+ },
+ "H∞ loop shaping (Glover–McFarlane)": {
+  "ja": "H∞ ループ整形（Glover–McFarlane）"
+ },
+ "H∞ loop shaping: this compensator is the shaping weight W₁; the controller K∞ of the robust stabilization of G W₁ is put after it (K = W₁ K∞).": {
+  "ja": "H∞ ループ整形：この補償要素が整形の重み W₁ で，G W₁ をロバスト安定化する制御器 K∞ をその前に置く（K = W₁ K∞）。"
+ },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
@@ -212,6 +236,12 @@
  "KS (r to u)": {
   "ja": "KS（r から u）"
  },
+ "Keep designs with the button above to compare them": {
+  "ja": "上のボタンで設計を残すと比べられる"
+ },
+ "Keep this design": {
+  "ja": "この設計を残す"
+ },
  "Kind": {
   "ja": "種類"
  },
@@ -232,6 +262,9 @@
  },
  "Largest real part of the poles": {
   "ja": "極の実部の最大値"
+ },
+ "Largest stability margin ε_max = 1/γ_min": {
+  "ja": "最大の安定余裕 ε_max = 1/γ_min"
  },
  "Largest term": {
   "ja": "最も大きい項"
@@ -262,6 +295,9 @@
  },
  "Limit": {
   "ja": "上限"
+ },
+ "Limit of |u| (0: none)": {
+  "ja": "|u| の制限（0：なし）"
  },
  "Limits of the step response from r₁ to y₁ (0: not required):": {
   "ja": "r₁ から y₁ へのステップ応答の上限（0 は求めない）："
@@ -326,6 +362,9 @@
  "Order of the controller": {
   "ja": "制御器の次数"
  },
+ "Order of the prefilter": {
+  "ja": "前置補償器の次数"
+ },
  "Orders of G, W_S, W_T, W_u": {
   "ja": "G，W_S，W_T，W_u の次数"
  },
@@ -373,6 +412,9 @@
  },
  "Poles of the controller": {
   "ja": "制御器の極"
+ },
+ "Prefilter of the reference (two degrees of freedom): F(s) = 1/(s/ω_F + 1)ⁿ; ω_F = 0: none.": {
+  "ja": "目標値の前置補償器（2 自由度）：F(s) = 1/(s/ω_F + 1)ⁿ。ω_F = 0 で使わない。"
  },
  "Proportional gain": {
   "ja": "比例ゲイン"
@@ -482,6 +524,9 @@
  "Stability margin 1/‖W_I T‖∞": {
   "ja": "安定余裕 1/‖W_I T‖∞"
  },
+ "Stability margin of the controller ε = 1/γ": {
+  "ja": "制御器の安定余裕 ε = 1/γ"
+ },
  "Stable loops of the set": {
   "ja": "集合の安定な閉ループ"
  },
@@ -508,6 +553,9 @@
  },
  "The closed loop is unstable": {
   "ja": "閉ループが不安定"
+ },
+ "The control input is limited to |u| ≤ {u}.": {
+  "ja": "操作量を |u| ≤ {u} に制限している。"
  },
  "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
   "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
@@ -538,6 +586,9 @@
  },
  "The weight covers the set": {
   "ja": "重みが集合を覆う"
+ },
+ "Thick lines: the nominal plant; thin lines: the plants of the set (when the set is on).": {
+  "ja": "太線：公称の制御対象，細線：集合の制御対象（集合があるとき）。"
  },
  "Tick Make a set of plants in the card Uncertainty": {
   "ja": "「不確かさ」の「制御対象の集合を作る」に印を付ける"
@@ -596,6 +647,15 @@
  "Worst in the set": {
   "ja": "集合の最悪"
  },
+ "Worst overshoot (%)": {
+  "ja": "最悪の行き過ぎ量（%）"
+ },
+ "Worst settling time (s)": {
+  "ja": "最悪の整定時間（s）"
+ },
+ "Worst |u|": {
+  "ja": "最悪の |u|"
+ },
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"
  },
@@ -626,6 +686,9 @@
  "largest |G_k − G|/|G|": {
   "ja": "|G_k − G|/|G| の最大値"
  },
+ "loop |G K|": {
+  "ja": "ループ |G K|"
+ },
  "no": {
   "ja": "いいえ"
  },
@@ -650,6 +713,9 @@
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
  },
+ "shaped loop |G W₁|": {
+  "ja": "整形したループ |G W₁|"
+ },
  "stable": {
   "ja": "安定"
  },
@@ -668,11 +734,11 @@
  "yes": {
   "ja": "はい"
  },
- "γ / γ_opt": {
-  "ja": "γ / γ_opt"
- },
  "γ of the controller": {
   "ja": "制御器の γ"
+ },
+ "ε_max above about 0.25 means that the shape can be kept robustly; a small ε_max asks for a new shape.": {
+  "ja": "ε_max がおよそ 0.25 以上なら，整形した形をロバストに保てる。ε_max が小さいときは形を選び直す。"
  },
  "π Σ Re(unstable poles of L) − (π/2) lim sL(s)": {
   "ja": "π Σ Re(L の不安定な極) − (π/2) lim sL(s)"
