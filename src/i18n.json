@@ -41,6 +41,9 @@
  "Bandwidth of the prefilter": {
   "ja": "前置補償器の帯域"
  },
+ "Block diagram": {
+  "ja": "ブロック線図"
+ },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
  },
@@ -125,6 +128,9 @@
  "Damping of the zeros of the notch": {
   "ja": "ノッチの零点の減衰係数"
  },
+ "Decoupler": {
+  "ja": "非干渉化"
+ },
  "Decoupler G(0)⁻¹ with PID": {
   "ja": "非干渉化 G(0)⁻¹ と PID"
  },
@@ -142,6 +148,9 @@
  },
  "Design task": {
   "ja": "設計課題"
+ },
+ "Digital controller (Ts = {T} s)": {
+  "ja": "ディジタル制御器（Ts = {T} s）"
  },
  "Discretization": {
   "ja": "離散化"
@@ -211,6 +220,9 @@
  },
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
+ },
+ "Gain error": {
+  "ja": "ゲインの誤差"
  },
  "Gain errors of the plant": {
   "ja": "制御対象のゲインの誤差"
@@ -353,6 +365,9 @@
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
  },
+ "Loop shaping": {
+  "ja": "ループ整形"
+ },
  "Loop shaping (gain, PI, lead, notch, filter)": {
   "ja": "ループ整形（ゲイン・PI・進み・ノッチ・フィルター）"
  },
@@ -437,6 +452,9 @@
  "Overshoot ≤ (%)": {
   "ja": "行き過ぎ量 ≤ (%)"
  },
+ "PID": {
+  "ja": "PID"
+ },
  "PID controller": {
   "ja": "PID 制御器"
  },
@@ -482,6 +500,9 @@
  "Poles of the controller": {
   "ja": "制御器の極"
  },
+ "Prefilter": {
+  "ja": "前置補償器"
+ },
  "Prefilter of the reference (two degrees of freedom): F(s) = 1/(s/ω_F + 1)ⁿ; ω_F = 0: none.": {
   "ja": "目標値の前置補償器（2 自由度）：F(s) = 1/(s/ω_F + 1)ⁿ。ω_F = 0 で使わない。"
  },
@@ -493,6 +514,9 @@
  },
  "Ratio of the lead (> 1) or lag (< 1)": {
   "ja": "進み（> 1）・遅れ（< 1）の比"
+ },
+ "Reduced to order {n}": {
+  "ja": "{n} 次に低次元化"
  },
  "Reduction and implementation": {
   "ja": "低次元化と実装"
@@ -596,6 +620,9 @@
  "Shaft stiffness": {
   "ja": "軸のばね定数"
  },
+ "Shaping weight": {
+  "ja": "整形の重み"
+ },
  "Share of pump 1 to tank 1": {
   "ja": "ポンプ 1 からタンク 1 への割合"
  },
@@ -604,6 +631,9 @@
  },
  "Show the change log": {
   "ja": "更新履歴を表示"
+ },
+ "Show the settings of {c}": {
+  "ja": "{c}の設定を表示"
  },
  "Simulation": {
   "ja": "シミュレーション"
@@ -809,6 +839,9 @@
  "Y∞ is not positive semidefinite": {
   "ja": "Y∞ が半正定でない"
  },
+ "ZOH": {
+  "ja": "0 次ホールド"
+ },
  "Zero-order hold": {
   "ja": "0 次ホールド"
  },
@@ -869,6 +902,9 @@
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
  },
+ "r, e, y: {p} signals; u: {m} signals": {
+  "ja": "r，e，y は {p} 個，u は {m} 個の信号"
+ },
  "removed": {
   "ja": "除く"
  },
@@ -910,5 +946,8 @@
  },
  "ρ(X∞Y∞) ≥ γ²": {
   "ja": "ρ(X∞Y∞) ≥ γ²"
+ },
+ "‖Δ‖∞ ≤ 1": {
+  "ja": "‖Δ‖∞ ≤ 1"
  }
 }

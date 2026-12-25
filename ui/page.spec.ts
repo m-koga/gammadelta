@@ -214,3 +214,13 @@ test('gain errors and the decoupler', async ({ page }) => {
   await page.locator('#gerrE').dispatchEvent('change');
   await expect(page.locator('#gerrE')).toHaveClass(/bad/);
 });
+
+test('the block diagram follows the settings and goes to them', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#panel-block svg')).toBeVisible();
+  await expect(page.locator('#panel-block [data-go="uncOn"]')).toHaveCount(0);
+  await page.locator('#uncOn').check();
+  await expect(page.locator('#panel-block [data-go="uncOn"]').first()).toBeAttached();
+  await page.locator('#panel-block [data-go="plantSel"]').click();
+  await expect(page.locator('#plantSel')).toBeFocused();
+});

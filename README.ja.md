@@ -15,6 +15,7 @@
 - **ロバスト性能と性能の限界**（パネル）：$|W_S S|$，$|W T|$ とその和，3 つの判定（公称性能・ロバスト安定・ロバスト性能），線形の軸の $\ln|S|$ とボードの感度積分，$G$ の不安定な零点と極による下限。
 - **区間多項式**（カードとパネル）：ハリトノフの 4 つの多項式とその安定性，原点と値集合の図。
 - **多入出力系のロバスト性**：指定した周波数での相対ゲイン配列，入力側の感度関数 $S_I$ と相補感度関数 $T_I$，非干渉化 $G(0)^{-1}$ と PID，シミュレーションでの制御対象の入力側・出力側のゲインの誤差。
+- **ブロック線図**（パネル）：設定が表す系を，使っている部分（前置補償器，制御器，ディジタル実装，制御対象，ゲインの誤差，制御対象の集合の不確かさ）だけで描く。部分をクリックするとその設定に移る。
 - **設計課題**（パネル）：種類と番号で一人ひとりの課題（2 慣性系，むだ時間のある 1 次遅れ系）を作り，集合の最悪での仕様を判定する。参考の設計も示す。
 - **低次元化と実装**（パネル）：制御器の平衡化打ち切り（ハンケル特異値，誤差の上限，安定が保証される誤差），サンプリング周期（Tustin または 0 次ホールド）とサンプル点のステップ応答・余裕・更新式。
 - **H∞ ループ整形**（制御器とパネル）：ループ整形の補償要素を重み W₁ とし，G W₁ を Glover–McFarlane の方法でロバスト安定化する。整形したループと実現したループ，γ_min，ε_max と ε，制御器の次数と極。
@@ -60,7 +61,7 @@
 | `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、設定、ステップ応答、リンク、安定余裕（`085`）、設計仕様（`086`）、不確かさのモデル（`087`）、ロバスト安定と区間多項式（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
 | `400-dom.ts` 〜 `990-init.ts` | ページ |
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
+テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド）、`ui/page.spec.ts`（ページ）。
 
 ## ライセンス
 

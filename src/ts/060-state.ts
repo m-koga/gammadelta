@@ -21,6 +21,7 @@ export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
 export const PANEL_IDS = [
   'task',
+  'block',
   'sens',
   'loop',
   'nyquist',

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.16.0">
+<meta name="version" content="0.17.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -101,6 +101,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
 .task-verdict { font-weight: 700; margin: 8px 0 0; }
 .toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }
+/* the block diagram: across the area of the panels, at one scale whatever its parts (--dgw: the width of the drawing) */
+.panel.wide { grid-column: 1 / -1; }
+.diagram svg { display: block; width: min(100%, calc(var(--dgw, 800px) * 1.05)); height: auto; margin-inline: auto; }
+.diagram .dg-go { cursor: pointer; }
+.diagram .dg-go:hover, .diagram .dg-go:focus-visible { fill: rgba(80, 60, 160, 0.08); outline: none; }
 </style>
 </head>
 <body>
@@ -211,6 +216,10 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         <button type="button" id="taskRef" class="btn" data-i18n>Reference design</button>
       </div>
       <div id="taskInfo" class="results"></div>
+    </section>
+    <section class="panel wide" id="panel-block">
+      <h3 data-i18n>Block diagram</h3>
+      <div id="blockBox" class="diagram" role="group"></div>
     </section>
     <section class="panel" id="panel-sens">
       <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
@@ -329,6 +338,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.17.0",
+      d: "2026-12-25",
+      en: [
+        "The panel Block diagram (first in the area of the panels, across its width): the system the settings describe, drawn from the parts they use — the prefilter F, the controller (K; PID then G(0)⁻¹ for the decoupler; K∞ then W₁ for H∞ loop shaping; the order of a reduced controller), the digital controller with its sampler, zero-order hold and period, the plant with its name and a varied parameter, the gain errors I + E at its input or output, and the set of plants as the uncertainty W_I Δ (relative) or W_A Δ (additive); for a multivariable plant, the numbers of signals. A click on a part goes to its setting."
+      ],
+      ja: [
+        "パネル「ブロック線図」（図の区画の先頭，全幅）：設定が表す系を，使っている部分だけで描く。前置補償器 F，制御器（K。非干渉化は PID と G(0)⁻¹，H∞ ループ整形は K∞ と W₁。低次元化した次数），ディジタル制御器（サンプラー，0 次ホールド，周期），制御対象（名前と変えるパラメータ），入力側・出力側のゲインの誤差 I + E，不確かさとしての制御対象の集合（相対誤差は W_I Δ，加法的な誤差は W_A Δ）。多入出力の系では信号の数を示す。部分をクリックすると，その設定に移る。"
+      ]
+    },
     {
       v: "0.16.0",
       d: "2026-12-25",
@@ -630,6 +649,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Bandwidth of the prefilter": {
   "ja": "前置補償器の帯域"
  },
+ "Block diagram": {
+  "ja": "ブロック線図"
+ },
  "Bode diagram of the open loop": {
   "ja": "開ループのボード線図"
  },
@@ -714,6 +736,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Damping of the zeros of the notch": {
   "ja": "ノッチの零点の減衰係数"
  },
+ "Decoupler": {
+  "ja": "非干渉化"
+ },
  "Decoupler G(0)⁻¹ with PID": {
   "ja": "非干渉化 G(0)⁻¹ と PID"
  },
@@ -731,6 +756,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Design task": {
   "ja": "設計課題"
+ },
+ "Digital controller (Ts = {T} s)": {
+  "ja": "ディジタル制御器（Ts = {T} s）"
  },
  "Discretization": {
   "ja": "離散化"
@@ -800,6 +828,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Gain (dB)": {
   "ja": "ゲイン (dB)"
+ },
+ "Gain error": {
+  "ja": "ゲインの誤差"
  },
  "Gain errors of the plant": {
   "ja": "制御対象のゲインの誤差"
@@ -942,6 +973,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
  },
+ "Loop shaping": {
+  "ja": "ループ整形"
+ },
  "Loop shaping (gain, PI, lead, notch, filter)": {
   "ja": "ループ整形（ゲイン・PI・進み・ノッチ・フィルター）"
  },
@@ -1026,6 +1060,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Overshoot ≤ (%)": {
   "ja": "行き過ぎ量 ≤ (%)"
  },
+ "PID": {
+  "ja": "PID"
+ },
  "PID controller": {
   "ja": "PID 制御器"
  },
@@ -1071,6 +1108,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Poles of the controller": {
   "ja": "制御器の極"
  },
+ "Prefilter": {
+  "ja": "前置補償器"
+ },
  "Prefilter of the reference (two degrees of freedom): F(s) = 1/(s/ω_F + 1)ⁿ; ω_F = 0: none.": {
   "ja": "目標値の前置補償器（2 自由度）：F(s) = 1/(s/ω_F + 1)ⁿ。ω_F = 0 で使わない。"
  },
@@ -1082,6 +1122,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Ratio of the lead (> 1) or lag (< 1)": {
   "ja": "進み（> 1）・遅れ（< 1）の比"
+ },
+ "Reduced to order {n}": {
+  "ja": "{n} 次に低次元化"
  },
  "Reduction and implementation": {
   "ja": "低次元化と実装"
@@ -1185,6 +1228,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Shaft stiffness": {
   "ja": "軸のばね定数"
  },
+ "Shaping weight": {
+  "ja": "整形の重み"
+ },
  "Share of pump 1 to tank 1": {
   "ja": "ポンプ 1 からタンク 1 への割合"
  },
@@ -1193,6 +1239,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Show the change log": {
   "ja": "更新履歴を表示"
+ },
+ "Show the settings of {c}": {
+  "ja": "{c}の設定を表示"
  },
  "Simulation": {
   "ja": "シミュレーション"
@@ -1398,6 +1447,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Y∞ is not positive semidefinite": {
   "ja": "Y∞ が半正定でない"
  },
+ "ZOH": {
+  "ja": "0 次ホールド"
+ },
  "Zero-order hold": {
   "ja": "0 次ホールド"
  },
@@ -1458,6 +1510,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):": {
   "ja": "p(s) = a₀ + a₁s + … + aₙsⁿ。各 aᵢ は下限と上限の間（a₀ から順に，コンマか空白で区切る）："
  },
+ "r, e, y: {p} signals; u: {m} signals": {
+  "ja": "r，e，y は {p} 個，u は {m} 個の信号"
+ },
  "removed": {
   "ja": "除く"
  },
@@ -1499,6 +1554,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "ρ(X∞Y∞) ≥ γ²": {
   "ja": "ρ(X∞Y∞) ≥ γ²"
+ },
+ "‖Δ‖∞ ≤ 1": {
+  "ja": "‖Δ‖∞ ≤ 1"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -2903,6 +2961,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var MAX_FACTORS = 8;
   var PANEL_IDS = [
     "task",
+    "block",
     "sens",
     "loop",
     "nyquist",
@@ -3429,11 +3488,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   function checkSpecs(sp, nominal, set, norms) {
     const rows2 = [];
-    const time = (key, m) => {
-      const lim = sp[key];
+    const time = (key2, m) => {
+      const lim = sp[key2];
       if (!(lim > 0)) return;
       const s = sp.set && set ? set[m] : null;
-      rows2.push({ key, limit: lim, nominal: nominal[m], set: s, ok: nominal[m] <= lim && (s === null || s <= lim) });
+      rows2.push({ key: key2, limit: lim, nominal: nominal[m], set: s, ok: nominal[m] <= lim && (s === null || s <= lim) });
     };
     time("os", "overshoot");
     time("ts", "settling");
@@ -4098,7 +4157,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   }
   var cache = /* @__PURE__ */ new Map();
   function taskOf(kind, n) {
-    const key = `${kind}:${n}`, hit = cache.get(key);
+    const key2 = `${kind}:${n}`, hit = cache.get(key2);
     if (hit) return hit;
     const def = TASKS[kind], { setup, vars, kp, ki } = def.make(uniformOf(def.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = MODELS[setup.plant].sys(params), plantOf = (f) => MODELS[setup.plant].sys({
       ...params,
@@ -4121,7 +4180,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     setup.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
     reference.spec = structuredClone(setup.spec);
     const out = { kind, n, setup, reference, goal: def.goal, vars, specs };
-    cache.set(key, out);
+    cache.set(key2, out);
     return out;
   }
   function startTask(kind, n) {
@@ -4138,6 +4197,200 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     if (st.task.kind === "none") return null;
     const def = taskOf(st.task.kind, st.task.n), s = def.setup, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), unchanged = st.plant === s.plant && same(st.p[st.plant], s.p[s.plant]) && st.unc.on && same(st.unc.ranges, s.unc.ranges) && st.unc.n === s.unc.n && st.unc.delay === s.unc.delay && same(st.spec, s.spec) && st.tEnd === s.tEnd;
     return { def, unchanged, pass: unchanged && r.specs.all && !r.error };
+  }
+
+  // src/ts/094-block-diagram.ts
+  var block_diagram_exports = {};
+  __export(block_diagram_exports, {
+    diagramOf: () => diagramOf,
+    partsOf: () => partsOf,
+    textW: () => textW
+  });
+  function partsOf(st) {
+    const model = MODELS[st.plant], G = model.sys(st.p[st.plant]), siso = G.m === 1 && G.p === 1, vp = model.params.find((q) => q.key === st.vary.key);
+    return {
+      ctrl: st.ctrl,
+      p: G.p,
+      m: G.m,
+      plant: model.name,
+      pre: st.pre.wf > 0 ? st.pre.order : 0,
+      unc: st.unc.on && siso ? st.unc.mode : "none",
+      gerr: st.gerr.on ? st.gerr.where : "none",
+      vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
+      red: st.red.order,
+      Ts: st.disc.Ts
+    };
+  }
+  var INK = "#1b1d22";
+  var GRAY = "#666b75";
+  var IT = ' font-style="italic"';
+  var MID = ' text-anchor="middle"';
+  var SMALL = ' font-size="11" fill="#666b75"';
+  var BH = 40;
+  var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  var textW = (t, size) => [...t].reduce((w, c) => w + (c.charCodeAt(0) > 11904 ? size : 0.6 * size), 0);
+  var sub2 = (base, s) => `${base}<tspan font-size="11" dy="4">${s}</tspan><tspan dy="-4"></tspan>`;
+  var factorsText = (f) => f.map((x) => String(+x.toPrecision(4))).join(", ");
+  function pen() {
+    const L = [], X = [], G = [], D = [];
+    return {
+      line: (pts, arrow = true) => L.push(`<polyline points="${pts.join(",")}"${arrow ? ' marker-end="url(#ar)"' : ""}/>`),
+      rect: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`),
+      dashed: (x, y, w, h) => L.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" stroke="${GRAY}" stroke-dasharray="6 4"/>`),
+      sum: (cx, cy) => L.push(`<circle cx="${cx}" cy="${cy}" r="12"/>`),
+      dot: (cx, cy) => D.push(`<circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>`),
+      text: (x, y, t, attrs = "") => X.push(`<text x="${x}" y="${y}"${attrs}>${t}</text>`),
+      // a part that goes to the input `id` of the settings, named `name`
+      go: (x, y, w, h, id, name) => {
+        const t = esc(T("Show the settings of {c}", { c: T(name) }));
+        G.push(
+          `<rect class="dg-go" data-go="${id}" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="transparent" stroke="none" tabindex="0" role="button" aria-label="${t}"><title>${t}</title></rect>`
+        );
+      },
+      svg: (w, h) => `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans JP, sans-serif"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs><g stroke="${INK}" stroke-width="1.6" fill="none">${L.join("")}</g>${D.join("")}<g font-size="15" fill="${INK}">${X.join("")}</g>${G.join("")}</svg>`
+    };
+  }
+  function block(d, x, y, w, text, above, id, name, attrs = IT) {
+    d.rect(x, y - BH / 2, w, BH);
+    d.text(x + w / 2, y + 6, text, MID + attrs);
+    if (above) d.text(x + w / 2, y - BH / 2 - 6, esc(above), MID + SMALL);
+    d.go(x, y - BH / 2, w, BH, id, name);
+    return x + w;
+  }
+  function sumPoint(d, cx, y, second) {
+    d.sum(cx, y);
+    d.text(cx - 20, y - 6, "+", ' font-size="12"');
+    d.text(cx + 5, second.from === "below" ? y + 28 : y - 17, second.sign, ' font-size="13"');
+  }
+  var KIND_NAMES = {
+    pid: "PID",
+    mixsyn: "H∞ mixed sensitivity",
+    decouple: "PID",
+    shape: "Loop shaping",
+    hinfls: "H∞ loop shaping"
+  };
+  function controller(d, p, x, y) {
+    const blocks2 = p.ctrl === "decouple" ? [
+      { text: sub2("K", "PID") + "(s)", above: T("PID") },
+      { text: 'G(0)<tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"></tspan>', above: T("Decoupler") }
+    ] : p.ctrl === "hinfls" ? [
+      { text: sub2("K", "∞") + "(s)", above: T("H∞ loop shaping") },
+      { text: sub2("W", "1") + "(s)", above: T("Shaping weight") }
+    ] : [{ text: "K(s)", above: T(KIND_NAMES[p.ctrl]) }];
+    let cur = x;
+    const left = x;
+    blocks2.forEach((b, i) => {
+      const w = Math.max(64, textW(b.above, 11) + 12);
+      if (i > 0) {
+        d.line([cur, y, cur + 26, y]);
+        cur += 28;
+      }
+      cur = block(d, cur, y, w, b.text, b.above, "ctrlSel", "Controller");
+    });
+    if (p.red > 0) {
+      const t = esc(T("Reduced to order {n}", { n: p.red }));
+      d.text(left + (p.ctrl === "hinfls" ? 32 : (cur - left) / 2), y + BH / 2 + 15, t, MID + SMALL);
+      d.go(left, y + BH / 2 + 2, cur - left, 18, "redOrder", "Reduction and implementation");
+    }
+    return { left, right: cur };
+  }
+  function diagramOf(p) {
+    const d = pen(), up = p.unc !== "none", Y = up ? 128 : 66, UY = 44;
+    let cur = 24;
+    d.text(12, Y - 8, "r", IT);
+    if (p.pre > 0) {
+      d.line([cur, Y, cur + 28, Y]);
+      const above = T("Prefilter");
+      cur = block(d, cur + 30, Y, Math.max(60, textW(above, 11) + 12), "F(s)", above, "preWf", "Prefilter");
+    }
+    const sx = cur + 40;
+    d.line([cur, Y, sx - 13, Y]);
+    sumPoint(d, sx, Y, { from: "below", sign: "−" });
+    cur = sx + 12;
+    d.text(cur + 10, Y - 8, "e", IT);
+    const dig = p.Ts > 0;
+    let boxL = 0;
+    if (dig) {
+      boxL = cur + 30;
+      d.line([cur, Y, boxL + 4, Y], false);
+      d.line([boxL + 4, Y, boxL + 20, Y - 10], false);
+      d.line([boxL + 22, Y, boxL + 40, Y]);
+      cur = boxL + 42;
+    } else {
+      d.line([cur, Y, cur + 38, Y]);
+      cur += 40;
+    }
+    const c = controller(d, p, cur, Y);
+    cur = c.right;
+    if (dig) {
+      d.line([cur, Y, cur + 24, Y]);
+      cur = block(
+        d,
+        cur + 26,
+        Y,
+        Math.max(56, textW(T("ZOH"), 15) + 18),
+        esc(T("ZOH")),
+        "",
+        "discTs",
+        "Reduction and implementation",
+        ""
+      );
+      const boxR = cur + 10;
+      const top = Y - BH / 2 - 26, t = esc(T("Digital controller (Ts = {T} s)", { T: String(p.Ts) }));
+      d.dashed(boxL - 8, top, boxR - boxL + 8, BH + 46 + (p.red > 0 ? 12 : 0));
+      d.text(boxL - 4, top - 5, t, SMALL);
+      d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, "discTs", "Reduction and implementation");
+      cur = boxR;
+    }
+    d.text(cur + 12, Y - 8, "u", IT);
+    let x = cur;
+    if (up) {
+      x = cur + 34;
+      d.line([cur, Y, x, Y], false);
+      d.dot(x, Y);
+      d.line([x, Y, x, UY, x + 24, UY]);
+    }
+    let wEnd = 0;
+    if (up) {
+      const wname = p.unc === "mult" ? sub2("W", "I") : sub2("W", "A");
+      let e = block(d, x + 26, UY, 52, wname, "", "uncOn", "Uncertainty");
+      d.line([e, UY, e + 22, UY]);
+      e = block(d, e + 24, UY, 46, "Δ", "", "uncOn", "Uncertainty");
+      d.text(e + 6, UY - 24, esc(T("‖Δ‖∞ ≤ 1")), SMALL);
+      wEnd = e;
+    }
+    const next = (w, text, above, id, name) => {
+      d.line([x, Y, x + 30, Y]);
+      x = block(d, x + 32, Y, w, text, above, id, name);
+    };
+    const uncSum = () => {
+      const cx = Math.max(x + 40, wEnd + 24);
+      d.line([x, Y, cx - 13, Y]);
+      d.line([wEnd, UY, cx, UY, cx, Y - 13]);
+      sumPoint(d, cx, Y, { from: "above", sign: "+" });
+      x = cx + 12;
+    };
+    const gerrAbove = T("Gain error"), gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
+    if (p.gerr === "input") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
+    if (p.unc === "mult") uncSum();
+    const pname = T(p.plant), pw = Math.max(84, textW(pname, 11) + 16);
+    next(pw, "G(s)", pname, "plantSel", "Plant");
+    if (p.vary) {
+      const t = `${esc(p.vary.sym)} × ${esc(factorsText(p.vary.factors))}`;
+      d.text(x - pw / 2, Y + BH / 2 + 15, t, MID + SMALL);
+      d.go(x - pw, Y + BH / 2 + 2, pw, 18, "varyOn", "Vary a parameter of the plant");
+    }
+    if (p.gerr === "output") next(gerrW, "I + E", gerrAbove, "gerrOn", "Gain error");
+    if (p.unc === "add") uncSum();
+    const yb = x + 40, end = yb + 40, FB = Y + BH / 2 + (p.vary || p.red > 0 || dig ? 52 : 34);
+    d.text(x + 12, Y - 8, "y", IT);
+    d.line([x, Y, end, Y]);
+    d.dot(yb, Y);
+    d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
+    if (p.p > 1 || p.m > 1)
+      d.text(12, FB + 26, esc(T("r, e, y: {p} signals; u: {m} signals", { p: p.p, m: p.m })), SMALL);
+    const h = FB + (p.p > 1 || p.m > 1 ? 36 : 16);
+    return { svg: d.svg(end + 20, h), w: end + 20, h };
   }
 
   // src/ts/400-dom.ts
@@ -4286,16 +4539,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         continue;
       }
       g.beginPath();
-      let pen = false;
+      let pen2 = false;
       s.x.forEach((x, i) => {
         const y = s.y[i];
         if (!Number.isFinite(y) || !Number.isFinite(fx(x))) {
-          pen = false;
+          pen2 = false;
           return;
         }
-        if (pen) g.lineTo(px(x), py(y));
+        if (pen2) g.lineTo(px(x), py(y));
         else g.moveTo(px(x), py(y));
-        pen = true;
+        pen2 = true;
       });
       g.stroke();
     }
@@ -4523,9 +4776,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   function readRanges() {
     const out = [];
     for (let i = 0; i < MAX_RANGES; i++) {
-      const key = $(`uncKey${i}`).value, lo = Number($(`uncLo${i}`).value), hi = Number($(`uncHi${i}`).value);
-      if (key && lo > 0 && hi > 0 && Number.isFinite(lo) && Number.isFinite(hi))
-        out.push({ key, lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
+      const key2 = $(`uncKey${i}`).value, lo = Number($(`uncLo${i}`).value), hi = Number($(`uncHi${i}`).value);
+      if (key2 && lo > 0 && hi > 0 && Number.isFinite(lo) && Number.isFinite(hi))
+        out.push({ key: key2, lo: Math.min(lo, hi), hi: Math.max(lo, hi) });
     }
     return out;
   }
@@ -5034,6 +5287,33 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     info.replaceChildren(table4);
   }
 
+  // src/ts/433-block-view.ts
+  var block_view_exports = {};
+  __export(block_view_exports, {
+    drawBlock: () => drawBlock
+  });
+  var key = "";
+  function goTo(target) {
+    const id = target instanceof Element ? target.getAttribute("data-go") : null, el2 = id ? document.getElementById(id) : null;
+    if (!el2 || !el2.offsetParent) return;
+    el2.scrollIntoView({ block: "center", behavior: "smooth" });
+    el2.focus({ preventScroll: true });
+  }
+  function drawBlock(st) {
+    const box = $("blockBox"), p = partsOf(st), k = JSON.stringify(p) + LANG;
+    if (k === key) return;
+    key = k;
+    const d = diagramOf(p);
+    box.innerHTML = d.svg;
+    box.style.setProperty("--dgw", `${d.w}px`);
+    box.onclick = (e) => goTo(e.target);
+    box.onkeydown = (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      goTo(e.target);
+    };
+  }
+
   // src/ts/434-task-views.ts
   var task_views_exports = {};
   __export(task_views_exports, {
@@ -5464,18 +5744,18 @@ u[k]   = C x[k] + D e[k]
         { x: r.w, y: bound(m.invWu), color: KS_COLOR, label: "γ/|W_u|", dash: [6, 4], width: 1.4 }
       ]
     });
-    const tb = el("table"), row = (key, v, cls = "") => {
+    const tb = el("table"), row = (key2, v, cls = "") => {
       const tr = el("tr");
-      tr.append(el("td", "", key), el("td", "v " + cls, v));
+      tr.append(el("td", "", key2), el("td", "v " + cls, v));
       tb.append(tr);
     };
     row("γ", r.hinf && !r.error ? num(gamma) : `1 (${T("the bounds of a controller other than the H∞ one")})`);
     row("‖[W_S S; W_u KS; W_T T]‖∞", num(m.stacked));
-    for (const key of ["S", "u", "T"])
+    for (const key2 of ["S", "u", "T"])
       row(
-        `‖${TERM_NAMES[key].slice(1, -1)}‖∞`,
-        `${num(m.peak[key].value)} (ω = ${num(m.peak[key].w)})`,
-        key === m.top ? "top" : ""
+        `‖${TERM_NAMES[key2].slice(1, -1)}‖∞`,
+        `${num(m.peak[key2].value)} (ω = ${num(m.peak[key2].w)})`,
+        key2 === m.top ? "top" : ""
       );
     row(T("Largest term"), TERM_NAMES[m.top]);
     row(T("Bandwidth of S (|S| = 1/√2)"), m.wbS === null ? "—" : `${num(m.wbS)} rad/s`);
@@ -5670,6 +5950,7 @@ u[k]   = C x[k] + D e[k]
     drawCompare(lastResult);
     drawImpl(lastResult);
     drawTask(lastResult);
+    drawBlock(S);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -5691,6 +5972,7 @@ u[k]   = C x[k] + D e[k]
       drawCompare(lastResult);
       drawImpl(lastResult);
       drawTask(lastResult);
+      drawBlock(S);
       showResults(lastResult);
     }
   }
@@ -5705,6 +5987,7 @@ u[k]   = C x[k] + D e[k]
   });
   var PANEL_NAMES = {
     task: "Design task",
+    block: "Block diagram",
     sens: "Sensitivity and complementary sensitivity",
     loop: "Bode diagram of the open loop",
     nyquist: "Nyquist plot",
@@ -5879,7 +6162,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["094-block-diagram.ts", block_diagram_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

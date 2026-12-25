@@ -45,3 +45,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
 .task-verdict { font-weight: 700; margin: 8px 0 0; }
 .toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }
+/* the block diagram: across the area of the panels, at one scale whatever its parts (--dgw: the width of the drawing) */
+.panel.wide { grid-column: 1 / -1; }
+.diagram svg { display: block; width: min(100%, calc(var(--dgw, 800px) * 1.05)); height: auto; margin-inline: auto; }
+.diagram .dg-go { cursor: pointer; }
+.diagram .dg-go:hover, .diagram .dg-go:focus-visible { fill: rgba(80, 60, 160, 0.08); outline: none; }

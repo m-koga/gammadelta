@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.17.0',
+    d: '2026-12-25',
+    en: [
+      'The panel Block diagram (first in the area of the panels, across its width): the system the settings describe, drawn from the parts they use — the prefilter F, the controller (K; PID then G(0)⁻¹ for the decoupler; K∞ then W₁ for H∞ loop shaping; the order of a reduced controller), the digital controller with its sampler, zero-order hold and period, the plant with its name and a varied parameter, the gain errors I + E at its input or output, and the set of plants as the uncertainty W_I Δ (relative) or W_A Δ (additive); for a multivariable plant, the numbers of signals. A click on a part goes to its setting.',
+    ],
+    ja: [
+      'パネル「ブロック線図」（図の区画の先頭，全幅）：設定が表す系を，使っている部分だけで描く。前置補償器 F，制御器（K。非干渉化は PID と G(0)⁻¹，H∞ ループ整形は K∞ と W₁。低次元化した次数），ディジタル制御器（サンプラー，0 次ホールド，周期），制御対象（名前と変えるパラメータ），入力側・出力側のゲインの誤差 I + E，不確かさとしての制御対象の集合（相対誤差は W_I Δ，加法的な誤差は W_A Δ）。多入出力の系では信号の数を示す。部分をクリックすると，その設定に移る。',
+    ],
+  },
+  {
     v: '0.16.0',
     d: '2026-12-25',
     en: [

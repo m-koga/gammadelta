@@ -22,11 +22,13 @@ import { update } from './440-update.ts';
 // T: H∞ design
 // T: Mixed-sensitivity design
 // T: H∞ loop shaping
+// T: Block diagram
 // T: Comparison of designs
 // T: Reduction and implementation
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
   task: 'Design task',
+  block: 'Block diagram',
   sens: 'Sensitivity and complementary sensitivity',
   loop: 'Bode diagram of the open loop',
   nyquist: 'Nyquist plot',

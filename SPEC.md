@@ -84,6 +84,7 @@ Specifications in the frequency domain given by weights ($W_S, W_T, W_u$ and the
 
 | Panel | Contents | Ch. |
 | --- | --- | --- |
+| Block diagram | Version 0.17: the panel Block diagram, the system of the settings drawn from the parts they use (prefilter, controller and its kind, reduced order, digital controller with sampler and zero-order hold, plant with a varied parameter, gain errors, the uncertainty W_I Δ or W_A Δ of the set of plants), each part going to its setting | 1– |
 | Time response | Responses of the nominal model and of the set of models together (as a band); responses with an error at the input | 1, 4, 7, 12, 13 |
 | Bode plot | Plant, controller, loop transfer function, the set of models and weights | 2, 4, 9 |
 | Nyquist plot | Loop transfer function with the uncertainty disks and the set of models | 2, 5 |
