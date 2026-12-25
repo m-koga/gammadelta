@@ -7,6 +7,9 @@ import { isModel, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } 
 import {
   CTRL_KINDS,
   designOf,
+  PANEL_IDS,
+  setState,
+  TASK_KINDS,
   MAX_COEFFS,
   MAX_DESIGNS,
   MAX_FACTORS,
@@ -16,6 +19,7 @@ import {
   type NormSys,
 } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
+import { referenceDesign, startTask, TASKS, type TaskType } from './092-task.ts';
 import { $, el, hooks } from './400-dom.ts';
 
 // T: PID controller
@@ -143,6 +147,17 @@ export function buildSettings() {
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
   $<HTMLInputElement>('compareSat').value = String(S.compare.sat);
+  const tk = $<HTMLSelectElement>('taskKind');
+  tk.replaceChildren(
+    ...TASK_KINDS.map(k => {
+      // T: (none)
+      const o = el('option', '', T(k === 'none' ? '(none)' : TASKS[k].name));
+      o.value = k;
+      return o;
+    }),
+  );
+  tk.value = S.task.kind;
+  $<HTMLInputElement>('taskNo').value = String(S.task.n);
   $<HTMLInputElement>('redOrder').value = String(S.red.order);
   $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
   $<HTMLSelectElement>('discMethod').value = S.disc.method;
@@ -281,6 +296,25 @@ export function initSettings() {
   num('gammaFactor', 0.5, 100, v => (S.gammaFactor = v));
   num('preWf', 0, 1e6, v => (S.pre.wf = v));
   num('compareSat', 0, 1e6, v => (S.compare.sat = v));
+  // the design task: start it (the plant, its set and the specifications of the task, no controller) or show its
+  // reference design; the panels the task needs are added to those shown
+  const openTask = (make: (k: TaskType, n: number) => ReturnType<typeof startTask>) => {
+    const kind = $<HTMLSelectElement>('taskKind').value as (typeof TASK_KINDS)[number],
+      n = Math.round(Number($<HTMLInputElement>('taskNo').value));
+    if (kind === 'none' || !(n >= 1 && n <= 9999)) {
+      S.task = { kind: 'none', n: n >= 1 && n <= 9999 ? n : 1 };
+      hooks.update();
+      return;
+    }
+    const st = make(kind, n),
+      shown = new Set([...S.panels, ...st.panels]);
+    st.panels = PANEL_IDS.filter(id => shown.has(id));
+    setState(st);
+    buildSettings();
+    hooks.update();
+  };
+  $('taskStart').addEventListener('click', () => openTask(startTask));
+  $('taskRef').addEventListener('click', () => openTask(referenceDesign));
   num('redOrder', 0, 100, v => (S.red.order = Math.round(v)));
   num('discTs', 0, 1e4, v => (S.disc.Ts = v));
   $<HTMLSelectElement>('discMethod').addEventListener('change', e => {

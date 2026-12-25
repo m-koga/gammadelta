@@ -20,6 +20,7 @@ export const MAX_RANGES = 2;
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
 export const PANEL_IDS = [
+  'task',
   'sens',
   'loop',
   'nyquist',
@@ -41,6 +42,9 @@ export type PanelId = (typeof PANEL_IDS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
+/** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
+export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay'] as const;
+export type TaskKind = (typeof TASK_KINDS)[number];
 /** The kinds of controller */
 export const CTRL_KINDS = ['pid', 'mixsyn', 'decouple', 'shape', 'hinfls'] as const;
 export type CtrlKind = (typeof CTRL_KINDS)[number];
@@ -98,6 +102,8 @@ export interface State {
   /** the digital implementation: the sampling period Ts (0: none) and the discretization of the controller (the
    *  plant is held over each period) */
   disc: { Ts: number; method: 'zoh' | 'tustin' };
+  /** the design task: its kind ('none': no task) and number */
+  task: { kind: TaskKind; n: number };
   panels: PanelId[];
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
@@ -158,7 +164,8 @@ export function defaultState(): State {
     compare: { items: [], sat: 0 },
     red: { order: 0 },
     disc: { Ts: 0, method: 'tustin' },
-    panels: [...PANEL_IDS],
+    task: { kind: 'none', n: 1 },
+    panels: PANEL_IDS.filter(id => id !== 'task'),
   };
 }
 /** The settings of the page */
@@ -305,6 +312,11 @@ export function readState(src: unknown): State {
     const d = o.disc as Record<string, unknown>;
     if (typeof d.Ts === 'number' && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
     if (d.method === 'zoh' || d.method === 'tustin') st.disc.method = d.method;
+  }
+  if (o.task && typeof o.task === 'object') {
+    const t = o.task as Record<string, unknown>;
+    if (TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
+    if (typeof t.n === 'number' && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
   }
   if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
   return st;

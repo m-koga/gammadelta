@@ -114,6 +114,16 @@
     </section>
   </aside>
   <div id="panels" class="panels">
+    <section class="panel" id="panel-task">
+      <h3 data-i18n>Design task</h3>
+      <div class="toolbar-row">
+        <label class="row wide-sel"><span data-i18n>Kind</span><select id="taskKind"></select></label>
+        <label class="row"><span data-i18n>Number</span><input type="number" id="taskNo" step="1" min="1" max="9999"></label>
+        <button type="button" id="taskStart" class="btn" data-i18n>Start the task</button>
+        <button type="button" id="taskRef" class="btn" data-i18n>Reference design</button>
+      </div>
+      <div id="taskInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-sens">
       <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
       <canvas id="sensPlot"></canvas>

@@ -12,6 +12,16 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.16.0',
+    d: '2026-12-25',
+    en: [
+      "Design tasks (the panel Design task, shown from the menu of the panels): a kind and a number make a task of one's own — the plant, the set of plants and the specifications on the worst plant of the set, met by a reference design (a PI controller found by a search, with some slack). Kinds: robust speed control of a two-inertia system, and robust control of a first-order lag with a dead time. The panel shows the goal, whether the conditions of the task are unchanged, the verdict of each specification and of the task; Reference design shows a design that meets it.",
+    ],
+    ja: [
+      '設計課題（パネル「設計課題」。表示するパネルのメニューから出す）：種類と番号で一人ひとりの課題（制御対象，制御対象の集合，集合の最悪での仕様）を作る。仕様は参考の設計（探索で求めた PI 制御器）の性能に余裕を持たせて決めるので，どの課題も満たせる。種類は 2 慣性系のロバストな速度制御と，むだ時間のある 1 次遅れ系のロバスト制御。パネルに課題の説明，課題の条件が変わっていないか，仕様ごとと課題全体の判定を示す。「参考の設計」で課題を満たす設計の一つを示す。',
+    ],
+  },
+  {
     v: '0.15.0',
     d: '2026-12-25',
     en: [

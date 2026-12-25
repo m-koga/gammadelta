@@ -42,3 +42,6 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .toolbar-row .row { grid-template-columns: auto 90px; margin: 6px 0 0; }
 .scroll-x { overflow-x: auto; }
 .update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
+.task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+.task-verdict { font-weight: 700; margin: 8px 0 0; }
+.toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }

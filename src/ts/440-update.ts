@@ -11,6 +11,7 @@ import { drawHinf } from './437-hinf-views.ts';
 import { drawMix } from './438-mix-views.ts';
 import { drawCompare, drawHls } from './439-hls-views.ts';
 import { drawImpl } from './436-impl-views.ts';
+import { drawTask } from './434-task-views.ts';
 
 /** The key under which the page keeps the settings */
 export const STATE_KEY = 'gammadelta-settings';
@@ -37,6 +38,7 @@ export function update() {
   drawHls(lastResult);
   drawCompare(lastResult);
   drawImpl(lastResult);
+  drawTask(lastResult);
   showResults(lastResult);
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -57,6 +59,7 @@ export function redraw() {
     drawHls(lastResult);
     drawCompare(lastResult);
     drawImpl(lastResult);
+    drawTask(lastResult);
     showResults(lastResult);
   }
 }

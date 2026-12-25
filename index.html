@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.15.0">
+<meta name="version" content="0.16.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -98,6 +98,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 .toolbar-row .row { grid-template-columns: auto 90px; margin: 6px 0 0; }
 .scroll-x { overflow-x: auto; }
 .update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
+.task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+.task-verdict { font-weight: 700; margin: 8px 0 0; }
+.toolbar-row .row.wide-sel { grid-template-columns: auto 300px; }
 </style>
 </head>
 <body>
@@ -199,6 +202,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     </section>
   </aside>
   <div id="panels" class="panels">
+    <section class="panel" id="panel-task">
+      <h3 data-i18n>Design task</h3>
+      <div class="toolbar-row">
+        <label class="row wide-sel"><span data-i18n>Kind</span><select id="taskKind"></select></label>
+        <label class="row"><span data-i18n>Number</span><input type="number" id="taskNo" step="1" min="1" max="9999"></label>
+        <button type="button" id="taskStart" class="btn" data-i18n>Start the task</button>
+        <button type="button" id="taskRef" class="btn" data-i18n>Reference design</button>
+      </div>
+      <div id="taskInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-sens">
       <h3 data-i18n>Sensitivity and complementary sensitivity</h3>
       <canvas id="sensPlot"></canvas>
@@ -316,6 +329,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.16.0",
+      d: "2026-12-25",
+      en: [
+        "Design tasks (the panel Design task, shown from the menu of the panels): a kind and a number make a task of one's own — the plant, the set of plants and the specifications on the worst plant of the set, met by a reference design (a PI controller found by a search, with some slack). Kinds: robust speed control of a two-inertia system, and robust control of a first-order lag with a dead time. The panel shows the goal, whether the conditions of the task are unchanged, the verdict of each specification and of the task; Reference design shows a design that meets it."
+      ],
+      ja: [
+        "設計課題（パネル「設計課題」。表示するパネルのメニューから出す）：種類と番号で一人ひとりの課題（制御対象，制御対象の集合，集合の最悪での仕様）を作る。仕様は参考の設計（探索で求めた PI 制御器）の性能に余裕を持たせて決めるので，どの課題も満たせる。種類は 2 慣性系のロバストな速度制御と，むだ時間のある 1 次遅れ系のロバスト制御。パネルに課題の説明，課題の条件が変わっていないか，仕様ごとと課題全体の判定を示す。「参考の設計」で課題を満たす設計の一つを示す。"
+      ]
+    },
     {
       v: "0.15.0",
       d: "2026-12-25",
@@ -628,6 +651,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Change log": {
   "ja": "更新履歴"
  },
+ "Choose a kind of task and a number, and press Start the task.": {
+  "ja": "課題の種類と番号を選び，「課題を始める」を押す。"
+ },
  "Choose the H∞ loop shaping controller": {
   "ja": "制御器に H∞ ループ整形を選ぶ"
  },
@@ -702,6 +728,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Design specifications": {
   "ja": "設計仕様"
+ },
+ "Design task": {
+  "ja": "設計課題"
  },
  "Discretization": {
   "ja": "離散化"
@@ -826,6 +855,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Interval polynomial and Kharitonov's theorem": {
   "ja": "区間多項式とハリトノフの定理"
  },
+ "Item": {
+  "ja": "項目"
+ },
  "K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.": {
   "ja": "K(s) = k · (s + ω_I)/s · 進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1)。周波数を 0 にした要素は使わない。"
  },
@@ -925,6 +957,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Make a set of plants": {
   "ja": "制御対象の集合を作る"
  },
+ "Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "2 慣性系のモーターの速度を，負荷の慣性 J_L が公称値の {lo}〜{hi} 倍の集合のすべての制御対象で，ステップの目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器の種類は問わない。"
+ },
+ "Make the output of the first-order lag follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one and a dead time up to {th} s. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "1 次遅れ系の出力を，ゲインが公称値の {lo}〜{hi} 倍，むだ時間が {th} s までの集合のすべての制御対象で，ステップの目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器の種類は問わない。"
+ },
  "Mass": {
   "ja": "質量"
  },
@@ -957,6 +995,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
+ },
+ "Number": {
+  "ja": "番号"
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
@@ -1045,6 +1086,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Reduction and implementation": {
   "ja": "低次元化と実装"
  },
+ "Reference design": {
+  "ja": "参考の設計"
+ },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
  },
@@ -1069,6 +1113,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
  },
+ "Robust control of a first-order lag with a dead time": {
+  "ja": "むだ時間のある 1 次遅れ系のロバスト制御"
+ },
  "Robust performance": {
   "ja": "ロバスト性能"
  },
@@ -1080,6 +1127,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Robust performance ‖ |W_S S| + |W T| ‖∞ < 1": {
   "ja": "ロバスト性能 ‖ |W_S S| + |W T| ‖∞ < 1"
+ },
+ "Robust speed control of a two-inertia system": {
+  "ja": "2 慣性系のロバストな速度制御"
  },
  "Robust stability": {
   "ja": "ロバスト安定"
@@ -1174,6 +1224,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Stable loops of the set": {
   "ja": "集合の安定な閉ループ"
  },
+ "Start the task": {
+  "ja": "課題を始める"
+ },
  "Step": {
   "ja": "段階"
  },
@@ -1228,11 +1281,20 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "The plant with the parameter varied": {
   "ja": "パラメータを変えた制御対象"
  },
+ "The plant, its set, the specifications and the end time of the task": {
+  "ja": "課題の制御対象・集合・仕様・終了時刻"
+ },
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
  },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
+ },
+ "The task is met.": {
+  "ja": "課題を満たしている。"
+ },
+ "The task is not met yet.": {
+  "ja": "課題をまだ満たしていない。"
  },
  "The weight covers the set": {
   "ja": "重みが集合を覆う"
@@ -1312,6 +1374,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Worst in the set": {
   "ja": "集合の最悪"
  },
+ "Worst of the set": {
+  "ja": "集合の最悪"
+ },
  "Worst overshoot (%)": {
   "ja": "最悪の行き過ぎ量（%）"
  },
@@ -1344,6 +1409,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "bound |W_S| + 1": {
   "ja": "境界 |W_S| + 1"
+ },
+ "changed": {
+  "ja": "変更あり"
  },
  "continuous": {
   "ja": "連続時間"
@@ -1404,6 +1472,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
+ },
+ "unchanged": {
+  "ja": "変更なし"
  },
  "unstable": {
   "ja": "不安定"
@@ -2822,6 +2893,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     NORM_SYSTEMS: () => NORM_SYSTEMS,
     PANEL_IDS: () => PANEL_IDS,
     S: () => S,
+    TASK_KINDS: () => TASK_KINDS,
     defaultState: () => defaultState,
     designOf: () => designOf,
     readState: () => readState,
@@ -2830,6 +2902,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
   var PANEL_IDS = [
+    "task",
     "sens",
     "loop",
     "nyquist",
@@ -2848,6 +2921,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     "results"
   ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
+  var TASK_KINDS = ["none", "twoinertia", "lagdelay"];
   var CTRL_KINDS = ["pid", "mixsyn", "decouple", "shape", "hinfls"];
   var MAX_DESIGNS = 4;
   var designOf = (st, name) => structuredClone({
@@ -2890,7 +2964,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       compare: { items: [], sat: 0 },
       red: { order: 0 },
       disc: { Ts: 0, method: "tustin" },
-      panels: [...PANEL_IDS]
+      task: { kind: "none", n: 1 },
+      panels: PANEL_IDS.filter((id) => id !== "task")
     };
   }
   var S = defaultState();
@@ -3003,6 +3078,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       const d = o.disc;
       if (typeof d.Ts === "number" && Number.isFinite(d.Ts) && d.Ts >= 0 && d.Ts <= 1e4) st.disc.Ts = d.Ts;
       if (d.method === "zoh" || d.method === "tustin") st.disc.method = d.method;
+    }
+    if (o.task && typeof o.task === "object") {
+      const t = o.task;
+      if (TASK_KINDS.includes(t.kind)) st.task.kind = t.kind;
+      if (typeof t.n === "number" && Number.isInteger(t.n) && t.n >= 1 && t.n <= 9999) st.task.n = t.n;
     }
     if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter((id) => o.panels.includes(id));
     return st;
@@ -3593,7 +3673,8 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     loopStep: () => loopStep,
     normInfo: () => normInfo,
     prefilter: () => prefilter,
-    samples: () => samples
+    samples: () => samples,
+    setPlants: () => setPlants
   });
   var logspace = (a, b, n) => Array.from({ length: n }, (_, i) => 10 ** (a + (b - a) * i / (n - 1)));
   function range(G, corners) {
@@ -3928,6 +4009,137 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     };
   }
 
+  // src/ts/092-task.ts
+  var task_exports = {};
+  __export(task_exports, {
+    TASKS: () => TASKS,
+    gradeTask: () => gradeTask,
+    referenceDesign: () => referenceDesign,
+    sig2: () => sig2,
+    sig2Up: () => sig2Up,
+    startTask: () => startTask,
+    taskOf: () => taskOf,
+    uniformOf: () => uniformOf
+  });
+  function uniformOf(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = a + 1831565813 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var sig2 = (x) => Number(x.toPrecision(2));
+  function sig2Up(x) {
+    if (!(x > 0) || !Number.isFinite(x)) return x;
+    const e = 10 ** (Math.floor(Math.log10(x)) - 1);
+    return Number((Math.ceil(x / e - 1e-9) * e).toPrecision(12));
+  }
+  function setupOf(plant, params, unc, tEnd) {
+    const st = defaultState();
+    st.plant = plant;
+    st.p[plant] = { ...st.p[plant], ...params };
+    st.unc = { ...st.unc, on: true, mode: "mult", n: 5, delay: 0, ...unc };
+    st.ctrl = "pid";
+    st.pid = { kp: 0, ki: 0, kd: 0, tau: 1e-3 };
+    st.tEnd = tEnd;
+    st.panels = ["task", "step", "specs", "robust"];
+    return st;
+  }
+  var TWO = {
+    name: "Robust speed control of a two-inertia system",
+    goal: "Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used."
+  };
+  var LAG = {
+    name: "Robust control of a first-order lag with a dead time",
+    goal: "Make the output of the first-order lag follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one and a dead time up to {th} s. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used."
+  };
+  var TASKS = {
+    twoinertia: {
+      ...TWO,
+      seed: 11,
+      make: (rnd) => {
+        const JM = sig2(5e-3 + 0.015 * rnd()), JL = sig2(0.01 + 0.03 * rnd()), k = sig2(5 + 15 * rnd()), lo = [0.5, 0.6, 0.7][Math.floor(3 * rnd())], hi = [1.5, 1.8, 2][Math.floor(3 * rnd())], J = JM + JL;
+        return {
+          setup: setupOf("twoMotor", { JM, JL, k }, { ranges: [{ key: "JL", lo, hi }] }, 2),
+          vars: { lo, hi },
+          // the gains of the PI controller of chapter 8 scaled with the inertia
+          kp: [0.1, 0.15, 0.2, 0.3, 0.4, 0.5].map((x) => x * J / 0.03),
+          ki: [0.5, 1, 2, 3, 5].map((x) => x * J / 0.03)
+        };
+      }
+    },
+    lagdelay: {
+      ...LAG,
+      seed: 23,
+      make: (rnd) => {
+        const K = sig2(0.5 + 1.5 * rnd()), T2 = sig2(0.5 + 1.5 * rnd()), g = [0.1, 0.2, 0.3][Math.floor(3 * rnd())], th = sig2((0.05 + 0.25 * rnd()) * T2);
+        return {
+          setup: setupOf("lag", { K, T: T2 }, { ranges: [{ key: "K", lo: 1 - g, hi: 1 + g }], delay: th }, sig2Up(8 * T2)),
+          vars: { lo: sig2(1 - g), hi: sig2(1 + g), th },
+          kp: [0.2, 0.4, 0.6, 0.8, 1.2, 1.6].map((x) => x / K),
+          ki: [0.3, 0.5, 0.8, 1.2, 1.6].map((x) => x / (K * T2))
+        };
+      }
+    }
+  };
+  function worstPI(plants, kp, ki, tEnd) {
+    const K = pid({ kp, ki, kd: 0, tau: 1e-3 });
+    let os = 0, ts = 0, u = 0;
+    for (const G of plants) {
+      const m = loopStep(G, K, null, tEnd, 600).m;
+      os = Math.max(os, m.overshoot);
+      ts = Math.max(ts, m.settling);
+      u = Math.max(u, m.umax);
+    }
+    return { os, ts, u };
+  }
+  var cache = /* @__PURE__ */ new Map();
+  function taskOf(kind, n) {
+    const key = `${kind}:${n}`, hit = cache.get(key);
+    if (hit) return hit;
+    const def = TASKS[kind], { setup, vars, kp, ki } = def.make(uniformOf(def.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = MODELS[setup.plant].sys(params), plantOf = (f) => MODELS[setup.plant].sys({
+      ...params,
+      ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
+    }), plants = setPlants(G, plantOf, setup.unc.ranges, setup.unc.n, setup.unc.delay);
+    let best = { kp: kp[0], ki: ki[0], ts: Infinity };
+    for (const p of kp)
+      for (const i of ki) {
+        const w2 = worstPI(plants, p, i, setup.tEnd);
+        if (w2.os <= 25 && w2.ts < best.ts) best = { kp: p, ki: i, ts: w2.ts };
+      }
+    const reference = structuredClone(setup);
+    reference.pid = { kp: sig2(best.kp), ki: sig2(best.ki), kd: 0, tau: 1e-3 };
+    reference.spec = { os: 100, ts: 1e6, umax: 1e6, np: false, rs: false, rp: false, set: true };
+    const r = analyze(reference), w = r.specs.set ?? r.specs.nominal, worst = (k) => Math.max(r.specs.nominal[k], w[k]), specs = {
+      os: sig2Up(Math.max(1.2 * worst("overshoot") + 2, 5)),
+      ts: sig2Up(1.3 * worst("settling")),
+      umax: sig2Up(1.25 * worst("umax"))
+    };
+    setup.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
+    reference.spec = structuredClone(setup.spec);
+    const out = { kind, n, setup, reference, goal: def.goal, vars, specs };
+    cache.set(key, out);
+    return out;
+  }
+  function startTask(kind, n) {
+    const st = structuredClone(taskOf(kind, n).setup);
+    st.task = { kind, n };
+    return st;
+  }
+  function referenceDesign(kind, n) {
+    const st = structuredClone(taskOf(kind, n).reference);
+    st.task = { kind, n };
+    return st;
+  }
+  function gradeTask(st, r) {
+    if (st.task.kind === "none") return null;
+    const def = taskOf(st.task.kind, st.task.n), s = def.setup, same = (a, b) => JSON.stringify(a) === JSON.stringify(b), unchanged = st.plant === s.plant && same(st.p[st.plant], s.p[s.plant]) && st.unc.on && same(st.unc.ranges, s.unc.ranges) && st.unc.n === s.unc.n && st.unc.delay === s.unc.delay && same(st.spec, s.spec) && st.tEnd === s.tEnd;
+    return { def, unchanged, pass: unchanged && r.specs.all && !r.error };
+  }
+
   // src/ts/400-dom.ts
   var dom_exports = {};
   __export(dom_exports, {
@@ -4216,6 +4428,16 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     $("preWf").value = String(S.pre.wf);
     $("preOrder").value = String(S.pre.order);
     $("compareSat").value = String(S.compare.sat);
+    const tk = $("taskKind");
+    tk.replaceChildren(
+      ...TASK_KINDS.map((k) => {
+        const o = el("option", "", T(k === "none" ? "(none)" : TASKS[k].name));
+        o.value = k;
+        return o;
+      })
+    );
+    tk.value = S.task.kind;
+    $("taskNo").value = String(S.task.n);
     $("redOrder").value = String(S.red.order);
     $("discTs").value = String(S.disc.Ts);
     $("discMethod").value = S.disc.method;
@@ -4331,6 +4553,21 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     num2("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
     num2("preWf", 0, 1e6, (v) => S.pre.wf = v);
     num2("compareSat", 0, 1e6, (v) => S.compare.sat = v);
+    const openTask = (make) => {
+      const kind = $("taskKind").value, n = Math.round(Number($("taskNo").value));
+      if (kind === "none" || !(n >= 1 && n <= 9999)) {
+        S.task = { kind: "none", n: n >= 1 && n <= 9999 ? n : 1 };
+        hooks.update();
+        return;
+      }
+      const st = make(kind, n), shown = /* @__PURE__ */ new Set([...S.panels, ...st.panels]);
+      st.panels = PANEL_IDS.filter((id) => shown.has(id));
+      setState(st);
+      buildSettings();
+      hooks.update();
+    };
+    $("taskStart").addEventListener("click", () => openTask(startTask));
+    $("taskRef").addEventListener("click", () => openTask(referenceDesign));
     num2("redOrder", 0, 100, (v) => S.red.order = Math.round(v));
     num2("discTs", 0, 1e4, (v) => S.disc.Ts = v);
     $("discMethod").addEventListener("change", (e) => {
@@ -4795,6 +5032,48 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     row(T("Largest ratio of the error to the weight"), num(u.ratio));
     row("W_I(s)", `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
     info.replaceChildren(table4);
+  }
+
+  // src/ts/434-task-views.ts
+  var task_views_exports = {};
+  __export(task_views_exports, {
+    drawTask: () => drawTask
+  });
+  var ROW_NAMES = {
+    os: "Overshoot (%)",
+    ts: "Settling time (s)",
+    umax: "Largest |u|",
+    setStable: "Stable loops of the set"
+  };
+  function drawTask(r) {
+    const box = $("taskInfo"), g = gradeTask(S, r);
+    if (!g) {
+      box.replaceChildren(el("p", "note", T("Choose a kind of task and a number, and press Start the task.")));
+      return;
+    }
+    const goal = el("p", "task-goal", T(g.def.goal, g.def.vars)), t = el("table", "variants"), head = el("tr");
+    for (const k of ["Item", "Limit", "Worst of the set", "Met"]) head.append(el("th", "", T(k)));
+    t.append(head);
+    const mark = (ok) => el("td", "v " + (ok ? "ok" : "err"), ok ? "✓" : "×");
+    const cond = el("tr");
+    cond.append(
+      el("td", "", T("The plant, its set, the specifications and the end time of the task")),
+      el("td", "v", "—")
+    );
+    cond.append(el("td", "v", g.unchanged ? T("unchanged") : T("changed")), mark(g.unchanged));
+    t.append(cond);
+    for (const row of r.specs.rows) {
+      if (!(row.key in ROW_NAMES)) continue;
+      const tr = el("tr"), worst = row.key === "setStable" ? `${row.set} / ${row.limit}` : num(row.set ?? row.nominal, 3), limit = row.key === "setStable" ? String(row.limit) : `≤ ${num(row.limit, 3)}`;
+      tr.append(el("td", "", T(ROW_NAMES[row.key])), el("td", "v", limit), el("td", "v", worst), mark(row.ok));
+      t.append(tr);
+    }
+    const verdict = el(
+      "p",
+      "task-verdict " + (g.pass ? "ok" : "err"),
+      g.pass ? T("The task is met.") : T("The task is not met yet.")
+    );
+    box.replaceChildren(goal, t, verdict);
   }
 
   // src/ts/435-robust-views.ts
@@ -5390,6 +5669,7 @@ u[k]   = C x[k] + D e[k]
     drawHls(lastResult);
     drawCompare(lastResult);
     drawImpl(lastResult);
+    drawTask(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -5410,6 +5690,7 @@ u[k]   = C x[k] + D e[k]
       drawHls(lastResult);
       drawCompare(lastResult);
       drawImpl(lastResult);
+      drawTask(lastResult);
       showResults(lastResult);
     }
   }
@@ -5423,6 +5704,7 @@ u[k]   = C x[k] + D e[k]
     initMenus: () => initMenus
   });
   var PANEL_NAMES = {
+    task: "Design task",
     sens: "Sensitivity and complementary sensitivity",
     loop: "Bode diagram of the open loop",
     nyquist: "Nyquist plot",
@@ -5597,7 +5879,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["092-task.ts", task_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

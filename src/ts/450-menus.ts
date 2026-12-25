@@ -17,6 +17,7 @@ import { update } from './440-update.ts';
 // T: Robust stability
 // T: Robust performance and the limits
 // T: Interval polynomial and Kharitonov's theorem
+// T: Design task
 // T: Design specifications
 // T: H∞ design
 // T: Mixed-sensitivity design
@@ -25,6 +26,7 @@ import { update } from './440-update.ts';
 // T: Reduction and implementation
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
+  task: 'Design task',
   sens: 'Sensitivity and complementary sensitivity',
   loop: 'Bode diagram of the open loop',
   nyquist: 'Nyquist plot',

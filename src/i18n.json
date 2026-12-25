@@ -62,6 +62,9 @@
  "Change log": {
   "ja": "更新履歴"
  },
+ "Choose a kind of task and a number, and press Start the task.": {
+  "ja": "課題の種類と番号を選び，「課題を始める」を押す。"
+ },
  "Choose the H∞ loop shaping controller": {
   "ja": "制御器に H∞ ループ整形を選ぶ"
  },
@@ -136,6 +139,9 @@
  },
  "Design specifications": {
   "ja": "設計仕様"
+ },
+ "Design task": {
+  "ja": "設計課題"
  },
  "Discretization": {
   "ja": "離散化"
@@ -260,6 +266,9 @@
  "Interval polynomial and Kharitonov's theorem": {
   "ja": "区間多項式とハリトノフの定理"
  },
+ "Item": {
+  "ja": "項目"
+ },
  "K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.": {
   "ja": "K(s) = k · (s + ω_I)/s · 進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1)。周波数を 0 にした要素は使わない。"
  },
@@ -359,6 +368,12 @@
  "Make a set of plants": {
   "ja": "制御対象の集合を作る"
  },
+ "Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "2 慣性系のモーターの速度を，負荷の慣性 J_L が公称値の {lo}〜{hi} 倍の集合のすべての制御対象で，ステップの目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器の種類は問わない。"
+ },
+ "Make the output of the first-order lag follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one and a dead time up to {th} s. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "1 次遅れ系の出力を，ゲインが公称値の {lo}〜{hi} 倍，むだ時間が {th} s までの集合のすべての制御対象で，ステップの目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器の種類は問わない。"
+ },
  "Mass": {
   "ja": "質量"
  },
@@ -391,6 +406,9 @@
  },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
+ },
+ "Number": {
+  "ja": "番号"
  },
  "Nyquist plot": {
   "ja": "ナイキスト線図"
@@ -479,6 +497,9 @@
  "Reduction and implementation": {
   "ja": "低次元化と実装"
  },
+ "Reference design": {
+  "ja": "参考の設計"
+ },
  "Relative (multiplicative)": {
   "ja": "相対（乗法的）"
  },
@@ -503,6 +524,9 @@
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
  },
+ "Robust control of a first-order lag with a dead time": {
+  "ja": "むだ時間のある 1 次遅れ系のロバスト制御"
+ },
  "Robust performance": {
   "ja": "ロバスト性能"
  },
@@ -514,6 +538,9 @@
  },
  "Robust performance ‖ |W_S S| + |W T| ‖∞ < 1": {
   "ja": "ロバスト性能 ‖ |W_S S| + |W T| ‖∞ < 1"
+ },
+ "Robust speed control of a two-inertia system": {
+  "ja": "2 慣性系のロバストな速度制御"
  },
  "Robust stability": {
   "ja": "ロバスト安定"
@@ -608,6 +635,9 @@
  "Stable loops of the set": {
   "ja": "集合の安定な閉ループ"
  },
+ "Start the task": {
+  "ja": "課題を始める"
+ },
  "Step": {
   "ja": "段階"
  },
@@ -662,11 +692,20 @@
  "The plant with the parameter varied": {
   "ja": "パラメータを変えた制御対象"
  },
+ "The plant, its set, the specifications and the end time of the task": {
+  "ja": "課題の制御対象・集合・仕様・終了時刻"
+ },
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
  },
  "The settings were reset.": {
   "ja": "設定を既定値に戻しました。"
+ },
+ "The task is met.": {
+  "ja": "課題を満たしている。"
+ },
+ "The task is not met yet.": {
+  "ja": "課題をまだ満たしていない。"
  },
  "The weight covers the set": {
   "ja": "重みが集合を覆う"
@@ -746,6 +785,9 @@
  "Worst in the set": {
   "ja": "集合の最悪"
  },
+ "Worst of the set": {
+  "ja": "集合の最悪"
+ },
  "Worst overshoot (%)": {
   "ja": "最悪の行き過ぎ量（%）"
  },
@@ -778,6 +820,9 @@
  },
  "bound |W_S| + 1": {
   "ja": "境界 |W_S| + 1"
+ },
+ "changed": {
+  "ja": "変更あり"
  },
  "continuous": {
   "ja": "連続時間"
@@ -838,6 +883,9 @@
  },
  "the bounds of a controller other than the H∞ one": {
   "ja": "H∞ 以外の制御器での境界"
+ },
+ "unchanged": {
+  "ja": "変更なし"
  },
  "unstable": {
   "ja": "不安定"

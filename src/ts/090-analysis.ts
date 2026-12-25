@@ -270,7 +270,7 @@ export function normInfo(H: SS, sys: NormSys, w: number[], w0: number, theta: nu
 }
 
 // the plants of the set (a dead time by its Padé approximation of order 2)
-function setPlants(
+export function setPlants(
   G: SS,
   plantOf: (f: Record<string, number>) => SS,
   ranges: { key: string; lo: number; hi: number }[],

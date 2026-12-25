@@ -175,6 +175,22 @@ test('the reduction of the controller and the sampled loop', async ({ page }) =>
   await expect(page.locator('#implInfo pre.update-eq')).toContainText('x[k+1]');
 });
 
+test('the design task: start, then the reference design meets it', async ({ page }) => {
+  await page.goto(PAGE);
+  // the panel is not shown by default: show it as the menu of the panels does
+  await page.evaluate(() => {
+    const g = globalThis as unknown as { S: { panels: string[] }; update: () => void };
+    g.S.panels.unshift('task');
+    g.update();
+  });
+  await page.locator('#taskKind').selectOption('twoinertia');
+  await page.locator('#taskStart').click();
+  await expect(page.locator('#panel-task')).toBeVisible();
+  await expect(page.locator('#taskInfo .task-verdict.err')).toBeVisible();
+  await page.locator('#taskRef').click();
+  await expect(page.locator('#taskInfo .task-verdict.ok')).toBeVisible();
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');
