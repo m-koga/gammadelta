@@ -254,7 +254,7 @@ export function initSettings() {
         hooks.update();
       }
     });
-  num('gammaFactor', 1, 100, v => (S.gammaFactor = v));
+  num('gammaFactor', 0.5, 100, v => (S.gammaFactor = v));
   num('normW0', 1e-6, 1e7, v => (S.norm.w0 = v));
   $<HTMLInputElement>('uncOn').addEventListener('change', e => {
     S.unc.on = (e.target as HTMLInputElement).checked;

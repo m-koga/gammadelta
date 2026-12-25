@@ -7,6 +7,7 @@ import { PANEL_IDS, S } from './060-state.ts';
 import { $, hooks } from './400-dom.ts';
 import { drawNorms, drawPanels, drawUncertainty, showResults } from './430-views.ts';
 import { drawInterval, drawPerformance, drawRobust, drawSpecs } from './435-robust-views.ts';
+import { drawHinf } from './437-hinf-views.ts';
 
 /** The key under which the page keeps the settings */
 export const STATE_KEY = 'gammadelta-settings';
@@ -28,6 +29,7 @@ export function update() {
   drawPerformance(lastResult);
   drawInterval(lastResult);
   drawSpecs(lastResult);
+  drawHinf(lastResult);
   showResults(lastResult);
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -43,6 +45,7 @@ export function redraw() {
     drawPerformance(lastResult);
     drawInterval(lastResult);
     drawSpecs(lastResult);
+    drawHinf(lastResult);
     showResults(lastResult);
   }
 }

@@ -5,6 +5,9 @@
  "(none)": {
   "ja": "（なし）"
  },
+ "A controller exists at γ": {
+  "ja": "γ で制御器がある"
+ },
  "A dead time is checked by its Padé approximation of order 2.": {
   "ja": "むだ時間は 2 次のパデ近似で調べている。"
  },
@@ -46,6 +49,9 @@
  },
  "Change log": {
   "ja": "更新履歴"
+ },
+ "Choose the H∞ mixed-sensitivity controller": {
+  "ja": "H∞ 混合感度の制御器を選ぶ"
  },
  "Close": {
   "ja": "閉じる"
@@ -167,6 +173,9 @@
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
+ "H∞ design": {
+  "ja": "H∞ 設計"
+ },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
@@ -229,6 +238,15 @@
  },
  "Largest ω of the value sets": {
   "ja": "値集合の ω の最大値"
+ },
+ "Least eigenvalue of X∞": {
+  "ja": "X∞ の最小固有値"
+ },
+ "Least eigenvalue of Y∞": {
+  "ja": "Y∞ の最小固有値"
+ },
+ "Levels tested by the bisection ({n})": {
+  "ja": "二分法で調べた γ（{n} 個）"
  },
  "Limit": {
   "ja": "上限"
@@ -335,6 +353,9 @@
  "Points of each range": {
   "ja": "各範囲の点の数"
  },
+ "Poles of the controller": {
+  "ja": "制御器の極"
+ },
  "Proportional gain": {
   "ja": "比例ゲイン"
  },
@@ -355,6 +376,9 @@
  },
  "Reset to defaults": {
   "ja": "既定値に戻す"
+ },
+ "Result": {
+  "ja": "結果"
  },
  "Results": {
   "ja": "結果"
@@ -439,6 +463,12 @@
  },
  "Stable loops of the set": {
   "ja": "集合の安定な閉ループ"
+ },
+ "Step": {
+  "ja": "段階"
+ },
+ "Step of the bisection": {
+  "ja": "二分法の段階"
  },
  "Step response": {
   "ja": "ステップ応答"
@@ -545,6 +575,15 @@
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"
  },
+ "X∞ is not positive semidefinite": {
+  "ja": "X∞ が半正定でない"
+ },
+ "Y∞ is not positive semidefinite": {
+  "ja": "Y∞ が半正定でない"
+ },
+ "a controller exists": {
+  "ja": "制御器がある"
+ },
  "bound 1/(|W_T| + 1)": {
   "ja": "境界 1/(|W_T| + 1)"
  },
@@ -565,6 +604,15 @@
  },
  "no": {
   "ja": "いいえ"
+ },
+ "no controller": {
+  "ja": "制御器がない"
+ },
+ "no stabilizing solution X∞": {
+  "ja": "安定化解 X∞ がない"
+ },
+ "no stabilizing solution Y∞": {
+  "ja": "安定化解 Y∞ がない"
  },
  "nominal |G|": {
   "ja": "公称の |G|"
@@ -601,5 +649,8 @@
  },
  "π Σ Re(unstable poles of L) − (π/2) lim sL(s)": {
   "ja": "π Σ Re(L の不安定な極) − (π/2) lim sL(s)"
+ },
+ "ρ(X∞Y∞) ≥ γ²": {
+  "ja": "ρ(X∞Y∞) ≥ γ²"
  }
 }

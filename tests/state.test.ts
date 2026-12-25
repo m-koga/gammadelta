@@ -15,7 +15,7 @@ test('readState keeps the valid values only', () => {
     plant: 'lag',
     p: { lag: { K: 3, T: -1 } },
     ctrl: 'pid',
-    gammaFactor: 0.5,
+    gammaFactor: 0.4,
     panels: ['step', 'x'],
   });
   assert.equal(st.plant, 'lag');

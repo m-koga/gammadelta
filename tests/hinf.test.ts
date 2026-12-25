@@ -105,3 +105,19 @@ test('Kharitonov: interval polynomials', () => {
   // p(j) = a₀ − a₂ + j(a₁ − a₃)
   assert.deepEqual(vs, { re: [0, 3], im: [9, 11] });
 });
+
+test('the record of the bisection and the test of a level below γ_opt (the results of the page)', async () => {
+  const { analyze } = await import('../src/ts/090-analysis.ts');
+  const { readState } = await import('../src/ts/060-state.ts');
+  const r = analyze(readState({}));
+  assert.ok(r.hinf && r.hinf.levels.length === r.hinf.steps && r.hinf.at.ok);
+  // every level that passes is above every level that fails
+  const okMin = Math.min(...r.hinf.levels.filter(l => l.ok).map(l => l.gamma)),
+    badMax = Math.max(...r.hinf.levels.filter(l => !l.ok).map(l => l.gamma));
+  assert.ok(okMin > badMax && Math.abs(okMin - r.hinf.gammaOpt) < 1e-12);
+  assert.ok(r.hinf.at.rho < r.hinf.at.g2 && r.hinf.at.xmin >= -1e-9);
+  // the weight W_T makes ‖W_T T‖∞ ≥ |W_T(0)| = 1/M_T = 0.5 with an integrating loop: γ_opt is just above 0.5
+  assert.ok(r.hinf.gammaOpt > 0.5 && r.hinf.gammaOpt < 0.52);
+  const low = analyze(readState({ gammaFactor: 0.9 }));
+  assert.ok(low.error && /γ_opt/.test(low.error) && low.hinf && !low.hinf.at.ok);
+});

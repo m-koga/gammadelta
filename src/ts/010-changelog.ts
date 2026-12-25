@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.11.0',
+    d: '2026-12-25',
+    en: [
+      'The panel H∞ design: the levels γ tested by the bisection (whether a controller exists, and why not: no stabilizing X∞ or Y∞, not positive semidefinite, or ρ(X∞Y∞) ≥ γ²), and at the γ of the controller the least eigenvalues of X∞ and Y∞, ρ(X∞Y∞) against γ², ‖F_l(P, K)‖∞, and the order and poles of the controller.',
+      'γ/γ_opt may be set below 1 (down to 0.5): no controller is made, and the panel tells which condition fails at that γ.',
+    ],
+    ja: [
+      'パネル「H∞ 設計」：二分法で調べた γ（制御器があるか，ないときの理由：安定化解 X∞・Y∞ がない，半正定でない，ρ(X∞Y∞) ≥ γ²）と，制御器の γ での X∞・Y∞ の最小固有値，ρ(X∞Y∞) と γ²，‖F_l(P, K)‖∞，制御器の次数と極を示す。',
+      'γ/γ_opt を 1 より小さく（0.5 まで）できるようにした：制御器は作らず，その γ で成り立たない条件をパネルに示す。',
+    ],
+  },
+  {
     v: '0.10.1',
     d: '2026-12-25',
     en: [

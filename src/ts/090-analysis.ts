@@ -9,7 +9,8 @@ import { cmat, csolve } from './031-complex.ts';
 import { csigmaMax, csvd, type CVec } from './032-svd.ts';
 import { append, freq, gain as staticGain, loopFunctions, scaled, series, type SS } from './034-ss.ts';
 import { h2norm, hinfnorm, isStable } from './035-norms.ts';
-import { hinfsyn, mixsynPlant } from './036-hinf.ts';
+import { hinfLevel, hinfsyn, mixsynPlant } from './036-hinf.ts';
+import { minEig } from './033-riccati.ts';
 import { MODELS, pid, shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
@@ -47,7 +48,20 @@ export interface Result {
   /** the times of the step responses */
   stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
-  hinf: { gammaOpt: number; gamma: number; achieved: number; steps: number } | null;
+  hinf: {
+    gammaOpt: number;
+    gamma: number;
+    achieved: number;
+    steps: number;
+    /** the levels tested by the bisection, in order (γ, whether a controller exists, why not, ρ(X∞Y∞)) */
+    levels: { gamma: number; ok: boolean; reason?: string; rho?: number }[];
+    /** the test at the γ of the controller: the least eigenvalues of X∞ and Y∞, ρ(X∞Y∞) and γ² (when a level
+     *  below γ_opt is asked for, its reason of failure) */
+    at: { xmin: number; ymin: number; rho: number; g2: number; ok: boolean; reason?: string };
+    /** the order and the poles of the controller */
+    order: number;
+    kpoles: { re: number; im: number }[];
+  } | null;
   /** H∞ norms (Infinity when the loop is unstable) */
   norms: { S: number; T: number; WSS: number; WTT: number; WuKS: number };
   /** an error of the design, if any (the results are then those of K = 0) */
@@ -269,9 +283,30 @@ export function analyze(st: State = SETTINGS): Result {
     }
   else
     try {
-      const r = hinfsyn(mixsynPlant(G, WSd, Wud, WTd), { factor: st.gammaFactor });
+      // a factor below 1 asks for a level below γ_opt: the test there tells why no controller exists
+      const P = mixsynPlant(G, WSd, Wud, WTd),
+        r = hinfsyn(P, { factor: Math.max(1, st.gammaFactor) }),
+        gamma = st.gammaFactor < 1 ? st.gammaFactor * r.gammaOpt : r.gamma,
+        t = hinfLevel(P, gamma);
+      hinf = {
+        gammaOpt: r.gammaOpt,
+        gamma,
+        achieved: r.achieved,
+        steps: r.steps.length,
+        levels: r.steps.map(l => ({ gamma: l.gamma, ok: l.ok, reason: l.reason, rho: l.rho })),
+        at: {
+          xmin: t.X ? minEig(t.X) : NaN,
+          ymin: t.Y ? minEig(t.Y) : NaN,
+          rho: t.rho ?? NaN,
+          g2: gamma * gamma,
+          ok: t.ok,
+          reason: t.reason,
+        },
+        order: r.K.n,
+        kpoles: r.K.n ? eig(r.K.A) : [],
+      };
+      if (st.gammaFactor < 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} < γ_opt (${t.reason})`);
       K = r.K;
-      hinf = { gammaOpt: r.gammaOpt, gamma: r.gamma, achieved: r.achieved, steps: r.steps.length };
     } catch (e) {
       error = (e as Error).message;
       K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);

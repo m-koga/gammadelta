@@ -30,6 +30,7 @@ export const PANEL_IDS = [
   'perf',
   'interval',
   'specs',
+  'hinf',
   'results',
 ] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -49,7 +50,7 @@ export interface State {
   /** the compensator of classical loop shaping (050: SHAPE_PARAMS) */
   shape: Record<string, number>;
   w: Record<string, number>;
-  /** γ of the H∞ controller as a multiple of γ_opt (≥ 1) */
+  /** γ of the H∞ controller as a multiple of γ_opt (below 1: the test of a level without a controller) */
   gammaFactor: number;
   /** the end of the step response (s) */
   tEnd: number;
@@ -133,7 +134,7 @@ export function readState(src: unknown): State {
   readParams(PID_PARAMS, o.pid, st.pid);
   readParams(SHAPE_PARAMS, o.shape, st.shape);
   readParams(WEIGHT_PARAMS, o.w, st.w);
-  if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
+  if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
   if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
   if (o.vary && typeof o.vary === 'object') {
     const v = o.vary as Record<string, unknown>;

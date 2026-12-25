@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.10.1">
+<meta name="version" content="0.11.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -133,7 +133,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <div id="mixParams">
         <p class="note" id="mixNote"></p>
         <div id="weightParams" class="params"></div>
-        <label class="row" id="gammaRow"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="1" max="100"></label>
+        <label class="row" id="gammaRow"><span data-i18n>γ / γ_opt</span><input type="number" id="gammaFactor" step="0.05" min="0.5" max="100"></label>
         <p class="note" id="pidWeightNote" data-i18n>Except for the H∞ design, the weights are used only to evaluate the performance.</p>
       </div>
     </section>
@@ -242,6 +242,11 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <h3 data-i18n>Design specifications</h3>
       <div id="specInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-hinf">
+      <h3 data-i18n>H∞ design</h3>
+      <canvas id="hinfPlot" class="short"></canvas>
+      <div id="hinfInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-results">
       <h3 data-i18n>Results</h3>
       <div id="results" class="results"></div>
@@ -268,6 +273,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.11.0",
+      d: "2026-12-25",
+      en: [
+        "The panel H∞ design: the levels γ tested by the bisection (whether a controller exists, and why not: no stabilizing X∞ or Y∞, not positive semidefinite, or ρ(X∞Y∞) ≥ γ²), and at the γ of the controller the least eigenvalues of X∞ and Y∞, ρ(X∞Y∞) against γ², ‖F_l(P, K)‖∞, and the order and poles of the controller.",
+        "γ/γ_opt may be set below 1 (down to 0.5): no controller is made, and the panel tells which condition fails at that γ."
+      ],
+      ja: [
+        "パネル「H∞ 設計」：二分法で調べた γ（制御器があるか，ないときの理由：安定化解 X∞・Y∞ がない，半正定でない，ρ(X∞Y∞) ≥ γ²）と，制御器の γ での X∞・Y∞ の最小固有値，ρ(X∞Y∞) と γ²，‖F_l(P, K)‖∞，制御器の次数と極を示す。",
+        "γ/γ_opt を 1 より小さく（0.5 まで）できるようにした：制御器は作らず，その γ で成り立たない条件をパネルに示す。"
+      ]
+    },
     {
       v: "0.10.1",
       d: "2026-12-25",
@@ -453,6 +470,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "(none)": {
   "ja": "（なし）"
  },
+ "A controller exists at γ": {
+  "ja": "γ で制御器がある"
+ },
  "A dead time is checked by its Padé approximation of order 2.": {
   "ja": "むだ時間は 2 次のパデ近似で調べている。"
  },
@@ -494,6 +514,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Change log": {
   "ja": "更新履歴"
+ },
+ "Choose the H∞ mixed-sensitivity controller": {
+  "ja": "H∞ 混合感度の制御器を選ぶ"
  },
  "Close": {
   "ja": "閉じる"
@@ -615,6 +638,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Gain margin": {
   "ja": "ゲイン余裕"
  },
+ "H∞ design": {
+  "ja": "H∞ 設計"
+ },
  "H∞ mixed sensitivity": {
   "ja": "H∞ 混合感度"
  },
@@ -677,6 +703,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Largest ω of the value sets": {
   "ja": "値集合の ω の最大値"
+ },
+ "Least eigenvalue of X∞": {
+  "ja": "X∞ の最小固有値"
+ },
+ "Least eigenvalue of Y∞": {
+  "ja": "Y∞ の最小固有値"
+ },
+ "Levels tested by the bisection ({n})": {
+  "ja": "二分法で調べた γ（{n} 個）"
  },
  "Limit": {
   "ja": "上限"
@@ -783,6 +818,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Points of each range": {
   "ja": "各範囲の点の数"
  },
+ "Poles of the controller": {
+  "ja": "制御器の極"
+ },
  "Proportional gain": {
   "ja": "比例ゲイン"
  },
@@ -803,6 +841,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Reset to defaults": {
   "ja": "既定値に戻す"
+ },
+ "Result": {
+  "ja": "結果"
  },
  "Results": {
   "ja": "結果"
@@ -887,6 +928,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Stable loops of the set": {
   "ja": "集合の安定な閉ループ"
+ },
+ "Step": {
+  "ja": "段階"
+ },
+ "Step of the bisection": {
+  "ja": "二分法の段階"
  },
  "Step response": {
   "ja": "ステップ応答"
@@ -993,6 +1040,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Write the specifications in the card Design specifications.": {
   "ja": "カード「設計仕様」に仕様を書く。"
  },
+ "X∞ is not positive semidefinite": {
+  "ja": "X∞ が半正定でない"
+ },
+ "Y∞ is not positive semidefinite": {
+  "ja": "Y∞ が半正定でない"
+ },
+ "a controller exists": {
+  "ja": "制御器がある"
+ },
  "bound 1/(|W_T| + 1)": {
   "ja": "境界 1/(|W_T| + 1)"
  },
@@ -1013,6 +1069,15 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "no": {
   "ja": "いいえ"
+ },
+ "no controller": {
+  "ja": "制御器がない"
+ },
+ "no stabilizing solution X∞": {
+  "ja": "安定化解 X∞ がない"
+ },
+ "no stabilizing solution Y∞": {
+  "ja": "安定化解 Y∞ がない"
  },
  "nominal |G|": {
   "ja": "公称の |G|"
@@ -1049,6 +1114,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "π Σ Re(unstable poles of L) − (π/2) lim sL(s)": {
   "ja": "π Σ Re(L の不安定な極) − (π/2) lim sL(s)"
+ },
+ "ρ(X∞Y∞) ≥ γ²": {
+  "ja": "ρ(X∞Y∞) ≥ γ²"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -2369,6 +2437,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     "perf",
     "interval",
     "specs",
+    "hinf",
     "results"
   ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
@@ -2418,7 +2487,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     readParams(PID_PARAMS, o.pid, st.pid);
     readParams(SHAPE_PARAMS, o.shape, st.shape);
     readParams(WEIGHT_PARAMS, o.w, st.w);
-    if (typeof o.gammaFactor === "number" && o.gammaFactor >= 1 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
+    if (typeof o.gammaFactor === "number" && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
     if (typeof o.tEnd === "number" && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
     if (o.vary && typeof o.vary === "object") {
       const v = o.vary;
@@ -3007,9 +3076,26 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       }
     else
       try {
-        const r = hinfsyn(mixsynPlant(G, WSd, Wud, WTd), { factor: st.gammaFactor });
+        const P = mixsynPlant(G, WSd, Wud, WTd), r = hinfsyn(P, { factor: Math.max(1, st.gammaFactor) }), gamma = st.gammaFactor < 1 ? st.gammaFactor * r.gammaOpt : r.gamma, t = hinfLevel(P, gamma);
+        hinf = {
+          gammaOpt: r.gammaOpt,
+          gamma,
+          achieved: r.achieved,
+          steps: r.steps.length,
+          levels: r.steps.map((l) => ({ gamma: l.gamma, ok: l.ok, reason: l.reason, rho: l.rho })),
+          at: {
+            xmin: t.X ? minEig(t.X) : NaN,
+            ymin: t.Y ? minEig(t.Y) : NaN,
+            rho: t.rho ?? NaN,
+            g2: gamma * gamma,
+            ok: t.ok,
+            reason: t.reason
+          },
+          order: r.K.n,
+          kpoles: r.K.n ? eig(r.K.A) : []
+        };
+        if (st.gammaFactor < 1) throw new Error(`no controller for γ = ${+gamma.toPrecision(4)} < γ_opt (${t.reason})`);
         K = r.K;
-        hinf = { gammaOpt: r.gammaOpt, gamma: r.gamma, achieved: r.achieved, steps: r.steps.length };
       } catch (e) {
         error = e.message;
         K = diag(pid({ kp: 0, ki: 0, kd: 0, tau: 1 }), G.p);
@@ -3493,7 +3579,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
         hooks.update();
       }
     });
-    num2("gammaFactor", 1, 100, (v) => S.gammaFactor = v);
+    num2("gammaFactor", 0.5, 100, (v) => S.gammaFactor = v);
     num2("normW0", 1e-6, 1e7, (v) => S.norm.w0 = v);
     $("uncOn").addEventListener("change", (e) => {
       S.unc.on = e.target.checked;
@@ -4116,6 +4202,76 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     box.replaceChildren(...items);
   }
 
+  // src/ts/437-hinf-views.ts
+  var hinf_views_exports = {};
+  __export(hinf_views_exports, {
+    drawHinf: () => drawHinf,
+    reasonText: () => reasonText
+  });
+  var REASONS = {
+    X: "no stabilizing solution X∞",
+    Y: "no stabilizing solution Y∞",
+    Xpsd: "X∞ is not positive semidefinite",
+    Ypsd: "Y∞ is not positive semidefinite",
+    coupling: "ρ(X∞Y∞) ≥ γ²"
+  };
+  var reasonText = (r) => r && REASONS[r] ? T(REASONS[r]) : "";
+  function drawHinf(r) {
+    const h = r.hinf, cv = $("hinfPlot"), box = $("hinfInfo");
+    if (!h) {
+      clearPlot(cv, T("Choose the H∞ mixed-sensitivity controller"));
+      box.replaceChildren();
+      return;
+    }
+    const ok = h.levels.map((l, i) => ({ i: i + 1, ...l })).filter((l) => l.ok), bad = h.levels.map((l, i) => ({ i: i + 1, ...l })).filter((l) => !l.ok);
+    drawPlot(cv, {
+      xlabel: T("Step of the bisection"),
+      ylabel: "γ",
+      series: [
+        { x: h.levels.map((_, i) => i + 1), y: h.levels.map((l) => l.gamma), color: "#b9b0c9", label: "", width: 1 },
+        { x: ok.map((l) => l.i), y: ok.map((l) => l.gamma), color: "#2e9d6a", label: T("a controller exists"), dots: true },
+        { x: bad.map((l) => l.i), y: bad.map((l) => l.gamma), color: "#d9452b", label: T("no controller"), dots: true },
+        { x: [1, h.levels.length], y: [h.gammaOpt, h.gammaOpt], color: "#2a6fdb", label: "γ_opt", dash: [6, 4] }
+      ]
+    });
+    const t = el("table"), row = (k, v, cls = "") => {
+      const tr = el("tr");
+      tr.append(el("td", "", k), el("td", "v " + cls, v));
+      t.append(tr);
+    };
+    row("γ_opt", num(h.gammaOpt));
+    row(T("γ of the controller"), `${num(h.gamma)} (γ/γ_opt = ${num(h.gamma / h.gammaOpt)})`);
+    row(
+      T("A controller exists at γ"),
+      h.at.ok ? T("yes") : `${T("no")}: ${reasonText(h.at.reason)}`,
+      h.at.ok ? "ok" : "err"
+    );
+    row(T("Least eigenvalue of X∞"), Number.isFinite(h.at.xmin) ? num(h.at.xmin) : "—");
+    row(T("Least eigenvalue of Y∞"), Number.isFinite(h.at.ymin) ? num(h.at.ymin) : "—");
+    row("ρ(X∞Y∞)", Number.isFinite(h.at.rho) ? num(h.at.rho) : "—");
+    row("γ²", num(h.at.g2));
+    if (h.at.ok) {
+      row("‖F_l(P, K)‖∞", num(h.achieved));
+      row(T("Order of the controller"), String(h.order));
+      if (h.kpoles.length <= 10) row(T("Poles of the controller"), h.kpoles.map(complexText).join(", "), "poles");
+    }
+    const lt = el("table", "variants"), head = el("tr");
+    for (const k of ["Step", "γ", "Result"]) head.append(el("th", "", T(k)));
+    lt.append(head);
+    h.levels.forEach((l, i) => {
+      const tr = el("tr");
+      tr.append(
+        el("td", "v", String(i + 1)),
+        el("td", "v", num(l.gamma, 6)),
+        el("td", "v " + (l.ok ? "ok" : "err"), l.ok ? T("a controller exists") : reasonText(l.reason))
+      );
+      lt.append(tr);
+    });
+    const det = el("details"), sum = el("summary", "", T("Levels tested by the bisection ({n})", { n: h.levels.length }));
+    det.append(sum, lt);
+    box.replaceChildren(t, det);
+  }
+
   // src/ts/440-update.ts
   var update_exports = {};
   __export(update_exports, {
@@ -4140,6 +4296,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawPerformance(lastResult);
     drawInterval(lastResult);
     drawSpecs(lastResult);
+    drawHinf(lastResult);
     showResults(lastResult);
     try {
       localStorage.setItem(STATE_KEY, JSON.stringify(S));
@@ -4155,6 +4312,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       drawPerformance(lastResult);
       drawInterval(lastResult);
       drawSpecs(lastResult);
+      drawHinf(lastResult);
       showResults(lastResult);
     }
   }
@@ -4178,6 +4336,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     perf: "Robust performance and the limits",
     interval: "Interval polynomial and Kharitonov's theorem",
     specs: "Design specifications",
+    hinf: "H∞ design",
     results: "Results"
   };
   function dropdown(btnId, listId) {
@@ -4337,7 +4496,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;
