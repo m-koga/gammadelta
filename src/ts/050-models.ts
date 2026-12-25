@@ -88,6 +88,34 @@ export const MODELS = {
     ],
     sys: p => tf([1], [p.m, p.c, p.k]),
   },
+  nmp: {
+    // T: Lag with an unstable zero
+    name: 'Lag with an unstable zero',
+    params: [
+      // T: Gain
+      { key: 'K', sym: 'K', name: 'Gain', def: 1, min: -1e6, max: 1e6 },
+      // T: Unstable zero
+      { key: 'z', sym: 'z', name: 'Unstable zero', def: 2, min: 1e-6, max: 1e6 },
+      // T: Time constant
+      { key: 'T', sym: 'T', name: 'Time constant', def: 1, min: 1e-6, max: 1e6 },
+    ],
+    // G(s) = K (1 − s/z)/(T s + 1)
+    sys: p => tf([-p.K / p.z, p.K], [p.T, 1]),
+  },
+  upole: {
+    // T: Unstable first-order system
+    name: 'Unstable first-order system',
+    params: [
+      // T: Gain
+      { key: 'K', sym: 'K', name: 'Gain', def: 1, min: -1e6, max: 1e6 },
+      // T: Unstable pole
+      { key: 'p', sym: 'p', name: 'Unstable pole', def: 1, min: 1e-6, max: 1e6 },
+      // T: Time constant of the actuator
+      { key: 'T', sym: 'T', name: 'Time constant of the actuator', def: 0.02, min: 1e-6, max: 1e6 },
+    ],
+    // G(s) = K/((s − p)(T s + 1))
+    sys: p => tf([p.K], [p.T, 1 - p.T * p.p, -p.p]),
+  },
   distill: {
     // T: Distillation column (2 × 2)
     name: 'Distillation column (2 × 2)',

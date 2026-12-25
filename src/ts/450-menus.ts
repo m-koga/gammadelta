@@ -15,6 +15,7 @@ import { update } from './440-update.ts';
 // T: Norms and singular values
 // T: Set of plants and weight
 // T: Robust stability
+// T: Robust performance and the limits
 // T: Interval polynomial and Kharitonov's theorem
 // T: Results
 const PANEL_NAMES: Record<PanelId, string> = {
@@ -25,6 +26,7 @@ const PANEL_NAMES: Record<PanelId, string> = {
   norms: 'Norms and singular values',
   unc: 'Set of plants and weight',
   robust: 'Robust stability',
+  perf: 'Robust performance and the limits',
   interval: "Interval polynomial and Kharitonov's theorem",
   results: 'Results',
 };

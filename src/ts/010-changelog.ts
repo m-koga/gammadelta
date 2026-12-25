@@ -12,6 +12,18 @@ export interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.7.0',
+    d: '2026-12-25',
+    en: [
+      'The panel Robust performance and the limits: |W_S S|, |W T| and |W_S S| + |W T| over frequency (W the weight W_I of the set when it is on, else W_T), the verdicts of nominal performance, robust stability and robust performance, ln|S| over a linear frequency axis, Bode’s sensitivity integral computed and by its formula, and the unstable zeros and poles of G with the lower bounds |W_S(z)| and |W(p)|.',
+      'Two example plants: a lag with an unstable zero, K(1 − s/z)/(Ts + 1), and an unstable first-order system, K/((s − p)(Ts + 1)).',
+    ],
+    ja: [
+      'パネル「ロバスト性能と性能の限界」：|W_S S|，|W T|，|W_S S| + |W T| の周波数応答（W は集合を作るときはその重み W_I，そうでなければ W_T），公称性能・ロバスト安定・ロバスト性能の判定，線形の周波数軸での ln|S|，ボードの感度積分（計算値と公式の値），G の不安定な零点と極，下限 |W_S(z)| と |W(p)| を示す。',
+      '例の制御対象を 2 つ加えた：不安定な零点をもつ 1 次遅れ系 K(1 − s/z)/(Ts + 1) と，不安定な 1 次系 K/((s − p)(Ts + 1))。',
+    ],
+  },
+  {
     v: '0.6.0',
     d: '2026-12-25',
     en: [

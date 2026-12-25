@@ -10,7 +10,18 @@ export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The panels of the page, in their order */
-export const PANEL_IDS = ['sens', 'loop', 'nyquist', 'step', 'norms', 'unc', 'robust', 'interval', 'results'] as const;
+export const PANEL_IDS = [
+  'sens',
+  'loop',
+  'nyquist',
+  'step',
+  'norms',
+  'unc',
+  'robust',
+  'perf',
+  'interval',
+  'results',
+] as const;
 export type PanelId = (typeof PANEL_IDS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS'] as const;

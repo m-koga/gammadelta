@@ -13,7 +13,14 @@ import { MODELS, pid, weightS, weightT, weightU } from './050-models.ts';
 import { stepResponse } from './070-response.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
-import { intervalPolynomial, robustStability, type IntervalResult, type RobustResult } from './088-robust.ts';
+import {
+  intervalPolynomial,
+  robustStability,
+  weightISS,
+  type IntervalResult,
+  type RobustResult,
+} from './088-robust.ts';
+import { performance, type PerformanceResult } from './089-performance.ts';
 import { S as SETTINGS, type NormSys, type State } from './060-state.ts';
 
 export interface Result {
@@ -45,6 +52,9 @@ export interface Result {
   unc: UncertaintyResult | null;
   /** robust stability for the weight of the set (null when the set is off, or for a multivariable plant) */
   robust: RobustResult | null;
+  /** robust performance and the limits for W_S and the weight of T: W_I of the set when it is on, else W_T (null
+   *  for a multivariable plant) */
+  perf: PerformanceResult | null;
   /** the interval polynomial of the settings, or the error of its bounds */
   interval: IntervalResult | { error: string };
   /** the plant with a parameter varied by each factor, with the same controller K */
@@ -246,6 +256,7 @@ export function analyze(st: State = SETTINGS): Result {
     unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
     robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
     interval: intervalOf(st),
+    perf: siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null,
     variants,
     G,
     K,

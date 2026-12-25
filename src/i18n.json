@@ -104,6 +104,9 @@
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
+ "Frequency ω (rad/s), linear": {
+  "ja": "周波数 ω (rad/s)，線形の目盛り"
+ },
  "Gain": {
   "ja": "ゲイン"
  },
@@ -140,6 +143,9 @@
  "Kind": {
   "ja": "種類"
  },
+ "Lag with an unstable zero": {
+  "ja": "不安定な零点をもつ 1 次遅れ系"
+ },
  "Largest dead time (s)": {
   "ja": "むだ時間の最大値 (s)"
  },
@@ -167,6 +173,12 @@
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
  },
+ "Lower bound of ‖W_S S‖∞: max |W_S(z)|": {
+  "ja": "‖W_S S‖∞ の下限：max |W_S(z)|"
+ },
+ "Lower bound of ‖{w} T‖∞: max |{w}(p)|": {
+  "ja": "‖{w} T‖∞ の下限：max |{w}(p)|"
+ },
  "Lower bounds": {
   "ja": "下限"
  },
@@ -184,6 +196,9 @@
  },
  "Motor inertia": {
   "ja": "モーターの慣性"
+ },
+ "Nominal performance ‖W_S S‖∞ < 1": {
+  "ja": "公称性能 ‖W_S S‖∞ < 1"
  },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
@@ -248,6 +263,12 @@
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
  },
+ "Robust performance": {
+  "ja": "ロバスト性能"
+ },
+ "Robust performance and the limits": {
+  "ja": "ロバスト性能と性能の限界"
+ },
  "Robust stability": {
   "ja": "ロバスト安定"
  },
@@ -265,6 +286,9 @@
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
+ },
+ "Sensitivity integral ∫ ln|S| dω": {
+  "ja": "感度積分 ∫ ln|S| dω"
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
@@ -332,6 +356,9 @@
  "Time constant": {
   "ja": "時定数"
  },
+ "Time constant of the actuator": {
+  "ja": "アクチュエーターの時定数"
+ },
  "Time t (s)": {
   "ja": "時間 t (s)"
  },
@@ -343,6 +370,21 @@
  },
  "Uncertainty": {
   "ja": "不確かさ"
+ },
+ "Unstable first-order system": {
+  "ja": "不安定な 1 次系"
+ },
+ "Unstable pole": {
+  "ja": "不安定な極"
+ },
+ "Unstable poles of G": {
+  "ja": "G の不安定な極"
+ },
+ "Unstable zero": {
+  "ja": "不安定な零点"
+ },
+ "Unstable zeros of G": {
+  "ja": "G の不安定な零点"
  },
  "Upper bounds": {
   "ja": "上限"
@@ -377,6 +419,9 @@
  "nominal |G|": {
   "ja": "公称の |G|"
  },
+ "none": {
+  "ja": "なし"
+ },
  "origin": {
   "ja": "原点"
  },
@@ -403,5 +448,8 @@
  },
  "γ of the controller": {
   "ja": "制御器の γ"
+ },
+ "π Σ Re(unstable poles of L) − (π/2) lim sL(s)": {
+  "ja": "π Σ Re(L の不安定な極) − (π/2) lim sL(s)"
  }
 }

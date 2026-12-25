@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.6.0">
+<meta name="version" content="0.7.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -202,6 +202,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       <canvas id="robustPlot"></canvas>
       <div id="robustInfo" class="results"></div>
     </section>
+    <section class="panel" id="panel-perf">
+      <h3 data-i18n>Robust performance and the limits</h3>
+      <canvas id="perfPlot"></canvas>
+      <canvas id="lnSPlot" class="short"></canvas>
+      <div id="perfInfo" class="results"></div>
+    </section>
     <section class="panel" id="panel-interval">
       <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
       <canvas id="valueSetPlot"></canvas>
@@ -233,6 +239,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.7.0",
+      d: "2026-12-25",
+      en: [
+        "The panel Robust performance and the limits: |W_S S|, |W T| and |W_S S| + |W T| over frequency (W the weight W_I of the set when it is on, else W_T), the verdicts of nominal performance, robust stability and robust performance, ln|S| over a linear frequency axis, Bode’s sensitivity integral computed and by its formula, and the unstable zeros and poles of G with the lower bounds |W_S(z)| and |W(p)|.",
+        "Two example plants: a lag with an unstable zero, K(1 − s/z)/(Ts + 1), and an unstable first-order system, K/((s − p)(Ts + 1))."
+      ],
+      ja: [
+        "パネル「ロバスト性能と性能の限界」：|W_S S|，|W T|，|W_S S| + |W T| の周波数応答（W は集合を作るときはその重み W_I，そうでなければ W_T），公称性能・ロバスト安定・ロバスト性能の判定，線形の周波数軸での ln|S|，ボードの感度積分（計算値と公式の値），G の不安定な零点と極，下限 |W_S(z)| と |W(p)| を示す。",
+        "例の制御対象を 2 つ加えた：不安定な零点をもつ 1 次遅れ系 K(1 − s/z)/(Ts + 1) と，不安定な 1 次系 K/((s − p)(Ts + 1))。"
+      ]
+    },
     {
       v: "0.6.0",
       d: "2026-12-25",
@@ -451,6 +469,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Frequency ω (rad/s)": {
   "ja": "周波数 ω (rad/s)"
  },
+ "Frequency ω (rad/s), linear": {
+  "ja": "周波数 ω (rad/s)，線形の目盛り"
+ },
  "Gain": {
   "ja": "ゲイン"
  },
@@ -487,6 +508,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Kind": {
   "ja": "種類"
  },
+ "Lag with an unstable zero": {
+  "ja": "不安定な零点をもつ 1 次遅れ系"
+ },
  "Largest dead time (s)": {
   "ja": "むだ時間の最大値 (s)"
  },
@@ -514,6 +538,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Loop L = GK": {
   "ja": "一巡伝達関数 L = GK"
  },
+ "Lower bound of ‖W_S S‖∞: max |W_S(z)|": {
+  "ja": "‖W_S S‖∞ の下限：max |W_S(z)|"
+ },
+ "Lower bound of ‖{w} T‖∞: max |{w}(p)|": {
+  "ja": "‖{w} T‖∞ の下限：max |{w}(p)|"
+ },
  "Lower bounds": {
   "ja": "下限"
  },
@@ -531,6 +561,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Motor inertia": {
   "ja": "モーターの慣性"
+ },
+ "Nominal performance ‖W_S S‖∞ < 1": {
+  "ja": "公称性能 ‖W_S S‖∞ < 1"
  },
  "Norms and singular values": {
   "ja": "ノルムと特異値"
@@ -595,6 +628,12 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Robust Control Simulator": {
   "ja": "ロバスト制御シミュレーター"
  },
+ "Robust performance": {
+  "ja": "ロバスト性能"
+ },
+ "Robust performance and the limits": {
+  "ja": "ロバスト性能と性能の限界"
+ },
  "Robust stability": {
   "ja": "ロバスト安定"
  },
@@ -612,6 +651,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Sensitivity and complementary sensitivity": {
   "ja": "感度関数と相補感度関数"
+ },
+ "Sensitivity integral ∫ ln|S| dω": {
+  "ja": "感度積分 ∫ ln|S| dω"
  },
  "Set of plants and weight": {
   "ja": "制御対象の集合と重み"
@@ -679,6 +721,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "Time constant": {
   "ja": "時定数"
  },
+ "Time constant of the actuator": {
+  "ja": "アクチュエーターの時定数"
+ },
  "Time t (s)": {
   "ja": "時間 t (s)"
  },
@@ -690,6 +735,21 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "Uncertainty": {
   "ja": "不確かさ"
+ },
+ "Unstable first-order system": {
+  "ja": "不安定な 1 次系"
+ },
+ "Unstable pole": {
+  "ja": "不安定な極"
+ },
+ "Unstable poles of G": {
+  "ja": "G の不安定な極"
+ },
+ "Unstable zero": {
+  "ja": "不安定な零点"
+ },
+ "Unstable zeros of G": {
+  "ja": "G の不安定な零点"
  },
  "Upper bounds": {
   "ja": "上限"
@@ -724,6 +784,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  "nominal |G|": {
   "ja": "公称の |G|"
  },
+ "none": {
+  "ja": "なし"
+ },
  "origin": {
   "ja": "原点"
  },
@@ -750,6 +813,9 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
  },
  "γ of the controller": {
   "ja": "制御器の γ"
+ },
+ "π Σ Re(unstable poles of L) − (π/2) lim sL(s)": {
+  "ja": "π Σ Re(L の不安定な極) − (π/2) lim sL(s)"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -1909,6 +1975,34 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       ],
       sys: (p) => tf([1], [p.m, p.c, p.k])
     },
+    nmp: {
+      // T: Lag with an unstable zero
+      name: "Lag with an unstable zero",
+      params: [
+        // T: Gain
+        { key: "K", sym: "K", name: "Gain", def: 1, min: -1e6, max: 1e6 },
+        // T: Unstable zero
+        { key: "z", sym: "z", name: "Unstable zero", def: 2, min: 1e-6, max: 1e6 },
+        // T: Time constant
+        { key: "T", sym: "T", name: "Time constant", def: 1, min: 1e-6, max: 1e6 }
+      ],
+      // G(s) = K (1 − s/z)/(T s + 1)
+      sys: (p) => tf([-p.K / p.z, p.K], [p.T, 1])
+    },
+    upole: {
+      // T: Unstable first-order system
+      name: "Unstable first-order system",
+      params: [
+        // T: Gain
+        { key: "K", sym: "K", name: "Gain", def: 1, min: -1e6, max: 1e6 },
+        // T: Unstable pole
+        { key: "p", sym: "p", name: "Unstable pole", def: 1, min: 1e-6, max: 1e6 },
+        // T: Time constant of the actuator
+        { key: "T", sym: "T", name: "Time constant of the actuator", def: 0.02, min: 1e-6, max: 1e6 }
+      ],
+      // G(s) = K/((s − p)(T s + 1))
+      sys: (p) => tf([p.K], [p.T, 1 - p.T * p.p, -p.p])
+    },
     distill: {
       // T: Distillation column (2 × 2)
       name: "Distillation column (2 × 2)",
@@ -1992,7 +2086,18 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
-  var PANEL_IDS = ["sens", "loop", "nyquist", "step", "norms", "unc", "robust", "interval", "results"];
+  var PANEL_IDS = [
+    "sens",
+    "loop",
+    "nyquist",
+    "step",
+    "norms",
+    "unc",
+    "robust",
+    "perf",
+    "interval",
+    "results"
+  ];
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS"];
   var CTRL_KINDS = ["pid", "mixsyn"];
   var MAX_COEFFS = 9;
@@ -2364,6 +2469,88 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
   }
 
+  // src/ts/089-performance.ts
+  var performance_exports = {};
+  __export(performance_exports, {
+    evalAt: () => evalAt,
+    performance: () => performance,
+    polyFromRoots: () => polyFromRoots,
+    zerosSISO: () => zerosSISO
+  });
+  function evalAt(G, s) {
+    if (!G.n) return { re: G.D[0][0], im: 0 };
+    const X = csolve({ re: sub(scale(eye(G.n), s.re), G.A), im: scale(eye(G.n), s.im) }, cmat(G.B)), Y = cmul(cmat(G.C), X);
+    return { re: Y.re[0][0] + G.D[0][0], im: Y.im[0][0] };
+  }
+  function polyFromRoots(r) {
+    let re = [1], im = [0];
+    for (const z of r) {
+      const nr = new Array(re.length + 1).fill(0), ni = new Array(re.length + 1).fill(0);
+      re.forEach((a, k) => {
+        nr[k + 1] += a;
+        ni[k + 1] += im[k];
+        nr[k] -= z.re * a - z.im * im[k];
+        ni[k] -= z.re * im[k] + z.im * a;
+      });
+      re = nr;
+      im = ni;
+    }
+    return re;
+  }
+  function zerosSISO(G) {
+    if (!G.n) return [];
+    const d = polyFromRoots(eig(G.A)), e = polyFromRoots(eig(sub(G.A, mul(G.B, G.C)))), D = G.D[0][0], n = d.map((x, k) => D * x + e[k] - x);
+    const big = Math.max(...n.map(Math.abs));
+    let m = n.length;
+    while (m > 1 && Math.abs(n[m - 1]) <= 1e-9 * big) m--;
+    return roots(n.slice(0, m));
+  }
+  function performance(G, K, WS, W, w) {
+    const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), abs = (H, x) => {
+      const F = freq(H, x);
+      return Math.hypot(F.re[0][0], F.im[0][0]);
+    }, ws = w.map((x) => abs(WS, x) * abs(S2, x)), wt = w.map((x) => abs(W, x) * abs(T2, x)), norm2 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm2(series(S2, WS)), rs = norm2(series(T2, W)), sumAt = (x) => abs(WS, x) * abs(S2, x) + abs(W, x) * abs(T2, x);
+    let rp = Infinity, rpFreq = NaN;
+    if (stable) {
+      const g = Array.from({ length: 2e3 }, (_, i) => w[0] * (w[w.length - 1] / w[0]) ** (i / 1999)), v = g.map(sumAt);
+      const k = v.indexOf(Math.max(...v));
+      let a = Math.log(g[Math.max(0, k - 1)]), b = Math.log(g[Math.min(g.length - 1, k + 1)]);
+      const phi = (Math.sqrt(5) - 1) / 2;
+      for (let it = 0; it < 60; it++) {
+        const c = b - phi * (b - a), d = a + phi * (b - a);
+        if (sumAt(Math.exp(c)) > sumAt(Math.exp(d))) b = d;
+        else a = c;
+      }
+      rpFreq = Math.exp((a + b) / 2);
+      rp = Math.max(v[k], sumAt(rpFreq));
+    }
+    const lo = w[0] * 1e-3, hi = w[w.length - 1] * 1e3, big = Array.from({ length: 20001 }, (_, i) => lo * (hi / lo) ** (i / 2e4)), ln = big.map((x) => Math.log(abs(S2, x)));
+    let value2 = ln[0] * big[0];
+    for (let i = 1; i < big.length; i++) value2 += (ln[i] + ln[i - 1]) / 2 * (big[i] - big[i - 1]);
+    const polesL = L.n ? eig(L.A) : [], unstableL = polesL.filter((z) => z.re > 0).reduce((acc, z) => acc + z.re, 0), proper = L.D[0][0] === 0, cb = L.n ? mul(L.C, L.B)[0][0] : 0, formula = proper && stable ? Math.PI * unstableL - Math.PI / 2 * cb : null;
+    const lnMax = Math.max(...ln.map(Math.abs)), last = ln.reduce((m, v, i) => Math.abs(v) > 0.01 * lnMax ? i : m, 0), top = Math.min(hi, big[last] * 1.5), lw = Array.from({ length: 600 }, (_, i) => top * i / 599), lnS = lw.map((x) => Math.log(abs(S2, x)));
+    const rz = zerosSISO(G).filter((z) => z.re > 1e-9), rpG = (G.n ? eig(G.A) : []).filter((z) => z.re > 1e-9), mag = (H, s) => {
+      const v = evalAt(H, s);
+      return Math.hypot(v.re, v.im);
+    };
+    return {
+      WS: ws,
+      WT: wt,
+      sum: ws.map((x, i) => x + wt[i]),
+      np: np.norm,
+      npFreq: np.freq,
+      rs: rs.norm,
+      rsFreq: rs.freq,
+      rp,
+      rpFreq,
+      integral: { value: stable ? value2 : NaN, formula, w: lw, lnS },
+      rhpZeros: rz,
+      rhpPoles: rpG,
+      boundS: rz.length ? Math.max(...rz.map((z) => mag(WS, z))) : null,
+      boundT: rpG.length ? Math.max(...rpG.map((p) => mag(W, p))) : null
+    };
+  }
+
   // src/ts/090-analysis.ts
   var analysis_exports = {};
   __export(analysis_exports, {
@@ -2477,6 +2664,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       unc: uncOn ? uncertainty(G, plantOf, ranges, st.unc.n, st.unc.delay, st.unc.mode, st.unc.wI, w) : null,
       robust: uncOn ? robustStability(G, K, st.unc.wI, w, plantOf, ranges, st.unc.n, st.unc.delay) : null,
       interval: intervalOf(st),
+      perf: siso ? performance(G, K, WS, uncOn ? weightISS(st.unc.wI) : WT, w) : null,
       variants,
       G,
       K,
@@ -3230,6 +3418,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
   var robust_views_exports = {};
   __export(robust_views_exports, {
     drawInterval: () => drawInterval,
+    drawPerformance: () => drawPerformance,
     drawRobust: () => drawRobust
   });
   var dB2 = (v) => v.map((x) => 20 * Math.log10(x));
@@ -3326,6 +3515,54 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     rt.append(sum, table(iv.roots.map((z, i) => [`K${"₁₂₃₄"[i]}`, z.map(complexText).join(", ")])));
     info.replaceChildren(t, rt);
   }
+  function drawPerformance(r) {
+    const p = r.perf, cv = $("perfPlot"), lv = $("lnSPlot"), info = $("perfInfo");
+    if (!p) {
+      clearPlot(cv, T("For a single loop only (one input and one output)"));
+      clearPlot(lv, "");
+      info.replaceChildren();
+      return;
+    }
+    const W = S.unc.on ? "W_I" : "W_T", a = dB2(p.WS), b = dB2(p.WT), c = dB2(p.sum), all = [...a, ...b, ...c].filter(Number.isFinite), hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+    drawPlot(cv, {
+      xlog: true,
+      xlabel: T("Frequency ω (rad/s)"),
+      ylabel: T("Gain (dB)"),
+      ylim: [lo, hi],
+      series: [
+        { x: r.w, y: a, color: "#2a6fdb", label: "|W_S S|" },
+        { x: r.w, y: b, color: "#d9452b", label: `|${W} T|` },
+        { x: r.w, y: c, color: "#1f1a2b", label: `|W_S S| + |${W} T|`, width: 2.2 },
+        { x: r.w, y: r.w.map(() => 0), color: "#b9b0c9", label: "0 dB", width: 1 }
+      ]
+    });
+    const it = p.integral, top = Math.max(0.2, ...it.lnS.filter(Number.isFinite));
+    drawPlot(lv, {
+      xlabel: T("Frequency ω (rad/s), linear"),
+      ylabel: "ln|S|",
+      ylim: [-4 * top, 1.5 * top],
+      series: [
+        { x: it.w, y: it.lnS, color: "#2a6fdb", label: "ln|S(jω)|" },
+        { x: it.w, y: it.w.map(() => 0), color: "#b9b0c9", label: "", width: 1 }
+      ]
+    });
+    const at = (x, f) => Number.isFinite(x) ? `${num(x)} (ω = ${num(f)})` : "∞", verdict = (x) => [x < 1 ? T("yes") : T("no"), x < 1 ? "ok" : "err"], zs = (z) => z.length ? z.map(complexText).join(", ") : T("none");
+    const rows2 = [
+      ["‖W_S S‖∞", at(p.np, p.npFreq)],
+      [T("Nominal performance ‖W_S S‖∞ < 1"), ...verdict(p.np)],
+      [`‖${W} T‖∞`, at(p.rs, p.rsFreq)],
+      [T("Robust stability"), ...verdict(p.rs)],
+      [`‖ |W_S S| + |${W} T| ‖∞`, at(p.rp, p.rpFreq)],
+      [T("Robust performance"), ...verdict(p.rp)],
+      [T("Sensitivity integral ∫ ln|S| dω"), num(it.value)],
+      [T("π Σ Re(unstable poles of L) − (π/2) lim sL(s)"), it.formula === null ? "—" : num(it.formula)],
+      [T("Unstable zeros of G"), zs(p.rhpZeros)]
+    ];
+    if (p.boundS !== null) rows2.push([T("Lower bound of ‖W_S S‖∞: max |W_S(z)|"), num(p.boundS)]);
+    rows2.push([T("Unstable poles of G"), zs(p.rhpPoles)]);
+    if (p.boundT !== null) rows2.push([T("Lower bound of ‖{w} T‖∞: max |{w}(p)|", { w: W }), num(p.boundT)]);
+    info.replaceChildren(table(rows2));
+  }
 
   // src/ts/440-update.ts
   var update_exports = {};
@@ -3348,6 +3585,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     drawNorms(lastResult);
     drawUncertainty(lastResult);
     drawRobust(lastResult);
+    drawPerformance(lastResult);
     drawInterval(lastResult);
     showResults(lastResult);
     try {
@@ -3361,6 +3599,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
       drawNorms(lastResult);
       drawUncertainty(lastResult);
       drawRobust(lastResult);
+      drawPerformance(lastResult);
       drawInterval(lastResult);
       showResults(lastResult);
     }
@@ -3382,6 +3621,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
     norms: "Norms and singular values",
     unc: "Set of plants and weight",
     robust: "Robust stability",
+    perf: "Robust performance and the limits",
     interval: "Interval polynomial and Kharitonov's theorem",
     results: "Results"
   };
@@ -3542,7 +3782,7 @@ main { flex: 1; display: grid; grid-template-columns: 330px 1fr; gap: 12px; padd
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["080-scenario.ts", scenario_exports], ["085-margins.ts", margins_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["400-dom.ts", dom_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["430-views.ts", views_exports], ["435-robust-views.ts", robust_views_exports], ["440-update.ts", update_exports], ["450-menus.ts", menus_exports], ["460-language.ts", language_exports], ["482-change-log.ts", change_log_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

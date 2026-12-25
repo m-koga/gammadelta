@@ -102,6 +102,15 @@ test('robust stability and the interval polynomial', async ({ page }) => {
   await expect(page.locator('#khInfo td.v').nth(4)).toHaveText('いいえ');
 });
 
+test('robust performance and the limits', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#perfInfo td').nth(2)).toHaveText('公称性能 ‖W_S S‖∞ < 1');
+  await page.selectOption('#plantSel', 'nmp');
+  await expect(page.locator('#perfInfo')).toContainText('‖W_S S‖∞ の下限');
+  await page.selectOption('#plantSel', 'distill');
+  await expect(page.locator('#perfInfo')).toBeEmpty();
+});
+
 test('the set of plants and the fitted weight', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#uncBox')).toBeHidden();

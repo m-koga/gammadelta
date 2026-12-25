@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The panels Robust stability and Interval polynomial ================= */
+/* ================= The panels Robust stability, Robust performance and Interval polynomial ================= */
 import { T } from './020-i18n.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
@@ -134,4 +134,68 @@ export function drawInterval(r: Result) {
     sum = el('summary', '', T('Roots of the four polynomials'));
   rt.append(sum, table(iv.roots.map((z, i): [string, string] => [`K${'₁₂₃₄'[i]}`, z.map(complexText).join(', ')])));
   info.replaceChildren(t, rt);
+}
+
+/** The panel Robust performance and the limits: |W_S S|, |W T| and their sum, ln|S| over a linear axis, the three
+ *  verdicts, the sensitivity integral and the bounds from unstable zeros and poles */
+export function drawPerformance(r: Result) {
+  const p = r.perf,
+    cv = $<HTMLCanvasElement>('perfPlot'),
+    lv = $<HTMLCanvasElement>('lnSPlot'),
+    info = $('perfInfo');
+  if (!p) {
+    clearPlot(cv, T('For a single loop only (one input and one output)'));
+    clearPlot(lv, '');
+    info.replaceChildren();
+    return;
+  }
+  const W = S.unc.on ? 'W_I' : 'W_T',
+    a = dB(p.WS),
+    b = dB(p.WT),
+    c = dB(p.sum),
+    all = [...a, ...b, ...c].filter(Number.isFinite),
+    hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10),
+    lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+  drawPlot(cv, {
+    xlog: true,
+    xlabel: T('Frequency ω (rad/s)'),
+    ylabel: T('Gain (dB)'),
+    ylim: [lo, hi],
+    series: [
+      { x: r.w, y: a, color: '#2a6fdb', label: '|W_S S|' },
+      { x: r.w, y: b, color: '#d9452b', label: `|${W} T|` },
+      { x: r.w, y: c, color: '#1f1a2b', label: `|W_S S| + |${W} T|`, width: 2.2 },
+      { x: r.w, y: r.w.map(() => 0), color: '#b9b0c9', label: '0 dB', width: 1 },
+    ],
+  });
+  const it = p.integral,
+    // the positive part (the peak of |S|) visible, the negative part near ω = 0 cut at four times it
+    top = Math.max(0.2, ...it.lnS.filter(Number.isFinite));
+  drawPlot(lv, {
+    xlabel: T('Frequency ω (rad/s), linear'),
+    ylabel: 'ln|S|',
+    ylim: [-4 * top, 1.5 * top],
+    series: [
+      { x: it.w, y: it.lnS, color: '#2a6fdb', label: 'ln|S(jω)|' },
+      { x: it.w, y: it.w.map(() => 0), color: '#b9b0c9', label: '', width: 1 },
+    ],
+  });
+  const at = (x: number, f: number) => (Number.isFinite(x) ? `${num(x)} (ω = ${num(f)})` : '∞'),
+    verdict = (x: number): [string, string] => [x < 1 ? T('yes') : T('no'), x < 1 ? 'ok' : 'err'],
+    zs = (z: { re: number; im: number }[]) => (z.length ? z.map(complexText).join(', ') : T('none'));
+  const rows: [string, string, string?][] = [
+    ['‖W_S S‖∞', at(p.np, p.npFreq)],
+    [T('Nominal performance ‖W_S S‖∞ < 1'), ...verdict(p.np)],
+    [`‖${W} T‖∞`, at(p.rs, p.rsFreq)],
+    [T('Robust stability'), ...verdict(p.rs)],
+    [`‖ |W_S S| + |${W} T| ‖∞`, at(p.rp, p.rpFreq)],
+    [T('Robust performance'), ...verdict(p.rp)],
+    [T('Sensitivity integral ∫ ln|S| dω'), num(it.value)],
+    [T('π Σ Re(unstable poles of L) − (π/2) lim sL(s)'), it.formula === null ? '—' : num(it.formula)],
+    [T('Unstable zeros of G'), zs(p.rhpZeros)],
+  ];
+  if (p.boundS !== null) rows.push([T('Lower bound of ‖W_S S‖∞: max |W_S(z)|'), num(p.boundS)]);
+  rows.push([T('Unstable poles of G'), zs(p.rhpPoles)]);
+  if (p.boundT !== null) rows.push([T('Lower bound of ‖{w} T‖∞: max |{w}(p)|', { w: W }), num(p.boundT)]);
+  info.replaceChildren(table(rows));
 }
