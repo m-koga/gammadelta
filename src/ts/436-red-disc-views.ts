@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The panel Reduction and implementation =================
-   The Hankel singular values of the controller (or of K∞ for H∞ loop shaping), the order kept, the bound
-   2 Σ_{i>r} σᵢ and the actual error ‖K − K_r‖∞ against the error that keeps the loop stable for sure; the sampled
-   loop: its step response at the samples against the continuous one, its spectral radius and margins, the plants of
-   the set with a stable sampled loop, and the update equations of the discrete controller. */
+/* ================= The panels Model reduction and Digital control =================
+   Model reduction: the Hankel singular values of the controller (or of K∞ for H∞ loop shaping), the order kept, the
+   bound 2 Σ_{i>r} σᵢ and the actual error ‖K − K_r‖∞ against the error that keeps the loop stable for sure.
+   Digital control: the sampled loop of the controller (the reduced one when an order is set), its step response at
+   the samples against the continuous one, its spectral radius and margins, the plants of the set with a stable
+   sampled loop, and the update equations of the discrete controller. */
 import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
@@ -28,11 +29,9 @@ function table(rows: [string, string, string?][]): HTMLTableElement {
 const matText = (name: string, M: number[][]) =>
   `${name} = [` + M.map(r => r.map(x => (+x.toPrecision(6)).toString()).join(', ')).join(';\n      ') + ']';
 
-/** The panel Reduction and implementation */
-function drawImpl(r: Result) {
-  const ch = $<HTMLCanvasElement>('implHsvPlot'),
-    cs = $<HTMLCanvasElement>('implStepPlot'),
-    box = $('implInfo'),
+/** The panel Model reduction */
+function drawRed(r: Result) {
+  const ch = $<HTMLCanvasElement>('redHsvPlot'),
     red = r.red,
     rows: [string, string, string?][] = [];
   if (red && red.hsv.length) {
@@ -65,7 +64,18 @@ function drawImpl(r: Result) {
       red?.error ? T('The controller has unstable poles: it is not reduced') : T('No controller to reduce'),
     );
   }
-  const d = r.disc;
+  const parts: HTMLElement[] = rows.length ? [table(rows)] : [];
+  if (S.red.order > 0 && red && red.order === red.full && !red.error)
+    parts.push(el('p', 'note', T('The order asked for is not below the order of the controller.')));
+  $('redInfo').replaceChildren(...parts);
+}
+
+/** The panel Digital control */
+function drawDisc(r: Result) {
+  const cs = $<HTMLCanvasElement>('discStepPlot'),
+    rows: [string, string, string?][] = [],
+    d = r.disc,
+    red = r.red;
   if (d) {
     const series = [
       ...(r.step ? [{ x: r.stepTimes, y: r.step.y, color: '#8a829a', label: T('continuous'), width: 1.4 }] : []),
@@ -89,7 +99,11 @@ function drawImpl(r: Result) {
         d.setStable === d.setCount ? 'ok' : 'err',
       ]);
   } else clearPlot(cs, T('Set a sampling period Ts to see the sampled loop'));
-  const parts: HTMLElement[] = [table(rows)];
+  const parts: HTMLElement[] = rows.length ? [table(rows)] : [];
+  if (d && red && !red.error && red.order < red.full)
+    parts.push(
+      el('p', 'note', T('The controller reduced to order {n} (Model reduction) is sampled.', { n: red.order })),
+    );
   if (d) {
     const K = d.Kd,
       pre = el('pre', 'update-eq');
@@ -99,20 +113,21 @@ function drawImpl(r: Result) {
       [matText('A', K.A), matText('B', K.B), matText('C', K.C), matText('D', K.D)].join('\n');
     parts.push(pre);
   }
-  if (S.red.order > 0 && red && red.order === red.full && !red.error)
-    parts.push(el('p', 'note', T('The order asked for is not below the order of the controller.')));
-  box.replaceChildren(...parts);
+  $('discInfo').replaceChildren(...parts);
 }
 
-addView('impl', {
-  draw: drawImpl,
+addView('red', {
+  draw: drawRed,
+  build: () => ($<HTMLInputElement>('redOrder').value = String(S.red.order)),
+  init: () => numberInput('redOrder', 0, 100, v => (S.red.order = Math.round(v))),
+});
+addView('disc', {
+  draw: drawDisc,
   build: () => {
-    $<HTMLInputElement>('redOrder').value = String(S.red.order);
     $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
     $<HTMLSelectElement>('discMethod').value = S.disc.method;
   },
   init: () => {
-    numberInput('redOrder', 0, 100, v => (S.red.order = Math.round(v)));
     numberInput('discTs', 0, 1e4, v => (S.disc.Ts = v));
     onChange<HTMLSelectElement>('discMethod', s => (S.disc.method = s.value === 'zoh' ? 'zoh' : 'tustin'));
   },

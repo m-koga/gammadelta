@@ -40,22 +40,12 @@ function sampler(d: Pen, x: number, Y: number): { x: number; boxL: number } {
 // the controller and the hold; returns the right of the box
 function holdAndBox(d: Pen, p: DiagramParts, x: number, Y: number, boxL: number, top: number, bottom: number) {
   d.line([x, Y, x + 24, Y]);
-  x = block(
-    d,
-    x + 26,
-    Y,
-    Math.max(56, textW(T('ZOH'), 15) + 18),
-    esc(T('ZOH')),
-    '',
-    'discTs',
-    'Reduction and implementation',
-    '',
-  );
+  x = block(d, x + 26, Y, Math.max(56, textW(T('ZOH'), 15) + 18), esc(T('ZOH')), '', 'discTs', 'Digital control', '');
   const boxR = x + 10,
     t = esc(T('Digital controller (Ts = {T} s)', { T: String(p.Ts) }));
   d.dashed(boxL - 8, top, boxR - boxL + 8, bottom + 8 - top);
   d.text(boxL - 4, top - 5, t, SMALL);
-  d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, 'discTs', 'Reduction and implementation');
+  d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, 'discTs', 'Digital control');
   return boxR;
 }
 // the block of the saturation of the input after x on the row Y; returns its right end

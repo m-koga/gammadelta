@@ -8,7 +8,7 @@
    layout; layoutOf takes a saved one, keeping what is valid (the page keeps it in the browser, 490-panel-layout.ts).
    The first layout: the block diagram at the top, then one panel a row. Panels can also be placed under the settings
    panel, at its width (moveUnder; 121-layout-under.ts of LambdaPhi). As layout of LambdaPhi (115-layout.ts). */
-import { firstRows, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { firstRows, PANEL_IDS, type PanelId, renamedPanels } from './057-panels.ts';
 
 /** The most panels side by side in a row */
 const MAX_IN_ROW = 4;
@@ -68,7 +68,7 @@ export function layoutOf(saved: unknown): Layout {
   for (const r of o.rows) {
     if (!Array.isArray(r)) continue;
     const row: PanelId[] = [];
-    for (const id of r)
+    for (const id of renamedPanels(r))
       if (isPanel(id) && !seen.has(id) && row.length < MAX_IN_ROW) {
         row.push(id);
         seen.add(id);
@@ -83,11 +83,13 @@ export function layoutOf(saved: unknown): Layout {
   ] as const) {
     const v = o[f];
     if (v && typeof v === 'object')
-      for (const [id, x] of Object.entries(v)) if (isPanel(id) && within(x, lim)) l[f][id] = x as number;
+      for (const [old, x] of Object.entries(v))
+        for (const id of renamedPanels([old])) if (isPanel(id) && within(x, lim)) l[f][id] = x as number;
   }
   if (within(o.side, SIDE)) l.side = o.side as number;
   l.folded = o.folded === true;
-  if (Array.isArray(o.under)) l.under = o.under.filter((id, i, a): id is PanelId => isPanel(id) && a.indexOf(id) === i);
+  if (Array.isArray(o.under))
+    l.under = renamedPanels(o.under).filter((id, i, a): id is PanelId => isPanel(id) && a.indexOf(id) === i);
   return l;
 }
 

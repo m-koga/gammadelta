@@ -61,7 +61,7 @@ flowchart TD
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 051 060 082 090 092 093 420 432 |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 9 | 058 060 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings |  | 12 | 15 files |
 | `060-state.ts` | The settings S | 050 051 056 057 059 | 9 | 25 files |
@@ -116,7 +116,7 @@ flowchart TD
 | `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |
 | `434-task-views.ts` | The panel Design task | 020 057 059 060 090 092 400 408 420 430 | 0 |  |
 | `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 408 410 430 | 0 |  |
-| `436-impl-views.ts` | The panel Reduction and implementation | 020 060 090 400 408 410 422 430 | 0 |  |
+| `436-red-disc-views.ts` | The panels Model reduction and Digital control | 020 060 090 400 408 410 422 430 | 0 |  |
 | `437-hinf-views.ts` | The panel H∞ design | 020 090 400 408 410 430 | 0 |  |
 | `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 408 410 430 | 0 |  |
 | `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 408 410 420 422 430 | 0 |  |

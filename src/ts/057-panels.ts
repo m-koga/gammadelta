@@ -46,7 +46,8 @@ interface PanelDef {
 // T: Mixed-sensitivity design
 // T: H∞ loop shaping
 // T: Comparison of designs
-// T: Reduction and implementation
+// T: Model reduction
+// T: Digital control
 // T: Results
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
@@ -73,7 +74,8 @@ const PANELS = {
   mix: { name: 'Mixed-sensitivity design', analysis: true, min: 260 },
   hls: { name: 'H∞ loop shaping', analysis: true, min: 260 },
   compare: { name: 'Comparison of designs', analysis: true, min: 320 },
-  impl: { name: 'Reduction and implementation', analysis: true, min: 320 },
+  red: { name: 'Model reduction', analysis: true, min: 300 },
+  disc: { name: 'Digital control', analysis: true, min: 300 },
   results: { name: 'Results', analysis: true, min: 240, first: true },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
@@ -87,6 +89,11 @@ export const FIRST_PANELS = PANEL_IDS.filter(id => def(id).first);
 export const ANALYSIS_PANELS = PANEL_IDS.filter(id => def(id).analysis);
 /** The panels of the menu Plots to show, in its order */
 export const PLOT_PANELS = PANEL_IDS.filter(id => !def(id).analysis && !def(id).exercise);
+// the panels of earlier versions: Reduction and implementation (before version 0.36) is now two panels
+const OLD_PANELS: Record<string, PanelId[]> = { impl: ['red', 'disc'] };
+/** A list of panels of a saved layout, the settings or a link, with the panels of earlier versions replaced */
+export const renamedPanels = (list: unknown[]): unknown[] =>
+  list.flatMap(x => (typeof x === 'string' && Object.hasOwn(OLD_PANELS, x) ? OLD_PANELS[x] : [x]));
 /** The name of a panel (its heading and its item in its menu) */
 export const panelName = (id: PanelId) => def(id).name;
 /** The smallest width of a panel (px) */

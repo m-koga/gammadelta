@@ -158,3 +158,13 @@ test('the exported files: the time response, the frequency responses, the plant 
   const d = analyze(readState({ plant: 'distill', ctrl: 'decouple', tEnd: 50 }));
   assert.equal(stepCSV(d)!.split('\n')[0], 't,r,y1,y2,u1,u2');
 });
+
+test('the panel Reduction and implementation of earlier versions opens as Model reduction and Digital control', () => {
+  const l = layoutOf({ rows: [['block'], ['impl', 'step']], weights: { impl: 2 }, under: ['impl'] });
+  assert.deepEqual(l.rows[1], ['red', 'disc', 'step']);
+  assert.equal(weightOf(l, 'red'), 2);
+  assert.equal(weightOf(l, 'disc'), 2);
+  assert.deepEqual(l.under, ['red', 'disc']);
+  const st = readState({ panels: ['block', 'impl'] });
+  assert.deepEqual(st.panels, ['block', 'red', 'disc']);
+});

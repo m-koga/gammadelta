@@ -171,7 +171,7 @@ export function controller(d: Pen, p: DiagramParts, x0: number, y: number) {
   if (p.red > 0) {
     const t = esc(T('Reduced to order {n}', { n: p.red }));
     d.text(x0 + 4, bottom + 30, t, SMALL);
-    d.go(x0, bottom + 18, right - x0, 16, 'redOrder', 'Reduction and implementation');
+    d.go(x0, bottom + 18, right - x0, 16, 'redOrder', 'Model reduction');
   }
   d.line([x, y, right, y], false);
   return { left: x0, right, bottom: bottom + (values.length ? 18 : 0) + (p.red > 0 ? 16 : 0) };

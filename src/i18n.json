@@ -617,8 +617,11 @@
  "Reduced to order {n}": {
   "ja": "{n} 次に低次元化"
  },
- "Reduction and implementation": {
-  "ja": "低次元化と実装"
+ "Model reduction": {
+  "ja": "低次元化"
+ },
+ "Digital control": {
+  "ja": "ディジタル制御"
  },
  "Reference design": {
   "ja": "参考の設計"
@@ -887,8 +890,11 @@
  "The ranges are factors of the nominal values. Weight W_I(s) = (τ s + r₀)/((τ/r∞) s + 1):": {
   "ja": "範囲は公称値に対する倍率。重み W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)："
  },
- "The reduced controller (Reduction and implementation).": {
-  "ja": "低次元化した制御器です（低次元化と実装）。"
+ "The reduced controller (Model reduction).": {
+  "ja": "低次元化した制御器です（パネル「低次元化」）。"
+ },
+ "The controller reduced to order {n} (Model reduction) is sampled.": {
+  "ja": "低次元化で {n} 次にした制御器を離散化している。"
  },
  "The settings have an error: nothing to export.": {
   "ja": "設定に誤りがあるため，書き出せません。"

@@ -327,16 +327,22 @@
       <canvas id="compareUPlot" class="short"></canvas>
       <div id="compareInfo" class="results"></div>
     </section>
-    <section class="panel card" id="panel-impl">
-      <h3 data-i18n>Reduction and implementation</h3>
+    <section class="panel card" id="panel-red">
+      <h3 data-i18n>Model reduction</h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Order of the controller (0: full)</span><input type="number" id="redOrder" step="1" min="0"></label>
+      </div>
+      <canvas id="redHsvPlot" class="short"></canvas>
+      <div id="redInfo" class="results"></div>
+    </section>
+    <section class="panel card" id="panel-disc">
+      <h3 data-i18n>Digital control</h3>
+      <div class="toolbar-row">
         <label class="row"><span data-i18n>Sampling period Ts (0: none)</span><input type="number" id="discTs" step="any" min="0"></label>
         <label class="row"><span data-i18n>Discretization</span><select id="discMethod"><option value="tustin" data-i18n>Tustin</option><option value="zoh" data-i18n>Zero-order hold</option></select></label>
       </div>
-      <canvas id="implHsvPlot" class="short"></canvas>
-      <canvas id="implStepPlot" class="short"></canvas>
-      <div id="implInfo" class="results"></div>
+      <canvas id="discStepPlot" class="short"></canvas>
+      <div id="discInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-results">
       <h3 data-i18n>Results</h3>

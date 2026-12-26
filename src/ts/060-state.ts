@@ -5,7 +5,7 @@
    (080). readState() checks a saved or linked object and keeps only valid values. */
 import { defaults, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { ENTERED_DEFAULTS, enteredPlant, type EnteredTexts, isPlant, type PlantKey } from './051-entered-plant.ts';
-import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
+import { FIRST_PANELS, PANEL_IDS, type PanelId, renamedPanels } from './057-panels.ts';
 import {
   CARD_KEYS,
   CTRL_KINDS,
@@ -298,7 +298,8 @@ function readView(o: Record<string, unknown>, st: State) {
   if (t && TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
   if (t && integer(t.n, 1, 9999)) st.task.n = t.n;
   if (o.panels === 'all') st.panels = [...PANEL_IDS];
-  else if (Array.isArray(o.panels)) st.panels = PANEL_IDS.filter(id => (o.panels as unknown[]).includes(id));
+  else if (Array.isArray(o.panels))
+    st.panels = PANEL_IDS.filter(id => renamedPanels(o.panels as unknown[]).includes(id));
   if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
   const bm = objectOf(o.block)?.mode;
   if (bm === 'loop' || bm === 'plant') st.block.mode = bm;

@@ -143,7 +143,7 @@ function drawSsCtrl(r: Result) {
       `${T('States')} n = ${K.n}, ${T('inputs')} m = ${K.m}, ${T('outputs')} p = ${K.p}` +
         (K.n ? '' : ` (${T('a static gain')})`),
     ),
-    ...(order ? [line(T('The reduced controller (Reduction and implementation).'))] : []),
+    ...(order ? [line(T('The reduced controller (Model reduction).'))] : []),
   );
 }
 

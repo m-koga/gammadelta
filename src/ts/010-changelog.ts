@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.36.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Reduction and implementation (menu Analysis and design) is now two panels: Model reduction (the balanced truncation of the controller) and Digital control (the sampled loop). The settings, layouts and links of earlier versions show both.',
+      'Digital control says when the controller it samples is the one reduced in Model reduction.',
+    ],
+    ja: [
+      'パネル「低次元化と実装」（メニュー「解析・設計」）を，「低次元化」（制御器の平衡化打ち切り）と「ディジタル制御」（サンプル値系）の 2 つのパネルに分けた。以前の版の設定・配置・リンクでは両方を表示する。',
+      '「ディジタル制御」は，離散化している制御器が「低次元化」で次数を下げたものであるとき，そのことを示す。',
+    ],
+  },
+  {
     v: '0.35.0',
     d: '2026-12-26',
     en: [
