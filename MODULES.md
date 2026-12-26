@@ -61,7 +61,7 @@ flowchart TD
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 051 060 082 090 092 093 420 432 |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 9 | 058 060 408 434 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 11 | 058 060 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings |  | 12 | 15 files |
 | `060-state.ts` | The settings S | 050 051 056 057 059 | 9 | 25 files |

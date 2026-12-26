@@ -15,6 +15,8 @@ interface PanelDef {
   analysis?: true;
   /** the panel of the design task: in neither menu, shown by the menu Exercises */
   exercise?: true;
+  /** its group in the menu Plots to show (a heading above the first panel of each group) */
+  group?: PlotGroup;
   /** the smallest width (px) */
   min: number;
   /** shown at first */
@@ -22,6 +24,20 @@ interface PanelDef {
   /** at the top of the first layout */
   top?: true;
 }
+// T: Control system
+// T: Plant
+// T: Controller
+// T: Sensitivity and complementary sensitivity
+// T: Open loop
+/** The groups of the menu Plots to show, in its order (their headings) */
+export const PLOT_GROUPS = {
+  system: 'Control system',
+  plant: 'Plant',
+  ctrl: 'Controller',
+  st: 'Sensitivity and complementary sensitivity',
+  open: 'Open loop',
+} as const;
+type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Design task
 // T: Block diagram
 // T: State-space model of the plant
@@ -51,21 +67,21 @@ interface PanelDef {
 // T: Performance evaluation
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
-  block: { name: 'Block diagram', min: 300, first: true, top: true },
-  step: { name: 'Time response of the output', min: 260, first: true },
-  input: { name: 'Time response of the input', min: 260 },
-  sens: { name: 'Bode diagram of the sensitivity and complementary sensitivity', min: 260, first: true },
-  loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
-  nyquist: { name: 'Nyquist plot', min: 240 },
-  ssplant: { name: 'State-space model of the plant', min: 300 },
-  tfplant: { name: 'Transfer function of the plant', min: 300 },
-  ssctrl: { name: 'State-space model of the controller', min: 300 },
-  tfctrl: { name: 'Transfer function of the controller', min: 300 },
-  tfst: { name: 'Transfer functions of S and T', min: 300 },
-  tfweights: { name: 'Transfer functions of the weights', min: 300 },
-  ssgen: { name: 'State-space model of the generalized plant', min: 320 },
+  block: { name: 'Block diagram', group: 'system', min: 300, first: true, top: true },
+  step: { name: 'Time response of the output', group: 'system', min: 260, first: true },
+  input: { name: 'Time response of the input', group: 'system', min: 260 },
+  ssplant: { name: 'State-space model of the plant', group: 'plant', min: 300 },
+  tfplant: { name: 'Transfer function of the plant', group: 'plant', min: 300 },
+  unc: { name: 'Set of plants and weight', group: 'plant', min: 260 },
+  ssgen: { name: 'State-space model of the generalized plant', group: 'plant', min: 320 },
+  ssctrl: { name: 'State-space model of the controller', group: 'ctrl', min: 300 },
+  tfctrl: { name: 'Transfer function of the controller', group: 'ctrl', min: 300 },
+  sens: { name: 'Bode diagram of the sensitivity and complementary sensitivity', group: 'st', min: 260, first: true },
+  tfst: { name: 'Transfer functions of S and T', group: 'st', min: 300 },
+  tfweights: { name: 'Transfer functions of the weights', group: 'st', min: 300 },
+  loop: { name: 'Bode diagram of the open loop', group: 'open', min: 260, first: true },
+  nyquist: { name: 'Nyquist plot', group: 'open', min: 240 },
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
-  unc: { name: 'Set of plants and weight', min: 260 },
   robust: { name: 'Robust stability', analysis: true, min: 260 },
   perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
   interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
@@ -94,6 +110,8 @@ const OLD_PANELS: Record<string, PanelId[]> = { impl: ['red', 'disc'] };
 /** A list of panels of a saved layout, the settings or a link, with the panels of earlier versions replaced */
 export const renamedPanels = (list: unknown[]): unknown[] =>
   list.flatMap(x => (typeof x === 'string' && Object.hasOwn(OLD_PANELS, x) ? OLD_PANELS[x] : [x]));
+/** The group of a panel in the menu Plots to show */
+export const plotGroup = (id: PanelId) => def(id).group;
 /** The name of a panel (its heading and its item in its menu) */
 export const panelName = (id: PanelId) => def(id).name;
 /** The smallest width of a panel (px) */

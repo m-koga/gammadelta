@@ -6,7 +6,15 @@
    of the panel Design task) and shows its panel at the top of the views. View settings holds Reset the layout and the
    presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it. */
 import { T } from './020-i18n.ts';
-import { ANALYSIS_PANELS, panelName, PANEL_IDS, PLOT_PANELS, type PanelId } from './057-panels.ts';
+import {
+  ANALYSIS_PANELS,
+  panelName,
+  PANEL_IDS,
+  PLOT_GROUPS,
+  plotGroup,
+  PLOT_PANELS,
+  type PanelId,
+} from './057-panels.ts';
 import { TASK_KINDS } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { TASKS } from './092-task.ts';
@@ -26,13 +34,21 @@ function setPanel(id: PanelId, on: boolean) {
 const choices = (list: HTMLElement) => [
   ...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="menuitemradio"], [role="menuitem"]'),
 ];
-// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
-// open while several are chosen
+// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown, under the
+// heading of its group (Plots to show); the list stays open while several are chosen
 function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
   const list = $(`${menu}List`),
     check = () =>
       choices(list).forEach(b => b.setAttribute('aria-checked', String(S.panels.includes(b.dataset.panel as PanelId))));
+  let group: string | undefined;
   for (const id of ids) {
+    const g = plotGroup(id);
+    if (g && g !== group) {
+      const h = Object.assign(document.createElement('div'), { className: 'menu-head', textContent: PLOT_GROUPS[g] });
+      h.dataset.i18n = '';
+      list.append(h);
+    }
+    group = g;
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'menuitemcheckbox');

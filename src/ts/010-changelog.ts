@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.38.0',
+    d: '2026-12-26',
+    en: [
+      'The menu Plots to show is in groups with headings: Control system (the block diagram and the time responses), Plant, Controller, Sensitivity and complementary sensitivity, and Open loop (the Bode diagram of the open loop and the Nyquist plot, now near the end).',
+    ],
+    ja: [
+      'メニュー「表示する図」を，見出しのあるグループに分けた：制御系（ブロック線図と時間応答），制御対象，制御器，感度関数と相補感度関数，開ループ系（開ループのボード線図とナイキスト線図。下の方に移した）。',
+    ],
+  },
+  {
     v: '0.37.0',
     d: '2026-12-26',
     en: ['The panel Results (menu Analysis and design) is named Performance evaluation.'],

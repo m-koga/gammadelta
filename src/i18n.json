@@ -1375,5 +1375,11 @@
  },
  "Uncertainty of the plant": {
   "ja": "制御対象の不確かさ"
+ },
+ "Sensitivity and complementary sensitivity": {
+  "ja": "感度関数と相補感度関数"
+ },
+ "Open loop": {
+  "ja": "開ループ系"
  }
 }

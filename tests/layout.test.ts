@@ -4,7 +4,7 @@
 // the texts of the exported files
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANALYSIS_PANELS, FIRST_PANELS, PANEL_IDS, PLOT_PANELS } from '../src/ts/057-panels.ts';
+import { ANALYSIS_PANELS, FIRST_PANELS, PANEL_IDS, plotGroup, PLOT_PANELS } from '../src/ts/057-panels.ts';
 import {
   canLeaveViews,
   defaultLayout,
@@ -29,17 +29,43 @@ import { freqCSV, matricesText, stepCSV } from '../src/ts/095-export.ts';
 
 test('the table of the panels: every panel in one menu (or the exercises), the block diagram at the top', () => {
   assert.equal(new Set([...PLOT_PANELS, ...ANALYSIS_PANELS, 'task']).size, PANEL_IDS.length);
-  // the models (state space and transfer functions, of the weights too) and the set of plants in Plots to show
-  assert.deepEqual(PLOT_PANELS.slice(-8), [
+  // Plots to show in its groups: the control system, the plant, the controller, S and T, the open loop
+  assert.deepEqual(PLOT_PANELS, [
+    'block',
+    'step',
+    'input',
     'ssplant',
     'tfplant',
+    'unc',
+    'ssgen',
     'ssctrl',
     'tfctrl',
+    'sens',
     'tfst',
     'tfweights',
-    'ssgen',
-    'unc',
+    'loop',
+    'nyquist',
   ]);
+  assert.deepEqual(
+    PLOT_PANELS.map(id => plotGroup(id)),
+    [
+      'system',
+      'system',
+      'system',
+      'plant',
+      'plant',
+      'plant',
+      'plant',
+      'ctrl',
+      'ctrl',
+      'st',
+      'st',
+      'st',
+      'open',
+      'open',
+    ],
+  );
+  assert.ok(ANALYSIS_PANELS.every(id => !plotGroup(id)));
   assert.deepEqual(FIRST_PANELS, ['block', 'step', 'sens', 'loop', 'results']);
   assert.deepEqual(defaultLayout().rows[0], ['block']);
   assert.equal(defaultLayout().rows.length, PANEL_IDS.length);
