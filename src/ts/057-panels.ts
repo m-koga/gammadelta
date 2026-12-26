@@ -48,7 +48,7 @@ interface PanelDef {
 // T: Comparison of designs
 // T: Model reduction
 // T: Digital control
-// T: Results
+// T: Performance evaluation
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   block: { name: 'Block diagram', min: 300, first: true, top: true },
@@ -76,7 +76,7 @@ const PANELS = {
   compare: { name: 'Comparison of designs', analysis: true, min: 320 },
   red: { name: 'Model reduction', analysis: true, min: 300 },
   disc: { name: 'Digital control', analysis: true, min: 300 },
-  results: { name: 'Results', analysis: true, min: 240, first: true },
+  results: { name: 'Performance evaluation', analysis: true, min: 240, first: true },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];

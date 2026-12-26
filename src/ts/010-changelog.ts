@@ -12,6 +12,12 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.37.0',
+    d: '2026-12-26',
+    en: ['The panel Results (menu Analysis and design) is named Performance evaluation.'],
+    ja: ['パネル「結果」（メニュー「解析・設計」）の名前を「性能評価」にした。'],
+  },
+  {
     v: '0.36.0',
     d: '2026-12-26',
     en: [
