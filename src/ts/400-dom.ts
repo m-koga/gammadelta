@@ -58,3 +58,32 @@ export const hooks = {
   /** keeps the settings in the browser without computing again (440-update.ts) */
   save: (): void => {},
 };
+
+/** A number input read as it is typed (0.4 s after the last key) as well as when it changes (Enter, leaving it, its
+ *  arrows): a valid number is given to set, then the results updated; an invalid one is marked when the input changes.
+ *  The timers are those of the window the input is in (a section of the settings may be in a separate window, the page
+ *  behind it hidden and its timers delayed). */
+export function liveNumber(inp: HTMLInputElement, valid: (v: number) => boolean, set: (v: number) => void) {
+  let timer = 0;
+  const win = () => inp.ownerDocument.defaultView ?? window,
+    apply = (mark: boolean) => {
+      const v = Number(inp.value),
+        ok = inp.value.trim() !== '' && Number.isFinite(v) && valid(v);
+      if (mark || ok) inp.classList.toggle('bad', !ok);
+      // (a value already read as it was typed is not read again when the input changes)
+      if (!ok || inp.dataset.read === inp.value) return;
+      inp.dataset.read = inp.value;
+      set(v);
+      hooks.update();
+    };
+  inp.addEventListener('input', () => {
+    win().clearTimeout(timer);
+    timer = win().setTimeout(() => apply(false), 400);
+  });
+  inp.addEventListener('change', () => {
+    win().clearTimeout(timer);
+    apply(true);
+  });
+  // a value written by the page (the settings built again) is read again when it is typed back
+  inp.addEventListener('focus', () => delete inp.dataset.read);
+}

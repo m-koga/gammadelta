@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.26.1',
+    d: '2026-12-26',
+    en: [
+      'Fix: a number typed into the settings (the end time of the simulation, a parameter, …) was used only after Enter or after leaving the input, so the time response seemed not to follow it; it is now used as it is typed (0.4 s after the last key), an invalid one still marked when the input is left. The arrows of the end time stepped from 4 to 4.001 (from the smallest value 0.001); they now step by 0.1.',
+    ],
+    ja: [
+      '修正：設定に打ち込んだ数（シミュレーションの終了時刻，パラメータなど）は，Enter を押すか欄を離れるまで使われず，時間応答が変わらないように見えた。打ち込むと（最後のキーから 0.4 秒後に）使うようにした。不正な値は欄を離れたときに印を付ける。終了時刻の矢印は最小値 0.001 を起点に 4 から 4.001 へ進んでいたので，0.1 ずつ進むようにした。',
+    ],
+  },
+  {
     v: '0.26.0',
     d: '2026-12-26',
     en: [

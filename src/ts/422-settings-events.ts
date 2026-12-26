@@ -11,7 +11,7 @@ import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
-import { $, hooks } from './400-dom.ts';
+import { $, hooks, liveNumber } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
 import { buildEntered, buildSettings, buildSignals, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
 
@@ -57,18 +57,10 @@ const NUMBERS: [id: string, lo: number, hi: number, set: (v: number) => void][] 
   ['specTs', 0, 1e6, v => (S.spec.ts = v)],
   ['specU', 0, 1e6, v => (S.spec.umax = v)],
 ];
-/** A number input: written by set when within [lo, hi], marked otherwise (also for the inputs of the panels) */
+/** A number input: written by set when within [lo, hi] (as it is typed, or when it changes), marked otherwise (also
+ *  for the inputs of the panels) */
 export function numberInput(id: string, lo: number, hi: number, set: (v: number) => void) {
-  $<HTMLInputElement>(id).addEventListener('change', e => {
-    const inp = e.target as HTMLInputElement,
-      v = Number(inp.value),
-      ok = inp.value.trim() !== '' && v >= lo && v <= hi;
-    inp.classList.toggle('bad', !ok);
-    if (ok) {
-      set(v);
-      hooks.update();
-    }
-  });
+  liveNumber($<HTMLInputElement>(id), v => v >= lo && v <= hi, set);
 }
 /** A select or a checkbox: its element given to set, then the results updated (also for the inputs of the panels) */
 export function onChange<E extends HTMLInputElement | HTMLSelectElement>(id: string, set: (el: E) => void) {

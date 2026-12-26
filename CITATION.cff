@@ -12,7 +12,7 @@ authors:
   - family-names: Koga
     given-names: Masanobu
     affiliation: Kyushu Institute of Technology
-version: 0.26.0
+version: 0.26.1
 date-released: 2026-12-26
 license: Apache-2.0
 repository-code: "https://github.com/m-koga/gammadelta"

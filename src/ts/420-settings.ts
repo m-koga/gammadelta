@@ -10,7 +10,7 @@ import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plan
 import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
-import { $, el, hooks } from './400-dom.ts';
+import { $, el, liveNumber } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
 
 /** The name of a kind of controller, in the language of the page */
@@ -28,14 +28,11 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
       inp.step = 'any';
       inp.dataset.key = p.key;
       inp.value = String(obj()[p.key]);
-      inp.addEventListener('change', () => {
-        const v = Number(inp.value);
-        const ok = inp.value.trim() !== '' && Number.isFinite(v) && v >= p.min && v <= p.max;
-        inp.classList.toggle('bad', !ok);
-        if (!ok) return;
-        obj()[p.key] = v;
-        hooks.update();
-      });
+      liveNumber(
+        inp,
+        v => v >= p.min && v <= p.max,
+        v => (obj()[p.key] = v),
+      );
       row.append(name, inp);
       return row;
     }),

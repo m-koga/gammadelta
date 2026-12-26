@@ -210,3 +210,27 @@ test('the reference, the disturbance and the noise: the time response and the bl
   await expect(title).toHaveText('ステップ応答');
   expect(await plot()).toBe(before);
 });
+
+test('a number is read as it is typed, and the arrows of the end time step by 0.1', async ({ page }) => {
+  await open(page);
+  await pid(page);
+  await card(page, 'simulation');
+  const end = () =>
+    page.evaluate(() => (globalThis as unknown as { lastResult: { stepTimes: number[] } }).lastResult.stepTimes.at(-1));
+  // typed, without Enter or leaving the input
+  await page.click('#tEnd', { clickCount: 3 });
+  await page.keyboard.type('4');
+  await expect.poll(end).toBe(4);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(end).toBeCloseTo(4.1, 9);
+  // a parameter of the plant too
+  await card(page, 'plant');
+  const k = page.locator('#plantParams input').first();
+  await k.click({ clickCount: 3 });
+  await page.keyboard.type('0.02');
+  await expect
+    .poll(() =>
+      page.evaluate(() => (globalThis as unknown as { S: { p: { twoMotor: { JM: number } } } }).S.p.twoMotor.JM),
+    )
+    .toBe(0.02);
+});
