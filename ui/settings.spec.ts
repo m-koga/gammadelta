@@ -179,7 +179,9 @@ test('the reference, the disturbance and the noise: the time response and the bl
       );
   await expect(title).toHaveText('ステップ応答');
   const before = await plot();
-  await card(page, 'signals');
+  // the reference: its section opened by r in the block diagram
+  await page.click('#blockBox [data-go="refKind"]');
+  await expect(page.locator('#refCard')).toBeVisible();
   // a ramp of slope 2: r grows, the title says Time response, the inputs of a sine hidden
   await page.selectOption('#refKind', 'ramp');
   await expect(page.locator('#refFreqRow')).toBeHidden();
@@ -190,22 +192,36 @@ test('the reference, the disturbance and the noise: the time response and the bl
   // a sine: its frequency shown
   await page.selectOption('#refKind', 'sine');
   await expect(page.locator('#refFreqRow')).toBeVisible();
-  // a disturbance at the input, then at the output: drawn in the block diagram
+  // a disturbance, its own section of the menu System setup: at the input, then at the output, drawn in the block
+  // diagram (not when its amplitude is 0)
+  await card(page, 'disturbance');
+  await expect(page.locator('#refCard')).toBeHidden();
   await expect(page.locator('#distBox')).toBeHidden();
   await page.selectOption('#distKind', 'step');
   await expect(page.locator('#distBox')).toBeVisible();
   await expect(page.locator('#blockBox [data-go="distKind"]')).toHaveCount(1);
   await page.selectOption('#distWhere', 'output');
   await expect(page.locator('#blockBox [data-go="distKind"]')).toHaveCount(1);
-  // the noise: a summing point on the feedback; a value below 0 marked and not kept
+  await type(page, 'distAmp', '0');
+  await expect(page.locator('#blockBox [data-go="distKind"]')).toHaveCount(0);
+  await type(page, 'distAmp', '1');
+  // the noise, its own section: a summing point on the feedback (none at 0); a value below 0 marked and not kept
+  await card(page, 'noise');
+  await expect(page.locator('#blockBox [data-go="noiseSd"]')).toHaveCount(0);
   await type(page, 'noiseSd', '-1');
   await expect(page.locator('#noiseSd')).toHaveClass(/bad/);
   await type(page, 'noiseSd', '0.05');
   await expect(page.locator('#blockBox [data-go="noiseSd"]')).toHaveCount(1);
+  // n in the block diagram opens its section
+  await card(page, 'plant');
+  await page.click('#blockBox [data-go="noiseSd"]');
+  await expect(page.locator('#noiseCard')).toBeVisible();
   // the step response of the design specifications is the same
-  await page.selectOption('#refKind', 'step');
-  await page.selectOption('#distKind', 'none');
   await type(page, 'noiseSd', '0');
+  await card(page, 'disturbance');
+  await page.selectOption('#distKind', 'none');
+  await card(page, 'reference');
+  await page.selectOption('#refKind', 'step');
   await type(page, 'refAmp', '1');
   await expect(title).toHaveText('ステップ応答');
   expect(await plot()).toBe(before);

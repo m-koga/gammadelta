@@ -10,14 +10,39 @@ import { readState } from '../src/ts/060-state.ts';
 // the inputs of the settings the parts of a drawing go to
 const goes = (svg: string) => [...svg.matchAll(/data-go="(\w+)"/g)].map(m => m[1]);
 
-test('the default: the loop of the controller and the plant only', () => {
+test('the default: the loop of the controller and the plant only (no disturbance, no noise)', () => {
   const p = partsOf(readState({}));
   assert.deepEqual(
-    { ctrl: p.ctrl, p: p.p, m: p.m, pre: p.pre, unc: p.unc, gerr: p.gerr, vary: p.vary, red: p.red, Ts: p.Ts },
-    { ctrl: 'mixsyn', p: 1, m: 1, pre: 0, unc: 'none', gerr: 'none', vary: null, red: 0, Ts: 0 },
+    {
+      ctrl: p.ctrl,
+      p: p.p,
+      m: p.m,
+      pre: p.pre,
+      unc: p.unc,
+      gerr: p.gerr,
+      vary: p.vary,
+      red: p.red,
+      Ts: p.Ts,
+      dist: p.dist,
+      noise: p.noise,
+    },
+    {
+      ctrl: 'mixsyn',
+      p: 1,
+      m: 1,
+      pre: 0,
+      unc: 'none',
+      gerr: 'none',
+      vary: null,
+      red: 0,
+      Ts: 0,
+      dist: 'none',
+      noise: false,
+    },
   );
   const d = diagramOf(p);
-  assert.deepEqual(new Set(goes(d.svg)), new Set(['ctrlSel', 'plantSel']));
+  // (the reference r goes to its section too)
+  assert.deepEqual(new Set(goes(d.svg)), new Set(['refKind', 'ctrlSel', 'plantSel']));
   assert.ok(d.w > 0 && d.h > 0 && d.svg.startsWith('<svg'));
 });
 
@@ -127,4 +152,13 @@ test('the generalized plant: mixed sensitivity (with the uncertainty of the set)
     assert.ok(ncf.includes(t), t);
   // the mode is kept in a link, and a wrong one read as the control system
   assert.equal(readState({ block: { mode: 'x' } }).block.mode, 'loop');
+});
+
+test('the disturbance and the noise: drawn when they are used, not at amplitude 0 or standard deviation 0', () => {
+  const at = (o: object) => goes(diagramOf(partsOf(readState(o))).svg);
+  assert.ok(at({ dist: { kind: 'step', where: 'input', amp: 0.5 } }).includes('distKind'));
+  assert.ok(at({ dist: { kind: 'sine', where: 'output', amp: 1 } }).includes('distKind'));
+  assert.ok(!at({ dist: { kind: 'step', amp: 0 } }).includes('distKind'));
+  assert.ok(at({ noise: 0.1 }).includes('noiseSd'));
+  assert.ok(!at({ noise: 0 }).includes('noiseSd'));
 });

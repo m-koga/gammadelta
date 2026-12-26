@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.27.0',
+    d: '2026-12-26',
+    en: [
+      'The reference, the disturbance and the measurement noise in three sections of the settings, Reference, Disturbance and Measurement noise (as LambdaPhi), each chosen in the menu System setup, after Controller.',
+      'The block diagram: r opens the section Reference; a disturbance of amplitude 0 or a noise of standard deviation 0 is not drawn.',
+    ],
+    ja: [
+      '目標値，外乱，観測ノイズを，設定の 3 つの区画「目標値」「外乱」「観測ノイズ」に分けた（LambdaPhi と同じ）。それぞれメニュー「系の設定」の「制御器」の次で選ぶ。',
+      'ブロック線図：r を押すと区画「目標値」を開く。大きさ 0 の外乱と標準偏差 0 のノイズは描かない。',
+    ],
+  },
+  {
     v: '0.26.1',
     d: '2026-12-26',
     en: [

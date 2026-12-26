@@ -92,7 +92,7 @@ function parseErrors(text: string): number[] | null {
     : null;
 }
 
-// the card Reference, disturbance and noise: a kind or the place built again (the inputs it shows, its channels)
+// the cards Reference, Disturbance and Measurement noise: a kind or the place built again (the inputs it shows, its channels)
 function initSignals() {
   const kind = <K extends string>(id: string, names: Record<K, string>, set: (k: K) => void) =>
     onChange<HTMLSelectElement>(id, s => {

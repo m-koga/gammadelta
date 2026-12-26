@@ -101,7 +101,7 @@ export function buildEntered(texts = S.entered) {
   const G = S.plant === 'ss' || S.plant === 'tf' ? enteredPlant(S.plant, texts).G : null;
   $('enteredSize').textContent = G ? T('{n} states, {m} inputs and {p} outputs', { n: G.n, m: G.m, p: G.p }) : '';
 }
-/** The card Reference, disturbance and noise: the kinds, the channels of the plant, the values */
+/** The cards Reference, Disturbance and Measurement noise: the kinds, the channels of the plant, the values */
 export function buildSignals() {
   options(
     'refKind',

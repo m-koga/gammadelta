@@ -109,6 +109,30 @@
       <label class="row"><span><span data-i18n>Bandwidth of the prefilter</span><span class="sym">ω_F</span></span><input type="number" id="preWf" step="any" min="0"></label>
       <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>
     </section>
+    <section class="scard" id="refCard" data-card="reference">
+      <h2 data-i18n>Reference</h2>
+      <p class="note" data-i18n>The reference r₁ of the time response (panel Step response). The design specifications are measured on the step response all the same.</p>
+      <label class="row wide"><span data-i18n>Kind</span><select id="refKind"></select></label>
+      <label class="row"><span data-i18n>Amplitude</span><input type="number" id="refAmp" step="any"></label>
+      <label class="row" id="refFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="refFreq" step="any" min="0"></label>
+    </section>
+    <section class="scard" id="distCard" data-card="disturbance">
+      <h2 data-i18n>Disturbance</h2>
+      <label class="row wide"><span data-i18n>Kind</span><select id="distKind"></select></label>
+      <div id="distBox">
+        <label class="row wide"><span data-i18n>Where</span><select id="distWhere"></select></label>
+        <label class="row" id="distChRow"><span data-i18n>Channel</span><select id="distCh"></select></label>
+        <label class="row"><span data-i18n>Amplitude</span><input type="number" id="distAmp" step="any"></label>
+        <label class="row"><span data-i18n>Start time t₀ (s)</span><input type="number" id="distT0" step="any" min="0"></label>
+        <label class="row" id="distFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="distFreq" step="any" min="0"></label>
+      </div>
+      <p class="note" data-i18n>The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panel Step response shows the response to it.</p>
+    </section>
+    <section class="scard" id="noiseCard" data-card="noise">
+      <h2 data-i18n>Measurement noise</h2>
+      <label class="row"><span data-i18n>Standard deviation σ (0: none)</span><input type="number" id="noiseSd" step="any" min="0"></label>
+      <p class="note" data-i18n>The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.</p>
+    </section>
     <section class="scard" id="uncCard" data-card="uncertainty">
       <h2 data-i18n>Uncertainty</h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
@@ -142,26 +166,6 @@
       <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
       <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
-    </section>
-    <section class="scard" id="sigCard" data-card="signals">
-      <h2 data-i18n>Reference, disturbance and noise</h2>
-      <p class="note" data-i18n>The signals of the time response (panel Step response). The design specifications are measured on the step response all the same.</p>
-      <h3 class="sub" data-i18n>Reference r₁</h3>
-      <label class="row wide"><span data-i18n>Kind</span><select id="refKind"></select></label>
-      <label class="row"><span data-i18n>Amplitude</span><input type="number" id="refAmp" step="any"></label>
-      <label class="row" id="refFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="refFreq" step="any" min="0"></label>
-      <h3 class="sub" data-i18n>Disturbance d</h3>
-      <label class="row wide"><span data-i18n>Kind</span><select id="distKind"></select></label>
-      <div id="distBox">
-        <label class="row wide"><span data-i18n>Where</span><select id="distWhere"></select></label>
-        <label class="row" id="distChRow"><span data-i18n>Channel</span><select id="distCh"></select></label>
-        <label class="row"><span data-i18n>Amplitude</span><input type="number" id="distAmp" step="any"></label>
-        <label class="row"><span data-i18n>Start time t₀ (s)</span><input type="number" id="distT0" step="any" min="0"></label>
-        <label class="row" id="distFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="distFreq" step="any" min="0"></label>
-      </div>
-      <h3 class="sub" data-i18n>Measurement noise n</h3>
-      <label class="row"><span data-i18n>Standard deviation σ (0: none)</span><input type="number" id="noiseSd" step="any" min="0"></label>
-      <p class="note" data-i18n>The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.</p>
     </section>
     <section class="scard" id="simCard" data-card="simulation">
       <h2 data-i18n>Simulation</h2>

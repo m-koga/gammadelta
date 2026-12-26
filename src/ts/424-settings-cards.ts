@@ -10,18 +10,22 @@ import { dropdown } from './405-menu.ts';
 
 // T: Plant
 // T: Controller
+// T: Reference
+// T: Disturbance
+// T: Measurement noise
 // T: Uncertainty
 // T: Design specifications
 // T: Interval polynomial
-// T: Reference, disturbance and noise
 // T: Simulation
 export const CARD_NAMES: Record<CardKey, string> = {
   plant: 'Plant',
   controller: 'Controller',
+  reference: 'Reference',
+  disturbance: 'Disturbance',
+  noise: 'Measurement noise',
   uncertainty: 'Uncertainty',
   spec: 'Design specifications',
   interval: 'Interval polynomial',
-  signals: 'Reference, disturbance and noise',
   simulation: 'Simulation',
 };
 // what to do when a section is chosen: the settings panel shown when it is folded (490-panel-layout.ts)

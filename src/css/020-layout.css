@@ -20,8 +20,6 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .row textarea.bad { border-color: var(--warn); background: #fdecea; }
 .note.err { color: var(--warn); margin: 0 0 4px 48px; }
 .note.err:empty { display: none; }
-/* a heading within a section of the settings (the reference, the disturbance, the noise) */
-.scard h3.sub { font-size: 13px; margin: 12px 0 2px; color: var(--accent); }
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
 .panel h3 { font-size: 15px; margin: 0 0 6px 14px; color: var(--accent); }
 .panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }

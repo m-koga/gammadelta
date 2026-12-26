@@ -55,7 +55,8 @@ export function partsOf(st: State): DiagramParts {
     pre: st.pre.wf > 0 ? st.pre.order : 0,
     unc: st.unc.on && siso ? st.unc.mode : 'none',
     gerr: st.gerr.on ? st.gerr.where : 'none',
-    dist: st.dist.kind === 'none' ? 'none' : st.dist.where,
+    // (a disturbance of amplitude 0 and a noise of standard deviation 0 are none)
+    dist: st.dist.kind === 'none' || st.dist.amp === 0 ? 'none' : st.dist.where,
     noise: st.noise > 0,
     vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
     red: st.red.order,
@@ -152,7 +153,9 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Gain error
 // T: Vary a parameter of the plant
 // T: Reduction and implementation
-// T: Reference, disturbance and noise
+// T: Reference
+// T: Disturbance
+// T: Measurement noise
 // T: Decoupler
 // T: Shaping weight W₁
 // T: Gain

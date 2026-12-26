@@ -90,7 +90,7 @@ function plantRow(d: Pen, p: DiagramParts, x: number, Y: number, UY: number, wEn
     d.line([cx, Y - 44, cx, Y - 13]);
     sumPoint(d, cx, Y, { from: 'above', sign: '+' });
     d.text(cx + 7, Y - 34, 'd', IT);
-    d.go(cx - 10, Y - 50, 30, 26, 'distKind', 'Reference, disturbance and noise');
+    d.go(cx - 10, Y - 50, 30, 26, 'distKind', 'Disturbance');
     x = cx + 12;
   };
   const gerrAbove = T('Gain error'),
@@ -122,7 +122,7 @@ function noiseSum(d: Pen, yb: number, Y: number, FB: number, sx: number) {
   d.text(cx + 5, FB + 28, '+', ' font-size="13"');
   d.line([cx, FB + 42, cx, FB + 13]);
   d.text(cx + 8, FB + 40, 'n', IT);
-  d.go(cx - 10, FB + 22, 30, 26, 'noiseSd', 'Reference, disturbance and noise');
+  d.go(cx - 10, FB + 22, 30, 26, 'noiseSd', 'Measurement noise');
   d.line([cx - 13, FB, sx, FB, sx, Y + 13]);
 }
 // y from x, the weights of mixed sensitivity below the row, the feedback to the summing point at sx, and the sizes of
@@ -163,6 +163,8 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
     UY = 44;
   let cur = 24;
   d.text(12, Y - 8, 'r', IT);
+  // the reference: to its section of the settings
+  d.go(4, Y - 26, 26, 30, 'refKind', 'Reference');
   // the prefilter
   if (p.pre > 0) {
     d.line([cur, Y, cur + 28, Y]);
