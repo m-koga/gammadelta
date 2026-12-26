@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.25.1',
+    d: '2026-12-26',
+    en: [
+      'Fix: a panel in a separate window did not follow the size of its window: its plot kept the height it had and was not drawn again at the new width (the panel was stretched by the window, so its height could not be fitted, and the redrawing waited on the timers of the page behind it, which the browser delays). It now fills the window and is drawn again whenever the window is resized.',
+    ],
+    ja: [
+      '修正：別ウィンドウに出した区画が，ウィンドウの大きさに合わなかった。図の高さが変わらず，新しい幅でも描き直されなかった（区画がウィンドウに引き伸ばされて高さを合わせられず，描き直しが裏にある元のページのタイマーを待っていて，ブラウザがそれを遅らせていた）。ウィンドウの大きさを変えるたびに，図がウィンドウいっぱいになるよう描き直す。',
+    ],
+  },
+  {
     v: '0.25.0',
     d: '2026-12-26',
     en: [

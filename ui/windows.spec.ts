@@ -24,6 +24,32 @@ test('a panel in a separate window: kept up to date, as tall as the window, back
   await expect.poll(async () => Math.abs(await fills())).toBeLessThan(4);
   await win.setViewportSize({ width: 900, height: 800 });
   await expect.poll(async () => Math.abs(await fills())).toBeLessThan(4);
+  // the plot itself fills it (the panel not merely stretched), drawn again at the width and height of the window, wider
+  // and narrower
+  const plot = () =>
+    win.evaluate(() => {
+      const cv = document.getElementById('stepPlot') as HTMLCanvasElement;
+      return {
+        w: cv.clientWidth,
+        h: cv.clientHeight,
+        pw: cv.width / devicePixelRatio,
+        ph: cv.height / devicePixelRatio,
+      };
+    });
+  for (const size of [
+    { width: 1000, height: 760 },
+    { width: 520, height: 420 },
+  ]) {
+    await win.setViewportSize(size);
+    await expect.poll(async () => (await plot()).h).toBeGreaterThan(size.height - 160);
+    await expect.poll(async () => (await plot()).w).toBeGreaterThan(size.width - 80);
+    await expect
+      .poll(async () => {
+        const p = await plot();
+        return Math.abs(p.pw - p.w) + Math.abs(p.ph - p.h);
+      })
+      .toBeLessThan(2);
+  }
   // a change of the page draws it again there
   const before = await win.evaluate(() => (document.getElementById('stepPlot') as HTMLCanvasElement).toDataURL());
   await page.click('#sysMenuBtn');

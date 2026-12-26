@@ -136,6 +136,11 @@ body.popwin {
 .popwin > .card {
   margin: 0;
 }
+/* a panel as tall as its content (not grown by the share of its row in the page: the body is a flex box), so that
+   the height of its drawings can be fitted to the window (fitHeight of 494-panel-windows.ts) */
+.popwin > .panel {
+  flex: none !important;
+}
 .popwin > .card > h3:first-child {
   margin-right: 24px;
 }

@@ -197,10 +197,11 @@ function openPart(id: string, at?: Place): boolean {
   addDocument(w.document);
   applyI18n(w.document);
   fitHeight(elOf(id), w);
+  // the timers of the window itself: the page behind it may be hidden, and the browser then delays its timers
   let timer = 0;
   w.addEventListener('resize', () => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
+    w.clearTimeout(timer);
+    timer = w.setTimeout(() => {
       fitHeight(elOf(id), w);
       draw();
       remember(id, w);
@@ -208,8 +209,8 @@ function openPart(id: string, at?: Place): boolean {
   });
   // its contents changed (a plot more or less): fitted again
   new (w as Window & typeof globalThis).ResizeObserver(() => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
+    w.clearTimeout(timer);
+    timer = w.setTimeout(() => {
       if (inWindow(id) && fitHeight(elOf(id), w)) draw();
     }, 100);
   }).observe(elOf(id));

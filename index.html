@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.25.0">
+<meta name="version" content="0.25.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -790,6 +790,11 @@ body.popwin {
 .popwin > .card {
   margin: 0;
 }
+/* a panel as tall as its content (not grown by the share of its row in the page: the body is a flex box), so that
+   the height of its drawings can be fitted to the window (fitHeight of 494-panel-windows.ts) */
+.popwin > .panel {
+  flex: none !important;
+}
 .popwin > .card > h3:first-child {
   margin-right: 24px;
 }
@@ -1374,6 +1379,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.25.1",
+      d: "2026-12-26",
+      en: [
+        "Fix: a panel in a separate window did not follow the size of its window: its plot kept the height it had and was not drawn again at the new width (the panel was stretched by the window, so its height could not be fitted, and the redrawing waited on the timers of the page behind it, which the browser delays). It now fills the window and is drawn again whenever the window is resized."
+      ],
+      ja: [
+        "修正：別ウィンドウに出した区画が，ウィンドウの大きさに合わなかった。図の高さが変わらず，新しい幅でも描き直されなかった（区画がウィンドウに引き伸ばされて高さを合わせられず，描き直しが裏にある元のページのタイマーを待っていて，ブラウザがそれを遅らせていた）。ウィンドウの大きさを変えるたびに，図がウィンドウいっぱいになるよう描き直す。"
+      ]
+    },
     {
       v: "0.25.0",
       d: "2026-12-26",
@@ -10122,16 +10137,16 @@ u[k]   = C x[k] + D e[k]
     fitHeight(elOf(id), w);
     let timer = 0;
     w.addEventListener("resize", () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
+      w.clearTimeout(timer);
+      timer = w.setTimeout(() => {
         fitHeight(elOf(id), w);
         draw();
         remember(id, w);
       }, 100);
     });
     new w.ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
+      w.clearTimeout(timer);
+      timer = w.setTimeout(() => {
         if (inWindow(id) && fitHeight(elOf(id), w)) draw();
       }, 100);
     }).observe(elOf(id));
