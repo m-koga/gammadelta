@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.29.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Time response of the input (menu Plots to show): every input u of the loop to the reference, the disturbance and the noise, with the limit ±|u|max of the design specifications when it is set.',
+      'The panel Step response is named Time response, in the menu and in its title, whatever the signals (it shows the step response with the default reference). The export of the results saves the time response (gammadelta_time_response.csv: t, r, every output y and every input u).',
+    ],
+    ja: [
+      'パネル「入力の時間応答」（メニュー「表示する図」）：目標値・外乱・ノイズへの閉ループのすべての入力 u を，設計仕様の |u| の上限 ±|u|max を設けたときはそれとともに示す。',
+      'パネル「ステップ応答」の名前を，信号に関わらずメニューでも題名でも「時間応答」にした（既定の目標値ではステップ応答を示す）。結果の書き出しは時間応答を保存する（gammadelta_time_response.csv：t，r，すべての出力 y と入力 u）。',
+    ],
+  },
+  {
     v: '0.28.0',
     d: '2026-12-26',
     en: [

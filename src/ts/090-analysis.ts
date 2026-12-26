@@ -60,9 +60,9 @@ export interface Result {
    *  |L| < 1/(|W_T| + 1) gives |T| < 1/|W_T| (where |W_T| > 1); NaN elsewhere */
   bounds: { low: number[]; high: number[] };
   /** the time response to the signals of the settings (072-signals.ts: the reference r₁, a step by default, the
-   *  disturbance and the noise): the first output y, every output ys, the first input u, the largest |u| of every
-   *  input, and the reference r₁ */
-  step: { t: number[]; y: number[]; ys: number[][]; u: number[]; uPeak: number; r: number[] } | null;
+   *  disturbance and the noise): the first output y, every output ys, the first input u, every input us, the largest
+   *  |u| of every input, and the reference r₁ */
+  step: { t: number[]; y: number[]; ys: number[][]; u: number[]; us: number[][]; uPeak: number; r: number[] } | null;
   /** the times of the step responses */
   stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
@@ -273,6 +273,7 @@ function timeResponses(
       y: resp.ys[0],
       ys: resp.ys,
       u: resp.us[0],
+      us: resp.us,
       uPeak: Math.max(...resp.us.flat().map(Math.abs)),
       r: resp.r,
     },

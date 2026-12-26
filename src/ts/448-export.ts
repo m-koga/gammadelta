@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Saving files, and the export of the results =================
    As LambdaPhi: saveFile saves a text or an image, through the viewer of claude.ai when the page is in one, else as a
-   download. The items of the menu File under Export results save the step response and the frequency responses as
+   download. The items of the menu File under Export results save the time response and the frequency responses as
    CSV, the plant, the controller and the generalized plant for MATLAB/Octave or Python (095-export.ts), and the block diagram as an image
    (SVG, or PNG at twice its size on white). */
 import { T } from './020-i18n.ts';
@@ -107,7 +107,7 @@ function matrices(lang: MatrixLanguage): FileOut | null {
     ]
   );
 }
-// T: Step response (CSV)
+// T: Time response (CSV)
 // T: Frequency responses (CSV)
 // T: Block diagram (PNG)
 // T: Block diagram (SVG)
@@ -115,12 +115,12 @@ function matrices(lang: MatrixLanguage): FileOut | null {
 // T: Plant, controller and generalized plant (Python)
 const EXPORTS: Record<string, Export> = {
   step: {
-    label: 'Step response (CSV)',
+    label: 'Time response (CSV)',
     file: () => {
       const r = results(),
         text = r && stepCSV(r);
       if (r && !text) toast(T('The loop is unstable: there is no step response.'));
-      return text ? ['gammadelta_step_response.csv', text, 'text/csv'] : null;
+      return text ? ['gammadelta_time_response.csv', text, 'text/csv'] : null;
     },
   },
   freq: {

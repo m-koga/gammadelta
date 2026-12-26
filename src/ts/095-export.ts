@@ -15,14 +15,15 @@ const num = (x: number) => (Number.isFinite(x) ? String(+x.toPrecision(10)) : 'N
 const csv = (head: string[], rows: number[][]) =>
   [head.join(','), ...rows.map(r => r.map(num).join(','))].join('\n') + '\n';
 
-/** The step response from the first reference as CSV (null without one: the loop unstable) */
+/** The time response as CSV: t, the reference r₁, every output y and every input u (null without one: the loop
+ *  unstable) */
 export function stepCSV(r: Result): string | null {
   const s = r.step;
   if (!s) return null;
-  const outs = s.ys.map((_, i) => (s.ys.length > 1 ? `y${i + 1}` : 'y'));
+  const name = (x: string, n: number) => Array.from({ length: n }, (_, i) => (n > 1 ? `${x}${i + 1}` : x));
   return csv(
-    ['t', ...outs, s.ys.length > 1 ? 'u1' : 'u'],
-    s.t.map((t, k) => [t, ...s.ys.map(y => y[k]), s.u[k]]),
+    ['t', 'r', ...name('y', s.ys.length), ...name('u', s.us.length)],
+    s.t.map((t, k) => [t, s.r[k], ...s.ys.map(y => y[k]), ...s.us.map(u => u[k])]),
   );
 }
 /** The frequency responses as CSV: ω and the gains (dB), and the phase of L (deg) for a single loop */

@@ -812,12 +812,6 @@
  "Step of the bisection": {
   "ja": "二分法の段階"
  },
- "Step response": {
-  "ja": "ステップ応答"
- },
- "Step response (CSV)": {
-  "ja": "ステップ応答（CSV）"
- },
  "Stiffness": {
   "ja": "ばね定数"
  },
@@ -1334,11 +1328,11 @@
  "Measurement noise": {
   "ja": "観測ノイズ"
  },
- "The reference r₁ of the time response (panel Step response). The design specifications are measured on the step response all the same.": {
-  "ja": "時間応答（パネル「ステップ応答」）の目標値 r₁。設計仕様は，これに関わらずステップ応答で測る。"
+ "The reference r₁ of the time response (panel Time response). The design specifications are measured on the step response all the same.": {
+  "ja": "時間応答（パネル「時間応答」）の目標値 r₁。設計仕様は，これに関わらずステップ応答で測る。"
  },
- "The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panel Step response shows the response to it.": {
-  "ja": "外乱 d は制御対象の入力（u + d）か出力（y + d）に時刻 t₀ から加わる。その応答はパネル「ステップ応答」に示す。"
+ "The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panel Time response shows the response to it.": {
+  "ja": "外乱 d は制御対象の入力（u + d）か出力（y + d）に時刻 t₀ から加わる。その応答はパネル「時間応答」に示す。"
  },
  "Transfer functions of S and T": {
   "ja": "感度関数と相補感度関数の伝達関数"
@@ -1348,5 +1342,14 @@
  },
  "S(s) = 1/(1 + L(s)) and T(s) = L(s)/(1 + L(s)) with L = GK (S + T = 1).": {
   "ja": "L = GK として S(s) = 1/(1 + L(s))，T(s) = L(s)/(1 + L(s))（S + T = 1）。"
+ },
+ "Time response of the input": {
+  "ja": "入力の時間応答"
+ },
+ "Time response (CSV)": {
+  "ja": "時間応答（CSV）"
+ },
+ "Input u": {
+  "ja": "入力 u"
  }
 }

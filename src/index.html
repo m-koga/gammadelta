@@ -111,7 +111,7 @@
     </section>
     <section class="scard" id="refCard" data-card="reference">
       <h2 data-i18n>Reference</h2>
-      <p class="note" data-i18n>The reference r₁ of the time response (panel Step response). The design specifications are measured on the step response all the same.</p>
+      <p class="note" data-i18n>The reference r₁ of the time response (panel Time response). The design specifications are measured on the step response all the same.</p>
       <label class="row wide"><span data-i18n>Kind</span><select id="refKind"></select></label>
       <label class="row"><span data-i18n>Amplitude</span><input type="number" id="refAmp" step="any"></label>
       <label class="row" id="refFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="refFreq" step="any" min="0"></label>
@@ -126,7 +126,7 @@
         <label class="row"><span data-i18n>Start time t₀ (s)</span><input type="number" id="distT0" step="any" min="0"></label>
         <label class="row" id="distFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="distFreq" step="any" min="0"></label>
       </div>
-      <p class="note" data-i18n>The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panel Step response shows the response to it.</p>
+      <p class="note" data-i18n>The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panel Time response shows the response to it.</p>
     </section>
     <section class="scard" id="noiseCard" data-card="noise">
       <h2 data-i18n>Measurement noise</h2>
@@ -218,8 +218,12 @@
       <canvas id="nyquistPlot"></canvas>
     </section>
     <section class="panel card" id="panel-step">
-      <h3 id="stepTitle">Step response</h3>
+      <h3 data-i18n>Time response</h3>
       <canvas id="stepPlot"></canvas>
+    </section>
+    <section class="panel card" id="panel-input">
+      <h3 data-i18n>Time response of the input</h3>
+      <canvas id="inputPlot"></canvas>
     </section>
     <section class="panel card" id="panel-ssplant">
       <h3 data-i18n>State-space model of the plant</h3>

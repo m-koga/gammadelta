@@ -171,22 +171,21 @@ test('the reference, the disturbance and the noise: the time response and the bl
   await open(page);
   await pid(page);
   await panel(page, 'block');
-  const title = page.locator('#stepTitle'),
-    plot = () => page.evaluate(() => (document.getElementById('stepPlot') as HTMLCanvasElement).toDataURL()),
+  const plot = () => page.evaluate(() => (document.getElementById('stepPlot') as HTMLCanvasElement).toDataURL()),
     r = () =>
       page.evaluate(
         () => (globalThis as unknown as { lastResult: { step: { r: number[]; y: number[] } } }).lastResult.step,
       );
-  await expect(title).toHaveText('ステップ応答');
+  await expect(page.locator('#panel-step h3')).toHaveText('時間応答');
   const before = await plot();
   // the reference: its section opened by r in the block diagram
   await page.click('#blockBox [data-go="refKind"]');
   await expect(page.locator('#refCard')).toBeVisible();
-  // a ramp of slope 2: r grows, the title says Time response, the inputs of a sine hidden
+  // a ramp of slope 2: r grows, the inputs of a sine hidden
   await page.selectOption('#refKind', 'ramp');
   await expect(page.locator('#refFreqRow')).toBeHidden();
   await type(page, 'refAmp', '2');
-  await expect(title).toHaveText('時間応答');
+  await expect.poll(async () => (await r()).r.at(-1)).toBeGreaterThan(1.9);
   expect((await r()).r.at(-1)).toBeGreaterThan(1.9);
   expect(await plot()).not.toBe(before);
   // a sine: its frequency shown
@@ -223,7 +222,7 @@ test('the reference, the disturbance and the noise: the time response and the bl
   await card(page, 'reference');
   await page.selectOption('#refKind', 'step');
   await type(page, 'refAmp', '1');
-  await expect(title).toHaveText('ステップ応答');
+  await expect.poll(async () => (await r()).r.at(-1)).toBe(1);
   expect(await plot()).toBe(before);
 });
 
@@ -249,4 +248,30 @@ test('a number is read as it is typed, and the arrows of the end time step by 0.
       page.evaluate(() => (globalThis as unknown as { S: { p: { twoMotor: { JM: number } } } }).S.p.twoMotor.JM),
     )
     .toBe(0.02);
+});
+
+test('the time response of the input: every input, and the limit of |u| of the design specifications', async ({
+  page,
+}) => {
+  await open(page);
+  await pid(page);
+  await panel(page, 'input');
+  const cv = page.locator('#inputPlot');
+  await expect(cv).toBeVisible();
+  const img = () => cv.evaluate(c => (c as HTMLCanvasElement).toDataURL());
+  const before = await img();
+  // the limit of |u|: two dashed lines more
+  await card(page, 'spec');
+  await type(page, 'specU', '0.5');
+  await expect.poll(img).not.toBe(before);
+  // a 2 × 2 plant: u1 and u2
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'distill');
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => (globalThis as unknown as { lastResult: { step: { us: number[][] } | null } }).lastResult.step?.us.length,
+      ),
+    )
+    .toBe(2);
 });

@@ -20,6 +20,7 @@ export const COLORS = {
   K: '#6d47a8',
   L: '#1f1a2b',
   y: '#2a6fdb',
+  u: '#d9452b',
   r: '#8a829a',
 };
 /** The number as the panels write it */
@@ -183,15 +184,11 @@ const outputs = (ys: number[][], tt: number[], suffix = '') =>
     color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
     label: `${ys.length > 1 ? `y${i + 1}` : 'y'}${suffix}`,
   }));
-// T: Step response
-// T: Time response
-// the panel Step response: y (every output), r, the varied plants and the plant with gain errors (dashed); the range
-// of the stable responses (an unstable one is cut at three times it). With a reference other than a step, a
-// disturbance or noise (the card Reference, disturbance and noise) its title is Time response.
+// the panel Time response: y (every output) to the reference, the disturbance and the noise of the settings, r, the
+// varied plants and the plant with gain errors (dashed); the range of the stable responses (an unstable one is cut at
+// three times it)
 function drawStep(r: Result, st: State) {
   const plain = st.ref.kind === 'step' && st.dist.kind === 'none' && st.noise === 0;
-  // (its title not marked data-i18n: written here, in the language of the page, at each drawing)
-  $('stepTitle').textContent = T(plain ? 'Step response' : 'Time response');
   const cv = $<HTMLCanvasElement>('stepPlot'),
     tt = r.step?.t ?? r.stepTimes,
     rr = r.step?.r ?? tt.map(t => signalAt(st.ref.kind, st.ref.amp, st.ref.freq, t)),
@@ -232,6 +229,46 @@ function drawStep(r: Result, st: State) {
     const c = cv.getContext('2d');
     c?.clearRect(0, 0, cv.width, cv.height);
   }
+}
+
+// the panel Time response of the input: u (every input) of the nominal loop, and the limit ±|u|max of the design
+// specifications when it is set
+function drawInput(r: Result, st: State) {
+  const cv = $<HTMLCanvasElement>('inputPlot');
+  if (!r.step) {
+    cv.getContext('2d')?.clearRect(0, 0, cv.width, cv.height);
+    return;
+  }
+  const tt = r.step.t,
+    us = r.step.us,
+    lim = st.spec.umax,
+    all = [...us.flat(), ...(lim > 0 ? [lim, -lim] : []), 0],
+    lo = Math.min(...all),
+    hi = Math.max(...all),
+    span = hi - lo || 1;
+  drawPlot(cv, {
+    xlabel: T('Time t (s)'),
+    ylabel: T('Input u'),
+    ylim: [lo - 0.1 * span, hi + 0.1 * span],
+    series: [
+      ...us.map((u, i) => ({
+        x: tt,
+        y: u,
+        color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.u,
+        label: us.length > 1 ? `u${i + 1}` : 'u',
+      })),
+      ...(lim > 0
+        ? [lim, -lim].map((v, i) => ({
+            x: tt,
+            y: tt.map(() => v),
+            color: COLORS.r,
+            label: i ? '' : `|u|max`,
+            dash: [6, 4],
+            width: 1.2,
+          }))
+        : []),
+    ],
+  });
 }
 
 /** The most closed-loop poles listed in the results */
@@ -374,5 +411,6 @@ addView('sens', { draw: r => drawSens(r, T('Frequency ω (rad/s)'), T('Gain (dB)
 addView('loop', { draw: r => drawLoop(r, T('Frequency ω (rad/s)'), T('Gain (dB)')) });
 addView('nyquist', { draw: drawNyquist });
 addView('step', { draw: drawStep });
+addView('input', { draw: drawInput });
 addView('unc', { draw: drawUncertainty });
 addView('results', { draw: showResults });

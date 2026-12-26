@@ -8,8 +8,8 @@ The page has a header (the language and the version; the version opens the chang
 
 | Menu | What it does |
 | --- | --- |
-| File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
-| Plots to show | The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the state-space model of the generalized plant, the set of plants and its weight |
+| File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (the time response — t, r, every y and every u — and the frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
+| Plots to show | The block diagram, the time response (the outputs y), the time response of the input (the inputs u, with the limit of |u| of the design specifications when it is set), S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the transfer functions of S and T and of the weights, the state-space model of the generalized plant, the set of plants and its weight |
 | System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
 | Analysis and design | Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
 | Exercises | The design tasks: a kind and a number make a task of one's own |
@@ -29,7 +29,7 @@ Only the section chosen in **System setup** is shown. **≪** above it folds it 
 - **Reference**: the reference r₁ of the time response, a step, a ramp or a sine (its amplitude, and the angular frequency of a sine). r in the block diagram opens this section.
 - **Disturbance**: none, a step or a sine, added at the input (u + d) or at the output (y + d) of the plant, on one channel of a multivariable plant, from a start time t₀. The block diagram draws it (not when its amplitude is 0).
 - **Measurement noise**: its standard deviation (0: none); added to every measured output (e = r − (y + n)), normal pseudo-random numbers that are the same each time. The block diagram draws it when it is not 0.
-- With a reference other than a step, a disturbance or noise, the panel shows the time response (its title Time response); the design specifications are measured on the step response all the same, and the plants with a varied parameter or with gain errors get the same signals.
+- The panels Time response and Time response of the input show the responses to these signals (with the default, a step reference alone, the step response); the design specifications are measured on the step response all the same, and the plants with a varied parameter or with gain errors get the same signals.
 - **Simulation**: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.
 
 ## The panels

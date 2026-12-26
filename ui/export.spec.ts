@@ -18,8 +18,8 @@ test('every export of the menu File: CSV, the block diagram as SVG and PNG, the 
 }) => {
   await open(page);
   const step = await exported(page, 'step');
-  expect(step.name).toBe('gammadelta_step_response.csv');
-  expect(step.text.split('\n')[0]).toBe('t,y,u');
+  expect(step.name).toBe('gammadelta_time_response.csv');
+  expect(step.text.split('\n')[0]).toBe('t,r,y,u');
   const freq = await exported(page, 'freq');
   expect(freq.name).toBe('gammadelta_frequency_responses.csv');
   expect(freq.text).toMatch(/^omega_rad_s,G_dB/);

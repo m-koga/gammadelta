@@ -133,10 +133,10 @@ test('the panels and the section of the settings in a saved or linked state', ()
   assert.equal(readState({ card: 'x' }).card, 'plant');
 });
 
-test('the exported files: the step response, the frequency responses, the plant and the controller', () => {
+test('the exported files: the time response, the frequency responses, the plant and the controller', () => {
   const r = analyze(readState({ ctrl: 'pid' })),
     step = stepCSV(r)!.trim().split('\n');
-  assert.equal(step[0], 't,y,u');
+  assert.equal(step[0], 't,r,y,u');
   assert.equal(step.length, r.step!.t.length + 1);
   const freq = freqCSV(r).split('\n');
   assert.equal(freq[0], 'omega_rad_s,G_dB,K_dB,L_dB,S_dB,T_dB,L_phase_deg');
@@ -156,5 +156,5 @@ test('the exported files: the step response, the frequency responses, the plant 
   assert.match(pp, /P = ct\.ss\(Ap, Bp, Cp, Dp\)\n/);
   // a multivariable plant: every output in the step response
   const d = analyze(readState({ plant: 'distill', ctrl: 'decouple', tEnd: 50 }));
-  assert.equal(stepCSV(d)!.split('\n')[0], 't,y1,y2,u1');
+  assert.equal(stepCSV(d)!.split('\n')[0], 't,r,y1,y2,u1,u2');
 });

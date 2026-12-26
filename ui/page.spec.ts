@@ -363,7 +363,7 @@ test('the file: saved and opened, the exports, the manual', async ({ page }) => 
   await expect(page.locator('#ctrlSel')).toHaveValue('pid');
   await page.click('#fileMenuBtn');
   const [csv] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="step"]')]);
-  expect(csv.suggestedFilename()).toBe('gammadelta_step_response.csv');
+  expect(csv.suggestedFilename()).toBe('gammadelta_time_response.csv');
   await page.click('#openManual');
   await expect(page.locator('#manualDlg')).toBeVisible();
   await expect(page.locator('#manualBody h1')).toHaveText('GammaDelta 利用者マニュアル');
