@@ -264,8 +264,8 @@ function timeResponses(
       im: f,
     })),
     N = samples(st.tEnd, [poles, ...other.loops.map(l => l.poles), ...(other.gerrLoop?.poles ?? []), sines].flat()),
-    sig = { ref: st.ref, dist: st.dist, noise: st.noise },
-    resp = isStable(lf.T) ? loopResponse(G, lf, Fr, sig, st.tEnd, N) : null;
+    sig = { ref: st.ref, dist: st.dist, noise: st.noise, sat: st.sat.on ? st.sat.max : 0 },
+    resp = isStable(lf.T) ? loopResponse(G, K, lf, Fr, sig, st.tEnd, N) : null;
   return {
     N,
     step: resp && {

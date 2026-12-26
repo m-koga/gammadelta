@@ -231,8 +231,8 @@ function drawStep(r: Result, st: State) {
   }
 }
 
-// the panel Time response of the input: u (every input) of the nominal loop, and the limit ±|u|max of the design
-// specifications when it is set
+// the panel Time response of the input: u (every input) of the nominal loop, the limit ±|u|max of the design
+// specifications when it is set, and the saturation ±u_max of the input when it is on
 function drawInput(r: Result, st: State) {
   const cv = $<HTMLCanvasElement>('inputPlot');
   if (!r.step) {
@@ -242,7 +242,8 @@ function drawInput(r: Result, st: State) {
   const tt = r.step.t,
     us = r.step.us,
     lim = st.spec.umax,
-    all = [...us.flat(), ...(lim > 0 ? [lim, -lim] : []), 0],
+    sat = st.sat.on ? st.sat.max : 0,
+    all = [...us.flat().filter(Number.isFinite), ...(lim > 0 ? [lim, -lim] : []), ...(sat ? [sat, -sat] : []), 0],
     lo = Math.min(...all),
     hi = Math.max(...all),
     span = hi - lo || 1;
@@ -264,6 +265,16 @@ function drawInput(r: Result, st: State) {
             color: COLORS.r,
             label: i ? '' : `|u|max`,
             dash: [6, 4],
+            width: 1.2,
+          }))
+        : []),
+      ...(sat
+        ? [sat, -sat].map((v, i) => ({
+            x: tt,
+            y: tt.map(() => v),
+            color: COLORS.T,
+            label: i ? '' : 'u_max',
+            dash: [3, 3],
             width: 1.2,
           }))
         : []),

@@ -13,6 +13,7 @@ import { dropdown } from './405-menu.ts';
 // T: Reference
 // T: Disturbance
 // T: Measurement noise
+// T: Actuator saturation
 // T: Uncertainty
 // T: Design specifications
 // T: Interval polynomial
@@ -23,6 +24,7 @@ export const CARD_NAMES: Record<CardKey, string> = {
   reference: 'Reference',
   disturbance: 'Disturbance',
   noise: 'Measurement noise',
+  saturation: 'Actuator saturation',
   uncertainty: 'Uncertainty',
   spec: 'Design specifications',
   interval: 'Interval polynomial',

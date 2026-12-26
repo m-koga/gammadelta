@@ -20,9 +20,11 @@ export const DIST_PLACES = { input: 'At the input of the plant (u + d)', output:
 type DistPlace = keyof typeof DIST_PLACES;
 
 /** The signals of a simulation: the reference r₁, the disturbance (on one channel, from t₀) and the standard deviation
- *  of the measurement noise (0: none) */
+ *  of the measurement noise (0: none), and the saturation of the input */
 export interface Signals {
   ref: { kind: RefKind; amp: number; freq: number };
   dist: { kind: DistKind; where: DistPlace; ch: number; amp: number; t0: number; freq: number };
   noise: number;
+  /** the largest |u| of every input of the plant (the saturation of the actuators; 0: none) */
+  sat: number;
 }

@@ -133,6 +133,12 @@
       <label class="row"><span data-i18n>Standard deviation σ (0: none)</span><input type="number" id="noiseSd" step="any" min="0"></label>
       <p class="note" data-i18n>The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.</p>
     </section>
+    <section class="scard" id="satCard" data-card="saturation">
+      <h2 data-i18n>Actuator saturation</h2>
+      <label class="row check"><input type="checkbox" id="satOn"><span data-i18n>Limit each input to |u| ≤ u_max</span></label>
+      <label class="row" id="satMaxRow"><span data-i18n>Largest input u_max</span><input type="number" id="satMax" step="any" min="0"></label>
+      <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the time responses are then simulated step by step. There is no anti-windup: an integrator goes on integrating while the input is limited. The design specifications and the comparison of designs (with its own limit) use the response without it.</p>
+    </section>
     <section class="scard" id="uncCard" data-card="uncertainty">
       <h2 data-i18n>Uncertainty</h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>

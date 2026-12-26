@@ -10,11 +10,12 @@
    loopResponse() is the response of a closed loop (y and u) to the reference r₁ through the prefilter, to the
    disturbance at the input or at the output of the plant, and to the noise added to every measured output:
      y = T F r + S G d_i + S d_o − T n,   u = K S F r − K S G d_i − K S d_o − K S n
-   (u = K e, e = F r − (y + n)). A step reference alone is the step response of 070 scaled by its amplitude. */
+   (u = K e, e = F r − (y + n)). A step reference alone is the step response of 070 scaled by its amplitude. With a
+   saturation of the input (|u_i| ≤ u_max), the loop is not linear: it is simulated step by step (saturatedLoop). */
 import { expm, type Mat } from './030-matrix.ts';
 import { series, type SS } from './034-ss.ts';
 import type { DistKind, RefKind, Signals } from './056-signal-kinds.ts';
-import { stepResponse } from './070-response.ts';
+import { stepResponse, zoh } from './070-response.ts';
 
 // the generators of the signals: (1), (t, 1), (sin ωt, cos ωt)
 const GENERATORS: Record<'step' | 'ramp' | 'sine', (w: number) => { G: Mat; g0: number[] }> = {
@@ -132,16 +133,72 @@ const addInto = (to: number[][], from: number[][], k = 1) =>
 /** The seed of the measurement noise (fixed: the same noise for every setting) */
 const NOISE_SEED = 20261226;
 
-/** The response of a closed loop (its loop functions with the plant G; F the prefilter, null: none) to the signals:
- *  every output y, every input u and the reference r₁, at N + 1 times from 0 to tEnd */
+// the noise of every output, its sample k at v[i][k]
+function noiseOf(p: number, sd: number, N: number): number[][] {
+  const w = normalSequence(NOISE_SEED, p * (N + 1));
+  return Array.from({ length: p }, (_, i) => w.slice(i * (N + 1), (i + 1) * (N + 1)).map(x => sd * x));
+}
+const mv = (M: Mat, x: number[]) => M.map(r => r.reduce((s, a, i) => s + a * x[i], 0));
+/** The response of the loop of the plant G and the controller K (u = K e, e = F r − (y + n)) with every input of the
+ *  plant limited to |u_i| ≤ umax (its saturation): the plant, the controller and the prefilter are held over each
+ *  step h = tEnd/N, the controller with the error at the start of the step, the plant with the limited input (and the
+ *  disturbance at its input), a plant with a direct term with the input of the previous step (no algebraic loop). A
+ *  response that grows beyond 10⁶ is cut there (NaN after it). */
+function saturatedLoop(
+  G: SS,
+  K: SS,
+  F: SS | null,
+  sig: Signals,
+  tEnd: number,
+  N: number,
+): { t: number[]; ys: number[][]; us: number[][]; r: number[] } {
+  const h = tEnd / N,
+    t = Array.from({ length: N + 1 }, (_, k) => k * h),
+    { ref: rs, dist: d } = sig,
+    dg = zoh(G, h),
+    dk = zoh(K, h),
+    df = F ? zoh(F, h) : null,
+    n = sig.noise > 0 ? noiseOf(G.p, sig.noise, N) : null,
+    dch = Math.min(d.ch, (d.where === 'input' ? G.m : G.p) - 1),
+    ys = Array.from({ length: G.p }, () => new Array<number>(N + 1).fill(NaN)),
+    us = Array.from({ length: G.m }, () => new Array<number>(N + 1).fill(NaN)),
+    r = t.map(x => signalAt(rs.kind, rs.amp, rs.freq, x));
+  let xg = new Array<number>(G.n).fill(0),
+    xk = new Array<number>(K.n).fill(0),
+    xf = new Array<number>(F ? F.n : 0).fill(0),
+    w = new Array<number>(G.m).fill(0);
+  for (let k = 0; k <= N; k++) {
+    // the reference (r₁ only) through the prefilter, the disturbance now, the output and the error
+    const rv = Array.from({ length: G.p }, (_, i) => (i ? 0 : r[k])),
+      rf = F ? mv(F.C, xf).map((v, i) => v + mv(F.D, rv)[i]) : rv,
+      dk0 = signalAt(d.kind, d.amp, d.freq, t[k], d.t0),
+      y = mv(G.C, xg).map((v, i) => v + mv(G.D, w)[i] + (d.where === 'output' && i === dch ? dk0 : 0)),
+      e = y.map((v, i) => rf[i] - v - (n ? n[i][k] : 0)),
+      u = mv(K.C, xk).map((v, i) => Math.max(-sig.sat, Math.min(sig.sat, v + mv(K.D, e)[i])));
+    if (y.some(v => !Number.isFinite(v) || Math.abs(v) > 1e6)) break;
+    y.forEach((v, i) => (ys[i][k] = v));
+    u.forEach((v, i) => (us[i][k] = v));
+    w = u.map((v, i) => v + (d.where === 'input' && i === dch ? dk0 : 0));
+    xg = mv(dg.Phi, xg).map((x, i) => x + mv(dg.Gam, w)[i]);
+    xk = mv(dk.Phi, xk).map((x, i) => x + mv(dk.Gam, e)[i]);
+    if (df) xf = mv(df.Phi, xf).map((x, i) => x + mv(df.Gam, rv)[i]);
+  }
+  return { t, ys, us, r };
+}
+
+/** The response of a closed loop (its loop functions with the plant G and the controller K; F the prefilter, null:
+ *  none) to the signals: every output y, every input u and the reference r₁, at N + 1 times from 0 to tEnd; with a
+ *  saturation of the input, the simulation of saturatedLoop */
 export function loopResponse(
   G: SS,
+  K: SS,
   lf: { S: SS; T: SS; KS: SS },
   F: SS | null,
   sig: Signals,
   tEnd: number,
   N: number,
 ): { t: number[]; ys: number[][]; us: number[][]; r: number[] } {
+  if (sig.sat > 0) return saturatedLoop(G, K, F, sig, tEnd, N);
   const h = tEnd / N,
     // (as 070: k h)
     t = Array.from({ length: N + 1 }, (_, k) => k * h),
@@ -159,8 +216,7 @@ export function loopResponse(
     addInto(us, forcedResponse(toU, ch, d.kind, d.amp, d.freq, d.t0, tEnd, N), -1);
   }
   if (sig.noise > 0) {
-    const w = normalSequence(NOISE_SEED, G.p * (N + 1)),
-      v = Array.from({ length: G.p }, (_, i) => w.slice(i * (N + 1), (i + 1) * (N + 1)).map(x => sig.noise * x));
+    const v = noiseOf(G.p, sig.noise, N);
     addInto(ys, heldResponse(lf.T, v, tEnd, N), -1);
     addInto(us, heldResponse(lf.KS, v, tEnd, N), -1);
   }

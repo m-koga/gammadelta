@@ -70,8 +70,9 @@ test('the responses of a closed loop to the reference, the disturbance and the n
       ref: { kind: 'step', amp: 1, freq: 1 },
       dist: { kind: 'none', where: 'input', ch: 0, amp: 1, t0: 1, freq: 1 },
       noise: 0,
+      sat: 0,
     },
-    run = (s: Partial<Signals>) => loopResponse(G, lf, null, { ...base, ...s }, 20, 2000);
+    run = (s: Partial<Signals>) => loopResponse(G, K, lf, null, { ...base, ...s }, 20, 2000);
   const step = run({});
   assert.ok(Math.abs(step.ys[0].at(-1)! - 1) < 1e-6);
   assert.equal(step.r[10], 1);
@@ -108,4 +109,50 @@ test('the signals of the settings: read back when valid, and in the results', ()
   // a sine reference in the results: r is the sine, and the samples follow its frequency
   const r = analyze({ ...defaultState(), ctrl: 'pid', ref: { kind: 'sine', amp: 1, freq: 200 }, tEnd: 2 });
   assert.ok(r.step && Math.abs(Math.max(...r.step.r) - 1) < 1e-3 && r.step.t.length > 1200);
+});
+
+test('the saturation of the input: |u| limited, the linear response when the limit is not reached, every input', () => {
+  const G = tf([1], [1, 1]),
+    K = pid({ kp: 5, ki: 5, kd: 0, tau: 0.01 }),
+    lf = loopFunctions(G, K),
+    sig: Signals = {
+      ref: { kind: 'step', amp: 1, freq: 1 },
+      dist: { kind: 'none', where: 'input', ch: 0, amp: 1, t0: 1, freq: 1 },
+      noise: 0,
+      sat: 0,
+    },
+    lin = loopResponse(G, K, lf, null, sig, 10, 4000),
+    // a limit far above the input: the step-by-step simulation is close to the exact response
+    wide = loopResponse(G, K, lf, null, { ...sig, sat: 1e3 }, 10, 4000),
+    // a limit of 1.5 (the input starts at 5): limited, slower, and still at the reference in the end
+    tight = loopResponse(G, K, lf, null, { ...sig, sat: 1.5 }, 10, 4000);
+  assert.ok(maxErr(wide.ys[0], lin.ys[0]) < 0.01);
+  assert.ok(Math.max(...tight.us[0].map(Math.abs)) <= 1.5 + 1e-12);
+  assert.equal(tight.us[0][0], 1.5);
+  assert.ok(tight.ys[0][400] < lin.ys[0][400]);
+  assert.ok(Math.abs(tight.ys[0].at(-1)! - 1) < 0.02);
+  // a disturbance at the input and noise go through the same simulation
+  const d = loopResponse(
+    G,
+    K,
+    lf,
+    null,
+    { ...sig, sat: 1.5, dist: { ...sig.dist, kind: 'step', amp: 0.5, t0: 5 }, noise: 0.01 },
+    10,
+    4000,
+  );
+  assert.ok(d.ys[0].every(Number.isFinite) && Math.max(...d.us[0].map(Math.abs)) <= 1.5 + 1e-12);
+  // a 2 × 2 plant: every input limited
+  const st = {
+      ...defaultState(),
+      plant: 'distill' as const,
+      ctrl: 'pid' as const,
+      tEnd: 50,
+      sat: { on: true, max: 0.3 },
+    },
+    r = analyze(st);
+  assert.equal(r.step!.us.length, 2);
+  assert.ok(r.step!.us.flat().every(u => Math.abs(u) <= 0.3 + 1e-12));
+  assert.deepEqual(readState({ sat: { on: true, max: 2 } }).sat, { on: true, max: 2 });
+  assert.deepEqual(readState({ sat: { on: 'yes', max: -1 } }).sat, defaultState().sat);
 });

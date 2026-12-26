@@ -275,3 +275,27 @@ test('the time response of the input: every input, and the limit of |u| of the d
     )
     .toBe(2);
 });
+
+test('the actuator saturation: its section, the inputs limited, and its block in the block diagram', async ({
+  page,
+}) => {
+  await open(page);
+  await pid(page);
+  await panel(page, 'block');
+  await expect(page.locator('#blockBox [data-go="satOn"]')).toHaveCount(0);
+  await card(page, 'saturation');
+  await expect(page.locator('#satMaxRow')).toBeHidden();
+  await page.check('#satOn');
+  await expect(page.locator('#satMaxRow')).toBeVisible();
+  await type(page, 'satMax', '0.02');
+  await expect(page.locator('#blockBox [data-go="satOn"]')).toHaveCount(1);
+  const peak = () =>
+    page.evaluate(() => (globalThis as unknown as { lastResult: { step: { uPeak: number } } }).lastResult.step.uPeak);
+  await expect.poll(peak).toBeLessThanOrEqual(0.02 + 1e-12);
+  // the block opens the section
+  await card(page, 'plant');
+  await page.click('#blockBox [data-go="satOn"]');
+  await expect(page.locator('#satCard')).toBeVisible();
+  await page.uncheck('#satOn');
+  await expect.poll(peak).toBeGreaterThan(0.02);
+});

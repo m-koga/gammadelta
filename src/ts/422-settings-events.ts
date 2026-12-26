@@ -92,7 +92,7 @@ function parseErrors(text: string): number[] | null {
     : null;
 }
 
-// the cards Reference, Disturbance and Measurement noise: a kind or the place built again (the inputs it shows, its channels)
+// the cards Reference, Disturbance, Measurement noise and Actuator saturation: a kind or the place built again (the inputs it shows, its channels)
 function initSignals() {
   const kind = <K extends string>(id: string, names: Record<K, string>, set: (k: K) => void) =>
     onChange<HTMLSelectElement>(id, s => {
@@ -109,6 +109,11 @@ function initSignals() {
   numberInput('distT0', 0, 1e4, v => (S.dist.t0 = v));
   numberInput('distFreq', 1e-6, 1e6, v => (S.dist.freq = v));
   numberInput('noiseSd', 0, 1e6, v => (S.noise = v));
+  onChange<HTMLInputElement>('satOn', c => {
+    S.sat.on = c.checked;
+    buildSignals();
+  });
+  numberInput('satMax', 1e-9, 1e9, v => (S.sat.max = v));
 }
 // the texts of an entered plant: read together when one changes (the matrices of a state-space model depend on each
 // other); kept in the settings when they make a plant, else each text with an error marked and its message shown

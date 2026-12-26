@@ -4,7 +4,7 @@
    diagramOf draws the block diagram of the parts (or, in the mode Generalized plant, 097-diagram-plant.ts), shorter
    without the parts the settings do not use. The row, left to right: r -> [prefilter F] -> summing point -> e -> the
    controller (096-diagram-controller.ts; a digital controller in a dashed box with a sampler and a zero-order hold)
-   -> u -> [gain error I + E at the input] -> the plant G (named only "Plant") -> [gain error at the output] -> y, fed
+   -> [the saturation of the input] -> u -> [gain error I + E at the input] -> the plant G (named only "Plant") -> [gain error at the output] -> y, fed
    back below to the summing point; a disturbance d is added at the input or at the output of the plant, the
    measurement noise n to y on its way back. The set of plants is drawn as the uncertainty W Δ in a branch above the plant: from
    u into the input of G (relative error) or from u to the output of G (additive error). */
@@ -57,6 +57,16 @@ function holdAndBox(d: Pen, p: DiagramParts, x: number, Y: number, boxL: number,
   d.text(boxL - 4, top - 5, t, SMALL);
   d.go(boxL - 8, top - 18, boxR - boxL + 8, 18, 'discTs', 'Reduction and implementation');
   return boxR;
+}
+// the block of the saturation of the input after x on the row Y; returns its right end
+function saturation(d: Pen, x: number, Y: number): number {
+  const sl = x + 26;
+  d.line([x, Y, sl - 2, Y]);
+  d.rect(sl, Y - 20, 56, 40);
+  d.line([sl + 9, Y + 11, sl + 20, Y + 11, sl + 36, Y - 11, sl + 47, Y - 11], false, ' stroke-width="1.4"');
+  d.text(sl + 28, Y - 27, esc(T('Saturation')), MID + SMALL);
+  d.go(sl, Y - 20, 56, 40, 'satOn', 'Actuator saturation');
+  return sl + 56;
 }
 // the uncertainty above the row from the branch of u at x: W then Δ; returns the right end of Δ
 function uncertaintyBranch(d: Pen, p: DiagramParts, x: number, UY: number): number {
@@ -187,6 +197,8 @@ export function diagramOf(p: DiagramParts): { svg: string; w: number; h: number 
   const c = controller(d, p, cur, Y);
   cur = c.right;
   if (dig) cur = holdAndBox(d, p, cur, Y, boxL, Y - ext.up - 2, c.bottom);
+  // the saturation of the input: its block with the curve of a limit, named above it (as LambdaPhi)
+  if (p.sat) cur = saturation(d, cur, Y);
   // u, and the branch of u to the uncertainty
   const uX = cur;
   d.text(cur + 12, Y - 8, 'u', IT);

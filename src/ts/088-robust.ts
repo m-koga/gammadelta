@@ -219,7 +219,7 @@ export function otherLoops(st: State, G: SS, K: SS) {
           return { G: Ge, lf, poles: lf.T.n ? eig(lf.T.A) : [] };
         })()
       : null;
-  return { loops, gerrLoop };
+  return { K, loops, gerrLoop };
 }
 type OtherLoops = ReturnType<typeof otherLoops>;
 // the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them:
@@ -231,7 +231,7 @@ export function variantsOf(o: OtherLoops, F: SS | null, sig: Signals, g: (H: SS)
       stable: isStable(lv.T),
       poles: pv,
       maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
-      y: loopResponse(G, lv, F, sig, tEnd, N).ys[0],
+      y: loopResponse(G, o.K, lv, F, sig, tEnd, N).ys[0],
       S: g(lv.S),
       T: g(lv.T),
     })),
@@ -240,7 +240,7 @@ export function variantsOf(o: OtherLoops, F: SS | null, sig: Signals, g: (H: SS)
       ? {
           stable: isStable(l.lf.T),
           maxRe: l.poles.length ? Math.max(...l.poles.map(z => z.re)) : -Infinity,
-          ys: loopResponse(l.G, l.lf, F, sig, tEnd, N).ys,
+          ys: loopResponse(l.G, o.K, l.lf, F, sig, tEnd, N).ys,
         }
       : null;
   return { variants, gerr };

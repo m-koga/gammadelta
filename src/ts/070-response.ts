@@ -33,8 +33,8 @@ export function stepResponse(G: SS, tEnd: number, N = 500, j = 0): { t: number[]
   return { t, y };
 }
 
-// the zero-order-hold discretization of a system for the step h: x[k+1] = Φ x[k] + Γ u[k]
-function zoh(G: SS, h: number): { Phi: Mat; Gam: Mat } {
+/** The zero-order-hold discretization of a system for the step h: x[k+1] = Φ x[k] + Γ u[k] */
+export function zoh(G: SS, h: number): { Phi: Mat; Gam: Mat } {
   const { n, m } = G,
     M: Mat = Array.from({ length: n + m }, (_, i) =>
       Array.from({ length: n + m }, (_, k) => (i < n ? (k < n ? G.A[i][k] : G.B[i][k - n]) * h : 0)),

@@ -70,7 +70,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `070-response.ts` | Time response | 030 034 | 2 | 072 086 |
+| `070-response.ts` | Time response | 030 034 | 3 | 072 086 |
 | `071-discrete.ts` | Discrete-time systems | 030 031 034 | 7 | 090 |
 | `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 5 | 088 090 430 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |

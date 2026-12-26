@@ -101,7 +101,7 @@ export function buildEntered(texts = S.entered) {
   const G = S.plant === 'ss' || S.plant === 'tf' ? enteredPlant(S.plant, texts).G : null;
   $('enteredSize').textContent = G ? T('{n} states, {m} inputs and {p} outputs', { n: G.n, m: G.m, p: G.p }) : '';
 }
-/** The cards Reference, Disturbance and Measurement noise: the kinds, the channels of the plant, the values */
+/** The cards Reference, Disturbance, Measurement noise and Actuator saturation: the kinds, the channels of the plant, the values */
 export function buildSignals() {
   options(
     'refKind',
@@ -138,8 +138,11 @@ export function buildSignals() {
     ['distT0', S.dist.t0],
     ['distFreq', S.dist.freq],
     ['noiseSd', S.noise],
+    ['satMax', S.sat.max],
   ] as const)
     $<HTMLInputElement>(id).value = String(v);
+  $<HTMLInputElement>('satOn').checked = S.sat.on;
+  $('satMaxRow').hidden = !S.sat.on;
 }
 // the card Simulation: the end time, the parameter varied by factors (not for an entered plant, which has no
 // parameters), and the gain errors

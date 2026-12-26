@@ -26,6 +26,8 @@ export interface DiagramParts {
   /** the disturbance: none, at the input or at the output of the plant; the measurement noise added to y */
   dist: 'none' | 'input' | 'output';
   noise: boolean;
+  /** the saturation of the input */
+  sat: boolean;
   /** the parameter varied (its symbol) and its factors, or null */
   vary: { sym: string; factors: number[] } | null;
   /** the order of the reduced controller (0: full) */
@@ -58,6 +60,7 @@ export function partsOf(st: State): DiagramParts {
     // (a disturbance of amplitude 0 and a noise of standard deviation 0 are none)
     dist: st.dist.kind === 'none' || st.dist.amp === 0 ? 'none' : st.dist.where,
     noise: st.noise > 0,
+    sat: st.sat.on,
     vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
     red: st.red.order,
     Ts: st.disc.Ts,
@@ -156,6 +159,8 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Reference
 // T: Disturbance
 // T: Measurement noise
+// T: Actuator saturation
+// T: Saturation
 // T: Decoupler
 // T: Shaping weight W₁
 // T: Gain

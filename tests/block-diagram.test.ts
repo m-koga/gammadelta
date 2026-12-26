@@ -162,3 +162,9 @@ test('the disturbance and the noise: drawn when they are used, not at amplitude 
   assert.ok(at({ noise: 0.1 }).includes('noiseSd'));
   assert.ok(!at({ noise: 0 }).includes('noiseSd'));
 });
+
+test('the saturation of the input: its block when it is on', () => {
+  const at = (o: object) => goes(diagramOf(partsOf(readState(o))).svg);
+  assert.ok(at({ sat: { on: true, max: 1 } }).includes('satOn'));
+  assert.ok(!at({ sat: { on: false, max: 1 } }).includes('satOn'));
+});

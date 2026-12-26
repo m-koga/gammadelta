@@ -91,6 +91,8 @@ export interface State {
   dist: Signals['dist'];
   /** the standard deviation of the noise added to every measured output (0: none) */
   noise: number;
+  /** the saturation of the input of the plant: each |u_i| at most max (as LambdaPhi) */
+  sat: { on: boolean; max: number };
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
 export interface Design {
@@ -158,6 +160,7 @@ export function defaultState(): State {
     ref: { kind: 'step', amp: 1, freq: 1 },
     dist: { kind: 'none', where: 'input', ch: 0, amp: 1, t0: 1, freq: 1 },
     noise: 0,
+    sat: { on: false, max: 1 },
   };
 }
 /** The settings of the page */
@@ -322,7 +325,7 @@ function readEntered(src: unknown, st: State) {
   if (ok('ss')) Object.assign(st.entered, { A: t.A, B: t.B, C: t.C, D: t.D });
   if (ok('tf')) st.entered.G = t.G;
 }
-// the reference, the disturbance and the noise: each value kept when valid
+// the reference, the disturbance, the noise and the saturation: each value kept when valid
 function readSignals(o: Record<string, unknown>, st: State) {
   const r = objectOf(o.ref),
     d = objectOf(o.dist),
@@ -341,6 +344,11 @@ function readSignals(o: Record<string, unknown>, st: State) {
     if (finite(d.freq, 1e-6, 1e6)) st.dist.freq = d.freq;
   }
   if (finite(o.noise, 0, 1e6)) st.noise = o.noise;
+  const sat = objectOf(o.sat);
+  if (sat) {
+    if (typeof sat.on === 'boolean') st.sat.on = sat.on;
+    if (finite(sat.max, 1e-9, 1e9)) st.sat.max = sat.max;
+  }
 }
 /** A state from a saved or linked object: every valid value of it over the defaults */
 export function readState(src: unknown): State {

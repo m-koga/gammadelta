@@ -15,6 +15,7 @@ export const CARD_KEYS = [
   'reference',
   'disturbance',
   'noise',
+  'saturation',
   'uncertainty',
   'spec',
   'interval',

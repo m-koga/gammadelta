@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.30.0',
+    d: '2026-12-26',
+    en: [
+      'The section Actuator saturation (menu System setup, as LambdaPhi): Limit each input to |u| ≤ u_max, and the largest input u_max. Every input the controller computes is limited before it enters the plant; the time responses (with the reference, the disturbance and the noise, and those of the plants with a varied parameter or gain errors) are then simulated step by step, with no anti-windup. The block diagram draws its block (which opens the section), and the panel Time response of the input the limits ±u_max. The design specifications and the comparison of designs stay on the response without it.',
+    ],
+    ja: [
+      '区画「操作量の飽和」（メニュー「系の設定」，LambdaPhi と同じ）：各入力を |u| ≤ u_max に制限するかどうかと，入力の最大値 u_max。制御器が計算したすべての入力を，制御対象に入る前に制限する。このとき時間応答（目標値・外乱・ノイズへの応答，パラメータを変えた制御対象やゲインの誤差のある制御対象の応答）を刻みごとに模擬する（アンチワインドアップなし）。ブロック線図に飽和の要素（押すとこの区画を開く）を，パネル「入力の時間応答」に ±u_max を描く。設計仕様と設計の比較は飽和のない応答のまま。',
+    ],
+  },
+  {
     v: '0.29.0',
     d: '2026-12-26',
     en: [
