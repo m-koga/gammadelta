@@ -9,6 +9,7 @@
     "build": "node scripts/build.ts",
     "core": "node scripts/build-core.ts",
     "shared": "node scripts/shared.ts",
+    "manual": "node scripts/manual.ts",
     "check": "node scripts/build.ts --check",
     "docs": "node scripts/modules.ts && node scripts/gen-docs.ts",
     "typecheck": "tsc -p . && tsc -p tsconfig.node.json",

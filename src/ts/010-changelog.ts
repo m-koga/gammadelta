@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.42.0',
+    d: '2026-12-26',
+    en: [
+      "The user manual (Help) is rewritten in LambdaPhi's form: numbered chapters with a table of contents — introduction, quick start, the screen, setting up the system, reading the panels, analysing robustness, designing robust control, writing the inputs, design tasks, saving and exporting, and the chapters of the textbook — describing every plant, panel, section of the settings, controller, design task and export; on GitHub with eight screenshots in each language.",
+      'Fix: the item Reopen the separate windows of View settings is translated (it was shown in English on the Japanese page); the test of the translations now reads every text of the page.',
+      'Development: npm run manual fills the version, the links to the languages and the contents of the manual, and -- --shots retakes its screenshots; tests/manual.test.ts checks the manual (its blocks, the same sections and screenshots in both languages, its links, and that it names every part of the page); the scripts of the manual shared with LambdaPhi are listed in scripts/shared.ts.',
+    ],
+    ja: [
+      '利用者マニュアル（使い方）を LambdaPhi と同じ形に書き直した。目次と番号付きの章（はじめに、クイックスタート、画面の構成、系の設定、パネルの読み方、ロバスト性の解析、ロバスト制御の設計、入力の書き方、設計課題、保存と書き出し、教科書の章との対応）で、すべての制御対象・パネル・設定の区画・制御器・設計課題・書き出しを説明する。GitHub では各言語 8 枚のスクリーンショットが入る。',
+      '修正：「表示の設定」の項目「別ウィンドウを開き直す」を訳した（日本語のページで英語のまま表示されていた）。翻訳のテストがページのすべての文字列を読むようにした。',
+      '開発：npm run manual でマニュアルの版番号・言語へのリンク・目次を書き、-- --shots でスクリーンショットを撮り直す。tests/manual.test.ts でマニュアルを確かめる（ブロック、両言語で同じ節とスクリーンショット、リンク、ページのすべての部分を書いているか）。LambdaPhi と共有するマニュアルのスクリプトを scripts/shared.ts に挙げた。',
+    ],
+  },
+  {
     v: '0.41.4',
     d: '2026-12-26',
     en: [

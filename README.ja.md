@@ -49,6 +49,7 @@
 | `npm run docs` | [MODULES.md](MODULES.md)（モジュールの地図）と `CITATION.cff` |
 | `npm run coverage` | 単体テストとブラウザのテストによる `src/ts` のファイルごとの網羅率（LambdaPhi と同じ。`-- --unit` で単体テストだけ）：`coverage/summary.json`、`coverage/uncovered.txt`（一度も動かない関数）、`coverage/uncovered-lines.txt` |
 | `npm run core` | 計算の層を `core/gammadelta-core.js`（グローバル `GammaDeltaCore`）、`.mjs` とその型として書き出す（[REUSE.md](REUSE.md)） |
+| `npm run manual` | 利用者マニュアルの生成ブロック（版、言語、目次）を書く。`-- --shots` でスクリーンショット（`docs/manual/img/`）を撮り直す |
 | `npm run shared` | LambdaPhi と共有するファイルのうち、隣に clone した LambdaPhi と違うものを示す（`-- --copy` でそちらへ写す） |
 | `npm run accuracy` | [ACCURACY.ja.md](ACCURACY.ja.md) の表 |
 | `npm run reference` | python-control と slycot から参照値を作る（Python） |

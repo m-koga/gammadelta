@@ -55,7 +55,7 @@ test('every string of the page has its translation in every language', () => {
     for (const m of src.matchAll(/new InputError\(\s*'((?:[^'\\]|\\.)+)'/g)) keys.add(m[1]);
   }
   const html = read('src/index.html');
-  for (const m of html.matchAll(/data-i18n>([^<]+)</g)) keys.add(m[1]);
+  for (const m of html.matchAll(/data-i18n(?: [^>]*)?>([^<]+)</g)) keys.add(m[1]);
   for (const m of html.matchAll(/data-i18n-title="([^"]+)"/g)) keys.add(m[1]);
   const langs = Object.keys(LANGUAGES).filter(l => l !== 'en');
   for (const k of keys) for (const l of langs) assert.ok(dict[k]?.[l], `no ${l} text for "${k}"`);

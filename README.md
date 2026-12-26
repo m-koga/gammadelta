@@ -49,6 +49,7 @@ Open `index.html` in a browser. To build it from the sources: `npm ci`, then `np
 | `npm run docs` | [MODULES.md](MODULES.md) (the map of the modules) and `CITATION.cff` |
 | `npm run coverage` | the coverage of `src/ts` by file, by the unit tests and the browser tests (as LambdaPhi; `-- --unit` for the unit tests only): `coverage/summary.json`, `coverage/uncovered.txt` (functions never run), `coverage/uncovered-lines.txt` |
 | `npm run core` | the computing layers as `core/gammadelta-core.js` (global `GammaDeltaCore`), `.mjs` and their types ([REUSE.md](REUSE.md)) |
+| `npm run manual` | fills the generated blocks of the user manual (version, languages, contents); `-- --shots` retakes its screenshots (`docs/manual/img/`) |
 | `npm run shared` | the files shared with LambdaPhi that differ from its clone next to this one (`-- --copy` copies them there) |
 | `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
 | `npm run reference` | the reference values from python-control and slycot (Python) |

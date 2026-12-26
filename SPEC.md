@@ -136,7 +136,7 @@ Japanese and English first; after the textbook is finished, the ten languages of
 
 ## 8. User manual
 
-`docs/manual/manual.ja.md` and `manual.en.md` (made as LambdaPhi's).
+`docs/manual/manual.ja.md` and `manual.en.md` (made as LambdaPhi's). Version 0.42: in LambdaPhi's form — numbered chapters (introduction, quick start, the screen, setting up the system, reading the panels, analysing robustness, designing robust control, writing the inputs, design tasks, saving and exporting, the textbook) with a table of contents, the version and the links to the other languages as generated blocks (`npm run manual`), and screenshots in `docs/manual/img/` (`npm run manual -- --shots`; left out of the page). `tests/manual.test.ts` checks that the blocks are up to date, that both languages have the same sections and screenshots, that every link reaches a heading, and that the manual names every plant, panel, group, section, controller, design task, export and menu of the page.
 
 ## 9. Numerical methods (proposal)
 

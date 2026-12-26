@@ -136,7 +136,7 @@ LambdaPhi と同じ：設定の全体を JSON ファイルに保存・読み込�
 
 ## 8. 利用者マニュアル
 
-`docs/manual/manual.ja.md` と `manual.en.md`（LambdaPhi と同じ作り）。
+`docs/manual/manual.ja.md` と `manual.en.md`（LambdaPhi と同じ作り）。版 0.42：LambdaPhi と同じ形にした。番号付きの章（はじめに、クイックスタート、画面の構成、系の設定、パネルの読み方、ロバスト性の解析、ロバスト制御の設計、入力の書き方、設計課題、保存と書き出し、教科書）と目次、版番号と他の言語へのリンクを生成するブロック（`npm run manual`）、`docs/manual/img/` のスクリーンショット（`npm run manual -- --shots`。ページには入れない）。`tests/manual.test.ts` で、ブロックが最新か、両言語の節とスクリーンショットが同じか、リンクが見出しに届くか、ページのすべての制御対象・パネル・グループ・区画・制御器・設計課題・書き出し・メニューを書いているかを確かめる。
 
 ## 9. 計算方法（案）
 
