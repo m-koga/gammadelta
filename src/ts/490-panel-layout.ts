@@ -9,6 +9,7 @@
    settings, at their width, by ⇤ in its title or by dragging ⠿ onto them, and goes back by ⇥ or by dragging it into
    the views; the views keep one panel. The layout (its operations: 058-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The handles themselves: 488-panel-handles.ts;
+   where a dragged panel goes and its mark: 487-panel-drop.ts;
    the menus that choose the panels shown: 492-panel-menus.ts. As LambdaPhi (490-panel-layout.ts). */
 import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';
 import {
@@ -35,6 +36,18 @@ import { $ } from './400-dom.ts';
 import { emit } from './401-hooks.ts';
 import { inWindow } from './406-windows.ts';
 import { initCards } from './424-settings-cards.ts';
+import {
+  dropAt,
+  dropUnder,
+  hideMark,
+  idOf,
+  isShown,
+  panelEl,
+  showMark,
+  showUnderMark,
+  viewsEl,
+  visible,
+} from './487-panel-drop.ts';
 import { dragFrom, handleEl, onArrows, smallest } from './488-panel-handles.ts';
 import { initPhoneBar, settingsOnPhone, viewsOnPhone } from './489-phone-bar.ts';
 
@@ -59,18 +72,10 @@ function save() {
     // the browser keeps nothing: the layout lasts until the page is closed
   }
 }
-const panelEl = (id: PanelId) => $(`panel-${id}`),
-  // the panel of an element of the page (its id panel-<id>)
-  idOf = (el: Element) => el.id.slice(6) as PanelId,
-  viewsEl = () => $('panels'),
-  mainEl = () => document.querySelector<HTMLElement>('main')!,
+const mainEl = () => document.querySelector<HTMLElement>('main')!,
   // what a panel's bottom edge sets the height of: its drawing (a plot, the motion, the block diagram) or, in a panel
   // of text and tables, its body (scrolled when shorter than its content)
-  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLElement>('canvas, .diagram, .results'),
-  // a panel on the page: shown in the menu Plots to show, and used by the settings
-  isShown = (el: HTMLElement) => !el.hidden && !el.classList.contains('off'),
-  // the panels on the page (in the views or under the settings; not those in separate windows)
-  visible = () => PANEL_IDS.filter(id => isShown(panelEl(id)) && !inWindow(id));
+  drawingOf = (id: PanelId) => panelEl(id).querySelector<HTMLElement>('canvas, .diagram, .results');
 
 // the sizes of the layout written into the page: the share of each panel in its row, the height of its drawing, the
 // width of the settings
@@ -180,84 +185,6 @@ function dragLayout(handle: HTMLElement, start: Parameters<typeof dragFrom>[1]) 
   });
 }
 
-// where a panel dragged to (x, y) goes: into a row before a panel (or at its end), or into a new row between two
-function dropAt(x: number, y: number): { row: number; at?: number; newRow?: boolean } {
-  const rows = [...viewsEl().children] as HTMLElement[];
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i].getBoundingClientRect();
-    if (r.height === 0) continue;
-    if (y < r.top) return { row: i, newRow: true };
-    if (y > r.bottom) continue;
-    const edge = Math.min(24, r.height / 4);
-    if (y < r.top + edge) return { row: i, newRow: true };
-    if (y > r.bottom - edge) return { row: i + 1, newRow: true };
-    const shown = ([...rows[i].children] as HTMLElement[]).filter(isShown),
-      before = shown.find(c => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
-    return { row: i, at: before ? layout.rows[i].indexOf(idOf(before)) : layout.rows[i].length };
-  }
-  return { row: rows.length, newRow: true };
-}
-// the mark of the place a panel would go: a line between rows, or before a panel in a row
-let mark: HTMLElement | null = null;
-function showMark(to: ReturnType<typeof dropAt>) {
-  mark ??= Object.assign(document.createElement('div'), { className: 'dropmark' });
-  if (!mark.isConnected) document.body.append(mark);
-  const rows = [...viewsEl().children] as HTMLElement[],
-    v = viewsEl().getBoundingClientRect();
-  let box: { left: number; top: number; width: number; height: number };
-  if (to.newRow) {
-    const shown = rows.filter(r => r.getBoundingClientRect().height > 0),
-      next = rows[to.row],
-      y =
-        next && next.getBoundingClientRect().height > 0
-          ? next.getBoundingClientRect().top - 7
-          : (shown.at(-1)?.getBoundingClientRect().bottom ?? v.top) + 7;
-    box = { left: v.left, top: y - 2, width: v.width, height: 4 };
-  } else {
-    const row = rows[to.row].getBoundingClientRect(),
-      id = layout.rows[to.row][to.at!],
-      at = id && isShown(panelEl(id)) ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
-    box = { left: at - 2, top: row.top, width: 4, height: row.height };
-  }
-  Object.assign(mark.style, {
-    left: `${box.left + scrollX}px`,
-    top: `${box.top + scrollY}px`,
-    width: `${box.width}px`,
-    height: `${box.height}px`,
-  });
-}
-const hideMark = () => mark?.remove();
-// where under the settings a panel dragged to (x, y) goes: before the index-th panel shown there (others than it);
-// null outside the settings, when they are folded, or when the panel is the last one in the views
-function dropUnder(id: PanelId, x: number, y: number): number | null {
-  const r = $('settings').getBoundingClientRect();
-  if (layout.folded || x < r.left || x > r.right || !canLeaveViews(layout, id, visible())) return null;
-  return underShown(id).filter(c => {
-    const cr = c.getBoundingClientRect();
-    return cr.top + cr.height / 2 < y;
-  }).length;
-}
-// the panels shown under the settings, but the one moved
-const underShown = (id: PanelId) =>
-  ([...$('underSettings').children] as HTMLElement[]).filter(c => isShown(c) && idOf(c) !== id);
-// the mark of the place under the settings: a line above the index-th panel there, or below the last (or the settings)
-function showUnderMark(id: PanelId, index: number) {
-  mark ??= Object.assign(document.createElement('div'), { className: 'dropmark' });
-  if (!mark.isConnected) document.body.append(mark);
-  const on = underShown(id),
-    s = $('settings').getBoundingClientRect(),
-    y =
-      index < on.length
-        ? on[index].getBoundingClientRect().top - 7
-        : (on.at(-1) ?? $('settings')).getBoundingClientRect().bottom + 7;
-  Object.assign(mark.style, {
-    left: `${s.left + scrollX}px`,
-    top: `${y - 2 + scrollY}px`,
-    width: `${s.width}px`,
-    height: '4px',
-  });
-}
-
 // the handle ⠿ of a panel: dragged to its new place, or moved a step with the arrow keys
 function addMover(id: PanelId) {
   const grip = handleEl('grip', 'move', 'button');
@@ -273,9 +200,9 @@ function addMover(id: PanelId) {
         // near the top or bottom of the window: the page scrolled, to reach the panels above or below
         if (e.clientY < 40) scrollBy(0, -24);
         else if (e.clientY > innerHeight - 40) scrollBy(0, 24);
-        under = dropUnder(id, e.clientX, e.clientY);
-        to = under === null ? dropAt(e.clientX, e.clientY) : null;
-        if (under === null) showMark(to!);
+        under = dropUnder(layout, id, e.clientX, e.clientY);
+        to = under === null ? dropAt(layout, e.clientX, e.clientY) : null;
+        if (under === null) showMark(layout, to!);
         else showUnderMark(id, under);
       },
       end() {

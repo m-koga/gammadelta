@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.9">
+<meta name="version" content="0.23.10">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1346,6 +1346,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.10",
+      d: "2026-12-26",
+      en: [
+        "Development: where a dragged panel goes (in the views or under the settings) and the mark of that place are in a file of their own (487-panel-drop.ts, with the panels of the page as elements), reading the layout they are given; the layout of the page (490-panel-layout.ts, from 487 to 414 lines) keeps the state of the layout, the handles and the changes."
+      ],
+      ja: [
+        "開発：ドラッグ中のパネルの行き先（パネルの区画の中か設定パネルの下か）とその印を専用のファイル（487-panel-drop.ts。ページのパネルの要素も）に分け，渡された配置を読むだけにした。ページの配置（490-panel-layout.ts，487 行から 414 行）には配置の状態，取っ手，変更が残る。"
+      ]
+    },
     {
       v: "0.23.9",
       d: "2026-12-26",
@@ -8800,6 +8810,82 @@ u[k]   = C x[k] + D e[k]
     });
   }
 
+  // src/ts/487-panel-drop.ts
+  var panel_drop_exports = {};
+  __export(panel_drop_exports, {
+    dropAt: () => dropAt,
+    dropUnder: () => dropUnder,
+    hideMark: () => hideMark,
+    idOf: () => idOf,
+    isShown: () => isShown,
+    panelEl: () => panelEl,
+    showMark: () => showMark,
+    showUnderMark: () => showUnderMark,
+    viewsEl: () => viewsEl,
+    visible: () => visible
+  });
+  var panelEl = (id) => $(`panel-${id}`);
+  var idOf = (el2) => el2.id.slice(6);
+  var viewsEl = () => $("panels");
+  var isShown = (el2) => !el2.hidden && !el2.classList.contains("off");
+  var visible = () => PANEL_IDS.filter((id) => isShown(panelEl(id)) && !inWindow(id));
+  function dropAt(layout2, x, y) {
+    const rows2 = [...viewsEl().children];
+    for (let i = 0; i < rows2.length; i++) {
+      const r = rows2[i].getBoundingClientRect();
+      if (r.height === 0) continue;
+      if (y < r.top) return { row: i, newRow: true };
+      if (y > r.bottom) continue;
+      const edge = Math.min(24, r.height / 4);
+      if (y < r.top + edge) return { row: i, newRow: true };
+      if (y > r.bottom - edge) return { row: i + 1, newRow: true };
+      const shown2 = [...rows2[i].children].filter(isShown), before = shown2.find((c) => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
+      return { row: i, at: before ? layout2.rows[i].indexOf(idOf(before)) : layout2.rows[i].length };
+    }
+    return { row: rows2.length, newRow: true };
+  }
+  var mark = null;
+  function showMark(layout2, to) {
+    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
+    if (!mark.isConnected) document.body.append(mark);
+    const rows2 = [...viewsEl().children], v = viewsEl().getBoundingClientRect();
+    let box;
+    if (to.newRow) {
+      const shown2 = rows2.filter((r) => r.getBoundingClientRect().height > 0), next = rows2[to.row], y = next && next.getBoundingClientRect().height > 0 ? next.getBoundingClientRect().top - 7 : (shown2.at(-1)?.getBoundingClientRect().bottom ?? v.top) + 7;
+      box = { left: v.left, top: y - 2, width: v.width, height: 4 };
+    } else {
+      const row = rows2[to.row].getBoundingClientRect(), id = layout2.rows[to.row][to.at], at = id && isShown(panelEl(id)) ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
+      box = { left: at - 2, top: row.top, width: 4, height: row.height };
+    }
+    Object.assign(mark.style, {
+      left: `${box.left + scrollX}px`,
+      top: `${box.top + scrollY}px`,
+      width: `${box.width}px`,
+      height: `${box.height}px`
+    });
+  }
+  var hideMark = () => mark?.remove();
+  function dropUnder(layout2, id, x, y) {
+    const r = $("settings").getBoundingClientRect();
+    if (layout2.folded || x < r.left || x > r.right || !canLeaveViews(layout2, id, visible())) return null;
+    return underShown(id).filter((c) => {
+      const cr = c.getBoundingClientRect();
+      return cr.top + cr.height / 2 < y;
+    }).length;
+  }
+  var underShown = (id) => [...$("underSettings").children].filter((c) => isShown(c) && idOf(c) !== id);
+  function showUnderMark(id, index) {
+    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
+    if (!mark.isConnected) document.body.append(mark);
+    const on2 = underShown(id), s = $("settings").getBoundingClientRect(), y = index < on2.length ? on2[index].getBoundingClientRect().top - 7 : (on2.at(-1) ?? $("settings")).getBoundingClientRect().bottom + 7;
+    Object.assign(mark.style, {
+      left: `${s.left + scrollX}px`,
+      top: `${y - 2 + scrollY}px`,
+      width: `${s.width}px`,
+      height: "4px"
+    });
+  }
+
   // src/ts/488-panel-handles.ts
   var panel_handles_exports = {};
   __export(panel_handles_exports, {
@@ -8941,13 +9027,8 @@ u[k]   = C x[k] + D e[k]
     } catch {
     }
   }
-  var panelEl = (id) => $(`panel-${id}`);
-  var idOf = (el2) => el2.id.slice(6);
-  var viewsEl = () => $("panels");
   var mainEl = () => document.querySelector("main");
   var drawingOf = (id) => panelEl(id).querySelector("canvas, .diagram, .results");
-  var isShown = (el2) => !el2.hidden && !el2.classList.contains("off");
-  var visible = () => PANEL_IDS.filter((id) => isShown(panelEl(id)) && !inWindow(id));
   function applySizes() {
     for (const id of PANEL_IDS) {
       if (inWindow(id)) continue;
@@ -9032,62 +9113,6 @@ u[k]   = C x[k] + D e[k]
       };
     });
   }
-  function dropAt(x, y) {
-    const rows2 = [...viewsEl().children];
-    for (let i = 0; i < rows2.length; i++) {
-      const r = rows2[i].getBoundingClientRect();
-      if (r.height === 0) continue;
-      if (y < r.top) return { row: i, newRow: true };
-      if (y > r.bottom) continue;
-      const edge = Math.min(24, r.height / 4);
-      if (y < r.top + edge) return { row: i, newRow: true };
-      if (y > r.bottom - edge) return { row: i + 1, newRow: true };
-      const shown2 = [...rows2[i].children].filter(isShown), before = shown2.find((c) => x < c.getBoundingClientRect().left + c.getBoundingClientRect().width / 2);
-      return { row: i, at: before ? layout.rows[i].indexOf(idOf(before)) : layout.rows[i].length };
-    }
-    return { row: rows2.length, newRow: true };
-  }
-  var mark = null;
-  function showMark(to) {
-    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
-    if (!mark.isConnected) document.body.append(mark);
-    const rows2 = [...viewsEl().children], v = viewsEl().getBoundingClientRect();
-    let box;
-    if (to.newRow) {
-      const shown2 = rows2.filter((r) => r.getBoundingClientRect().height > 0), next = rows2[to.row], y = next && next.getBoundingClientRect().height > 0 ? next.getBoundingClientRect().top - 7 : (shown2.at(-1)?.getBoundingClientRect().bottom ?? v.top) + 7;
-      box = { left: v.left, top: y - 2, width: v.width, height: 4 };
-    } else {
-      const row = rows2[to.row].getBoundingClientRect(), id = layout.rows[to.row][to.at], at = id && isShown(panelEl(id)) ? panelEl(id).getBoundingClientRect().left - 7 : row.right + 7;
-      box = { left: at - 2, top: row.top, width: 4, height: row.height };
-    }
-    Object.assign(mark.style, {
-      left: `${box.left + scrollX}px`,
-      top: `${box.top + scrollY}px`,
-      width: `${box.width}px`,
-      height: `${box.height}px`
-    });
-  }
-  var hideMark = () => mark?.remove();
-  function dropUnder(id, x, y) {
-    const r = $("settings").getBoundingClientRect();
-    if (layout.folded || x < r.left || x > r.right || !canLeaveViews(layout, id, visible())) return null;
-    return underShown(id).filter((c) => {
-      const cr = c.getBoundingClientRect();
-      return cr.top + cr.height / 2 < y;
-    }).length;
-  }
-  var underShown = (id) => [...$("underSettings").children].filter((c) => isShown(c) && idOf(c) !== id);
-  function showUnderMark(id, index) {
-    mark ??= Object.assign(document.createElement("div"), { className: "dropmark" });
-    if (!mark.isConnected) document.body.append(mark);
-    const on2 = underShown(id), s = $("settings").getBoundingClientRect(), y = index < on2.length ? on2[index].getBoundingClientRect().top - 7 : (on2.at(-1) ?? $("settings")).getBoundingClientRect().bottom + 7;
-    Object.assign(mark.style, {
-      left: `${s.left + scrollX}px`,
-      top: `${y - 2 + scrollY}px`,
-      width: `${s.width}px`,
-      height: "4px"
-    });
-  }
   function addMover(id) {
     const grip = handleEl("grip", "move", "button");
     panelEl(id).append(grip);
@@ -9098,9 +9123,9 @@ u[k]   = C x[k] + D e[k]
         move(_dx, _dy, e) {
           if (e.clientY < 40) scrollBy(0, -24);
           else if (e.clientY > innerHeight - 40) scrollBy(0, 24);
-          under = dropUnder(id, e.clientX, e.clientY);
-          to = under === null ? dropAt(e.clientX, e.clientY) : null;
-          if (under === null) showMark(to);
+          under = dropUnder(layout, id, e.clientX, e.clientY);
+          to = under === null ? dropAt(layout, e.clientX, e.clientY) : null;
+          if (under === null) showMark(layout, to);
           else showUnderMark(id, under);
         },
         end() {
@@ -9629,7 +9654,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.10',
+    d: '2026-12-26',
+    en: [
+      'Development: where a dragged panel goes (in the views or under the settings) and the mark of that place are in a file of their own (487-panel-drop.ts, with the panels of the page as elements), reading the layout they are given; the layout of the page (490-panel-layout.ts, from 487 to 414 lines) keeps the state of the layout, the handles and the changes.',
+    ],
+    ja: [
+      '開発：ドラッグ中のパネルの行き先（パネルの区画の中か設定パネルの下か）とその印を専用のファイル（487-panel-drop.ts。ページのパネルの要素も）に分け，渡された配置を読むだけにした。ページの配置（490-panel-layout.ts，487 行から 414 行）には配置の状態，取っ手，変更が残る。',
+    ],
+  },
+  {
     v: '0.23.9',
     d: '2026-12-26',
     en: [

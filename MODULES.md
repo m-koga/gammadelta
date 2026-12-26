@@ -24,8 +24,8 @@ flowchart TD
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|23| basics
-  page -->|30| model
-  page -->|56| pagebasics
+  page -->|32| model
+  page -->|58| pagebasics
   page -->|24| computing
   startup -->|1| basics
   startup -->|1| model
@@ -57,8 +57,8 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 088 090 092 093 094 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 490 492 494 |
-| `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 490 |
+| `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 487 490 492 494 |
+| `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings |  | 12 | 14 files |
 | `060-state.ts` | The settings S | 050 057 059 | 9 | 25 files |
 
@@ -91,10 +91,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 5 | 24 files |
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 5 | 25 files |
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
-| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 490 494 |
+| `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 487 490 494 |
 | `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 13 files |
 | `410-plot.ts` | Plots on a canvas | 015 020 | 1 | 430 431 435 436 437 438 439 |
 
@@ -121,9 +121,10 @@ flowchart TD
 | `460-language.ts` | The language of the page | 015 020 400 401 405 420 440 | 2 | 990 |
 | `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
 | `482-change-log.ts` | The change log (the version button of the header) | 010 020 400 | 1 | 990 |
+| `487-panel-drop.ts` | Where a dragged panel goes | 057 058 400 406 | 10 | 490 |
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 401 | 3 | 490 492 |
-| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 058 060 400 401 406 424 488 489 | 4 | 492 494 990 |
+| `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 058 060 400 401 406 424 487 488 489 | 4 | 492 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, Exercises, View settings | 020 057 059 060 092 400 401 405 489 490 | 1 | 990 |
 | `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 400 401 406 424 480 490 | 1 | 990 |
 
@@ -142,12 +143,13 @@ Every other element with an id is read and written by one file only (the ids bui
 | `#gerrBox` | `420-settings.ts`, `422-settings-events.ts` |
 | `#khHi` | `420-settings.ts`, `422-settings-events.ts` |
 | `#khLo` | `420-settings.ts`, `422-settings-events.ts` |
-| `#panels` | `490-panel-layout.ts`, `494-panel-windows.ts` |
-| `#settings` | `490-panel-layout.ts`, `990-init.ts` |
+| `#panels` | `487-panel-drop.ts`, `494-panel-windows.ts` |
+| `#settings` | `487-panel-drop.ts`, `490-panel-layout.ts`, `990-init.ts` |
 | `#taskKind` | `434-task-views.ts`, `492-panel-menus.ts` |
 | `#taskNo` | `434-task-views.ts`, `492-panel-menus.ts` |
 | `#taskStart` | `434-task-views.ts`, `492-panel-menus.ts` |
 | `#uncBox` | `420-settings.ts`, `422-settings-events.ts` |
+| `#underSettings` | `487-panel-drop.ts`, `490-panel-layout.ts` |
 | `#varyBox` | `420-settings.ts`, `422-settings-events.ts` |
 
 ## Hooks
