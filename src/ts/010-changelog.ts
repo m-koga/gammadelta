@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.41.4',
+    d: '2026-12-26',
+    en: [
+      "Development: the core is built by LambdaPhi's script (scripts/build-core.ts, the same file): four files with their types (gammadelta-core.js, .mjs, .d.mts, .d.ts), the texts in English, and a public API (CORE_API of scripts/core-api.ts: the names the textbook uses), checked by tests/core-api.test.ts (the same file as LambdaPhi's); what is GammaDelta's own is in scripts/app.ts.",
+      'Development: the files shared with LambdaPhi are listed in scripts/shared.ts (the matrices, the parser, the menus, the separate windows, the bar of a phone, the build of the core and its test); npm run shared lists those that differ from LambdaPhi cloned next to this repository, and a test fails while they differ; REUSE.md tells how to reuse the core and the shared files.',
+    ],
+    ja: [
+      '開発：コアを LambdaPhi のスクリプト（scripts/build-core.ts，同じファイル）で作るようにした。型を含む 4 つのファイル（gammadelta-core.js，.mjs，.d.mts，.d.ts）で，テキストは英語。公開 API（scripts/core-api.ts の CORE_API：教科書が使う名前）を定め，tests/core-api.test.ts（LambdaPhi と同じファイル）で確かめる。GammaDelta に固有のことは scripts/app.ts に書く。',
+      '開発：LambdaPhi と共有するファイル（行列，構文解析，メニュー，別ウィンドウ，スマートフォンのバー，コアの作り方とそのテスト）を scripts/shared.ts に挙げた。npm run shared で，隣に clone した LambdaPhi と違うものを示し，違うあいだはテストが失敗する。REUSE.md に，コアと共有ファイルの再利用のしかたを書いた。',
+    ],
+  },
+  {
     v: '0.41.3',
     d: '2026-12-26',
     en: [

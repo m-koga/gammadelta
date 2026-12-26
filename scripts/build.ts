@@ -99,17 +99,21 @@ function esbundle(
   return { js, map: map ? map.text : null };
 }
 // the dictionary, checked
-function dictionaryText(): string {
-  const dict = read('i18n.json').trim();
+function dictionaryText(dictionary = true): string {
+  const dict = dictionary ? read('i18n.json').trim() : '{}';
   JSON.parse(dict);
   return dict;
 }
 
-/** Bundles an entry with esbuild and puts the dictionary at its placeholder */
-export function bundle(entryText: string, { format = 'iife' as 'iife' | 'esm', minify = false } = {}): string {
+/** Bundles an entry with esbuild and puts the dictionary at its placeholder (or {} with dictionary: false: the texts
+ *  in English, as the core has them) */
+export function bundle(
+  entryText: string,
+  { format = 'iife' as 'iife' | 'esm', minify = false, dictionary = true } = {},
+): string {
   const { js } = esbundle(entryText, { format, minify });
   if (js.split(I18N_MARK).length !== 2) throw new Error('the placeholder of the dictionary must appear exactly once');
-  return js.replace(I18N_MARK, () => dictionaryText());
+  return js.replace(I18N_MARK, () => dictionaryText(dictionary));
 }
 
 /** The script of the page: the bundle of every file with the dictionary and the manual put at their placeholders.
