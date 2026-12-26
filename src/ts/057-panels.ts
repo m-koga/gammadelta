@@ -97,15 +97,15 @@ const PANELS = {
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
   robust: { name: 'Robust stability', analysis: true, min: 260 },
   perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
-  interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
-  specs: { name: 'Verdicts of the design specifications', analysis: true, min: 260 },
   hinf: { name: 'H∞ design', analysis: true, min: 260 },
   mix: { name: 'Mixed-sensitivity design', analysis: true, min: 260 },
   hls: { name: 'H∞ loop shaping', analysis: true, min: 260 },
+  specs: { name: 'Verdicts of the design specifications', analysis: true, min: 260 },
+  results: { name: 'Performance evaluation', analysis: true, min: 240, first: true },
   compare: { name: 'Comparison of designs', analysis: true, min: 320 },
   red: { name: 'Model reduction', analysis: true, min: 300 },
   disc: { name: 'Digital control', analysis: true, min: 300 },
-  results: { name: 'Performance evaluation', analysis: true, min: 240, first: true },
+  interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];

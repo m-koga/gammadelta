@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.41.0',
+    d: '2026-12-26',
+    en: [
+      "The menu Analysis and design: after H∞ loop shaping come Verdicts of the design specifications, Performance evaluation, Comparison of designs, Model reduction, Digital control and, at the end, Interval polynomial and Kharitonov's theorem.",
+    ],
+    ja: [
+      'メニュー「解析・設計」で，「H∞ ループ整形」のあとを「設計仕様の判定」「性能評価」「設計の比較」「低次元化」「ディジタル制御」の順にし，「区間多項式とハリトノフの定理」を一番下にした。',
+    ],
+  },
+  {
     v: '0.40.0',
     d: '2026-12-26',
     en: [
