@@ -6,7 +6,7 @@
    each as one partitioned matrix [A B; C D] whose rows and columns are labelled by the states, inputs and outputs they
    belong to, with the names and sizes of the blocks under it; and the transfer functions of the plant and of the
    controller, each entry as a ratio of polynomials in its lowest terms (091-tf.ts) with its poles and zeros, and those
-   of the weights of the settings. */
+   of the sensitivity S and the complementary sensitivity T and of the weights of the settings. */
 import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { blocks, type SS } from './034-ss.ts';
@@ -228,6 +228,23 @@ function drawTfCtrl(r: Result) {
   );
 }
 
+// T: S(s) = (I + G(s)K(s))⁻¹ and T(s) = G(s)K(s)(I + G(s)K(s))⁻¹ (S + T = I); the entries S_ij and T_ij are from the reference r_j to the error e_i and to the output y_i.
+// T: S(s) = 1/(1 + L(s)) and T(s) = L(s)/(1 + L(s)) with L = GK (S + T = 1).
+/** The panel Transfer functions of S and T: the sensitivity S and the complementary sensitivity T of the loop, each
+ *  entry in its lowest terms with its poles and zeros (the poles are those of the closed loop, but the ones that
+ *  cancel in an entry) */
+function drawTfST(r: Result) {
+  const single = r.G.p === 1 && r.G.m === 1,
+    rows = (H: SS, name: string) =>
+      tfEntries(H).flatMap((row, i) =>
+        row.map((e, j) => ({ name: `${name}${single ? '' : `<sub>${i + 1}${j + 1}</sub>`}`, e })),
+      ),
+    note = single
+      ? 'S(s) = 1/(1 + L(s)) and T(s) = L(s)/(1 + L(s)) with L = GK (S + T = 1).'
+      : 'S(s) = (I + G(s)K(s))⁻¹ and T(s) = G(s)K(s)(I + G(s)K(s))⁻¹ (S + T = I); the entries S_ij and T_ij are from the reference r_j to the error e_i and to the output y_i.';
+  $('tfSTBox').replaceChildren(line(named(T(note))), tfTable([...rows(r.S, 'S'), ...rows(r.T, 'T')]), line(T(LOWEST)));
+}
+
 /** The panel Transfer functions of the weights: W_S, W_T and W_u of the settings (the design of mixed sensitivity, and
  *  the performance of every controller), W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞
  *  loop shaping; with what each is used for */
@@ -262,5 +279,6 @@ addView('ssplant', { draw: drawSsPlant });
 addView('tfplant', { draw: drawTfPlant });
 addView('ssctrl', { draw: drawSsCtrl });
 addView('tfctrl', { draw: drawTfCtrl });
+addView('tfst', { draw: drawTfST });
 addView('tfweights', { draw: drawTfWeights });
 addView('ssgen', { draw: drawSsGen });

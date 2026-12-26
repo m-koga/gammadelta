@@ -282,6 +282,33 @@ test('the transfer function of the plant, the state-space model and the transfer
   await expect(page.locator('#tfCtrlBox td:not(.pz)').nth(1)).toHaveText('0');
 });
 
+test('the transfer functions of S and T: one entry each for a single loop, four each for a 2 × 2 plant', async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  await panel(page, 'tfst');
+  const names = page.locator('#tfSTBox th');
+  await expect(names).toHaveText(['S(s) =', 'T(s) =']);
+  // the PID controller on the lag: S has the zero of the integrator at 0
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'lag');
+  await card(page, 'controller');
+  await page.selectOption('#ctrlSel', 'pid');
+  await expect(page.locator('#tfSTBox td.pz').first()).toContainText(/零点: .*\b0\b/);
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'distill');
+  await expect(names).toHaveText([
+    'S11(s) =',
+    'S12(s) =',
+    'S21(s) =',
+    'S22(s) =',
+    'T11(s) =',
+    'T12(s) =',
+    'T21(s) =',
+    'T22(s) =',
+  ]);
+});
+
 test('the transfer functions of the weights: W_S, W_T, W_u, and W_I and W₁ when they are used', async ({ page }) => {
   await page.goto(PAGE);
   await panel(page, 'tfweights');

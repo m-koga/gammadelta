@@ -30,7 +30,16 @@ import { freqCSV, matricesText, stepCSV } from '../src/ts/095-export.ts';
 test('the table of the panels: every panel in one menu (or the exercises), the block diagram at the top', () => {
   assert.equal(new Set([...PLOT_PANELS, ...ANALYSIS_PANELS, 'task']).size, PANEL_IDS.length);
   // the models (state space and transfer functions, of the weights too) and the set of plants in Plots to show
-  assert.deepEqual(PLOT_PANELS.slice(-7), ['ssplant', 'tfplant', 'ssctrl', 'tfctrl', 'tfweights', 'ssgen', 'unc']);
+  assert.deepEqual(PLOT_PANELS.slice(-8), [
+    'ssplant',
+    'tfplant',
+    'ssctrl',
+    'tfctrl',
+    'tfst',
+    'tfweights',
+    'ssgen',
+    'unc',
+  ]);
   assert.deepEqual(FIRST_PANELS, ['block', 'step', 'sens', 'loop', 'results']);
   assert.deepEqual(defaultLayout().rows[0], ['block']);
   assert.equal(defaultLayout().rows.length, PANEL_IDS.length);

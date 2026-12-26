@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.28.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Transfer functions of S and T (menu Plots to show): the sensitivity S = (I + GK)⁻¹ and the complementary sensitivity T = GK(I + GK)⁻¹ of the loop, each entry as a ratio of polynomials in its lowest terms with its poles and zeros (S_ij and T_ij from the reference r_j to the error e_i and to the output y_i).',
+    ],
+    ja: [
+      'パネル「感度関数と相補感度関数の伝達関数」（メニュー「表示する図」）：閉ループの感度関数 S = (I + GK)⁻¹ と相補感度関数 T = GK(I + GK)⁻¹ の各要素を，既約な多項式の比と極・零点で示す（S_ij，T_ij は目標値 r_j から偏差 e_i，出力 y_i へ）。',
+    ],
+  },
+  {
     v: '0.27.0',
     d: '2026-12-26',
     en: [
