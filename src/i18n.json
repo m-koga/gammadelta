@@ -1381,5 +1381,20 @@
  },
  "Open loop": {
   "ja": "開ループ系"
+ },
+ "State-space model": {
+  "ja": "状態空間表現"
+ },
+ "Transfer function": {
+  "ja": "伝達関数"
+ },
+ "Set and weight": {
+  "ja": "集合と重み"
+ },
+ "Bode diagram": {
+  "ja": "ボード線図"
+ },
+ "Transfer functions": {
+  "ja": "伝達関数"
  }
 }

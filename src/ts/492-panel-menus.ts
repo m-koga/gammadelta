@@ -8,6 +8,7 @@
 import { T } from './020-i18n.ts';
 import {
   ANALYSIS_PANELS,
+  menuName,
   panelName,
   PANEL_IDS,
   PLOT_GROUPS,
@@ -54,7 +55,9 @@ function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
     b.setAttribute('role', 'menuitemcheckbox');
     b.dataset.panel = id;
     b.dataset.i18n = '';
-    b.textContent = panelName(id);
+    b.textContent = menuName(id);
+    // the full name (the heading of the panel) as its tooltip when the item is shortened
+    if (menuName(id) !== panelName(id)) b.dataset.i18nTitle = panelName(id);
     b.addEventListener('click', () => {
       const on = !S.panels.includes(id);
       setPanel(id, on);

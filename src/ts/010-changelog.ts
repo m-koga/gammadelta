@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.39.0',
+    d: '2026-12-26',
+    en: [
+      'In the menu Plots to show, the items of the groups Plant, Controller and Sensitivity and complementary sensitivity leave out the words of the heading (State-space model, Transfer function, Set and weight, Bode diagram, Transfer functions); the full name is their tooltip and the heading of the panel.',
+    ],
+    ja: [
+      'メニュー「表示する図」で，グループ「制御対象」「制御器」「感度関数と相補感度関数」の項目から見出しの言葉を省いた（状態空間表現，伝達関数，集合と重み，ボード線図）。省かない名前はツールチップとパネルの見出しに示す。',
+    ],
+  },
+  {
     v: '0.38.0',
     d: '2026-12-26',
     en: [

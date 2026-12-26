@@ -15,6 +15,8 @@ interface PanelDef {
   analysis?: true;
   /** the panel of the design task: in neither menu, shown by the menu Exercises */
   exercise?: true;
+  /** its item in the menu Plots to show, without the words its group heads (else its name) */
+  short?: string;
   /** its group in the menu Plots to show (a heading above the first panel of each group) */
   group?: PlotGroup;
   /** the smallest width (px) */
@@ -38,6 +40,11 @@ export const PLOT_GROUPS = {
   open: 'Open loop',
 } as const;
 type PlotGroup = keyof typeof PLOT_GROUPS;
+// T: State-space model
+// T: Transfer function
+// T: Set and weight
+// T: Bode diagram
+// T: Transfer functions
 // T: Design task
 // T: Block diagram
 // T: State-space model of the plant
@@ -70,14 +77,20 @@ const PANELS = {
   block: { name: 'Block diagram', group: 'system', min: 300, first: true, top: true },
   step: { name: 'Time response of the output', group: 'system', min: 260, first: true },
   input: { name: 'Time response of the input', group: 'system', min: 260 },
-  ssplant: { name: 'State-space model of the plant', group: 'plant', min: 300 },
-  tfplant: { name: 'Transfer function of the plant', group: 'plant', min: 300 },
-  unc: { name: 'Set of plants and weight', group: 'plant', min: 260 },
+  ssplant: { name: 'State-space model of the plant', short: 'State-space model', group: 'plant', min: 300 },
+  tfplant: { name: 'Transfer function of the plant', short: 'Transfer function', group: 'plant', min: 300 },
+  unc: { name: 'Set of plants and weight', short: 'Set and weight', group: 'plant', min: 260 },
   ssgen: { name: 'State-space model of the generalized plant', group: 'plant', min: 320 },
-  ssctrl: { name: 'State-space model of the controller', group: 'ctrl', min: 300 },
-  tfctrl: { name: 'Transfer function of the controller', group: 'ctrl', min: 300 },
-  sens: { name: 'Bode diagram of the sensitivity and complementary sensitivity', group: 'st', min: 260, first: true },
-  tfst: { name: 'Transfer functions of S and T', group: 'st', min: 300 },
+  ssctrl: { name: 'State-space model of the controller', short: 'State-space model', group: 'ctrl', min: 300 },
+  tfctrl: { name: 'Transfer function of the controller', short: 'Transfer function', group: 'ctrl', min: 300 },
+  sens: {
+    name: 'Bode diagram of the sensitivity and complementary sensitivity',
+    short: 'Bode diagram',
+    group: 'st',
+    min: 260,
+    first: true,
+  },
+  tfst: { name: 'Transfer functions of S and T', short: 'Transfer functions', group: 'st', min: 300 },
   tfweights: { name: 'Transfer functions of the weights', group: 'st', min: 300 },
   loop: { name: 'Bode diagram of the open loop', group: 'open', min: 260, first: true },
   nyquist: { name: 'Nyquist plot', group: 'open', min: 240 },
@@ -110,6 +123,8 @@ const OLD_PANELS: Record<string, PanelId[]> = { impl: ['red', 'disc'] };
 /** A list of panels of a saved layout, the settings or a link, with the panels of earlier versions replaced */
 export const renamedPanels = (list: unknown[]): unknown[] =>
   list.flatMap(x => (typeof x === 'string' && Object.hasOwn(OLD_PANELS, x) ? OLD_PANELS[x] : [x]));
+/** The item of a panel in its menu: its name without the words of the heading of its group */
+export const menuName = (id: PanelId) => def(id).short ?? def(id).name;
 /** The group of a panel in the menu Plots to show */
 export const plotGroup = (id: PanelId) => def(id).group;
 /** The name of a panel (its heading and its item in its menu) */

@@ -4,7 +4,15 @@
 // the texts of the exported files
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ANALYSIS_PANELS, FIRST_PANELS, PANEL_IDS, plotGroup, PLOT_PANELS } from '../src/ts/057-panels.ts';
+import {
+  ANALYSIS_PANELS,
+  FIRST_PANELS,
+  menuName,
+  PANEL_IDS,
+  type PanelId,
+  plotGroup,
+  PLOT_PANELS,
+} from '../src/ts/057-panels.ts';
 import {
   canLeaveViews,
   defaultLayout,
@@ -66,6 +74,23 @@ test('the table of the panels: every panel in one menu (or the exercises), the b
     ],
   );
   assert.ok(ANALYSIS_PANELS.every(id => !plotGroup(id)));
+  // the items of Plots to show without the words of the heading of their group
+  assert.deepEqual(
+    ['ssplant', 'tfplant', 'unc', 'ssgen', 'ssctrl', 'sens', 'tfst', 'tfweights', 'loop'].map(id =>
+      menuName(id as PanelId),
+    ),
+    [
+      'State-space model',
+      'Transfer function',
+      'Set and weight',
+      'State-space model of the generalized plant',
+      'State-space model',
+      'Bode diagram',
+      'Transfer functions',
+      'Transfer functions of the weights',
+      'Bode diagram of the open loop',
+    ],
+  );
   assert.deepEqual(FIRST_PANELS, ['block', 'step', 'sens', 'loop', 'results']);
   assert.deepEqual(defaultLayout().rows[0], ['block']);
   assert.equal(defaultLayout().rows.length, PANEL_IDS.length);
