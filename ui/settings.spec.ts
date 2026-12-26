@@ -176,7 +176,7 @@ test('the reference, the disturbance and the noise: the time response and the bl
       page.evaluate(
         () => (globalThis as unknown as { lastResult: { step: { r: number[]; y: number[] } } }).lastResult.step,
       );
-  await expect(page.locator('#panel-step h3')).toHaveText('時間応答');
+  await expect(page.locator('#panel-step h3')).toHaveText('出力の時間応答');
   const before = await plot();
   // the reference: its section opened by r in the block diagram
   await page.click('#blockBox [data-go="refKind"]');

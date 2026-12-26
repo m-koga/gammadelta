@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.32.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Time response is named Time response of the output (menu Plots to show and its title), as Time response of the input.',
+    ],
+    ja: [
+      'パネル「時間応答」の名前を，「入力の時間応答」に合わせて「出力の時間応答」にした（メニュー「表示する図」とパネルの題名）。',
+    ],
+  },
+  {
     v: '0.31.0',
     d: '2026-12-26',
     en: [

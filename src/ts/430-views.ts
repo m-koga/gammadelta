@@ -184,7 +184,7 @@ const outputs = (ys: number[][], tt: number[], suffix = '') =>
     color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
     label: `${ys.length > 1 ? `y${i + 1}` : 'y'}${suffix}`,
   }));
-// the panel Time response: y (every output) to the reference, the disturbance and the noise of the settings, r, the
+// the panel Time response of the output: y (every output) to the reference, the disturbance and the noise of the settings, r, the
 // varied plants and the plant with gain errors (dashed); the range of the stable responses (an unstable one is cut at
 // three times it)
 function drawStep(r: Result, st: State) {

@@ -34,7 +34,7 @@ interface PanelDef {
 // T: Bode diagram of the sensitivity and complementary sensitivity
 // T: Bode diagram of the open loop
 // T: Nyquist plot
-// T: Time response
+// T: Time response of the output
 // T: Time response of the input
 // T: Norms and singular values
 // T: Set of plants and weight
@@ -51,7 +51,7 @@ interface PanelDef {
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   block: { name: 'Block diagram', min: 300, first: true, top: true },
-  step: { name: 'Time response', min: 260, first: true },
+  step: { name: 'Time response of the output', min: 260, first: true },
   input: { name: 'Time response of the input', min: 260 },
   sens: { name: 'Bode diagram of the sensitivity and complementary sensitivity', min: 260, first: true },
   loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
