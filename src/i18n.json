@@ -1192,5 +1192,23 @@
  },
  "‖Δ‖∞ ≤ 1": {
   "ja": "‖Δ‖∞ ≤ 1"
+ },
+ "Transfer functions of the weights": {
+  "ja": "重み関数の伝達関数"
+ },
+ "W_S, W_T and W_u design the H∞ controller of mixed sensitivity (‖[W_S S; W_u KS; W_T T]‖∞ < γ).": {
+  "ja": "W_S，W_T，W_u で混合感度の H∞ 制御器を設計する（‖[W_S S; W_u KS; W_T T]‖∞ < γ）。"
+ },
+ "W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.": {
+  "ja": "W_S，W_T，W_u で制御器の性能を評価する（‖W_S S‖∞，‖W_T T‖∞，‖W_u KS‖∞）。これらで設計するのは混合感度の H∞ 制御器だけである。"
+ },
+ "W_I covers the relative error of the plants of the set (robust stability: ‖W_I T‖∞ < 1).": {
+  "ja": "W_I は制御対象の集合の相対誤差を覆う（ロバスト安定：‖W_I T‖∞ < 1）。"
+ },
+ "W₁ is the shaping weight of the H∞ loop shaping (the shaped plant G W₁).": {
+  "ja": "W₁ は H∞ ループ整形の整形の重みである（整形した制御対象 G W₁）。"
+ },
+ "With several loops, each weight acts on every channel (diag(W, …, W)).": {
+  "ja": "多ループでは，各重みがすべてのチャンネルにかかる（diag(W, …, W)）。"
  }
 }

@@ -282,6 +282,21 @@ test('the transfer function of the plant, the state-space model and the transfer
   await expect(page.locator('#tfCtrlBox td:not(.pz)').nth(1)).toHaveText('0');
 });
 
+test('the transfer functions of the weights: W_S, W_T, W_u, and W_I and W₁ when they are used', async ({ page }) => {
+  await page.goto(PAGE);
+  await panel(page, 'tfweights');
+  const names = page.locator('#tfWeightsBox th');
+  await expect(names).toHaveText(['WS(s) =', 'WT(s) =', 'Wu(s) =']);
+  await expect(page.locator('#tfWeightsBox')).toContainText('混合感度の H∞ 制御器を設計する');
+  // the set of plants on: W_I; the H∞ loop shaping: the shaping weight W₁
+  await card(page, 'uncertainty');
+  await page.check('#uncOn');
+  await card(page, 'controller');
+  await page.selectOption('#ctrlSel', 'hinfls');
+  await expect(names).toHaveText(['WS(s) =', 'WT(s) =', 'Wu(s) =', 'WI(s) =', 'W1(s) =']);
+  await expect(page.locator('#tfWeightsBox')).toContainText('性能を評価する');
+});
+
 test('the layout: the settings panel folded and widened, a panel moved, the layout reset', async ({ page }) => {
   await page.goto(PAGE);
   await page.click('#sideHide');

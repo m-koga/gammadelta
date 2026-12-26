@@ -24,9 +24,9 @@ flowchart TD
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|23| basics
-  page -->|32| model
+  page -->|34| model
   page -->|58| pagebasics
-  page -->|24| computing
+  page -->|25| computing
   startup -->|1| basics
   startup -->|1| model
   startup -->|1| computing
@@ -56,10 +56,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 088 090 092 093 094 420 422 |
+| `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 060 082 088 090 092 093 094 420 422 432 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
-| `059-kinds.ts` | The kinds of the settings |  | 12 | 14 files |
+| `059-kinds.ts` | The kinds of the settings |  | 12 | 15 files |
 | `060-state.ts` | The settings S | 050 057 059 | 9 | 25 files |
 
 ## computing (070–399)
@@ -75,7 +75,7 @@ flowchart TD
 | `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
 | `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 |
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 7 | 088 090 422 |
-| `088-robust.ts` | Robust stability | 030 034 035 039 050 060 070 087 | 12 | 089 090 091 092 093 |
+| `088-robust.ts` | Robust stability | 030 034 035 039 050 060 070 087 | 12 | 089 090 091 092 093 432 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 088 | 5 | 090 091 |
 | `090-analysis.ts` | The results of the settings | 030 032 034 035 050 059 060 070 071 082 083 084 085 086 087 088 089 | 3 | 16 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 088 089 | 3 | 432 |
@@ -107,7 +107,7 @@ flowchart TD
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 090 400 408 410 | 7 | 431 432 434 435 436 437 438 439 |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 408 410 420 422 430 | 0 |  |
-| `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 060 090 091 093 400 408 430 | 0 |  |
+| `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 088 090 091 093 400 408 430 | 0 |  |
 | `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |
 | `434-task-views.ts` | The panel Design task | 020 057 059 060 090 092 400 408 420 430 | 0 |  |
 | `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 408 410 430 | 0 |  |

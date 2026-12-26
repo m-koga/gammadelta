@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.24.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Transfer functions of the weights (menu Plots to show): W_S, W_T and W_u of the settings, the weight W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞ loop shaping, each as a ratio of polynomials in its lowest terms with its poles and zeros, and what each is used for (with several loops, each acts on every channel).',
+    ],
+    ja: [
+      'パネル「重み関数の伝達関数」（メニュー「表示する図」）：設定の W_S，W_T，W_u，制御対象の集合を使うときの重み W_I，H∞ ループ整形の整形の重み W₁ を，それぞれ既約な多項式の比と極・零点で示し，用途を添える（多ループでは各重みがすべてのチャンネルにかかる）。',
+    ],
+  },
+  {
     v: '0.23.10',
     d: '2026-12-26',
     en: [

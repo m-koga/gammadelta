@@ -5,11 +5,15 @@
    generalized plant P of the settings (093-genplant.ts, the same as the block diagram in its mode Generalized plant),
    each as one partitioned matrix [A B; C D] whose rows and columns are labelled by the states, inputs and outputs they
    belong to, with the names and sizes of the blocks under it; and the transfer functions of the plant and of the
-   controller, each entry as a ratio of polynomials in its lowest terms (091-tf.ts) with its poles and zeros. */
+   controller, each entry as a ratio of polynomials in its lowest terms (091-tf.ts) with its poles and zeros, and those
+   of the weights of the settings. */
 import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { blocks, type SS } from './034-ss.ts';
-import { S } from './060-state.ts';
+import { shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
+import { ctrlDef } from './059-kinds.ts';
+import { S, type State } from './060-state.ts';
+import { weightISS } from './088-robust.ts';
 import type { Result } from './090-analysis.ts';
 import { tfEntries, type TfEntry } from './091-tf.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
@@ -174,30 +178,32 @@ function rootsText(r: Complex[]): string {
   }
   return out.join(', ');
 }
+// transfer functions as a table: each with its name (HTML), as a fraction, and with its poles and zeros
+function tfTable(rows: { name: string; e: TfEntry }[]): HTMLTableElement {
+  const t = el('table', 'tfm');
+  for (const { name, e } of rows) {
+    const tr = el('tr'),
+      th = el('th', ''),
+      td = el('td', ''),
+      info = el('td', 'pz');
+    th.innerHTML = `${name}(s) =`;
+    td.innerHTML = fraction(e);
+    info.innerHTML = e.gain === 0 ? '' : `${T('poles')}: ${rootsText(e.poles)}<br>${T('zeros')}: ${rootsText(e.zeros)}`;
+    tr.append(th, td, info);
+    t.append(tr);
+  }
+  return t;
+}
+// T: Each entry in its lowest terms (the poles and zeros that cancel are removed), with a monic denominator.
+const LOWEST =
+  'Each entry in its lowest terms (the poles and zeros that cancel are removed), with a monic denominator.';
 // the panel of the transfer functions of a system: each entry with its poles and zeros
 function tfPanel(box: HTMLElement, G: SS, name: string, sub: (i: number, j: number) => string, inOut: string) {
-  const es = tfEntries(G),
-    t = el('table', 'tfm'),
-    single = G.p === 1 && G.m === 1;
-  es.forEach((row, i) =>
-    row.forEach((e, j) => {
-      const tr = el('tr'),
-        th = el('th', ''),
-        td = el('td', '');
-      th.innerHTML = `${name}${single ? '' : `<sub>${sub(i, j)}</sub>`}(s) =`;
-      td.innerHTML = fraction(e);
-      const info = el('td', 'pz');
-      info.innerHTML =
-        e.gain === 0 ? '' : `${T('poles')}: ${rootsText(e.poles)}<br>${T('zeros')}: ${rootsText(e.zeros)}`;
-      tr.append(th, td, info);
-      t.append(tr);
-    }),
-  );
-  box.replaceChildren(
-    ...(single ? [] : [line(named(inOut))]),
-    t,
-    line(T('Each entry in its lowest terms (the poles and zeros that cancel are removed), with a monic denominator.')),
-  );
+  const single = G.p === 1 && G.m === 1,
+    rows = tfEntries(G).flatMap((row, i) =>
+      row.map((e, j) => ({ name: `${name}${single ? '' : `<sub>${sub(i, j)}</sub>`}`, e })),
+    );
+  box.replaceChildren(...(single ? [] : [line(named(inOut))]), tfTable(rows), line(T(LOWEST)));
 }
 
 /** The panel Transfer function of the plant */
@@ -222,8 +228,39 @@ function drawTfCtrl(r: Result) {
   );
 }
 
+/** The panel Transfer functions of the weights: W_S, W_T and W_u of the settings (the design of mixed sensitivity, and
+ *  the performance of every controller), W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞
+ *  loop shaping; with what each is used for */
+function drawTfWeights(r: Result, st: State) {
+  const one = (name: string, sys: SS) => ({ name, e: tfEntries(sys)[0][0] }),
+    kind = ctrlDef(st.ctrl),
+    set = st.unc.on && r.G.m === 1 && r.G.p === 1,
+    rows = [
+      one('W<sub>S</sub>', weightS(st.w)),
+      one('W<sub>T</sub>', weightT(st.w)),
+      one('W<sub>u</sub>', weightU(st.w)),
+      ...(set ? [one('W<sub>I</sub>', weightISS(st.unc.wI))] : []),
+      ...(kind.w1 ? [one('W<sub>1</sub>', shapeCompensator(st.shape))] : []),
+    ],
+    notes = [
+      // T: W_S, W_T and W_u design the H∞ controller of mixed sensitivity (‖[W_S S; W_u KS; W_T T]‖∞ < γ).
+      // T: W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.
+      kind.weights
+        ? 'W_S, W_T and W_u design the H∞ controller of mixed sensitivity (‖[W_S S; W_u KS; W_T T]‖∞ < γ).'
+        : 'W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.',
+      // T: W_I covers the relative error of the plants of the set (robust stability: ‖W_I T‖∞ < 1).
+      ...(set ? ['W_I covers the relative error of the plants of the set (robust stability: ‖W_I T‖∞ < 1).'] : []),
+      // T: W₁ is the shaping weight of the H∞ loop shaping (the shaped plant G W₁).
+      ...(kind.w1 ? ['W₁ is the shaping weight of the H∞ loop shaping (the shaped plant G W₁).'] : []),
+      // T: With several loops, each weight acts on every channel (diag(W, …, W)).
+      ...(r.G.m > 1 || r.G.p > 1 ? ['With several loops, each weight acts on every channel (diag(W, …, W)).'] : []),
+    ];
+  $('tfWeightsBox').replaceChildren(tfTable(rows), ...notes.map(n => line(named(T(n)))), line(T(LOWEST)));
+}
+
 addView('ssplant', { draw: drawSsPlant });
 addView('tfplant', { draw: drawTfPlant });
 addView('ssctrl', { draw: drawSsCtrl });
 addView('tfctrl', { draw: drawTfCtrl });
+addView('tfweights', { draw: drawTfWeights });
 addView('ssgen', { draw: drawSsGen });

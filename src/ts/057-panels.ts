@@ -28,6 +28,7 @@ interface PanelDef {
 // T: Transfer function of the plant
 // T: State-space model of the controller
 // T: Transfer function of the controller
+// T: Transfer functions of the weights
 // T: State-space model of the generalized plant
 // T: Sensitivity and complementary sensitivity
 // T: Bode diagram of the open loop
@@ -56,6 +57,7 @@ const PANELS = {
   tfplant: { name: 'Transfer function of the plant', min: 300 },
   ssctrl: { name: 'State-space model of the controller', min: 300 },
   tfctrl: { name: 'Transfer function of the controller', min: 300 },
+  tfweights: { name: 'Transfer functions of the weights', min: 300 },
   ssgen: { name: 'State-space model of the generalized plant', min: 320 },
   norms: { name: 'Norms and singular values', analysis: true, min: 300 },
   unc: { name: 'Set of plants and weight', min: 260 },
