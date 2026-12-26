@@ -41,7 +41,7 @@ interface PanelDef {
 // T: Robust stability
 // T: Robust performance and the limits
 // T: Interval polynomial and Kharitonov's theorem
-// T: Design specifications
+// T: Verdicts of the design specifications
 // T: H∞ design
 // T: Mixed-sensitivity design
 // T: H∞ loop shaping
@@ -68,7 +68,7 @@ const PANELS = {
   robust: { name: 'Robust stability', analysis: true, min: 260 },
   perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
   interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
-  specs: { name: 'Design specifications', analysis: true, min: 260 },
+  specs: { name: 'Verdicts of the design specifications', analysis: true, min: 260 },
   hinf: { name: 'H∞ design', analysis: true, min: 260 },
   mix: { name: 'Mixed-sensitivity design', analysis: true, min: 260 },
   hls: { name: 'H∞ loop shaping', analysis: true, min: 260 },

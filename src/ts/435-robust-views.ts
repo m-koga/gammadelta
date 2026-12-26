@@ -218,7 +218,7 @@ const SPEC_NAMES = {
   rp: 'Robust performance ‖ |W_S S| + |W T| ‖∞',
 } as const;
 
-/** The panel Design specifications: each specification asked for with its limit, the value of the nominal loop, the
+/** The panel Verdicts of the design specifications: each specification asked for with its limit, the value of the nominal loop, the
  *  worst value over the set, and whether it is met; the measures of the nominal step response */
 function drawSpecs(r: Result) {
   const sp = r.specs,

@@ -1366,5 +1366,8 @@
  },
  "The input the controller computes is limited before it enters the plant, on every input; the time responses are then simulated step by step. There is no anti-windup: an integrator goes on integrating while the input is limited. The design specifications and the comparison of designs (with its own limit) use the response without it.": {
   "ja": "制御器が計算した入力を，制御対象に入る前にすべての入力で制限する。このとき時間応答は刻みごとに模擬する。アンチワインドアップはない（入力が制限されているあいだも積分器は積分を続ける）。設計仕様と設計の比較（独自の制限をもつ）は，飽和のない応答を使う。"
+ },
+ "Verdicts of the design specifications": {
+  "ja": "設計仕様の判定"
  }
 }

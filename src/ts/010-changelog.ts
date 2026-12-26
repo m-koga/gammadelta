@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.33.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Design specifications (menu Analysis and design) is named Verdicts of the design specifications, apart from the section Design specifications of the settings (menu System setup), where they are written.',
+    ],
+    ja: [
+      'パネル「設計仕様」（メニュー「解析・設計」）の名前を「設計仕様の判定」にし，仕様を書く設定の区画「設計仕様」（メニュー「系の設定」）と区別した。',
+    ],
+  },
+  {
     v: '0.32.0',
     d: '2026-12-26',
     en: [

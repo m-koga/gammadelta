@@ -27,7 +27,7 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 - **Mixed-sensitivity design** (panel): the weighted functions |W_S S|, |W_u KS|, |W_T T| against γ and the term that sets it, |S|, |T|, |KS| against γ/|W|, the bandwidths of S and T, the peaks of |S|, |T| and |u|, the roll-off of K, the orders of G and the weights, and robust stability over the set of plants.
 - **H∞ design** (panel): the levels of the bisection on γ with the reason of each failure, the Riccati solutions X∞, Y∞ and the coupling condition at the chosen γ, the order and poles of the controller; γ/γ_opt below 1 shows why no controller exists.
 - **Classical loop shaping**: a compensator of gain, PI, lead or lag, notch and low-pass filter, with the bounds of $|L|$ from the weights on the Bode diagram.
-- **Design specifications** (card and panel): limits on the overshoot, the settling time and the largest |u| of the step response, for the nominal plant and every plant of the set, with the verdicts of nominal performance, robust stability and robust performance.
+- **Design specifications** (card; the panel Verdicts of the design specifications): limits on the overshoot, the settling time and the largest |u| of the step response, for the nominal plant and every plant of the set, with the verdicts of nominal performance, robust stability and robust performance.
 - **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
