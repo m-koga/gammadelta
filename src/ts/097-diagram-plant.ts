@@ -130,10 +130,10 @@ type MixedLayout = ReturnType<typeof mixedLayout>;
 // to the sum
 function uncertaintyChannel(d: Pen, c: MixedLayout) {
   const DX = c.SD + 70;
-  elemAt(d, WI, c.XW, c.R0, subText('W', 'I'), 'uncOn', 'Uncertainty', c.ww);
+  elemAt(d, WI, c.XW, c.R0, subText('W', 'I'), 'uncOn', 'Uncertainty of the plant', c.ww);
   d.line([c.WR, c.R0, c.XO - 20, c.R0, c.XO - 20, c.RD, DX + 62, c.RD]);
   d.text(c.WR + 6, c.R0 - 6, subText('z', 'Δ'), IT);
-  block(d, DX, c.RD, 60, 'Δ', T('the set of plants'), 'uncOn', 'Uncertainty');
+  block(d, DX, c.RD, 60, 'Δ', T('the set of plants'), 'uncOn', 'Uncertainty of the plant');
   d.text(DX + 66, c.RD + 18, esc(T('‖Δ‖∞ ≤ 1')), SMALL);
   bridge(d, [c.BG, c.R2, c.BG, c.R0, c.XW - 2, c.R0]);
   bridge(d, [DX, c.RD, c.SD, c.RD, c.SD, c.R2 - 13]);

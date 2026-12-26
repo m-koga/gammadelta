@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.35.0',
+    d: '2026-12-26',
+    en: [
+      'The sections Uncertainty and Variations of the plant of the settings (menu System setup) are named Uncertainty of the plant and Variations of the plant (simulation).',
+    ],
+    ja: [
+      '設定の区画「不確かさ」と「制御対象の変動」（メニュー「系の設定」）の名前を，「制御対象の不確かさ」と「制御対象の変動（シミュレーション）」にした。',
+    ],
+  },
+  {
     v: '0.34.0',
     d: '2026-12-26',
     en: [

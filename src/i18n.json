@@ -761,8 +761,8 @@
  "Side by side": {
   "ja": "横一列"
  },
- "Variations of the plant": {
-  "ja": "制御対象の変動"
+ "Variations of the plant (simulation)": {
+  "ja": "制御対象の変動（シミュレーション）"
  },
  "Singular values (dB)": {
   "ja": "特異値 (dB)"
@@ -943,9 +943,6 @@
  },
  "Two-inertia system (motor speed)": {
   "ja": "2 慣性系（モーター側の速度）"
- },
- "Uncertainty": {
-  "ja": "不確かさ"
  },
  "Unstable first-order system": {
   "ja": "不安定な 1 次系"
@@ -1369,5 +1366,8 @@
  },
  "Verdicts of the design specifications": {
   "ja": "設計仕様の判定"
+ },
+ "Uncertainty of the plant": {
+  "ja": "制御対象の不確かさ"
  }
 }

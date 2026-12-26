@@ -14,10 +14,10 @@ import { dropdown } from './405-menu.ts';
 // T: Disturbance
 // T: Measurement noise
 // T: Actuator saturation
-// T: Uncertainty
+// T: Uncertainty of the plant
 // T: Design specifications
 // T: Interval polynomial
-// T: Variations of the plant
+// T: Variations of the plant (simulation)
 export const CARD_NAMES: Record<CardKey, string> = {
   plant: 'Plant',
   controller: 'Controller',
@@ -25,10 +25,10 @@ export const CARD_NAMES: Record<CardKey, string> = {
   disturbance: 'Disturbance',
   noise: 'Measurement noise',
   saturation: 'Actuator saturation',
-  uncertainty: 'Uncertainty',
+  uncertainty: 'Uncertainty of the plant',
   spec: 'Design specifications',
   interval: 'Interval polynomial',
-  simulation: 'Variations of the plant',
+  simulation: 'Variations of the plant (simulation)',
 };
 // what to do when a section is chosen: the settings panel shown when it is folded (490-panel-layout.ts)
 let reveal = () => {};

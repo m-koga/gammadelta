@@ -71,9 +71,9 @@ function saturation(d: Pen, x: number, Y: number): number {
 // the uncertainty above the row from the branch of u at x: W then Δ; returns the right end of Δ
 function uncertaintyBranch(d: Pen, p: DiagramParts, x: number, UY: number): number {
   const wname = p.unc === 'mult' ? subText('W', 'I') : subText('W', 'A');
-  let e = block(d, x + 26, UY, 52, wname, '', 'uncOn', 'Uncertainty');
+  let e = block(d, x + 26, UY, 52, wname, '', 'uncOn', 'Uncertainty of the plant');
   d.line([e, UY, e + 22, UY]);
-  e = block(d, e + 24, UY, 46, 'Δ', '', 'uncOn', 'Uncertainty');
+  e = block(d, e + 24, UY, 46, 'Δ', '', 'uncOn', 'Uncertainty of the plant');
   d.text(e + 6, UY - 24, esc(T('‖Δ‖∞ ≤ 1')), SMALL);
   return e;
 }

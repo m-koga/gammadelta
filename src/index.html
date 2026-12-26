@@ -140,7 +140,7 @@
       <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the time responses are then simulated step by step. There is no anti-windup: an integrator goes on integrating while the input is limited. The design specifications and the comparison of designs (with its own limit) use the response without it.</p>
     </section>
     <section class="scard" id="uncCard" data-card="uncertainty">
-      <h2 data-i18n>Uncertainty</h2>
+      <h2 data-i18n>Uncertainty of the plant</h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
       <div id="uncBox">
         <label class="row wide"><span data-i18n>Error</span><select id="uncMode"></select></label>
@@ -174,7 +174,7 @@
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
     <section class="scard" id="simCard" data-card="simulation">
-      <h2 data-i18n>Variations of the plant</h2>
+      <h2 data-i18n>Variations of the plant (simulation)</h2>
       <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
       <div id="gerrBox">
         <label class="row wide"><span data-i18n>Where</span><select id="gerrWhere"></select></label>

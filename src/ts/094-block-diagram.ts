@@ -152,7 +152,7 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Prefilter
 // T: Controller
 // T: Plant
-// T: Uncertainty
+// T: Uncertainty of the plant
 // T: Gain error
 // T: Vary a parameter of the plant
 // T: Reduction and implementation
