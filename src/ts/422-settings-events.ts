@@ -7,12 +7,13 @@
    set of plants and the fit of its weight. The inputs of the panels are set up by their views (408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { enteredPlant, type EnteredTexts, isPlant } from './051-entered-plant.ts';
+import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, hooks } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
-import { buildEntered, buildSettings, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
+import { buildEntered, buildSettings, buildSignals, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
 
 /** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
 function parseFactors(text: string): number[] | null {
@@ -99,6 +100,24 @@ function parseErrors(text: string): number[] | null {
     : null;
 }
 
+// the card Reference, disturbance and noise: a kind or the place built again (the inputs it shows, its channels)
+function initSignals() {
+  const kind = <K extends string>(id: string, names: Record<K, string>, set: (k: K) => void) =>
+    onChange<HTMLSelectElement>(id, s => {
+      if (s.value in names) set(s.value as K);
+      buildSignals();
+    });
+  kind('refKind', REF_NAMES, k => (S.ref.kind = k));
+  kind('distKind', DIST_NAMES, k => (S.dist.kind = k));
+  kind('distWhere', DIST_PLACES, k => (S.dist.where = k));
+  onChange<HTMLSelectElement>('distCh', s => (S.dist.ch = Number(s.value) || 0));
+  numberInput('refAmp', -1e6, 1e6, v => (S.ref.amp = v));
+  numberInput('refFreq', 1e-6, 1e6, v => (S.ref.freq = v));
+  numberInput('distAmp', -1e6, 1e6, v => (S.dist.amp = v));
+  numberInput('distT0', 0, 1e4, v => (S.dist.t0 = v));
+  numberInput('distFreq', 1e-6, 1e6, v => (S.dist.freq = v));
+  numberInput('noiseSd', 0, 1e6, v => (S.noise = v));
+}
 // the texts of an entered plant: read together when one changes (the matrices of a state-space model depend on each
 // other); kept in the settings when they make a plant, else each text with an error marked and its message shown
 function initEntered() {
@@ -130,6 +149,7 @@ function initKinds() {
     buildSettings();
   });
   initEntered();
+  initSignals();
   onChange<HTMLSelectElement>('ctrlSel', s => {
     const v = s.value as CtrlKind;
     if (CTRL_KINDS.includes(v)) S.ctrl = v;

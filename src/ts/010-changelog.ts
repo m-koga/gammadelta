@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.26.0',
+    d: '2026-12-26',
+    en: [
+      'The card Reference, disturbance and noise (menu System setup): the reference r₁ as a step, a ramp or a sine (amplitude, angular frequency); a disturbance, a step or a sine, at the input (u + d) or at the output (y + d) of the plant, on one channel, from a start time t₀; measurement noise of a given standard deviation added to every measured output (normal pseudo-random numbers, the same each time). The responses are exact at the samples. The panel Step response then shows the time response (titled Time response) with r, the plants with a varied parameter or gain errors get the same signals, and the block diagram draws the summing points of d and n. The design specifications stay on the step response.',
+      'Development: 056-signal-kinds.ts (the kinds of the signals) and 072-signals.ts (the signals, the noise and the response of a loop to them); a step reference alone gives the same numbers as before.',
+    ],
+    ja: [
+      'カード「目標値・外乱・ノイズ」（メニュー「系の設定」）：目標値 r₁ をステップ，ランプ，正弦波（大きさ，角周波数）に。外乱（ステップ，正弦波）を制御対象の入力（u + d）か出力（y + d）の 1 つのチャンネルに時刻 t₀ から。観測ノイズ（指定した標準偏差の正規分布の擬似乱数。毎回同じ）をすべての観測出力に。応答はサンプル時刻で厳密に計算する。このときパネル「ステップ応答」は時間応答（題名「時間応答」）を r とともに示し，パラメータを変えた制御対象やゲインの誤差のある制御対象にも同じ信号を加え，ブロック線図に d と n の加え合わせ点を描く。設計仕様はステップ応答のまま。',
+      '開発：信号の種類の 056-signal-kinds.ts と，信号・ノイズとそれへの閉ループの応答の 072-signals.ts を足した。目標値がステップだけのときは前と同じ数値になる。',
+    ],
+  },
+  {
     v: '0.25.1',
     d: '2026-12-26',
     en: [

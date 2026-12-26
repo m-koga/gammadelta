@@ -18,15 +18,15 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|5| basics
-  computing -->|50| basics
-  computing -->|22| model
+  computing -->|52| basics
+  computing -->|24| model
   pagebasics -->|3| basics
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|24| basics
-  page -->|35| model
+  page -->|37| model
   page -->|58| pagebasics
-  page -->|25| computing
+  page -->|26| computing
   startup -->|1| basics
   startup -->|1| model
   startup -->|1| computing
@@ -41,11 +41,11 @@ flowchart TD
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 27 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 22 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 23 files |
 | `031-complex.ts` | Complex matrices | 030 | 5 | 032 034 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 082 083 084 090 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 |
-| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 22 files |
+| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 23 files |
 | `035-norms.ts` | Norms of systems | 030 032 033 034 | 3 | 036 038 082 083 086 088 089 090 |
 | `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 082 |
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
@@ -60,17 +60,19 @@ flowchart TD
 |---|---|---|---|---|
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 051 060 082 090 092 093 420 432 |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
+| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
 | `057-panels.ts` | The panels of the views: one table |  | 8 | 058 060 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings |  | 12 | 15 files |
-| `060-state.ts` | The settings S | 050 051 057 059 | 9 | 25 files |
+| `060-state.ts` | The settings S | 050 051 056 057 059 | 9 | 25 files |
 
 ## computing (070–399)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `070-response.ts` | Time response | 030 034 | 2 | 086 088 090 |
+| `070-response.ts` | Time response | 030 034 | 2 | 072 086 |
 | `071-discrete.ts` | Discrete-time systems | 030 031 034 | 7 | 090 |
+| `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 5 | 088 090 430 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
@@ -78,9 +80,9 @@ flowchart TD
 | `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
 | `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 |
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 7 | 088 090 422 |
-| `088-robust.ts` | Robust stability | 030 034 035 039 051 060 070 087 | 12 | 089 090 091 092 093 432 |
+| `088-robust.ts` | Robust stability | 030 034 035 039 051 056 060 072 087 | 12 | 089 090 091 092 093 432 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 088 | 5 | 090 091 |
-| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 051 059 060 070 071 082 083 084 085 086 087 088 089 | 3 | 16 files |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 16 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 088 089 | 3 | 432 |
 | `092-task.ts` | Design tasks | 034 050 051 059 060 086 088 090 | 6 | 434 492 |
 | `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 088 090 | 3 | 432 448 |
@@ -105,10 +107,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 059 060 400 408 | 6 | 422 431 434 439 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 059 060 087 400 408 420 | 3 | 431 433 436 439 990 |
+| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 431 434 439 450 460 990 |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
-| `430-views.ts` | The panels: plots and the table of results | 020 060 090 400 408 410 | 7 | 431 432 434 435 436 437 438 439 |
+| `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 408 410 | 7 | 431 432 434 435 436 437 438 439 |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 408 410 420 422 430 | 0 |  |
 | `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 088 090 091 093 400 408 430 | 0 |  |
 | `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |

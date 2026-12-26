@@ -25,6 +25,7 @@ Only the section chosen in **System setup** is shown. **≪** above it folds it 
 - **Uncertainty**: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (**Fit the weight to the set**).
 - **Design specifications**: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.
 - **Interval polynomial**: the bounds of the coefficients for Kharitonov's theorem.
+- **Reference, disturbance and noise**: the signals of the time response. The reference r₁ is a step, a ramp or a sine (its amplitude, and the angular frequency of a sine); the disturbance d, none, a step or a sine, is added at the input (u + d) or at the output (y + d) of the plant, on one channel of a multivariable plant, from a start time t₀; the measurement noise n, of a given standard deviation, is added to every measured output (e = r − (y + n)), normal pseudo-random numbers that are the same each time. The panel then shows the time response (its title Time response) and the block diagram the summing points of d and n. The design specifications are measured on the step response all the same, and the plants with a varied parameter or with gain errors get the same signals.
 - **Simulation**: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.
 
 ## The panels

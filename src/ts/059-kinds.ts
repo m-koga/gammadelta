@@ -9,7 +9,7 @@ export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
 /** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup) */
-export const CARD_KEYS = ['plant', 'controller', 'uncertainty', 'spec', 'interval', 'simulation'] as const;
+export const CARD_KEYS = ['plant', 'controller', 'uncertainty', 'spec', 'interval', 'signals', 'simulation'] as const;
 export type CardKey = (typeof CARD_KEYS)[number];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;

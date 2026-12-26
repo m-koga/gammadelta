@@ -89,7 +89,7 @@ The plan:
 
 ### 3.4 Reference, disturbance, noise, saturation
 
-As in LambdaPhi (step, ramp, sine; where the disturbance enters; measurement noise; limit of the input).
+As in LambdaPhi (step, ramp, sine; where the disturbance enters; measurement noise; limit of the input). Version 0.26: the card Reference, disturbance and noise — the reference r₁ (step, ramp, sine; amplitude, angular frequency), the disturbance (none, step, sine; at the input or the output of the plant, one channel; amplitude, start time t₀, angular frequency), the standard deviation of the measurement noise added to every measured output (a normal pseudo-random sequence with a fixed seed, held over each step). The responses are exact at the samples (the signal generator and the loop propagated together; the noise by a zero-order hold), y = T F r + S G d_i + S d_o − T n and u = K S F r − K S G d_i − K S d_o − K S n. The panel Step response is then titled Time response, the block diagram shows d and n, and the plants with a varied parameter or gain errors get the same signals; the design specifications and the comparison of designs stay on the step response. The limit of the input is the one of the comparison of designs (version 0.13).
 
 ### 3.5 Design specifications
 

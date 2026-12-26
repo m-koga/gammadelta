@@ -2,9 +2,10 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panels: plots and the table of results ================= */
 import { T } from './020-i18n.ts';
+import { signalAt } from './072-signals.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
-import { S } from './060-state.ts';
+import { S, type State } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 import { addView } from './408-panel-views.ts';
 
@@ -182,11 +183,18 @@ const outputs = (ys: number[][], tt: number[], suffix = '') =>
     color: i ? VARY_COLORS[(i + 3) % VARY_COLORS.length] : COLORS.y,
     label: `${ys.length > 1 ? `y${i + 1}` : 'y'}${suffix}`,
   }));
+// T: Step response
+// T: Time response
 // the panel Step response: y (every output), r, the varied plants and the plant with gain errors (dashed); the range
-// of the stable responses (an unstable one is cut at three times it)
-function drawStep(r: Result) {
+// of the stable responses (an unstable one is cut at three times it). With a reference other than a step, a
+// disturbance or noise (the card Reference, disturbance and noise) its title is Time response.
+function drawStep(r: Result, st: State) {
+  const plain = st.ref.kind === 'step' && st.dist.kind === 'none' && st.noise === 0;
+  // (its title not marked data-i18n: written here, in the language of the page, at each drawing)
+  $('stepTitle').textContent = T(plain ? 'Step response' : 'Time response');
   const cv = $<HTMLCanvasElement>('stepPlot'),
     tt = r.step?.t ?? r.stepTimes,
+    rr = r.step?.r ?? tt.map(t => signalAt(st.ref.kind, st.ref.amp, st.ref.freq, t)),
     vs = r.variants.map((v, i) => ({
       x: tt,
       y: v.y,
@@ -199,10 +207,11 @@ function drawStep(r: Result) {
         ...(r.step ? r.step.ys : []),
         ...r.variants.filter(v => v.stable).map(v => v.y),
         ...(r.gerr?.stable ? r.gerr.ys : []),
+        rr,
       ].flat(),
       lo = Math.min(0, ...ok),
-      hi = Math.max(1, ...ok),
-      span = hi - lo;
+      hi = Math.max(plain ? 1 : 0, ...ok),
+      span = hi - lo || 1;
     drawPlot(cv, {
       xlabel: T('Time t (s)'),
       ylabel: T('Output y'),
@@ -212,7 +221,7 @@ function drawStep(r: Result) {
       ],
       series: [
         ...(r.step ? outputs(r.step.ys, tt) : []),
-        { x: tt, y: tt.map(() => 1), color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
+        { x: tt, y: rr, color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
         ...vs,
         ...(r.gerr
           ? outputs(r.gerr.ys, tt, ` ${T('(gain errors)')}`).map(o => ({ ...o, dash: [5, 3], width: 1.4 }))

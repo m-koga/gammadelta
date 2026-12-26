@@ -18,6 +18,7 @@ import {
   type NormSys,
   type TaskKind,
 } from './059-kinds.ts';
+import { DIST_NAMES, REF_NAMES, type DistKind, type RefKind, type Signals } from './056-signal-kinds.ts';
 
 export interface State {
   /** the plant: an example (050) or one entered as a state-space model or as transfer functions (051) */
@@ -83,6 +84,13 @@ export interface State {
   card: CardKey;
   /** the panel Block diagram: the control system ('loop') or the generalized plant P with the controller ('plant') */
   block: { mode: 'loop' | 'plant' };
+  /** the reference r₁ of the time response: its kind, amplitude and angular frequency (of a sine) */
+  ref: Signals['ref'];
+  /** the disturbance: its kind, where it enters (the input or the output of the plant), its channel (0, 1, …), its
+   *  amplitude, start time and angular frequency */
+  dist: Signals['dist'];
+  /** the standard deviation of the noise added to every measured output (0: none) */
+  noise: number;
 }
 /** A design kept for comparison: the settings that make its controller and prefilter */
 export interface Design {
@@ -147,6 +155,9 @@ export function defaultState(): State {
     panels: [...FIRST_PANELS],
     card: 'plant',
     block: { mode: 'loop' },
+    ref: { kind: 'step', amp: 1, freq: 1 },
+    dist: { kind: 'none', where: 'input', ch: 0, amp: 1, t0: 1, freq: 1 },
+    noise: 0,
   };
 }
 /** The settings of the page */
@@ -311,6 +322,26 @@ function readEntered(src: unknown, st: State) {
   if (ok('ss')) Object.assign(st.entered, { A: t.A, B: t.B, C: t.C, D: t.D });
   if (ok('tf')) st.entered.G = t.G;
 }
+// the reference, the disturbance and the noise: each value kept when valid
+function readSignals(o: Record<string, unknown>, st: State) {
+  const r = objectOf(o.ref),
+    d = objectOf(o.dist),
+    finite = (x: unknown, lo: number, hi: number): x is number => typeof x === 'number' && x >= lo && x <= hi;
+  if (r) {
+    if (typeof r.kind === 'string' && r.kind in REF_NAMES) st.ref.kind = r.kind as RefKind;
+    if (finite(r.amp, -1e6, 1e6)) st.ref.amp = r.amp;
+    if (finite(r.freq, 1e-6, 1e6)) st.ref.freq = r.freq;
+  }
+  if (d) {
+    if (typeof d.kind === 'string' && d.kind in DIST_NAMES) st.dist.kind = d.kind as DistKind;
+    if (d.where === 'input' || d.where === 'output') st.dist.where = d.where;
+    if (finite(d.ch, 0, 3) && Number.isInteger(d.ch)) st.dist.ch = d.ch;
+    if (finite(d.amp, -1e6, 1e6)) st.dist.amp = d.amp;
+    if (finite(d.t0, 0, 1e4)) st.dist.t0 = d.t0;
+    if (finite(d.freq, 1e-6, 1e6)) st.dist.freq = d.freq;
+  }
+  if (finite(o.noise, 0, 1e6)) st.noise = o.noise;
+}
 /** A state from a saved or linked object: every valid value of it over the defaults */
 export function readState(src: unknown): State {
   const st = defaultState(),
@@ -334,6 +365,7 @@ export function readState(src: unknown): State {
   }
   readImpl(o, st);
   readView(o, st);
+  readSignals(o, st);
   return st;
 }
 /** Copies a state into S */

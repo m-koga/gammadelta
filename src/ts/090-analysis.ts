@@ -14,7 +14,7 @@ import { weightS, weightT, weightU } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { S as SETTINGS, type Design, type State } from './060-state.ts';
-import { stepResponse } from './070-response.ts';
+import { loopResponse } from './072-signals.ts';
 import { sampledLoop, type SampledLoop } from './071-discrete.ts';
 import { mixedSensitivity, type MixResult } from './084-mixed.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
@@ -59,9 +59,10 @@ export interface Result {
   /** sufficient bounds on |L| from the weights: |L| > |W_S| + 1 gives |S| < 1/|W_S| (where |W_S| > 1), and
    *  |L| < 1/(|W_T| + 1) gives |T| < 1/|W_T| (where |W_T| > 1); NaN elsewhere */
   bounds: { low: number[]; high: number[] };
-  /** the step response from the first reference r₁: the first output y, every output ys, the first input u, and the
-   *  largest |u| of every input */
-  step: { t: number[]; y: number[]; ys: number[][]; u: number[]; uPeak: number } | null;
+  /** the time response to the signals of the settings (072-signals.ts: the reference r₁, a step by default, the
+   *  disturbance and the noise): the first output y, every output ys, the first input u, the largest |u| of every
+   *  input, and the reference r₁ */
+  step: { t: number[]; y: number[]; ys: number[][]; u: number[]; uPeak: number; r: number[] } | null;
   /** the times of the step responses */
   stepTimes: number[];
   /** the H∞ design, for the mixed-sensitivity controller */
@@ -245,13 +246,46 @@ function setOfState(st: State, G: SS) {
   return { plantOf, uncOn, ranges, plants: uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null };
 }
 
+// the time responses to the signals of the settings: of the nominal loop (null when it is unstable), of the plants
+// with the varied parameter and of the plant with the gain errors; the other loops first: the samples of the responses
+// follow the fastest oscillation of every closed loop (and the frequency of a sine reference or disturbance)
+function timeResponses(
+  st: State,
+  G: SS,
+  K: SS,
+  lf: { S: SS; T: SS; KS: SS },
+  Fr: SS | null,
+  poles: { re: number; im: number }[],
+  g: (H: SS) => number[],
+) {
+  const other = otherLoops(st, G, K),
+    sines = [st.ref.kind === 'sine' ? st.ref.freq : 0, st.dist.kind === 'sine' ? st.dist.freq : 0].map(f => ({
+      re: 0,
+      im: f,
+    })),
+    N = samples(st.tEnd, [poles, ...other.loops.map(l => l.poles), ...(other.gerrLoop?.poles ?? []), sines].flat()),
+    sig = { ref: st.ref, dist: st.dist, noise: st.noise },
+    resp = isStable(lf.T) ? loopResponse(G, lf, Fr, sig, st.tEnd, N) : null;
+  return {
+    N,
+    step: resp && {
+      t: resp.t,
+      y: resp.ys[0],
+      ys: resp.ys,
+      u: resp.us[0],
+      uPeak: Math.max(...resp.us.flat().map(Math.abs)),
+      r: resp.r,
+    },
+    ...variantsOf(other, Fr, sig, g, st.tEnd, N),
+  };
+}
+
 export function analyze(st: State = SETTINGS): Result {
   const G = plantSys(st),
     WS = weightS(st.w),
     WT = weightT(st.w),
     { K, hinf, hls, red, error } = controllerOf(st, G),
-    Fr = prefilter(st.pre, G.p),
-    ref = (H: SS) => (Fr ? series(Fr, H) : H);
+    Fr = prefilter(st.pre, G.p);
   const { S, T, KS } = loopFunctions(G, K),
     L = series(K, G),
     poles = T.n ? eig(T.A) : [],
@@ -260,12 +294,7 @@ export function analyze(st: State = SETTINGS): Result {
     w = logspace(a, b, 400),
     g = (H: SS) => w.map(x => csigmaMax(freq(H, x))),
     gain = gainsOf(g, G, K, L, S, T, WS, WT);
-  // the other loops first: the samples of the step responses follow the fastest oscillation of every closed loop
-  const other = otherLoops(st, G, K),
-    N = samples(st.tEnd, [poles, ...other.loops.map(l => l.poles), ...(other.gerrLoop?.poles ?? [])].flat()),
-    step = stable ? stepResponse(ref(T), st.tEnd, N) : null,
-    us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null,
-    { variants, gerr } = variantsOf(other, ref, g, st.tEnd, N);
+  const { N, step, variants, gerr } = timeResponses(st, G, K, { S, T, KS }, Fr, poles, g);
   // L(jω) on a finer grid than the gains, so that the loops of the Nyquist plot near a resonance stay smooth
   const siso = L.m === 1 && L.p === 1,
     Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [],
@@ -305,10 +334,7 @@ export function analyze(st: State = SETTINGS): Result {
       low: gain.invWS.map(x => (1 / x > 1 ? 1 / x + 1 : NaN)),
       high: gain.invWT.map(x => (1 / x > 1 ? 1 / (1 / x + 1) : NaN)),
     },
-    step:
-      step && us
-        ? { t: step.t, y: step.y[0], ys: step.y, u: us[0], uPeak: Math.max(...us.flat().map(Math.abs)) }
-        : null,
+    step,
     stepTimes: Array.from({ length: N + 1 }, (_, k) => (k * st.tEnd) / N),
     hinf,
     hls,

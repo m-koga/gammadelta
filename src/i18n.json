@@ -1285,5 +1285,59 @@
  },
  "{n} states, {m} inputs and {p} outputs": {
   "ja": "状態 {n} 個，入力 {m} 個，出力 {p} 個"
+ },
+ "Reference, disturbance and noise": {
+  "ja": "目標値・外乱・ノイズ"
+ },
+ "The signals of the time response (panel Step response). The design specifications are measured on the step response all the same.": {
+  "ja": "時間応答（パネル「ステップ応答」）の信号。設計仕様は，これに関わらずステップ応答で測る。"
+ },
+ "Reference r₁": {
+  "ja": "目標値 r₁"
+ },
+ "Amplitude": {
+  "ja": "大きさ"
+ },
+ "Angular frequency ω (rad/s)": {
+  "ja": "角周波数 ω (rad/s)"
+ },
+ "Disturbance d": {
+  "ja": "外乱 d"
+ },
+ "Channel": {
+  "ja": "チャンネル"
+ },
+ "Start time t₀ (s)": {
+  "ja": "加わる時刻 t₀ (s)"
+ },
+ "Measurement noise n": {
+  "ja": "観測ノイズ n"
+ },
+ "Standard deviation σ (0: none)": {
+  "ja": "標準偏差 σ（0：なし）"
+ },
+ "The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.": {
+  "ja": "ノイズはすべての観測出力に加わる（e = r − (y + n)）。正規分布の擬似乱数（毎回同じ）を，シミュレーションの各刻みのあいだ一定に保つ。図には出力 y そのものを描く。"
+ },
+ "None": {
+  "ja": "なし"
+ },
+ "At the input of the plant (u + d)": {
+  "ja": "制御対象の入力（u + d）"
+ },
+ "At the output of the plant (y + d)": {
+  "ja": "制御対象の出力（y + d）"
+ },
+ "Time response": {
+  "ja": "時間応答"
+ },
+ "Step signal": {
+  "ja": "ステップ"
+ },
+ "Ramp signal": {
+  "ja": "ランプ"
+ },
+ "Sine wave": {
+  "ja": "正弦波"
  }
 }

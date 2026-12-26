@@ -23,6 +23,9 @@ export interface DiagramParts {
   unc: 'none' | 'mult' | 'add';
   /** the gain error of the simulation: none, at the input or at the output */
   gerr: 'none' | 'input' | 'output';
+  /** the disturbance: none, at the input or at the output of the plant; the measurement noise added to y */
+  dist: 'none' | 'input' | 'output';
+  noise: boolean;
   /** the parameter varied (its symbol) and its factors, or null */
   vary: { sym: string; factors: number[] } | null;
   /** the order of the reduced controller (0: full) */
@@ -52,6 +55,8 @@ export function partsOf(st: State): DiagramParts {
     pre: st.pre.wf > 0 ? st.pre.order : 0,
     unc: st.unc.on && siso ? st.unc.mode : 'none',
     gerr: st.gerr.on ? st.gerr.where : 'none',
+    dist: st.dist.kind === 'none' ? 'none' : st.dist.where,
+    noise: st.noise > 0,
     vary: st.vary.on && vp && st.vary.factors.length ? { sym: vp.sym, factors: st.vary.factors } : null,
     red: st.red.order,
     Ts: st.disc.Ts,
@@ -147,6 +152,7 @@ export function sumPoint(d: Pen, cx: number, y: number, second: { from: 'below' 
 // T: Gain error
 // T: Vary a parameter of the plant
 // T: Reduction and implementation
+// T: Reference, disturbance and noise
 // T: Decoupler
 // T: Shaping weight W₁
 // T: Gain

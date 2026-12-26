@@ -143,6 +143,26 @@
       <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
+    <section class="scard" id="sigCard" data-card="signals">
+      <h2 data-i18n>Reference, disturbance and noise</h2>
+      <p class="note" data-i18n>The signals of the time response (panel Step response). The design specifications are measured on the step response all the same.</p>
+      <h3 class="sub" data-i18n>Reference r₁</h3>
+      <label class="row wide"><span data-i18n>Kind</span><select id="refKind"></select></label>
+      <label class="row"><span data-i18n>Amplitude</span><input type="number" id="refAmp" step="any"></label>
+      <label class="row" id="refFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="refFreq" step="any" min="0"></label>
+      <h3 class="sub" data-i18n>Disturbance d</h3>
+      <label class="row wide"><span data-i18n>Kind</span><select id="distKind"></select></label>
+      <div id="distBox">
+        <label class="row wide"><span data-i18n>Where</span><select id="distWhere"></select></label>
+        <label class="row" id="distChRow"><span data-i18n>Channel</span><select id="distCh"></select></label>
+        <label class="row"><span data-i18n>Amplitude</span><input type="number" id="distAmp" step="any"></label>
+        <label class="row"><span data-i18n>Start time t₀ (s)</span><input type="number" id="distT0" step="any" min="0"></label>
+        <label class="row" id="distFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="distFreq" step="any" min="0"></label>
+      </div>
+      <h3 class="sub" data-i18n>Measurement noise n</h3>
+      <label class="row"><span data-i18n>Standard deviation σ (0: none)</span><input type="number" id="noiseSd" step="any" min="0"></label>
+      <p class="note" data-i18n>The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.</p>
+    </section>
     <section class="scard" id="simCard" data-card="simulation">
       <h2 data-i18n>Simulation</h2>
       <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0.001"></label>
@@ -194,7 +214,7 @@
       <canvas id="nyquistPlot"></canvas>
     </section>
     <section class="panel card" id="panel-step">
-      <h3 data-i18n>Step response</h3>
+      <h3 id="stepTitle">Step response</h3>
       <canvas id="stepPlot"></canvas>
     </section>
     <section class="panel card" id="panel-ssplant">

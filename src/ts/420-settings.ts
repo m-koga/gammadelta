@@ -6,7 +6,8 @@
    422-settings-events.ts (the inputs of the panels are written by their views: 408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
-import { ENTERED, enteredPlant, plantParams } from './051-entered-plant.ts';
+import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plant.ts';
+import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { $, el, hooks } from './400-dom.ts';
@@ -103,6 +104,46 @@ export function buildEntered(texts = S.entered) {
   const G = S.plant === 'ss' || S.plant === 'tf' ? enteredPlant(S.plant, texts).G : null;
   $('enteredSize').textContent = G ? T('{n} states, {m} inputs and {p} outputs', { n: G.n, m: G.m, p: G.p }) : '';
 }
+/** The card Reference, disturbance and noise: the kinds, the channels of the plant, the values */
+export function buildSignals() {
+  options(
+    'refKind',
+    Object.entries(REF_NAMES).map(([k, v]) => [k, T(v)]),
+    S.ref.kind,
+  );
+  options(
+    'distKind',
+    Object.entries(DIST_NAMES).map(([k, v]) => [k, T(v)]),
+    S.dist.kind,
+  );
+  options(
+    'distWhere',
+    Object.entries(DIST_PLACES).map(([k, v]) => [k, T(v)]),
+    S.dist.where,
+  );
+  // the channels: the inputs of the plant, or its outputs
+  const G = plantSys(S),
+    k = S.dist.where === 'input' ? G.m : G.p;
+  if (S.dist.ch >= k) S.dist.ch = 0;
+  options(
+    'distCh',
+    Array.from({ length: k }, (_, i) => [String(i), `${S.dist.where === 'input' ? 'u' : 'y'}${i + 1}`]),
+    String(S.dist.ch),
+  );
+  $('distChRow').hidden = k < 2;
+  $('refFreqRow').hidden = S.ref.kind !== 'sine';
+  $('distBox').hidden = S.dist.kind === 'none';
+  $('distFreqRow').hidden = S.dist.kind !== 'sine';
+  for (const [id, v] of [
+    ['refAmp', S.ref.amp],
+    ['refFreq', S.ref.freq],
+    ['distAmp', S.dist.amp],
+    ['distT0', S.dist.t0],
+    ['distFreq', S.dist.freq],
+    ['noiseSd', S.noise],
+  ] as const)
+    $<HTMLInputElement>(id).value = String(v);
+}
 // the card Simulation: the end time, the parameter varied by factors (not for an entered plant, which has no
 // parameters), and the gain errors
 function buildSimulation() {
@@ -148,6 +189,7 @@ export function buildSettings() {
   buildSimulation();
   buildSpecs();
   buildUncertainty();
+  buildSignals();
   buildViews();
 }
 

@@ -5,7 +5,8 @@
    without the parts the settings do not use. The row, left to right: r -> [prefilter F] -> summing point -> e -> the
    controller (096-diagram-controller.ts; a digital controller in a dashed box with a sampler and a zero-order hold)
    -> u -> [gain error I + E at the input] -> the plant G (named only "Plant") -> [gain error at the output] -> y, fed
-   back below to the summing point. The set of plants is drawn as the uncertainty W Δ in a branch above the plant: from
+   back below to the summing point; a disturbance d is added at the input or at the output of the plant, the
+   measurement noise n to y on its way back. The set of plants is drawn as the uncertainty W Δ in a branch above the plant: from
    u into the input of G (relative error) or from u to the output of G (additive error). */
 import { T } from './020-i18n.ts';
 import {
@@ -82,8 +83,19 @@ function plantRow(d: Pen, p: DiagramParts, x: number, Y: number, UY: number, wEn
     sumPoint(d, cx, Y, { from: 'above', sign: '+' });
     x = cx + 12;
   };
+  // the summing point of the disturbance d, from above
+  const distSum = () => {
+    const cx = x + 50;
+    d.line([x, Y, cx - 13, Y]);
+    d.line([cx, Y - 44, cx, Y - 13]);
+    sumPoint(d, cx, Y, { from: 'above', sign: '+' });
+    d.text(cx + 7, Y - 34, 'd', IT);
+    d.go(cx - 10, Y - 50, 30, 26, 'distKind', 'Reference, disturbance and noise');
+    x = cx + 12;
+  };
   const gerrAbove = T('Gain error'),
     gerrW = Math.max(64, textW(gerrAbove, 11) + 12);
+  if (p.dist === 'input') distSum();
   if (p.gerr === 'input') next(gerrW, 'I + E', gerrAbove, 'gerrOn', 'Gain error');
   if (p.unc === 'mult') uncSum();
   // the plant, named only "Plant" (not its example), with the parameter varied
@@ -97,7 +109,21 @@ function plantRow(d: Pen, p: DiagramParts, x: number, Y: number, UY: number, wEn
   }
   if (p.gerr === 'output') next(gerrW, 'I + E', gerrAbove, 'gerrOn', 'Gain error');
   if (p.unc === 'add') uncSum();
+  if (p.dist === 'output') distSum();
   return x;
+}
+// the feedback from the branch of y at yb with the measurement noise n added from below on its way back (y + n) to the
+// summing point of the error at sx (the signal goes from right to left)
+function noiseSum(d: Pen, yb: number, Y: number, FB: number, sx: number) {
+  const cx = yb - 44;
+  d.line([yb, Y, yb, FB, cx + 13, FB]);
+  d.sum(cx, FB);
+  d.text(cx + 15, FB - 6, '+', ' font-size="12"');
+  d.text(cx + 5, FB + 28, '+', ' font-size="13"');
+  d.line([cx, FB + 42, cx, FB + 13]);
+  d.text(cx + 8, FB + 40, 'n', IT);
+  d.go(cx - 10, FB + 22, 30, 26, 'noiseSd', 'Reference, disturbance and noise');
+  d.line([cx - 13, FB, sx, FB, sx, Y + 13]);
 }
 // y from x, the weights of mixed sensitivity below the row, the feedback to the summing point at sx, and the sizes of
 // the signals; returns the width and height of the drawing
@@ -105,21 +131,24 @@ function feedback(d: Pen, p: DiagramParts, x: number, Y: number, sx: number, uX:
   const yb = x + 40,
     mix = p.ctrl === 'mixsyn',
     WY = below + 30,
-    FB = mix ? WY + BH / 2 + 34 : below + 22;
+    FB = mix ? WY + BH / 2 + 34 : below + 22,
+    // the room of the noise below the feedback
+    nn = p.noise ? 40 : 0;
   let end = yb + 40;
   d.text(x + 12, Y - 8, 'y', IT);
   if (mix) {
     const wt = weights(d, p, Y, WY, sx + 26, uX + 14, yb);
-    d.text(sx, FB + 20, esc(wt.text), SMALL);
+    d.text(sx, FB + 20 + nn, esc(wt.text), SMALL);
     end = Math.max(end, wt.end + 10, sx + textW(wt.text, 11));
   }
   d.line([x, Y, yb + 40, Y]);
   d.dot(yb, Y);
-  d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
+  if (p.noise) noiseSum(d, yb, Y, FB, sx);
+  else d.line([yb, Y, yb, FB, sx, FB, sx, Y + 13]);
   // the sizes of the signals of a multivariable plant
-  const noteY = FB + (mix ? 40 : 26);
+  const noteY = FB + (mix ? 40 : 26) + nn;
   if (p.p > 1 || p.m > 1) d.text(12, noteY, esc(T('r, e, y: {p} signals; u: {m} signals', { p: p.p, m: p.m })), SMALL);
-  return { w: end + 20, h: p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16) };
+  return { w: end + 20, h: p.p > 1 || p.m > 1 ? noteY + 10 : FB + (mix ? 30 : 16) + nn };
 }
 
 /** The block diagram of the parts: its SVG, width and height */

@@ -9,14 +9,15 @@
    The set of plants itself is checked plant by plant (a dead time by its Padé approximation of order 2).
    An interval polynomial is checked by Kharitonov's four polynomials and by its value sets (039).
    The plants of the set (setPlants), the plant with gain errors at its input or output (and the corners of the box of
-   errors), and the loops of the plant with a parameter varied by factors, with the same controller. */
+   errors), and the loops of the plant with a parameter varied by factors, with the same controller and signals. */
 import { eig } from './030-matrix.ts';
 import { freq, gain as staticGain, loopFunctions, series, ss, tf, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { kharitonovTest, valueSet } from './039-kharitonov.ts';
 import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
-import { stepResponse } from './070-response.ts';
+import type { Signals } from './056-signal-kinds.ts';
+import { loopResponse } from './072-signals.ts';
 import { setPoints, weightIGain, type Range, type WeightI } from './087-uncertainty.ts';
 
 /** W_I(s) = (τ s + r₀)/((τ/r_∞) s + 1) = r_∞ + (r₀ − r_∞)(r_∞/τ)/(s + r_∞/τ) as a state-space system */
@@ -206,37 +207,40 @@ export function otherLoops(st: State, G: SS, K: SS) {
       st.vary.on && vkey in params
         ? st.vary.factors.map(factor => {
             const value = params[vkey] * factor,
-              lv = loopFunctions(plantSys(st, { ...params, [vkey]: value }), K);
-            return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+              Gv = plantSys(st, { ...params, [vkey]: value }),
+              lv = loopFunctions(Gv, K);
+            return { factor, value, G: Gv, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
           })
         : [],
     gerrLoop = st.gerr.on
       ? (() => {
-          const T = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
-          return { T, poles: T.n ? eig(T.A) : [] };
+          const Ge = gerrPlant(G, st.gerr.where, st.gerr.e),
+            lf = loopFunctions(Ge, K);
+          return { G: Ge, lf, poles: lf.T.n ? eig(lf.T.A) : [] };
         })()
       : null;
   return { loops, gerrLoop };
 }
 type OtherLoops = ReturnType<typeof otherLoops>;
-// the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them
-export function variantsOf(o: OtherLoops, ref: (H: SS) => SS, g: (H: SS) => number[], tEnd: number, N: number) {
-  const variants: Variant[] = o.loops.map(({ factor, value, lv, poles: pv }) => ({
+// the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them:
+// their responses to the same signals (with the prefilter F, null: none)
+export function variantsOf(o: OtherLoops, F: SS | null, sig: Signals, g: (H: SS) => number[], tEnd: number, N: number) {
+  const variants: Variant[] = o.loops.map(({ factor, value, G, lv, poles: pv }) => ({
       factor,
       value,
       stable: isStable(lv.T),
       poles: pv,
       maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
-      y: stepResponse(ref(lv.T), tEnd, N).y[0],
+      y: loopResponse(G, lv, F, sig, tEnd, N).ys[0],
       S: g(lv.S),
       T: g(lv.T),
     })),
     l = o.gerrLoop,
     gerr = l
       ? {
-          stable: isStable(l.T),
+          stable: isStable(l.lf.T),
           maxRe: l.poles.length ? Math.max(...l.poles.map(z => z.re)) : -Infinity,
-          ys: stepResponse(ref(l.T), tEnd, N).y,
+          ys: loopResponse(l.G, l.lf, F, sig, tEnd, N).ys,
         }
       : null;
   return { variants, gerr };
