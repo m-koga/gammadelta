@@ -64,14 +64,14 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `036-hinf.ts` | H∞ synthesis (DGKF) and the generalized plant of mixed sensitivity |
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
-| `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
+| `039-kharitonov.ts` | Kharitonov's polynomials, the value set and the test of an interval polynomial |
 | `040-parser.ts`, `041-rational.ts` | numbers and matrices written as in MATLAB (the same file as LambdaPhi's); transfer functions written in s, in their lowest terms |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, the entered plant and the plant of the settings (`051`), the kinds of the signals (`056`) and of the settings (`059`), settings, step response, the reference, disturbance and noise and the response of a loop to them (`072`), discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty (`087`), robust stability, interval polynomials, the plants of the set and the gain errors (`088`), robust performance and the limits (`089`), results |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, the entered plant and the plant of the settings (`051`), the kinds of the signals (`056`) and of the settings (`059`), settings, step response, the reference, disturbance and noise and the response of a loop to them (`072`), discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty and their weights as systems (`087`), robust stability, the plants of the set, the gain errors and the varied parameter (`088`), robust performance and the limits (`089`), results |
 | `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
 | `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |
 | `094-block-diagram.ts` … `098-diagram.ts` | the block diagram (SVG): its parts and drawing toolkit (`094`), the controller (`096`), the generalized plant (`097`), the control system (`098`); the texts of the exported files (`095`) |
-| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
+| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, with their toolkit `412`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
 
 ### How to extend
 

@@ -13,13 +13,13 @@ import { blocks, type SS } from './034-ss.ts';
 import { shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { S, type State } from './060-state.ts';
-import { weightISS } from './088-robust.ts';
 import type { Result } from './090-analysis.ts';
 import { tfEntries, type TfEntry } from './091-tf.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
 import { $, el } from './400-dom.ts';
-import { num } from './430-views.ts';
+import { num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
+import { weightISS } from './087-uncertainty.ts';
 
 // a name with x_G written as x with the subscript G
 const named = (s: string) =>

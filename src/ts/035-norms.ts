@@ -89,3 +89,9 @@ export function hinfnorm(G: SS, tol = 1e-9): { norm: number; freq: number } {
   }
   return { norm: best, freq: wBest };
 }
+
+/** The gain |H(jw)| of a system of one input and one output */
+export const gainAt = (H: SS, w: number) => {
+  const F = freq(H, w);
+  return Math.hypot(F.re[0][0], F.im[0][0]);
+};

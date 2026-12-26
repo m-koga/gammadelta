@@ -10,8 +10,8 @@
 import { eig, eye, mul, scale, sub, type Complex } from './030-matrix.ts';
 import { cmat, cmul, csolve } from './031-complex.ts';
 import { loopFunctions, series, type SS } from './034-ss.ts';
-import { hinfnorm, isStable } from './035-norms.ts';
-import { roots, gainAt } from './088-robust.ts';
+import { hinfnorm, isStable, gainAt } from './035-norms.ts';
+import { roots } from './039-kharitonov.ts';
 
 /** G(s) at a complex point s = σ + jω (single input and output) */
 export function evalAt(G: SS, s: Complex): Complex {

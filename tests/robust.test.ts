@@ -4,11 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freq, gain, tf } from '../src/ts/034-ss.ts';
-import { weightIGain } from '../src/ts/087-uncertainty.ts';
-import { intervalPolynomial, pade2, robustStability, roots, weightISS } from '../src/ts/088-robust.ts';
+import { weightIGain, pade2, weightISS } from '../src/ts/087-uncertainty.ts';
+import { robustStability } from '../src/ts/088-robust.ts';
 import { logspace } from '../src/ts/082-controller.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { readState } from '../src/ts/060-state.ts';
+import { intervalPolynomial, roots } from '../src/ts/039-kharitonov.ts';
 
 const w = logspace(-2, 3, 300),
   near = (a: number, b: number, tol = 1e-6) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));

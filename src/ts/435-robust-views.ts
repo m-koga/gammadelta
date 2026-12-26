@@ -7,7 +7,7 @@ import { $, el } from './400-dom.ts';
 import { table, yesNo } from './402-tables.ts';
 import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, complexText, dB, dbRangeTo, num } from './430-views.ts';
+import { clearPlot, complexText, dB, dbRangeTo, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 
 /** The panel Robust stability: |T|, 1/|W_I| and |W_I T| over frequency, and the verdicts */

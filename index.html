@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.41.2">
+<meta name="version" content="0.41.3">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1428,6 +1428,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.41.3",
+      d: "2026-12-26",
+      en: [
+        "Development: 088-robust.ts keeps robust stability and the plants of the set (from 13 exports to 7): the test of an interval polynomial is with Kharitonov's polynomials (039-kharitonov.ts), the weight W_I and the Padé approximation of a dead time with the models of uncertainty (087-uncertainty.ts), the gain of a system with the norms (035-norms.ts).",
+        "Development: the toolkit the views share (colours, numbers, ranges of dB, an empty plot) is a file of its own (412-view-kit.ts), so that the files of the views depend on it and not on the panels of 430-views.ts; the results are the same as before."
+      ],
+      ja: [
+        "開発：088-robust.ts はロバスト安定と制御対象の集合だけにした（公開する名前を 13 から 7 に）。区間多項式の判定はハリトノフ多項式のファイル（039-kharitonov.ts）へ，重み W_I とむだ時間のパデ近似は不確かさのモデル（087-uncertainty.ts）へ，系のゲインはノルム（035-norms.ts）へ移した。",
+        "開発：ビューが共通に使う道具（色，数の書き方，dB の範囲，空の図）を 1 つのファイル（412-view-kit.ts）にし，ビューのファイルがパネルの描画（430-views.ts）に依存しないようにした。結果は前と同じ。"
+      ]
+    },
     {
       v: "0.41.2",
       d: "2026-12-26",
@@ -4275,6 +4287,7 @@ body.popwin.popwin-manual {
   // src/ts/035-norms.ts
   var norms_exports = {};
   __export(norms_exports, {
+    gainAt: () => gainAt,
     h2norm: () => h2norm,
     hinfnorm: () => hinfnorm,
     isStable: () => isStable
@@ -4326,6 +4339,10 @@ body.popwin.popwin-manual {
     }
     return { norm: best, freq: wBest };
   }
+  var gainAt = (H, w) => {
+    const F = freq(H, w);
+    return Math.hypot(F.re[0][0], F.im[0][0]);
+  };
 
   // src/ts/036-hinf.ts
   var hinf_exports = {};
@@ -4591,9 +4608,11 @@ body.popwin.popwin-manual {
   // src/ts/039-kharitonov.ts
   var kharitonov_exports = {};
   __export(kharitonov_exports, {
+    intervalPolynomial: () => intervalPolynomial,
     isHurwitz: () => isHurwitz,
     kharitonov: () => kharitonov,
     kharitonovTest: () => kharitonovTest,
+    roots: () => roots,
     valueSet: () => valueSet
   });
   function kharitonov(lo, hi) {
@@ -4640,6 +4659,25 @@ body.popwin.popwin-manual {
       }
     });
     return { re: [reLo, reHi], im: [imLo, imHi] };
+  }
+  function roots(a) {
+    const n = a.length - 1;
+    if (n < 1) return [];
+    const C = Array.from(
+      { length: n },
+      (_, i) => Array.from({ length: n }, (_2, j) => i === 0 ? -a[n - 1 - j] / a[n] : i === j + 1 ? 1 : 0)
+    );
+    return eig(C);
+  }
+  function intervalPolynomial(lo, hi, wmax) {
+    const t = kharitonovTest(lo, hi), sets = Array.from({ length: 31 }, (_, i) => {
+      const x = wmax * i / 30;
+      return { w: x, ...valueSet(lo, hi, x) };
+    }), fine = Array.from({ length: 4001 }, (_, i) => valueSet(lo, hi, wmax * i / 4e3)), zeroIn = fine.some((v, i) => {
+      const u = fine[Math.min(i + 1, fine.length - 1)];
+      return Math.min(v.re[0], u.re[0]) <= 0 && Math.max(v.re[1], u.re[1]) >= 0 && Math.min(v.im[0], u.im[0]) <= 0 && Math.max(v.im[1], u.im[1]) >= 0;
+    });
+    return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
   }
 
   // src/ts/040-parser.ts
@@ -4901,7 +4939,7 @@ body.popwin.popwin-manual {
     if (![...v.num, ...v.den].every(Number.isFinite)) throw new InputError('"{text}" is not finite', { text: src });
     return v;
   }
-  function roots(p) {
+  function roots2(p) {
     const q = trim(p), n = q.length - 1;
     if (n < 1) return [];
     const A = zeros(n, n);
@@ -4919,8 +4957,8 @@ body.popwin.popwin-manual {
     return q.length ? q : [0];
   }
   function sharedFactor(num3, den) {
-    const ps = roots(den);
-    for (const z of roots(num3)) {
+    const ps = roots2(den);
+    for (const z of roots2(num3)) {
       const big = Math.max(1, Math.hypot(z.re, z.im)), p = ps.find((p2) => Math.hypot(p2.re - z.re, p2.im - z.im) <= 1e-6 * big);
       if (!p) continue;
       const re = (z.re + p.re) / 2, im = Math.abs(z.im + p.im) / 2;
@@ -6485,9 +6523,11 @@ body.popwin.popwin-manual {
   var uncertainty_exports = {};
   __export(uncertainty_exports, {
     fitWeightI: () => fitWeightI,
+    pade2: () => pade2,
     setPoints: () => setPoints,
     uncertainty: () => uncertainty,
-    weightIGain: () => weightIGain
+    weightIGain: () => weightIGain,
+    weightISS: () => weightISS
   });
   var weightIGain = (w, x) => Math.hypot(w.r0, w.tau * x) / Math.hypot(1, w.tau / w.rinf * x);
   function setPoints(ranges, n, delay) {
@@ -6544,30 +6584,21 @@ body.popwin.popwin-manual {
     }
     return { r0, rinf, tau: hi };
   }
-
-  // src/ts/088-robust.ts
-  var robust_exports = {};
-  __export(robust_exports, {
-    gainAt: () => gainAt,
-    gerrCorners: () => gerrCorners,
-    intervalPolynomial: () => intervalPolynomial,
-    otherLoops: () => otherLoops,
-    pade2: () => pade2,
-    robustStability: () => robustStability,
-    roots: () => roots2,
-    setPlants: () => setPlants,
-    variantsOf: () => variantsOf,
-    weightISS: () => weightISS
-  });
   function weightISS(w) {
     const a = w.rinf / w.tau;
     return ss([[-a]], [[1]], [[(w.r0 - w.rinf) * a]], [[w.rinf]]);
   }
   var pade2 = (theta) => tf([theta * theta / 12, -theta / 2, 1], [theta * theta / 12, theta / 2, 1]);
-  var gainAt = (H, w) => {
-    const F = freq(H, w);
-    return Math.hypot(F.re[0][0], F.im[0][0]);
-  };
+
+  // src/ts/088-robust.ts
+  var robust_exports = {};
+  __export(robust_exports, {
+    gerrCorners: () => gerrCorners,
+    otherLoops: () => otherLoops,
+    robustStability: () => robustStability,
+    setPlants: () => setPlants,
+    variantsOf: () => variantsOf
+  });
   function robustStability(G, K, wI, w, plantOf, ranges, n, delay) {
     const { T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), Tm = w.map((x) => gainAt(T2, x)), invW = w.map((x) => 1 / weightIGain(wI, x)), mag = Tm.map((t, i) => t / invW[i]), hn = stable ? hinfnorm(series(T2, weightISS(wI))) : { norm: Infinity, freq: NaN };
     const pts = setPoints(ranges, n, delay);
@@ -6593,25 +6624,6 @@ body.popwin.popwin-manual {
       setCount: pts.length,
       discs
     };
-  }
-  function roots2(a) {
-    const n = a.length - 1;
-    if (n < 1) return [];
-    const C = Array.from(
-      { length: n },
-      (_, i) => Array.from({ length: n }, (_2, j) => i === 0 ? -a[n - 1 - j] / a[n] : i === j + 1 ? 1 : 0)
-    );
-    return eig(C);
-  }
-  function intervalPolynomial(lo, hi, wmax) {
-    const t = kharitonovTest(lo, hi), sets = Array.from({ length: 31 }, (_, i) => {
-      const x = wmax * i / 30;
-      return { w: x, ...valueSet(lo, hi, x) };
-    }), fine = Array.from({ length: 4001 }, (_, i) => valueSet(lo, hi, wmax * i / 4e3)), zeroIn = fine.some((v, i) => {
-      const u = fine[Math.min(i + 1, fine.length - 1)];
-      return Math.min(v.re[0], u.re[0]) <= 0 && Math.max(v.re[1], u.re[1]) >= 0 && Math.min(v.im[0], u.im[0]) <= 0 && Math.max(v.im[1], u.im[1]) >= 0;
-    });
-    return { ...t, sets, zeroIn, roots: t.polys.map(roots2) };
   }
   function setPlants(G, plantOf, ranges, n, delay) {
     return setPoints(ranges, n, delay).map((p) => {
@@ -6701,7 +6713,7 @@ body.popwin.popwin-manual {
     const big = Math.max(...n.map(Math.abs));
     let m = n.length;
     while (m > 1 && Math.abs(n[m - 1]) <= 1e-9 * big) m--;
-    return roots2(n.slice(0, m));
+    return roots(n.slice(0, m));
   }
   function performance(G, K, WS2, W, w) {
     const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), ws = w.map((x) => gainAt(WS2, x) * gainAt(S2, x)), wt = w.map((x) => gainAt(W, x) * gainAt(T2, x)), norm2 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm2(series(S2, WS2)), rs = norm2(series(T2, W)), sumAt = (x) => gainAt(WS2, x) * gainAt(S2, x) + gainAt(W, x) * gainAt(T2, x);
@@ -6915,7 +6927,7 @@ body.popwin.popwin-manual {
     );
     if (n.length === 1 && Math.abs(n[0]) <= 1e-9 * (Math.abs(d * pd[0]) + Math.abs(pe[0]) + Math.abs(pd[0])))
       return { num: [0], den: [1], zeros: [], poles: [], gain: 0 };
-    const gain2 = n[n.length - 1], zeros2 = roots2(n), left = poles.slice(), kept = [];
+    const gain2 = n[n.length - 1], zeros2 = roots(n), left = poles.slice(), kept = [];
     for (const z of zeros2) {
       let best = -1, dist = Infinity;
       left.forEach((p, k) => {
@@ -8150,6 +8162,47 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     legend(g, o, f);
   }
 
+  // src/ts/412-view-kit.ts
+  var view_kit_exports = {};
+  __export(view_kit_exports, {
+    COLORS: () => COLORS,
+    VARY_COLORS: () => VARY_COLORS,
+    clearPlot: () => clearPlot,
+    complexText: () => complexText,
+    dB: () => dB,
+    dbRange: () => dbRange,
+    dbRangeTo: () => dbRangeTo,
+    num: () => num2
+  });
+  var dB = (v) => v.map((x) => 20 * Math.log10(x));
+  var VARY_COLORS = ["#e08a1e", "#2e9d6a", "#b0368f", "#5b8bd9", "#8c6d1f", "#d9452b", "#5a5a5a", "#7a49c7"];
+  var COLORS = {
+    S: "#2a6fdb",
+    T: "#d9452b",
+    G: "#8a829a",
+    K: "#6d47a8",
+    L: "#1f1a2b",
+    y: "#2a6fdb",
+    u: "#d9452b",
+    r: "#8a829a"
+  };
+  var num2 = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
+  function dbRangeTo(top, span, ...vs) {
+    const all = vs.flat().filter(Number.isFinite), hi = Math.min(top, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - span, Math.floor(Math.min(...all) / 10) * 10);
+    return [lo, hi];
+  }
+  var dbRange = (...vs) => dbRangeTo(80, 120, ...vs);
+  var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num2(z.re) : `${num2(z.re)} ${z.im < 0 ? "−" : "+"} ${num2(Math.abs(z.im))}j`;
+  function clearPlot(cv, note) {
+    const fit = fitCanvas(cv);
+    if (!fit) return;
+    const { g, W, H } = fit;
+    g.fillStyle = "#6b6478";
+    g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
+    g.textAlign = "center";
+    g.fillText(note, W / 2, H / 2);
+  }
+
   // src/ts/420-settings.ts
   var settings_exports = {};
   __export(settings_exports, {
@@ -8586,34 +8639,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
 
   // src/ts/430-views.ts
   var views_exports = {};
-  __export(views_exports, {
-    COLORS: () => COLORS,
-    VARY_COLORS: () => VARY_COLORS,
-    clearPlot: () => clearPlot,
-    complexText: () => complexText,
-    dB: () => dB,
-    dbRange: () => dbRange,
-    dbRangeTo: () => dbRangeTo,
-    num: () => num2
-  });
-  var dB = (v) => v.map((x) => 20 * Math.log10(x));
-  var VARY_COLORS = ["#e08a1e", "#2e9d6a", "#b0368f", "#5b8bd9", "#8c6d1f", "#d9452b", "#5a5a5a", "#7a49c7"];
-  var COLORS = {
-    S: "#2a6fdb",
-    T: "#d9452b",
-    G: "#8a829a",
-    K: "#6d47a8",
-    L: "#1f1a2b",
-    y: "#2a6fdb",
-    u: "#d9452b",
-    r: "#8a829a"
-  };
-  var num2 = (x, digits = 4) => !Number.isFinite(x) ? "∞" : Math.abs(x) >= 1e5 || x !== 0 && Math.abs(x) < 1e-3 ? x.toExponential(digits - 1) : String(+x.toPrecision(digits));
-  function dbRangeTo(top, span, ...vs) {
-    const all = vs.flat().filter(Number.isFinite), hi = Math.min(top, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - span, Math.floor(Math.min(...all) / 10) * 10);
-    return [lo, hi];
-  }
-  var dbRange = (...vs) => dbRangeTo(80, 120, ...vs);
   function phaseAt(r, w) {
     const k = r.w.findIndex((x) => x >= w);
     if (k <= 0) return r.phaseL[Math.max(0, k)];
@@ -8652,15 +8677,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         { x: [-1], y: [0], color: COLORS.T, label: "−1", dots: true }
       ]
     });
-  }
-  function clearPlot(cv, note) {
-    const fit = fitCanvas(cv);
-    if (!fit) return;
-    const { g, W, H } = fit;
-    g.fillStyle = "#6b6478";
-    g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
-    g.textAlign = "center";
-    g.fillText(note, W / 2, H / 2);
   }
   function drawSens(r, xl, yl) {
     const g = r.gain, s = dB(g.S), t = dB(g.T), ws = dB(g.invWS), wt = dB(g.invWT);
@@ -8798,7 +8814,6 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     });
   }
   var MAX_POLES_SHOWN = 8;
-  var complexText = (z) => Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re)) ? num2(z.re) : `${num2(z.re)} ${z.im < 0 ? "−" : "+"} ${num2(Math.abs(z.im))}j`;
   function showResults(r) {
     const box = $("results"), { table: table2, row } = keyValueTable();
     const items2 = [];
@@ -10999,7 +11014,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["040-parser.ts", parser_exports], ["041-rational.ts", rational_exports], ["050-models.ts", models_exports], ["051-entered-plant.ts", entered_plant_exports], ["056-signal-kinds.ts", signal_kinds_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["072-signals.ts", signals_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["402-tables.ts", tables_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-red-disc-views.ts", red_disc_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["040-parser.ts", parser_exports], ["041-rational.ts", rational_exports], ["050-models.ts", models_exports], ["051-entered-plant.ts", entered_plant_exports], ["056-signal-kinds.ts", signal_kinds_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["072-signals.ts", signals_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["402-tables.ts", tables_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["412-view-kit.ts", view_kit_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-red-disc-views.ts", red_disc_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

@@ -10,7 +10,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { table } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, COLORS, complexText, dB, dbRange, num } from './430-views.ts';
+import { clearPlot, COLORS, complexText, dB, dbRange, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 import { ctrlName } from './420-settings.ts';
 import { numberInput } from './422-settings-events.ts';

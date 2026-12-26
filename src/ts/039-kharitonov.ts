@@ -7,7 +7,9 @@
      K₁: lo lo hi hi …   K₂: hi hi lo lo …   K₃: lo hi hi lo …   K₄: hi lo lo hi …
    At a frequency ω the values p(jω) fill a rectangle in the complex plane (the value set), whose corners are the
    values of the four polynomials; by the zero exclusion principle the family is stable when one member is stable
-   and no value set contains the origin. Stability is tested by the Routh–Hurwitz criterion. */
+   and no value set contains the origin. Stability is tested by the Routh–Hurwitz criterion. The test of an
+   interval polynomial (intervalPolynomial) gives the four polynomials, their roots and the value sets. */
+import { eig } from './030-matrix.ts';
 
 /** The four Kharitonov polynomials, coefficients from a₀ upwards */
 export function kharitonov(lo: number[], hi: number[]): number[][] {
@@ -75,4 +77,49 @@ export function valueSet(lo: number[], hi: number[], w: number): { re: [number, 
     }
   });
   return { re: [reLo, reHi], im: [imLo, imHi] };
+}
+
+export interface IntervalResult {
+  /** Kharitonov's four polynomials (coefficients from a₀ upwards), whether each is stable, and the verdict */
+  polys: number[][];
+  stable: boolean[];
+  robust: boolean;
+  /** the value sets p(jω) (rectangles) at 31 frequencies from 0 to ω_max */
+  sets: { w: number; re: [number, number]; im: [number, number] }[];
+  /** whether some value set on a fine grid from 0 to ω_max contains the origin (the box of two neighbouring sets) */
+  zeroIn: boolean;
+  /** the roots of the four polynomials */
+  roots: { re: number; im: number }[][];
+}
+
+/** The roots of a polynomial (coefficients from a₀ upwards), as the eigenvalues of its companion matrix */
+export function roots(a: number[]): { re: number; im: number }[] {
+  const n = a.length - 1;
+  if (n < 1) return [];
+  const C = Array.from({ length: n }, (_, i) =>
+    Array.from({ length: n }, (_, j) => (i === 0 ? -a[n - 1 - j] / a[n] : i === j + 1 ? 1 : 0)),
+  );
+  return eig(C);
+}
+
+/** The test of an interval polynomial with the bounds lo, hi of its coefficients (from a₀ upwards) */
+export function intervalPolynomial(lo: number[], hi: number[], wmax: number): IntervalResult {
+  const t = kharitonovTest(lo, hi),
+    sets = Array.from({ length: 31 }, (_, i) => {
+      const x = (wmax * i) / 30;
+      return { w: x, ...valueSet(lo, hi, x) };
+    }),
+    fine = Array.from({ length: 4001 }, (_, i) => valueSet(lo, hi, (wmax * i) / 4000)),
+    // the box of two neighbouring value sets, so that a thin set that crosses the origin between two grid points
+    // is not missed
+    zeroIn = fine.some((v, i) => {
+      const u = fine[Math.min(i + 1, fine.length - 1)];
+      return (
+        Math.min(v.re[0], u.re[0]) <= 0 &&
+        Math.max(v.re[1], u.re[1]) >= 0 &&
+        Math.min(v.im[0], u.im[0]) <= 0 &&
+        Math.max(v.im[1], u.im[1]) >= 0
+      );
+    });
+  return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
 }

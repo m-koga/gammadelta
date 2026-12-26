@@ -9,9 +9,9 @@ import { mixsynPlant } from '../src/ts/036-hinf.ts';
 import { ncfPlant } from '../src/ts/037-loopshaping.ts';
 import { weightS, weightT, weightU } from '../src/ts/050-models.ts';
 import { readState } from '../src/ts/060-state.ts';
-import { weightISS } from '../src/ts/088-robust.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { genPlantOf, mixedPlant } from '../src/ts/093-genplant.ts';
+import { weightISS } from '../src/ts/087-uncertainty.ts';
 
 // the complex value of the entry (i, j) of a system at a frequency
 const at = (G: Parameters<typeof freq>[0], w: number, i = 0, j = 0) => {

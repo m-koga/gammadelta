@@ -8,8 +8,8 @@
 import type { Complex } from './030-matrix.ts';
 import { eig, mul, sub } from './030-matrix.ts';
 import type { SS } from './034-ss.ts';
-import { roots } from './088-robust.ts';
 import { polyFromRoots } from './089-performance.ts';
+import { roots } from './039-kharitonov.ts';
 
 /** One entry of a transfer-function matrix in its lowest terms (coefficients from the constant upwards; the
  *  denominator monic) with its zeros, poles and the gain of its leading coefficients */

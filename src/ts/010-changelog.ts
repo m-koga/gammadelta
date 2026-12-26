@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.41.3',
+    d: '2026-12-26',
+    en: [
+      "Development: 088-robust.ts keeps robust stability and the plants of the set (from 13 exports to 7): the test of an interval polynomial is with Kharitonov's polynomials (039-kharitonov.ts), the weight W_I and the Padé approximation of a dead time with the models of uncertainty (087-uncertainty.ts), the gain of a system with the norms (035-norms.ts).",
+      'Development: the toolkit the views share (colours, numbers, ranges of dB, an empty plot) is a file of its own (412-view-kit.ts), so that the files of the views depend on it and not on the panels of 430-views.ts; the results are the same as before.',
+    ],
+    ja: [
+      '開発：088-robust.ts はロバスト安定と制御対象の集合だけにした（公開する名前を 13 から 7 に）。区間多項式の判定はハリトノフ多項式のファイル（039-kharitonov.ts）へ，重み W_I とむだ時間のパデ近似は不確かさのモデル（087-uncertainty.ts）へ，系のゲインはノルム（035-norms.ts）へ移した。',
+      '開発：ビューが共通に使う道具（色，数の書き方，dB の範囲，空の図）を 1 つのファイル（412-view-kit.ts）にし，ビューのファイルがパネルの描画（430-views.ts）に依存しないようにした。結果は前と同じ。',
+    ],
+  },
+  {
     v: '0.41.2',
     d: '2026-12-26',
     en: [

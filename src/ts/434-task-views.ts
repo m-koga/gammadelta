@@ -11,7 +11,7 @@ import { S, setState } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { gradeTask, referenceDesign, startTask, TASKS, type TaskType } from './092-task.ts';
 import { $, el, hooks } from './400-dom.ts';
-import { num } from './430-views.ts';
+import { num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 import { buildSettings, options } from './420-settings.ts';
 

@@ -8,7 +8,7 @@
      W_I(s) = (τ s + r₀) / ((τ / r_∞) s + 1)
    (relative uncertainty r₀ at low frequencies, r_∞ at high frequencies, 100 % near ω = 1/τ) covers the set when
    |W_I(jω)| ≥ ℓ(ω) at every frequency; for the additive error the weight is W_A = W_I G. Single input and output. */
-import { freq, type SS } from './034-ss.ts';
+import { freq, ss, tf, type SS } from './034-ss.ts';
 
 /** The weight W_I and its gain */
 export interface WeightI {
@@ -130,3 +130,13 @@ export function fitWeightI(envelope: number[], w: number[], margin = 1.05): Weig
   }
   return { r0, rinf, tau: hi };
 }
+
+/** W_I(s) = (τ s + r₀)/((τ/r_∞) s + 1) = r_∞ + (r₀ − r_∞)(r_∞/τ)/(s + r_∞/τ) as a state-space system */
+export function weightISS(w: WeightI): SS {
+  const a = w.rinf / w.tau;
+  return ss([[-a]], [[1]], [[(w.r0 - w.rinf) * a]], [[w.rinf]]);
+}
+
+/** The Padé approximation of order 2 of e^{−θs}: (1 − θs/2 + θ²s²/12)/(1 + θs/2 + θ²s²/12) */
+export const pade2 = (theta: number): SS =>
+  tf([(theta * theta) / 12, -theta / 2, 1], [(theta * theta) / 12, theta / 2, 1]);

@@ -15,7 +15,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { options } from './420-settings.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
-import { COLORS, num, VARY_COLORS } from './430-views.ts';
+import { COLORS, num, VARY_COLORS } from './412-view-kit.ts';
 
 // T: Plant G
 // T: Loop L = GK

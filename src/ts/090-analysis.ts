@@ -19,16 +19,13 @@ import { sampledLoop, type SampledLoop } from './071-discrete.ts';
 import { mixedSensitivity, type MixResult } from './084-mixed.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
 import { checkSpecs, loopStep, worstOf, type SpecRow, type StepMeasures } from './086-specs.ts';
-import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
+import { uncertainty, type UncertaintyResult, weightISS } from './087-uncertainty.ts';
 import {
   gerrCorners,
-  intervalPolynomial,
   otherLoops,
   robustStability,
   setPlants,
   variantsOf,
-  weightISS,
-  type IntervalResult,
   type RobustResult,
   type Variant,
 } from './088-robust.ts';
@@ -43,6 +40,7 @@ import {
   type Reduction,
 } from './082-controller.ts';
 import { normInfo, type NormInfo } from './083-norm-info.ts';
+import { intervalPolynomial, type IntervalResult } from './039-kharitonov.ts';
 
 export interface Result {
   G: SS;

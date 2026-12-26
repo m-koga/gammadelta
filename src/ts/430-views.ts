@@ -7,41 +7,10 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { keyValueTable, yesNo } from './402-tables.ts';
 import { S, type State } from './060-state.ts';
-import { drawPlot, fitCanvas } from './410-plot.ts';
+import { drawPlot } from './410-plot.ts';
+import { clearPlot, COLORS, complexText, dB, dbRange, num, VARY_COLORS } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 import { numberInput } from './422-settings-events.ts';
-
-export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
-/** The colours of the varied plants */
-/** The colours of the plants of a set, of the varied plants and of the singular values */
-export const VARY_COLORS = ['#e08a1e', '#2e9d6a', '#b0368f', '#5b8bd9', '#8c6d1f', '#d9452b', '#5a5a5a', '#7a49c7'];
-export const COLORS = {
-  S: '#2a6fdb',
-  T: '#d9452b',
-  G: '#8a829a',
-  K: '#6d47a8',
-  L: '#1f1a2b',
-  y: '#2a6fdb',
-  u: '#d9452b',
-  r: '#8a829a',
-};
-/** The number as the panels write it */
-export const num = (x: number, digits = 4): string =>
-  !Number.isFinite(x)
-    ? '∞'
-    : Math.abs(x) >= 1e5 || (x !== 0 && Math.abs(x) < 1e-3)
-      ? x.toExponential(digits - 1)
-      : String(+x.toPrecision(digits));
-
-// a range of dB for the data in steps of 10 dB: at most top dB, and at most span dB from the bottom to the top
-export function dbRangeTo(top: number, span: number, ...vs: number[][]): [number, number] {
-  const all = vs.flat().filter(Number.isFinite),
-    hi = Math.min(top, Math.ceil(Math.max(...all) / 10) * 10 + 10),
-    lo = Math.max(hi - span, Math.floor(Math.min(...all) / 10) * 10);
-  return [lo, hi];
-}
-// a sensible range of dB: the data, at most 80 dB and not below −120 dB under the top
-export const dbRange = (...vs: number[][]) => dbRangeTo(80, 120, ...vs);
 
 // the phase of L at a frequency, read from the unwrapped phase on the grid (linear in log ω)
 function phaseAt(r: Result, w: number): number {
@@ -90,17 +59,6 @@ function drawNyquist(r: Result) {
       { x: [-1], y: [0], color: COLORS.T, label: '−1', dots: true },
     ],
   });
-}
-
-/** Clears a plot and writes a short note in its middle */
-export function clearPlot(cv: HTMLCanvasElement, note: string) {
-  const fit = fitCanvas(cv);
-  if (!fit) return;
-  const { g, W, H } = fit;
-  g.fillStyle = '#6b6478';
-  g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
-  g.textAlign = 'center';
-  g.fillText(note, W / 2, H / 2);
 }
 
 // the panel Bode diagram of the sensitivity and complementary sensitivity: |S|, |T|, their bounds 1/|W_S|, 1/|W_T|, and |S| of the
@@ -283,12 +241,6 @@ function drawInput(r: Result, st: State) {
 
 /** The most closed-loop poles listed in the results */
 const MAX_POLES_SHOWN = 8;
-/** A complex number as the panels write it (a ± bj) */
-export const complexText = (z: { re: number; im: number }): string =>
-  Math.abs(z.im) < 1e-9 * Math.max(1, Math.abs(z.re))
-    ? num(z.re)
-    : `${num(z.re)} ${z.im < 0 ? '−' : '+'} ${num(Math.abs(z.im))}j`;
-
 /** The table of results */
 function showResults(r: Result) {
   const box = $('results'),

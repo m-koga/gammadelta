@@ -14,8 +14,8 @@ import { ncfPlant } from './037-loopshaping.ts';
 import { weightS, weightT, weightU } from './050-models.ts';
 import type { State } from './060-state.ts';
 import { diag } from './082-controller.ts';
-import { weightISS } from './088-robust.ts';
 import type { Result } from './090-analysis.ts';
+import { weightISS } from './087-uncertainty.ts';
 
 /** A named block of states, inputs or outputs and its size */
 export interface Part {

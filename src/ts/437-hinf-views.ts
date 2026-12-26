@@ -8,7 +8,7 @@ import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
 import { keyValueTable } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, complexText, num } from './430-views.ts';
+import { clearPlot, complexText, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 
 // T: no stabilizing solution X∞
