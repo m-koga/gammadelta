@@ -14,7 +14,8 @@ import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { $, addDocument, toast, translatePage as applyI18n } from './400-dom.ts';
 import { emit } from './401-hooks.ts';
 import { inWindow, openWindows, setWindow, windowOf } from './406-windows.ts';
-import { CARD_NAMES, showCard } from './424-settings-cards.ts';
+import { CARD_NAMES } from './059-kinds.ts';
+import { showCard } from './424-settings-cards.ts';
 import { manualBody } from './480-manual.ts';
 import { mayLeave, relayout } from './490-panel-layout.ts';
 

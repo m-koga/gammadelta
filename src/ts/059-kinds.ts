@@ -8,20 +8,32 @@
 export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
 export const MAX_FACTORS = 8;
-/** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup) */
-export const CARD_KEYS = [
-  'plant',
-  'uncertainty',
-  'simulation',
-  'controller',
-  'reference',
-  'disturbance',
-  'noise',
-  'saturation',
-  'spec',
-  'interval',
-] as const;
-export type CardKey = (typeof CARD_KEYS)[number];
+// T: Plant
+// T: Uncertainty of the plant
+// T: Variations of the plant (simulation)
+// T: Controller
+// T: Reference
+// T: Disturbance
+// T: Measurement noise
+// T: Actuator saturation
+// T: Design specifications
+// T: Interval polynomial
+/** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup), in the order of
+ *  the menu: their names, the headings of their sections in the page (a section of the page has data-card="key") */
+export const CARD_NAMES = {
+  plant: 'Plant',
+  uncertainty: 'Uncertainty of the plant',
+  simulation: 'Variations of the plant (simulation)',
+  controller: 'Controller',
+  reference: 'Reference',
+  disturbance: 'Disturbance',
+  noise: 'Measurement noise',
+  saturation: 'Actuator saturation',
+  spec: 'Design specifications',
+  interval: 'Interval polynomial',
+} as const;
+export type CardKey = keyof typeof CARD_NAMES;
+export const CARD_KEYS = Object.keys(CARD_NAMES) as CardKey[];
 /** The systems whose norms the panel Norms and singular values shows */
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];

@@ -73,6 +73,22 @@
 | `094-block-diagram.ts` 〜 `098-diagram.ts` | ブロック線図（SVG）：部分と描画の道具（`094`）、制御器（`096`）、一般化プラント（`097`）、制御系（`098`）。書き出すファイルの文（`095`） |
 | `400-dom.ts` 〜 `990-init.ts` | ページ：設定パネルとそのイベント（`420`、`422`）、メニュー（`405`、`424`、`450`、`492`）、配置・その取っ手・ドラッグ中のパネルの行き先（`487`〜`490`）、別ウィンドウ（`494`）、マニュアル（`480`）、パネルの描画（`430`〜`439`。それぞれ描画とパネル内の入力を `408` に登録し、`440` の `update()` が描く。ノルムは `431`） |
 
+### 拡張のしかた
+
+ほとんどは表に 1 項目を足すだけで済む。足りないものは型の検査とテストが見つける。
+
+| 足すもの | 書くところ |
+| --- | --- |
+| 例の制御対象 | `MODELS`（`050-models.ts`）の 1 項目。名前とパラメータ名の訳を `src/i18n.json` に（`tests/kinds.test.ts` がすべての種類の制御器で試す） |
+| 制御器の種類 | `CONTROLLERS`（`059-kinds.ts`：名前と使うもの）と `DESIGNS`（`082-controller.ts`：作り方）の 1 項目ずつ |
+| パネル | `PANELS`（`057-panels.ts`：名前，「表示する図」のグループか `analysis`）の 1 項目，`src/index.html` の区画 `id="panel-<id>"`（見出しは空の `<h3></h3>`。名前がそこに入る），ビューのファイル（`430`〜`439`）の描画 `addView('<id>', …)`。`tests/panels.test.ts` が 3 つがそろっているかを確かめる |
+| 設定の区画 | `CARD_NAMES`（`059-kinds.ts`。メニュー「系の設定」の順）の 1 項目と，`src/index.html` のカード `<section class="scard" data-card="<key>">`（見出しは空の `<h2></h2>`）。数の入力は `NUMBERS`（`422-settings-events.ts`）に |
+| 目標値・外乱の種類 | `REF_NAMES` か `DIST_NAMES`（`056-signal-kinds.ts`）と，その信号を作る `GENERATORS`（`072-signals.ts`）の 1 項目 |
+| 設計課題の種類 | `TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`092-task.ts`）の 1 項目 |
+| 言語 | `LANGUAGES`（`015-languages.ts`）の 1 項目と，`src/i18n.json` のすべての項目の訳 |
+
+表から `T()` に渡すページの文字列は，表の上に `// T: …` と書く（翻訳のテストがそこから読む）。
+
 テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド、繰り返したコードがないこと）、`tests/modules.test.ts`（モジュールの大きさ・import・export、MODULES.md と CITATION.cff）、`tests/genplant.test.ts`（一般化プラント）、`tests/tf.test.ts`（伝達関数）、`tests/panels.test.ts`（各パネルが表・ページ・描画の登録にあること）、`tests/kinds.test.ts`（各制御器の種類を各例の制御対象で）、`ui/page.spec.ts`（設定とすべてのパネルの結果）、`ui/layout.spec.ts`（パネルの移動と大きさ、並べ方、設定パネルの下、スマートフォンのバー）、`ui/windows.spec.ts`（別ウィンドウ）、`ui/export.spec.ts`（メニュー「ファイル」）、`ui/settings.spec.ts`（設定の入力）。共通の準備は `ui/fixtures.ts`。
 
 ## ライセンス

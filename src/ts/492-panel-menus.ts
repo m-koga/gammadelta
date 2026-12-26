@@ -4,7 +4,8 @@
    As LambdaPhi: Plots to show and Analysis and design choose the panels shown (S.panels: kept in links and files),
    each item checked when its panel is shown; Exercises chooses a kind of design task, which starts it (with the number
    of the panel Design task) and shows its panel at the top of the views. View settings holds Reset the layout and the
-   presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it. */
+   presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it, and its name in PANELS as its
+   heading. */
 import { T } from './020-i18n.ts';
 import {
   ANALYSIS_PANELS,
@@ -124,8 +125,18 @@ function closeButtons() {
   }
 }
 
-/** Builds the menus of the panels and the buttons × (once, at start-up) */
+// the heading of each panel: its name in PANELS (057), translated with the page
+function headings() {
+  for (const id of PANEL_IDS) {
+    const h = $(`panel-${id}`).querySelector('h3')!;
+    h.textContent = panelName(id);
+    h.dataset.i18n = '';
+  }
+}
+
+/** Builds the headings and menus of the panels and the buttons × (once, at start-up) */
 export function initPanelMenus() {
+  headings();
   panelMenu('plotMenu', PLOT_PANELS);
   panelMenu('analysisMenu', ANALYSIS_PANELS);
   buildExerciseMenu();

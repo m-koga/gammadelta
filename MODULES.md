@@ -24,7 +24,7 @@ flowchart TD
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|24| basics
-  page -->|37| model
+  page -->|38| model
   page -->|65| pagebasics
   page -->|26| computing
   startup -->|1| basics
@@ -63,7 +63,7 @@ flowchart TD
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
 | `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
-| `059-kinds.ts` | The kinds of the settings |  | 12 | 15 files |
+| `059-kinds.ts` | The kinds of the settings |  | 13 | 16 files |
 | `060-state.ts` | The settings S | 050 051 056 057 059 | 9 | 25 files |
 
 ## computing (070–399)
@@ -110,7 +110,7 @@ flowchart TD
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 431 434 439 450 460 990 |
 | `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 430 431 433 436 439 990 |
-| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
+| `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 422 | 8 | 431 432 434 435 436 437 438 439 |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 402 408 410 420 422 430 | 0 |  |
 | `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 088 090 091 093 400 408 430 | 0 |  |
@@ -132,7 +132,7 @@ flowchart TD
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 401 | 3 | 490 492 |
 | `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 058 060 400 401 406 424 487 488 489 | 4 | 492 494 990 |
 | `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, Exercises, View settings | 020 057 059 060 092 400 401 405 489 490 | 1 | 990 |
-| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 400 401 406 424 480 490 | 1 | 990 |
+| `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 401 406 424 480 490 | 1 | 990 |
 
 ## start-up (990–999, the page)
 

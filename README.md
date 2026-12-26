@@ -73,6 +73,22 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `094-block-diagram.ts` … `098-diagram.ts` | the block diagram (SVG): its parts and drawing toolkit (`094`), the controller (`096`), the generalized plant (`097`), the control system (`098`); the texts of the exported files (`095`) |
 | `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
 
+### How to extend
+
+Most things are one entry of a table; the type checker and the tests find what is missing.
+
+| To add | What to write |
+| --- | --- |
+| an example plant | an entry of `MODELS` (`050-models.ts`); its name and the names of its parameters in `src/i18n.json` (`tests/kinds.test.ts` runs every kind of controller on it) |
+| a kind of controller | an entry of `CONTROLLERS` (`059-kinds.ts`: its name and what it uses) and of `DESIGNS` (`082-controller.ts`: how it is made) |
+| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` (its name is written there) and its drawing, `addView('<id>', …)` in a file of the views (`430`–`439`); `tests/panels.test.ts` checks the three |
+| a section of the settings | an entry of `CARD_NAMES` (`059-kinds.ts`, in the order of the menu System setup) and its card `<section class="scard" data-card="<key>">` with an empty `<h2></h2>` in `src/index.html`; its numbers in `NUMBERS` (`422-settings-events.ts`) |
+| a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
+| a kind of design task | `TASK_KINDS` (`059-kinds.ts`) and its entry of `TASKS` (`092-task.ts`) |
+| a language | an entry of `LANGUAGES` (`015-languages.ts`) and its text of every entry of `src/i18n.json` |
+
+A string of the page given to `T()` from a table is listed above the table as `// T: …` (the test of the translations reads it).
+
 Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/mimo.test.ts` (RGA, decoupler, gain errors), `tests/specs.test.ts` (design specifications), `tests/shape.test.ts` (loop shaping), `tests/mixed.test.ts` (evaluation of mixed sensitivity), `tests/hls.test.ts` (H∞ loop shaping, prefilter, limited input, comparison), `tests/mimo-robust.test.ts` (four-tank system, aligned weight, gain-error corners), `tests/impl.test.ts` (reduction, discretization, sampled loop), `tests/task.test.ts` (design tasks), `tests/block-diagram.test.ts` (block diagram), `tests/layout.test.ts` (layout of the panels, exported files), `tests/structure.test.ts` (module order, license lines, dictionary, build, no repeated code), `tests/modules.test.ts` (sizes, imports and exports of the modules, MODULES.md and CITATION.cff), `tests/genplant.test.ts` (generalized plant), `tests/tf.test.ts` (transfer functions), `tests/panels.test.ts` (each panel in the table, the page and the views), `tests/kinds.test.ts` (each kind of controller on each example plant), `ui/page.spec.ts` (the settings and their results in every panel), `ui/layout.spec.ts` (moving and sizing the panels, presets, under the settings, the bar of a smartphone), `ui/windows.spec.ts` (separate windows), `ui/export.spec.ts` (the menu File), `ui/settings.spec.ts` (the inputs of the settings), with their common setup in `ui/fixtures.ts`.
 
 ## License

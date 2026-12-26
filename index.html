@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.41.1">
+<meta name="version" content="0.41.2">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1117,7 +1117,7 @@ body.popwin.popwin-manual {
   <div class="side-tools"><span class="st-left"><button type="button" class="tool" id="sideHide" data-i18n-title="Hide the settings panel">≪</button><span data-i18n>Settings</span></span><button type="button" class="tool" id="sideWide" aria-pressed="false" data-i18n-title="Widen the settings panel (press again for the first width; its right edge can also be dragged)">⇔</button></div>
   <aside id="settings" class="card settings" aria-label="Settings">
     <section class="scard" id="plantCard" data-card="plant">
-      <h2 data-i18n>Plant</h2>
+      <h2></h2>
       <label class="row wide"><span data-i18n>Model</span><select id="plantSel"></select></label>
       <div id="plantParams" class="params"></div>
       <div id="enteredSs" class="entered">
@@ -1139,7 +1139,7 @@ body.popwin.popwin-manual {
       <p class="note" id="enteredSize"></p>
     </section>
     <section class="scard" id="ctrlCard" data-card="controller">
-      <h2 data-i18n>Controller</h2>
+      <h2></h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="ctrlSel"></select></label>
       <div id="pidParams" class="params"></div>
       <div id="shapeBox">
@@ -1159,14 +1159,14 @@ body.popwin.popwin-manual {
       <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>
     </section>
     <section class="scard" id="refCard" data-card="reference">
-      <h2 data-i18n>Reference</h2>
+      <h2></h2>
       <p class="note" data-i18n>The reference r₁ of the time responses (panels Time response of the output and of the input). The design specifications are measured on the step response all the same.</p>
       <label class="row wide"><span data-i18n>Kind</span><select id="refKind"></select></label>
       <label class="row"><span data-i18n>Amplitude</span><input type="number" id="refAmp" step="any"></label>
       <label class="row" id="refFreqRow"><span data-i18n>Angular frequency ω (rad/s)</span><input type="number" id="refFreq" step="any" min="0"></label>
     </section>
     <section class="scard" id="distCard" data-card="disturbance">
-      <h2 data-i18n>Disturbance</h2>
+      <h2></h2>
       <label class="row wide"><span data-i18n>Kind</span><select id="distKind"></select></label>
       <div id="distBox">
         <label class="row wide"><span data-i18n>Where</span><select id="distWhere"></select></label>
@@ -1178,18 +1178,18 @@ body.popwin.popwin-manual {
       <p class="note" data-i18n>The disturbance d is added at the input (u + d) or at the output (y + d) of the plant from the time t₀; the panels Time response of the output and of the input show the response to it.</p>
     </section>
     <section class="scard" id="noiseCard" data-card="noise">
-      <h2 data-i18n>Measurement noise</h2>
+      <h2></h2>
       <label class="row"><span data-i18n>Standard deviation σ (0: none)</span><input type="number" id="noiseSd" step="any" min="0"></label>
       <p class="note" data-i18n>The noise is added to every measured output (e = r − (y + n)): normal pseudo-random numbers, the same each time, held over each step of the simulation. The plot shows the output y itself.</p>
     </section>
     <section class="scard" id="satCard" data-card="saturation">
-      <h2 data-i18n>Actuator saturation</h2>
+      <h2></h2>
       <label class="row check"><input type="checkbox" id="satOn"><span data-i18n>Limit each input to |u| ≤ u_max</span></label>
       <label class="row" id="satMaxRow"><span data-i18n>Largest input u_max</span><input type="number" id="satMax" step="any" min="0"></label>
       <p class="note" data-i18n>The input the controller computes is limited before it enters the plant, on every input; the time responses are then simulated step by step. There is no anti-windup: an integrator goes on integrating while the input is limited. The design specifications and the comparison of designs (with its own limit) use the response without it.</p>
     </section>
     <section class="scard" id="uncCard" data-card="uncertainty">
-      <h2 data-i18n>Uncertainty of the plant</h2>
+      <h2></h2>
       <label class="row check"><input type="checkbox" id="uncOn"><span data-i18n>Make a set of plants</span></label>
       <div id="uncBox">
         <label class="row wide"><span data-i18n>Error</span><select id="uncMode"></select></label>
@@ -1205,7 +1205,7 @@ body.popwin.popwin-manual {
       </div>
     </section>
     <section class="scard" id="specCard" data-card="spec">
-      <h2 data-i18n>Design specifications</h2>
+      <h2></h2>
       <p class="note" data-i18n>Limits of the step response from r₁ to y₁ (0: not required):</p>
       <label class="row"><span data-i18n>Overshoot ≤ (%)</span><input type="number" id="specOs" step="any" min="0"></label>
       <label class="row"><span data-i18n>Settling time ≤ (s)</span><input type="number" id="specTs" step="any" min="0"></label>
@@ -1216,14 +1216,14 @@ body.popwin.popwin-manual {
       <label class="row check"><input type="checkbox" id="specRp"><span id="specRpText"></span></label>
     </section>
     <section class="scard" id="khCard" data-card="interval">
-      <h2 data-i18n>Interval polynomial</h2>
+      <h2></h2>
       <p class="note" data-i18n>p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its lower and upper bound (from a₀ upwards, separated by commas or spaces):</p>
       <label class="row wide"><span data-i18n>Lower bounds</span><input type="text" id="khLo" spellcheck="false"></label>
       <label class="row wide"><span data-i18n>Upper bounds</span><input type="text" id="khHi" spellcheck="false"></label>
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
     <section class="scard" id="simCard" data-card="simulation">
-      <h2 data-i18n>Variations of the plant (simulation)</h2>
+      <h2></h2>
       <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
       <div id="gerrBox">
         <label class="row wide"><span data-i18n>Where</span><select id="gerrWhere"></select></label>
@@ -1242,7 +1242,7 @@ body.popwin.popwin-manual {
   </div>
   <div id="panels" class="views">
     <section class="panel card" id="panel-task">
-      <h3 data-i18n>Design task</h3>
+      <h3></h3>
       <div class="toolbar-row">
         <label class="row wide-sel"><span data-i18n>Kind</span><select id="taskKind"></select></label>
         <label class="row"><span data-i18n>Number</span><input type="number" id="taskNo" step="1" min="1" max="9999"></label>
@@ -1252,69 +1252,69 @@ body.popwin.popwin-manual {
       <div id="taskInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-block">
-      <h3 data-i18n>Block diagram</h3>
+      <h3></h3>
       <div class="panel-controls">
         <label><span data-i18n>Show</span> <select id="blockMode"><option value="loop" data-i18n>Control system</option><option value="plant" data-i18n>Generalized plant</option></select></label>
       </div>
       <div id="blockBox" class="diagram" role="group"></div>
     </section>
     <section class="panel card" id="panel-sens">
-      <h3 data-i18n>Bode diagram of the sensitivity and complementary sensitivity</h3>
+      <h3></h3>
       <canvas id="sensPlot"></canvas>
     </section>
     <section class="panel card" id="panel-loop">
-      <h3 data-i18n>Bode diagram of the open loop</h3>
+      <h3></h3>
       <canvas id="loopPlot"></canvas>
       <canvas id="phasePlot" class="short"></canvas>
     </section>
     <section class="panel card" id="panel-nyquist">
-      <h3 data-i18n>Nyquist plot</h3>
+      <h3></h3>
       <canvas id="nyquistPlot"></canvas>
     </section>
     <section class="panel card" id="panel-step">
-      <h3 data-i18n>Time response of the output</h3>
+      <h3></h3>
       <div class="panel-controls">
         <label><span data-i18n>End time (s)</span> <input type="number" id="tEnd" step="0.1" min="0"></label>
       </div>
       <canvas id="stepPlot"></canvas>
     </section>
     <section class="panel card" id="panel-input">
-      <h3 data-i18n>Time response of the input</h3>
+      <h3></h3>
       <div class="panel-controls">
         <label><span data-i18n>End time (s)</span> <input type="number" id="tEndIn" step="0.1" min="0"></label>
       </div>
       <canvas id="inputPlot"></canvas>
     </section>
     <section class="panel card" id="panel-ssplant">
-      <h3 data-i18n>State-space model of the plant</h3>
+      <h3></h3>
       <div id="ssPlantBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-tfplant">
-      <h3 data-i18n>Transfer function of the plant</h3>
+      <h3></h3>
       <div id="tfPlantBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-ssctrl">
-      <h3 data-i18n>State-space model of the controller</h3>
+      <h3></h3>
       <div id="ssCtrlBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-tfctrl">
-      <h3 data-i18n>Transfer function of the controller</h3>
+      <h3></h3>
       <div id="tfCtrlBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-tfst">
-      <h3 data-i18n>Transfer functions of S and T</h3>
+      <h3></h3>
       <div id="tfSTBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-tfweights">
-      <h3 data-i18n>Transfer functions of the weights</h3>
+      <h3></h3>
       <div id="tfWeightsBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-ssgen">
-      <h3 data-i18n>State-space model of the generalized plant</h3>
+      <h3></h3>
       <div id="ssGenBox" class="results ss"></div>
     </section>
     <section class="panel card" id="panel-norms">
-      <h3 data-i18n>Norms and singular values</h3>
+      <h3></h3>
       <div class="panel-controls">
         <label><span data-i18n>System</span> <select id="normSys"></select></label>
         <label><span data-i18n>SVD at ω₀ (rad/s)</span> <input type="number" id="normW0" step="any" min="0"></label>
@@ -1324,49 +1324,49 @@ body.popwin.popwin-manual {
       <div id="normInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-unc">
-      <h3 data-i18n>Set of plants and weight</h3>
+      <h3></h3>
       <canvas id="uncGainPlot" class="short"></canvas>
       <canvas id="uncErrPlot"></canvas>
       <div id="uncInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-robust">
-      <h3 data-i18n>Robust stability</h3>
+      <h3></h3>
       <canvas id="robustPlot"></canvas>
       <div id="robustInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-perf">
-      <h3 data-i18n>Robust performance and the limits</h3>
+      <h3></h3>
       <canvas id="perfPlot"></canvas>
       <canvas id="lnSPlot" class="short"></canvas>
       <div id="perfInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-interval">
-      <h3 data-i18n>Interval polynomial and Kharitonov's theorem</h3>
+      <h3></h3>
       <canvas id="valueSetPlot"></canvas>
       <div id="khInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-specs">
-      <h3 data-i18n>Verdicts of the design specifications</h3>
+      <h3></h3>
       <div id="specInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-hinf">
-      <h3 data-i18n>H∞ design</h3>
+      <h3></h3>
       <canvas id="hinfPlot" class="short"></canvas>
       <div id="hinfInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-mix">
-      <h3 data-i18n>Mixed-sensitivity design</h3>
+      <h3></h3>
       <canvas id="mixPlot" class="short"></canvas>
       <canvas id="mixGainPlot" class="short"></canvas>
       <div id="mixInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-hls">
-      <h3 data-i18n>H∞ loop shaping</h3>
+      <h3></h3>
       <canvas id="hlsPlot" class="short"></canvas>
       <div id="hlsInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-compare">
-      <h3 data-i18n>Comparison of designs</h3>
+      <h3></h3>
       <div class="toolbar-row">
         <button type="button" id="keepDesign" class="btn" data-i18n>Keep this design</button>
         <button type="button" id="clearDesigns" class="btn" data-i18n>Clear the kept designs</button>
@@ -1377,7 +1377,7 @@ body.popwin.popwin-manual {
       <div id="compareInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-red">
-      <h3 data-i18n>Model reduction</h3>
+      <h3></h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Order of the controller (0: full)</span><input type="number" id="redOrder" step="1" min="0"></label>
       </div>
@@ -1385,7 +1385,7 @@ body.popwin.popwin-manual {
       <div id="redInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-disc">
-      <h3 data-i18n>Digital control</h3>
+      <h3></h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Sampling period Ts (0: none)</span><input type="number" id="discTs" step="any" min="0"></label>
         <label class="row"><span data-i18n>Discretization</span><select id="discMethod"><option value="tustin" data-i18n>Tustin</option><option value="zoh" data-i18n>Zero-order hold</option></select></label>
@@ -1394,7 +1394,7 @@ body.popwin.popwin-manual {
       <div id="discInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-results">
-      <h3 data-i18n>Performance evaluation</h3>
+      <h3></h3>
       <div id="results" class="results"></div>
     </section>
   </div>
@@ -1428,6 +1428,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.41.2",
+      d: "2026-12-26",
+      en: [
+        "Development: the headings of the panels and of the sections of the settings are written from their tables (PANELS, CARD_NAMES), so that a name is written in one place; the names of the sections are with their keys in one table (CARD_NAMES of 059-kinds.ts, in the order of the menu); tests check that every section of the settings has its card in the page; the README tells how to add a plant, a controller, a panel, a section of the settings, a signal, a design task and a language."
+      ],
+      ja: [
+        "開発：パネルと設定の区画の見出しを，それぞれの表（PANELS，CARD_NAMES）から書くようにし，名前を 1 か所に書けば済むようにした。区画の名前はキーと同じ表（059-kinds.ts の CARD_NAMES。メニューの順）にした。設定の区画ごとにページのカードがあることをテストで確かめる。README に，制御対象・制御器・パネル・設定の区画・信号・設計課題・言語の足し方を書いた。"
+      ]
+    },
     {
       v: "0.41.1",
       d: "2026-12-26",
@@ -5522,6 +5532,7 @@ body.popwin.popwin-manual {
   var kinds_exports = {};
   __export(kinds_exports, {
     CARD_KEYS: () => CARD_KEYS,
+    CARD_NAMES: () => CARD_NAMES,
     CONTROLLERS: () => CONTROLLERS,
     CTRL_KINDS: () => CTRL_KINDS,
     MAX_FACTORS: () => MAX_FACTORS,
@@ -5532,18 +5543,19 @@ body.popwin.popwin-manual {
   });
   var MAX_RANGES = 2;
   var MAX_FACTORS = 8;
-  var CARD_KEYS = [
-    "plant",
-    "uncertainty",
-    "simulation",
-    "controller",
-    "reference",
-    "disturbance",
-    "noise",
-    "saturation",
-    "spec",
-    "interval"
-  ];
+  var CARD_NAMES = {
+    plant: "Plant",
+    uncertainty: "Uncertainty of the plant",
+    simulation: "Variations of the plant (simulation)",
+    controller: "Controller",
+    reference: "Reference",
+    disturbance: "Disturbance",
+    noise: "Measurement noise",
+    saturation: "Actuator saturation",
+    spec: "Design specifications",
+    interval: "Interval polynomial"
+  };
+  var CARD_KEYS = Object.keys(CARD_NAMES);
   var NORM_SYSTEMS = ["G", "L", "S", "T", "KS", "SI", "TI"];
   var TASK_KINDS = ["none", "twoinertia", "lagdelay"];
   var CONTROLLERS = {
@@ -8523,23 +8535,10 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   // src/ts/424-settings-cards.ts
   var settings_cards_exports = {};
   __export(settings_cards_exports, {
-    CARD_NAMES: () => CARD_NAMES,
     initCards: () => initCards,
     openCardOf: () => openCardOf,
     showCard: () => showCard
   });
-  var CARD_NAMES = {
-    plant: "Plant",
-    controller: "Controller",
-    reference: "Reference",
-    disturbance: "Disturbance",
-    noise: "Measurement noise",
-    saturation: "Actuator saturation",
-    uncertainty: "Uncertainty of the plant",
-    spec: "Design specifications",
-    interval: "Interval polynomial",
-    simulation: "Variations of the plant (simulation)"
-  };
   var reveal = () => {
   };
   var cards = () => [...document.querySelectorAll("#settings .scard")];
@@ -8562,6 +8561,13 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   }
   function initCards(show2) {
     reveal = show2;
+    for (const c of cards()) {
+      const h = c.querySelector("h2");
+      if (h && Object.hasOwn(CARD_NAMES, c.dataset.card)) {
+        h.textContent = CARD_NAMES[c.dataset.card];
+        h.dataset.i18n = "";
+      }
+    }
     const list = $("sysMenuList");
     for (const key2 of CARD_KEYS) {
       const b = document.createElement("button");
@@ -10707,7 +10713,15 @@ u[k]   = C x[k] + D e[k]
       $(`panel-${id}`).append(b);
     }
   }
+  function headings() {
+    for (const id of PANEL_IDS) {
+      const h = $(`panel-${id}`).querySelector("h3");
+      h.textContent = panelName(id);
+      h.dataset.i18n = "";
+    }
+  }
   function initPanelMenus() {
+    headings();
     panelMenu("plotMenu", PLOT_PANELS);
     panelMenu("analysisMenu", ANALYSIS_PANELS);
     buildExerciseMenu();

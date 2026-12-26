@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.41.2',
+    d: '2026-12-26',
+    en: [
+      'Development: the headings of the panels and of the sections of the settings are written from their tables (PANELS, CARD_NAMES), so that a name is written in one place; the names of the sections are with their keys in one table (CARD_NAMES of 059-kinds.ts, in the order of the menu); tests check that every section of the settings has its card in the page; the README tells how to add a plant, a controller, a panel, a section of the settings, a signal, a design task and a language.',
+    ],
+    ja: [
+      '開発：パネルと設定の区画の見出しを，それぞれの表（PANELS，CARD_NAMES）から書くようにし，名前を 1 か所に書けば済むようにした。区画の名前はキーと同じ表（059-kinds.ts の CARD_NAMES。メニューの順）にした。設定の区画ごとにページのカードがあることをテストで確かめる。README に，制御対象・制御器・パネル・設定の区画・信号・設計課題・言語の足し方を書いた。',
+    ],
+  },
+  {
     v: '0.41.1',
     d: '2026-12-26',
     en: [
