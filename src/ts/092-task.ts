@@ -11,6 +11,8 @@
    The kinds:
      twoinertia  the two-inertia system (motor speed) with the load inertia in a range (Chapters 8, 12)
      lagdelay    a first-order lag with its gain in a range and a dead time (Chapters 4, 5)
+     upole       an unstable first-order system with an actuator lag, its gain in a range (Chapters 6, 8)
+     msd         a mass-spring-damper with its mass and its damping in ranges (Chapters 4, 8)
    A new kind is an entry of TASKS. */
 import { pid } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
@@ -39,8 +41,16 @@ interface TaskKindDef {
   name: string;
   goal: string;
   seed: number;
-  /** the state of a task from its pseudo-random sequence (no controller), and the grid of PI gains searched */
-  make: (rnd: () => number) => { setup: State; vars: Record<string, number>; kp: number[]; ki: number[] };
+  /** the state of a task from its pseudo-random sequence (no controller), and the grid of PI gains searched (and of
+   *  derivative gains with the time constant of their filter: a PID controller; none: 0) */
+  make: (rnd: () => number) => {
+    setup: State;
+    vars: Record<string, number>;
+    kp: number[];
+    ki: number[];
+    kd?: number[];
+    tau?: number;
+  };
 }
 
 /** x with 2 significant digits */
@@ -83,6 +93,21 @@ const LAG = {
   goal: 'Make the output of the first-order lag follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one and a dead time up to {th} s. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.',
 };
 
+// T: Robust stabilization of an unstable first-order system
+// T: Stabilize the unstable first-order system (unstable pole p = {p}, an actuator lag of {T} s) and make its output follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.
+const UPOLE = {
+  name: 'Robust stabilization of an unstable first-order system',
+  goal: 'Stabilize the unstable first-order system (unstable pole p = {p}, an actuator lag of {T} s) and make its output follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.',
+};
+// T: Robust position control of a mass-spring-damper
+// T: Make the position of the mass-spring-damper follow a step reference for every plant of the set, with the mass from {mlo} to {mhi} times the nominal one and the damping from {clo} to {chi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.
+const MSD = {
+  name: 'Robust position control of a mass-spring-damper',
+  goal: 'Make the position of the mass-spring-damper follow a step reference for every plant of the set, with the mass from {mlo} to {mhi} times the nominal one and the damping from {clo} to {chi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.',
+};
+// one of a list, at random
+const pickOf = <V>(rnd: () => number, xs: V[]): V => xs[Math.floor(xs.length * rnd())];
+
 /** The kinds of task */
 export const TASKS: Record<TaskType, TaskKindDef> = {
   twoinertia: {
@@ -120,11 +145,66 @@ export const TASKS: Record<TaskType, TaskKindDef> = {
       };
     },
   },
+  upole: {
+    ...UPOLE,
+    seed: 37,
+    make: rnd => {
+      const K = sig2(0.5 + 1.5 * rnd()),
+        p = sig2(0.5 + 1.5 * rnd()),
+        T = pickOf(rnd, [0.02, 0.03, 0.05]),
+        g = pickOf(rnd, [0.2, 0.3, 0.4]);
+      return {
+        setup: setupOf('upole', { K, p, T }, { ranges: [{ key: 'K', lo: 1 - g, hi: 1 + g }] }, sig2Up(6 / p)),
+        vars: { p, T, lo: sig2(1 - g), hi: sig2(1 + g) },
+        // the proportional gain above p/K (stable without the lag), the integral gain with p²/K
+        kp: [2, 3, 4, 6, 8, 12].map(x => (x * p) / K),
+        ki: [0.5, 1, 2, 4, 8].map(x => (x * p * p) / K),
+      };
+    },
+  },
+  msd: {
+    ...MSD,
+    seed: 41,
+    make: rnd => {
+      const m = sig2(0.5 + 1.5 * rnd()),
+        c = sig2(0.2 + 0.8 * rnd()),
+        k = sig2(1 + 4 * rnd()),
+        mr = pickOf(rnd, [
+          [0.8, 1.25],
+          [0.7, 1.5],
+        ]),
+        cr = pickOf(rnd, [
+          [0.5, 2],
+          [0.7, 1.5],
+        ]),
+        wn = Math.sqrt(k / m);
+      return {
+        setup: setupOf(
+          'msd',
+          { m, c, k },
+          {
+            ranges: [
+              { key: 'm', lo: mr[0], hi: mr[1] },
+              { key: 'c', lo: cr[0], hi: cr[1] },
+            ],
+            n: 3,
+          },
+          sig2Up(15 / wn),
+        ),
+        vars: { mlo: mr[0], mhi: mr[1], clo: cr[0], chi: cr[1] },
+        // a PID controller: the gains with the stiffness and the natural frequency
+        kp: [0.5, 1, 2, 4].map(x => x * k),
+        ki: [0.2, 0.5, 1, 2].map(x => x * k * wn),
+        kd: [0.5, 1, 2].map(x => (x * k) / wn),
+        tau: sig2(0.1 / wn),
+      };
+    },
+  },
 };
 
-// the worst measures of a PI controller over the plants of a set (Infinity when a loop is unstable)
-function worstPI(plants: SS[], kp: number, ki: number, tEnd: number) {
-  const K = pid({ kp, ki, kd: 0, tau: 0.001 });
+// the worst measures of a PI(D) controller over the plants of a set (Infinity when a loop is unstable)
+function worstPI(plants: SS[], kp: number, ki: number, kd: number, tau: number, tEnd: number) {
+  const K = pid({ kp, ki, kd, tau });
   let os = 0,
     ts = 0,
     u = 0;
@@ -144,7 +224,7 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
     hit = cache.get(key);
   if (hit) return hit;
   const def = TASKS[kind],
-    { setup, vars, kp, ki } = def.make(uniformOf(def.seed * 100003 + n * 7919)),
+    { setup, vars, kp, ki, kd = [0], tau = 0.001 } = def.make(uniformOf(def.seed * 100003 + n * 7919)),
     params = setup.p[setup.plant],
     G = plantSys(setup),
     plantOf = (f: Record<string, number>) =>
@@ -153,16 +233,17 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
         ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
       }),
     plants = setPlants(G, plantOf, setup.unc.ranges, setup.unc.n, setup.unc.delay);
-  // the reference design: the PI controller with the shortest worst settling time, among those whose worst overshoot
-  // is at most 25 %
-  let best = { kp: kp[0], ki: ki[0], ts: Infinity };
+  // the reference design: the PI(D) controller with the shortest worst settling time, among those whose worst
+  // overshoot is at most 25 %
+  let best = { kp: kp[0], ki: ki[0], kd: kd[0], ts: Infinity };
   for (const p of kp)
-    for (const i of ki) {
-      const w = worstPI(plants, p, i, setup.tEnd);
-      if (w.os <= 25 && w.ts < best.ts) best = { kp: p, ki: i, ts: w.ts };
-    }
+    for (const i of ki)
+      for (const d of kd) {
+        const w = worstPI(plants, p, i, d, tau, setup.tEnd);
+        if (w.os <= 25 && w.ts < best.ts) best = { kp: p, ki: i, kd: d, ts: w.ts };
+      }
   const reference = structuredClone(setup);
-  reference.pid = { kp: sig2(best.kp), ki: sig2(best.ki), kd: 0, tau: 0.001 };
+  reference.pid = { kp: sig2(best.kp), ki: sig2(best.ki), kd: sig2(best.kd), tau };
   // the specifications: the worst measures of the reference (as the page computes them) with some slack
   reference.spec = { os: 100, ts: 1e6, umax: 1e6, np: false, rs: false, rp: false, set: true };
   const r = analyze(reference),

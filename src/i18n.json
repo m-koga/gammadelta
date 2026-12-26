@@ -1822,5 +1822,17 @@
  },
  "Put this problem in the simulator and show the panel with the answer": {
   "ja": "この問題をシミュレーターに設定し，答えを示すパネルを表示する"
+ },
+ "Robust stabilization of an unstable first-order system": {
+  "ja": "不安定な 1 次系のロバスト安定化"
+ },
+ "Stabilize the unstable first-order system (unstable pole p = {p}, an actuator lag of {T} s) and make its output follow a step reference for every plant of the set, with the gain from {lo} to {hi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "不安定な 1 次系（不安定極 p = {p}，アクチュエーターの遅れ {T} s）を安定化し，ゲインが公称値の {lo} 倍から {hi} 倍までの集合のすべての制御対象で，出力をステップ状の目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器は何を使ってもよい。"
+ },
+ "Robust position control of a mass-spring-damper": {
+  "ja": "ばね・質量・ダンパ系のロバストな位置制御"
+ },
+ "Make the position of the mass-spring-damper follow a step reference for every plant of the set, with the mass from {mlo} to {mhi} times the nominal one and the damping from {clo} to {chi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
+  "ja": "質量が公称値の {mlo} 倍から {mhi} 倍，減衰が {clo} 倍から {chi} 倍までの集合のすべての制御対象で，ばね・質量・ダンパ系の位置をステップ状の目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器は何を使ってもよい。"
  }
 }

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.44.0',
+    d: '2026-12-26',
+    en: [
+      'Two more kinds of design task: robust stabilization of an unstable first-order system (its gain in a range, an actuator lag) and robust position control of a mass-spring-damper (its mass and its damping in ranges; its reference design is a PID controller). In the menu Exercises the four kinds are in the order of the chapters.',
+    ],
+    ja: [
+      '設計課題に 2 種類を加えた：不安定な 1 次系のロバスト安定化（ゲインの範囲，アクチュエーターの遅れ）と，ばね・質量・ダンパ系のロバストな位置制御（質量と減衰の範囲。参考の設計は PID 制御器）。メニュー「演習」では 4 種類を章の順に並べた。',
+    ],
+  },
+  {
     v: '0.43.0',
     d: '2026-12-26',
     en: [

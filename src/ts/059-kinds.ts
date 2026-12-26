@@ -39,7 +39,7 @@ export const CARD_KEYS = Object.keys(CARD_NAMES) as CardKey[];
 export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
 export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
-export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay'] as const;
+export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay', 'upole', 'msd'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
 // T: Sensitivity and margins
@@ -78,7 +78,7 @@ export const EXER_TOPICS: {
   { topic: 'mimo', quiz: ['rga'] },
   { topic: 'design', quiz: ['ws'] },
   { topic: 'impl', quiz: ['hankel', 'tustin'] },
-  { topic: 'task', task: ['twoinertia', 'lagdelay'] },
+  { topic: 'task', task: ['lagdelay', 'upole', 'msd', 'twoinertia'] },
 ];
 /** What the page knows of a kind of controller */
 interface CtrlDef {
