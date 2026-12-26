@@ -4,23 +4,11 @@
 import { T } from './020-i18n.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
+import { table, yesNo } from './402-tables.ts';
 import { S } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, complexText, num } from './430-views.ts';
+import { clearPlot, complexText, dB, dbRangeTo, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
-
-const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
-// a table of rows (name, value, class of the value)
-function table(rows: [string, string, string?][]): HTMLTableElement {
-  const t = el('table');
-  for (const [k, v, cls] of rows) {
-    const tr = el('tr');
-    tr.append(el('td', '', k), el('td', 'v ' + (cls ?? ''), v));
-    t.append(tr);
-  }
-  return t;
-}
-const yesNo = (ok: boolean): [string, string] => [ok ? T('yes') : T('no'), ok ? 'ok' : 'err'];
 
 /** The panel Robust stability: |T|, 1/|W_I| and |W_I T| over frequency, and the verdicts */
 function drawRobust(r: Result) {
@@ -41,15 +29,12 @@ function drawRobust(r: Result) {
     name = add ? '|W_A KS|' : '|W_I T|',
     t = dB(rb.T),
     iw = dB(rb.invW),
-    m = dB(rb.mag),
-    all = [...t, ...iw, ...m].filter(Number.isFinite),
-    hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10),
-    lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+    m = dB(rb.mag);
   drawPlot(cv, {
     xlog: true,
     xlabel: T('Frequency ω (rad/s)'),
     ylabel: T('Gain (dB)'),
-    ylim: [lo, hi],
+    ylim: dbRangeTo(60, 100, t, iw, m),
     series: [
       { x: r.w, y: t, color: '#d9452b', label: '|T|' },
       { x: r.w, y: iw, color: '#2a6fdb', label: '1/|W_I|', dash: [6, 4] },
@@ -129,7 +114,7 @@ function drawInterval(r: Result) {
       iv.stable[i] ? 'ok' : 'err',
     ]),
     [T('Every polynomial of the interval is stable'), ...yesNo(iv.robust)],
-    [T('A value set contains the origin (0 ≤ ω ≤ ω_max)'), iv.zeroIn ? T('yes') : T('no'), iv.zeroIn ? 'err' : 'ok'],
+    [T('A value set contains the origin (0 ≤ ω ≤ ω_max)'), ...yesNo(iv.zeroIn, !iv.zeroIn)],
   ]);
   const rt = el('details'),
     sum = el('summary', '', T('Roots of the four polynomials'));
@@ -153,15 +138,12 @@ function drawPerformance(r: Result) {
   const W = S.unc.on ? 'W_I' : 'W_T',
     a = dB(p.WS),
     b = dB(p.WT),
-    c = dB(p.sum),
-    all = [...a, ...b, ...c].filter(Number.isFinite),
-    hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10),
-    lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+    c = dB(p.sum);
   drawPlot(cv, {
     xlog: true,
     xlabel: T('Frequency ω (rad/s)'),
     ylabel: T('Gain (dB)'),
-    ylim: [lo, hi],
+    ylim: dbRangeTo(60, 100, a, b, c),
     series: [
       { x: r.w, y: a, color: '#2a6fdb', label: '|W_S S|' },
       { x: r.w, y: b, color: '#d9452b', label: `|${W} T|` },
@@ -182,7 +164,7 @@ function drawPerformance(r: Result) {
     ],
   });
   const at = (x: number, f: number) => (Number.isFinite(x) ? `${num(x)} (ω = ${num(f)})` : '∞'),
-    verdict = (x: number): [string, string] => [x < 1 ? T('yes') : T('no'), x < 1 ? 'ok' : 'err'],
+    verdict = (x: number) => yesNo(x < 1),
     zs = (z: { re: number; im: number }[]) => (z.length ? z.map(complexText).join(', ') : T('none'));
   const rows: [string, string, string?][] = [
     ['‖W_S S‖∞', at(p.np, p.npFreq)],

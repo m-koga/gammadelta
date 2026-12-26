@@ -8,7 +8,8 @@
 import { T } from './020-i18n.ts';
 import type { MixTerm } from './084-mixed.ts';
 import type { Result } from './090-analysis.ts';
-import { $, el } from './400-dom.ts';
+import { $ } from './400-dom.ts';
+import { keyValueTable } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, dB, dbRange, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
@@ -71,12 +72,7 @@ function drawMix(r: Result) {
 // the table of the evaluation of the design
 function mixTable(r: Result, gamma: number): HTMLTableElement {
   const m = r.mix,
-    tb = el('table'),
-    row = (key: string, v: string, cls = '') => {
-      const tr = el('tr');
-      tr.append(el('td', '', key), el('td', 'v ' + cls, v));
-      tb.append(tr);
-    };
+    { table: tb, row } = keyValueTable();
   row('γ', r.hinf && !r.error ? num(gamma) : `1 (${T('the bounds of a controller other than the H∞ one')})`);
   row('‖[W_S S; W_u KS; W_T T]‖∞', num(m.stacked));
   for (const key of ['S', 'u', 'T'] as MixTerm[])

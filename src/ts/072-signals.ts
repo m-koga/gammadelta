@@ -87,17 +87,22 @@ export function forcedResponse(
   return y;
 }
 
-/** A normal pseudo-random sequence (mean 0, standard deviation 1) of length count from a seed: the same seed, the same
- *  numbers (mulberry32 and the Box–Muller transform) */
-export function normalSequence(seed: number, count: number): number[] {
+/** A uniform pseudo-random sequence in [0, 1) with a fixed seed (mulberry32) */
+export function uniformOf(seed: number): () => number {
   let a = seed >>> 0;
-  const uniform = () => {
+  return () => {
     a = (a + 0x6d2b79f5) >>> 0;
     let t = a;
     t = Math.imul(t ^ (t >>> 15), t | 1);
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** A normal pseudo-random sequence (mean 0, standard deviation 1) of length count from a seed: the same seed, the same
+ *  numbers (mulberry32 and the Box–Muller transform) */
+export function normalSequence(seed: number, count: number): number[] {
+  const uniform = uniformOf(seed);
   return Array.from(
     { length: count },
     () => Math.sqrt(-2 * Math.log(1 - uniform())) * Math.cos(2 * Math.PI * uniform()),
@@ -138,20 +143,15 @@ function noiseOf(p: number, sd: number, N: number): number[][] {
   const w = normalSequence(NOISE_SEED, p * (N + 1));
   return Array.from({ length: p }, (_, i) => w.slice(i * (N + 1), (i + 1) * (N + 1)).map(x => sd * x));
 }
+/** A response of the loop: the times, every output and every input at them, and the reference r₁ */
+type LoopResponse = { t: number[]; ys: number[][]; us: number[][]; r: number[] };
 const mv = (M: Mat, x: number[]) => M.map(r => r.reduce((s, a, i) => s + a * x[i], 0));
 /** The response of the loop of the plant G and the controller K (u = K e, e = F r − (y + n)) with every input of the
  *  plant limited to |u_i| ≤ umax (its saturation): the plant, the controller and the prefilter are held over each
  *  step h = tEnd/N, the controller with the error at the start of the step, the plant with the limited input (and the
  *  disturbance at its input), a plant with a direct term with the input of the previous step (no algebraic loop). A
  *  response that grows beyond 10⁶ is cut there (NaN after it). */
-function saturatedLoop(
-  G: SS,
-  K: SS,
-  F: SS | null,
-  sig: Signals,
-  tEnd: number,
-  N: number,
-): { t: number[]; ys: number[][]; us: number[][]; r: number[] } {
+function saturatedLoop(G: SS, K: SS, F: SS | null, sig: Signals, tEnd: number, N: number): LoopResponse {
   const h = tEnd / N,
     t = Array.from({ length: N + 1 }, (_, k) => k * h),
     { ref: rs, dist: d } = sig,
@@ -197,7 +197,7 @@ export function loopResponse(
   sig: Signals,
   tEnd: number,
   N: number,
-): { t: number[]; ys: number[][]; us: number[][]; r: number[] } {
+): LoopResponse {
   if (sig.sat > 0) return saturatedLoop(G, K, F, sig, tEnd, N);
   const h = tEnd / N,
     // (as 070: k h)

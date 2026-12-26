@@ -6,6 +6,7 @@
 import { T } from './020-i18n.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
+import { keyValueTable } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
@@ -47,12 +48,7 @@ function drawHinf(r: Result) {
       { x: [1, h.levels.length], y: [h.gammaOpt, h.gammaOpt], color: '#2a6fdb', label: 'γ_opt', dash: [6, 4] },
     ],
   });
-  const t = el('table'),
-    row = (k: string, v: string, cls = '') => {
-      const tr = el('tr');
-      tr.append(el('td', '', k), el('td', 'v ' + cls, v));
-      t.append(tr);
-    };
+  const { table: t, row } = keyValueTable();
   row('γ_opt', num(h.gammaOpt));
   row(T('γ of the controller'), `${num(h.gamma)} (γ/γ_opt = ${num(h.gamma / h.gammaOpt)})`);
   row(

@@ -30,6 +30,11 @@ export function weightISS(w: WeightI): SS {
 export const pade2 = (theta: number): SS =>
   tf([(theta * theta) / 12, -theta / 2, 1], [(theta * theta) / 12, theta / 2, 1]);
 
+/** The gain |H(jw)| of a system of one input and one output */
+export const gainAt = (H: SS, w: number) => {
+  const F = freq(H, w);
+  return Math.hypot(F.re[0][0], F.im[0][0]);
+};
 export interface RobustResult {
   /** |W_I T| (= |W_A KS| with W_A = W_I G), |T| and 1/|W_I| on the frequencies */
   mag: number[];
@@ -63,11 +68,7 @@ export function robustStability(
   const { T } = loopFunctions(G, K),
     L = series(K, G),
     stable = isStable(T),
-    abs = (H: SS, x: number) => {
-      const F = freq(H, x);
-      return Math.hypot(F.re[0][0], F.im[0][0]);
-    },
-    Tm = w.map(x => abs(T, x)),
+    Tm = w.map(x => gainAt(T, x)),
     invW = w.map(x => 1 / weightIGain(wI, x)),
     mag = Tm.map((t, i) => t / invW[i]),
     hn = stable ? hinfnorm(series(T, weightISS(wI))) : { norm: Infinity, freq: NaN };

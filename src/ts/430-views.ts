@@ -5,8 +5,9 @@ import { T } from './020-i18n.ts';
 import { signalAt } from './072-signals.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
+import { keyValueTable, yesNo } from './402-tables.ts';
 import { S, type State } from './060-state.ts';
-import { drawPlot } from './410-plot.ts';
+import { drawPlot, fitCanvas } from './410-plot.ts';
 import { addView } from './408-panel-views.ts';
 import { numberInput } from './422-settings-events.ts';
 
@@ -32,13 +33,15 @@ export const num = (x: number, digits = 4): string =>
       ? x.toExponential(digits - 1)
       : String(+x.toPrecision(digits));
 
-// a sensible range of dB: the data, but not below −80 dB under the highest gain
-export function dbRange(...vs: number[][]): [number, number] {
+// a range of dB for the data in steps of 10 dB: at most top dB, and at most span dB from the bottom to the top
+export function dbRangeTo(top: number, span: number, ...vs: number[][]): [number, number] {
   const all = vs.flat().filter(Number.isFinite),
-    hi = Math.min(80, Math.ceil(Math.max(...all) / 10) * 10 + 10),
-    lo = Math.max(hi - 120, Math.floor(Math.min(...all) / 10) * 10);
+    hi = Math.min(top, Math.ceil(Math.max(...all) / 10) * 10 + 10),
+    lo = Math.max(hi - span, Math.floor(Math.min(...all) / 10) * 10);
   return [lo, hi];
 }
+// a sensible range of dB: the data, at most 80 dB and not below −120 dB under the top
+export const dbRange = (...vs: number[][]) => dbRangeTo(80, 120, ...vs);
 
 // the phase of L at a frequency, read from the unwrapped phase on the grid (linear in log ω)
 function phaseAt(r: Result, w: number): number {
@@ -91,14 +94,9 @@ function drawNyquist(r: Result) {
 
 /** Clears a plot and writes a short note in its middle */
 export function clearPlot(cv: HTMLCanvasElement, note: string) {
-  const dpr = window.devicePixelRatio || 1,
-    W = cv.clientWidth || 600,
-    H = cv.clientHeight || 300;
-  cv.width = Math.round(W * dpr);
-  cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d');
-  if (!g) return;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const fit = fitCanvas(cv);
+  if (!fit) return;
+  const { g, W, H } = fit;
   g.fillStyle = '#6b6478';
   g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
   g.textAlign = 'center';
@@ -294,12 +292,7 @@ export const complexText = (z: { re: number; im: number }): string =>
 /** The table of results */
 function showResults(r: Result) {
   const box = $('results'),
-    table = el('table'),
-    row = (k: string, v: string, cls = '') => {
-      const tr = el('tr');
-      tr.append(el('td', '', k), el('td', 'v ' + cls, v));
-      table.append(tr);
-    };
+    { table, row } = keyValueTable();
   const items: HTMLElement[] = [];
   if (r.error) items.push(el('p', 'err', T('The H∞ design failed: {msg}', { msg: r.error })));
   row(T('Closed loop'), r.stable ? T('stable') : T('unstable'), r.stable ? 'ok' : 'err');
@@ -375,9 +368,8 @@ function drawUncertainty(r: Result) {
     info.replaceChildren();
     return;
   }
-  const dB = (v: number[]) => v.map(x => 20 * Math.log10(x)),
-    // at most 60 curves of the set are drawn
-    step = Math.max(1, Math.ceil(u.gains.length / 60)),
+  // at most 60 curves of the set are drawn
+  const step = Math.max(1, Math.ceil(u.gains.length / 60)),
     pick = <X>(a: X[]) => a.filter((_, i) => i % step === 0),
     thin = { color: '#b9b0c9', label: '', width: 1 };
   const gs = pick(u.gains).map(dB);
@@ -406,14 +398,9 @@ function drawUncertainty(r: Result) {
       { x: r.w, y: wt, color: COLORS.S, label: add ? '|W_I G|' : '|W_I|', dash: [6, 4] },
     ],
   });
-  const table = el('table'),
-    row = (k: string, v: string, cls = '') => {
-      const tr = el('tr');
-      tr.append(el('td', '', k), el('td', 'v ' + cls, v));
-      table.append(tr);
-    };
+  const { table, row } = keyValueTable();
   row(T('Plants in the set'), String(u.count));
-  row(T('The weight covers the set'), u.covers ? T('yes') : T('no'), u.covers ? 'ok' : 'err');
+  row(T('The weight covers the set'), ...yesNo(u.covers));
   row(T('Largest ratio of the error to the weight'), num(u.ratio));
   row('W_I(s)', `(${num(S.unc.wI.tau)} s + ${num(S.unc.wI.r0)}) / (${num(S.unc.wI.tau / S.unc.wI.rinf)} s + 1)`);
   info.replaceChildren(table);

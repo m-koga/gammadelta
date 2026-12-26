@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.41.1',
+    d: '2026-12-26',
+    en: [
+      'Development: the tables of names and values of the panels are made in one place (402-tables.ts: keyValueTable, table, yesNo) instead of eight copies; the sizing of a canvas (fitCanvas), the range of dB (dbRangeTo), the gain of a system (gainAt) and the pseudo-random numbers (uniformOf) are written once each; a design kept for comparison is the list of the settings it keeps (DESIGN_KEYS) instead of a second copy of their types.',
+      'Development: a test finds six lines of code repeated in the sources (but the parser of entered plants, which follows the parser shared with LambdaPhi); the results are the same as before.',
+    ],
+    ja: [
+      '開発：パネルの名前と値の表を 1 か所（402-tables.ts：keyValueTable，table，yesNo）で作るようにした（8 か所の写しをやめた）。canvas の大きさの設定（fitCanvas），dB の範囲（dbRangeTo），系のゲイン（gainAt），擬似乱数（uniformOf）もそれぞれ 1 か所にした。比較のために残す設計は，残す設定の一覧（DESIGN_KEYS）から作り，型を二重に書かないようにした。',
+      '開発：ソースの中で 6 行のコードが繰り返されていないかを確かめるテストを足した（LambdaPhi と共通の構文解析にならう，入力した制御対象の構文解析は除く）。結果は前と同じ。',
+    ],
+  },
+  {
     v: '0.41.0',
     d: '2026-12-26',
     en: [

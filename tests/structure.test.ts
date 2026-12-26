@@ -65,3 +65,39 @@ test('every string of the page has its translation in every language', () => {
 test('index.html is up to date', () => {
   assert.equal(read('index.html'), build().html, 'run npm run build');
 });
+
+// Six lines of code repeated in another place (another file, or 40 lines away in the same file) are to be one function
+// shared by both. Lines that say nothing on their own (comments, brackets, imports) are not counted. The expression
+// parser of entered plants (041) follows the parser shared with LambdaPhi (040) on another algebra: that pair stays.
+const REPEATED_LINES = 6;
+const ALLOWED_COPIES = [['040-parser.ts', '041-rational.ts']];
+test(`no ${REPEATED_LINES} lines of code are repeated in the sources`, () => {
+  const meaningful = (l: string) =>
+    l.length > 3 && !/^(\/\/|\/\*|\*|import |export \{|[{}()[\];,]+$)/.test(l) && !l.startsWith('*/');
+  const seen = new Map<string, { file: string; line: number }>(),
+    copies: string[] = [];
+  for (const f of fs
+    .readdirSync(path.join(ROOT, 'src/ts'))
+    .filter(f => /^\d+-.*\.ts$/.test(f) && !f.endsWith('.d.ts'))) {
+    if (f === '010-changelog.ts') continue;
+    const lines = read(`src/ts/${f}`)
+      .split('\n')
+      .map((l, i) => ({ text: l.trim().replace(/\s+/g, ' '), line: i + 1 }))
+      .filter(l => meaningful(l.text));
+    for (let i = 0; i + REPEATED_LINES <= lines.length; i++) {
+      const key = lines
+          .slice(i, i + REPEATED_LINES)
+          .map(l => l.text)
+          .join('\n'),
+        first = seen.get(key),
+        at = lines[i].line;
+      if (!first) seen.set(key, { file: f, line: at });
+      else if (
+        !(first.file === f && at - first.line < 40) &&
+        !ALLOWED_COPIES.some(([a, b]) => first.file === a && f === b)
+      )
+        copies.push(`${first.file}:${first.line} and ${f}:${at}`);
+    }
+  }
+  assert.deepEqual(copies, []);
+});

@@ -9,7 +9,8 @@ import type { CVec } from './032-svd.ts';
 import { NORM_SYSTEMS, type NormSys } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { $, el } from './400-dom.ts';
+import { $ } from './400-dom.ts';
+import { keyValueTable } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { options } from './420-settings.ts';
@@ -101,12 +102,7 @@ function rgaText(g: { re: number[][]; im: number[][] }): string {
 // the table of the panel Norms and singular values: the norms, the SVD at ω₀, the RGA and the gain in a direction
 function normTable(n: Result['norm']) {
   const box = $('normInfo'),
-    table = el('table'),
-    row = (k: string, v: string) => {
-      const tr = el('tr');
-      tr.append(el('td', '', k), el('td', 'v', v));
-      table.append(tr);
-    };
+    { table, row } = keyValueTable();
   row(T('Inputs × outputs'), `${n.m} × ${n.p}`);
   row(
     '‖·‖∞',

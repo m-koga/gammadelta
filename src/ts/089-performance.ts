@@ -9,9 +9,9 @@
    ‖W_S S‖∞ ≥ |W_S(z)|, and an unstable pole p makes T(p) = 1, so ‖W T‖∞ ≥ |W(p)|. */
 import { eig, eye, mul, scale, sub, type Complex } from './030-matrix.ts';
 import { cmat, cmul, csolve } from './031-complex.ts';
-import { freq, loopFunctions, series, type SS } from './034-ss.ts';
+import { loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
-import { roots } from './088-robust.ts';
+import { roots, gainAt } from './088-robust.ts';
 
 /** G(s) at a complex point s = σ + jω (single input and output) */
 export function evalAt(G: SS, s: Complex): Complex {
@@ -83,16 +83,12 @@ export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Performan
   const { S, T } = loopFunctions(G, K),
     L = series(K, G),
     stable = isStable(T),
-    abs = (H: SS, x: number) => {
-      const F = freq(H, x);
-      return Math.hypot(F.re[0][0], F.im[0][0]);
-    },
-    ws = w.map(x => abs(WS, x) * abs(S, x)),
-    wt = w.map(x => abs(W, x) * abs(T, x)),
+    ws = w.map(x => gainAt(WS, x) * gainAt(S, x)),
+    wt = w.map(x => gainAt(W, x) * gainAt(T, x)),
     norm = (H: SS) => (stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }),
     np = norm(series(S, WS)),
     rs = norm(series(T, W)),
-    sumAt = (x: number) => abs(WS, x) * abs(S, x) + abs(W, x) * abs(T, x);
+    sumAt = (x: number) => gainAt(WS, x) * gainAt(S, x) + gainAt(W, x) * gainAt(T, x);
   // the peak of the sum: on a grid of 2000 points, then refined by golden section between the neighbours
   let rp = Infinity,
     rpFreq = NaN;
@@ -116,7 +112,7 @@ export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Performan
   const lo = w[0] * 1e-3,
     hi = w[w.length - 1] * 1e3,
     big = Array.from({ length: 20001 }, (_, i) => lo * (hi / lo) ** (i / 20000)),
-    ln = big.map(x => Math.log(abs(S, x)));
+    ln = big.map(x => Math.log(gainAt(S, x)));
   let value = ln[0] * big[0];
   for (let i = 1; i < big.length; i++) value += ((ln[i] + ln[i - 1]) / 2) * (big[i] - big[i - 1]);
   const polesL = L.n ? eig(L.A) : [],
@@ -130,7 +126,7 @@ export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Performan
     last = ln.reduce((m, v, i) => (Math.abs(v) > 0.01 * lnMax ? i : m), 0),
     top = Math.min(hi, big[last] * 1.5),
     lw = Array.from({ length: 600 }, (_, i) => (top * i) / 599),
-    lnS = lw.map(x => Math.log(abs(S, x)));
+    lnS = lw.map(x => Math.log(gainAt(S, x)));
   const rz = zerosSISO(G).filter(z => z.re > 1e-9),
     rpG = (G.n ? eig(G.A) : []).filter(z => z.re > 1e-9),
     mag = (H: SS, s: Complex) => {

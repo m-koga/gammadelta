@@ -176,15 +176,24 @@ function legend(g: CanvasRenderingContext2D, o: PlotOptions, f: Frame) {
   }
 }
 
-/** Draws a plot on a canvas (sized to its box, for the device's pixel ratio) */
-export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
+/** Sizes a canvas to its box for the device's pixel ratio: its context, drawing in CSS pixels, and its size */
+export function fitCanvas(cv: HTMLCanvasElement) {
   const dpr = window.devicePixelRatio || 1,
     W = cv.clientWidth || 600,
     H = cv.clientHeight || 300;
   cv.width = Math.round(W * dpr);
   cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d')!;
+  const g = cv.getContext('2d');
+  if (!g) return null;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, W, H };
+}
+
+/** Draws a plot on a canvas (sized to its box, for the device's pixel ratio) */
+export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
+  const fit = fitCanvas(cv);
+  if (!fit) return;
+  const { g, W, H } = fit;
   g.clearRect(0, 0, W, H);
   const f = frameOf(o, W, H);
   if (!f) return;

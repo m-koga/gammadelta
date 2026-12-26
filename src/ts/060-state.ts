@@ -94,32 +94,17 @@ export interface State {
   /** the saturation of the input of the plant: each |u_i| at most max (as LambdaPhi) */
   sat: { on: boolean; max: number };
 }
-/** A design kept for comparison: the settings that make its controller and prefilter */
-export interface Design {
-  name: string;
-  ctrl: CtrlKind;
-  pid: Record<string, number>;
-  shape: Record<string, number>;
-  align: boolean;
-  w: Record<string, number>;
-  gammaFactor: number;
-  pre: { wf: number; order: number };
-  red: { order: number };
-}
+/** The settings that make a controller and its prefilter (a design kept for comparison keeps them) */
+const DESIGN_KEYS = ['ctrl', 'pid', 'shape', 'align', 'w', 'gammaFactor', 'pre', 'red'] as const;
+/** A design kept for comparison: its name and the settings that make its controller and prefilter */
+export type Design = Pick<State, (typeof DESIGN_KEYS)[number]> & { name: string };
 /** The most designs kept for comparison */
 export const MAX_DESIGNS = 4;
 /** The design of a state (to keep it for comparison) */
 export const designOf = (st: State, name: string): Design =>
   structuredClone({
     name,
-    ctrl: st.ctrl,
-    pid: st.pid,
-    shape: st.shape,
-    align: st.align,
-    w: st.w,
-    gammaFactor: st.gammaFactor,
-    pre: st.pre,
-    red: st.red,
+    ...(Object.fromEntries(DESIGN_KEYS.map(k => [k, st[k]])) as Pick<State, (typeof DESIGN_KEYS)[number]>),
   });
 /** The most coefficients of an interval polynomial */
 export const MAX_COEFFS = 9;

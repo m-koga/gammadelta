@@ -8,6 +8,7 @@ import { T } from './020-i18n.ts';
 import { designOf, MAX_DESIGNS, S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el, hooks } from './400-dom.ts';
+import { table } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
@@ -16,17 +17,6 @@ import { numberInput } from './422-settings-events.ts';
 
 /** The colours of the kept designs */
 const DESIGN_COLORS = ['#2a6fdb', '#d9452b', '#2e9d6a', '#b0368f'];
-
-// a table of rows [key, value, class]
-function table(rows: [string, string, string?][]): HTMLTableElement {
-  const t = el('table');
-  for (const [k, v, cls] of rows) {
-    const tr = el('tr');
-    tr.append(el('td', '', k), el('td', 'v ' + (cls ?? ''), v));
-    t.append(tr);
-  }
-  return t;
-}
 
 /** The panel H∞ loop shaping */
 function drawHls(r: Result) {

@@ -16,6 +16,7 @@ import { pid } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
 import { type TaskKind } from './059-kinds.ts';
 import { defaultState, type State } from './060-state.ts';
+import { uniformOf } from './072-signals.ts';
 import { loopStep } from './086-specs.ts';
 import { setPlants } from './088-robust.ts';
 import { type Result, analyze } from './090-analysis.ts';
@@ -42,17 +43,6 @@ interface TaskKindDef {
   make: (rnd: () => number) => { setup: State; vars: Record<string, number>; kp: number[]; ki: number[] };
 }
 
-/** A uniform pseudo-random sequence in [0, 1) with a fixed seed (mulberry32) */
-function uniformOf(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 /** x with 2 significant digits */
 const sig2 = (x: number): number => Number(x.toPrecision(2));
 /** The smallest number of 2 significant digits not below x (x > 0) */

@@ -10,21 +10,12 @@ import { T } from './020-i18n.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { $, el } from './400-dom.ts';
+import { table } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num } from './430-views.ts';
 import { addView } from './408-panel-views.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
 
-// a table of rows [key, value, class]
-function table(rows: [string, string, string?][]): HTMLTableElement {
-  const t = el('table');
-  for (const [k, v, cls] of rows) {
-    const tr = el('tr');
-    tr.append(el('td', '', k), el('td', 'v ' + (cls ?? ''), v));
-    t.append(tr);
-  }
-  return t;
-}
 // a matrix as text, one row per line
 const matText = (name: string, M: number[][]) =>
   `${name} = [` + M.map(r => r.map(x => (+x.toPrecision(6)).toString()).join(', ')).join(';\n      ') + ']';
