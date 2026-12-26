@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.31.0',
+    d: '2026-12-26',
+    en: [
+      'The panel Sensitivity and complementary sensitivity is named Bode diagram of the sensitivity and complementary sensitivity (menu Plots to show and its title), as the Bode diagram of the open loop.',
+    ],
+    ja: [
+      'パネル「感度関数と相補感度関数」の名前を，「開ループのボード線図」に合わせて「感度関数と相補感度関数のボード線図」にした（メニュー「表示する図」とパネルの題名）。',
+    ],
+  },
+  {
     v: '0.30.0',
     d: '2026-12-26',
     en: [

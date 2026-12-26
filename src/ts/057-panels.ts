@@ -31,7 +31,7 @@ interface PanelDef {
 // T: Transfer functions of S and T
 // T: Transfer functions of the weights
 // T: State-space model of the generalized plant
-// T: Sensitivity and complementary sensitivity
+// T: Bode diagram of the sensitivity and complementary sensitivity
 // T: Bode diagram of the open loop
 // T: Nyquist plot
 // T: Time response
@@ -53,7 +53,7 @@ const PANELS = {
   block: { name: 'Block diagram', min: 300, first: true, top: true },
   step: { name: 'Time response', min: 260, first: true },
   input: { name: 'Time response of the input', min: 260 },
-  sens: { name: 'Sensitivity and complementary sensitivity', min: 260, first: true },
+  sens: { name: 'Bode diagram of the sensitivity and complementary sensitivity', min: 260, first: true },
   loop: { name: 'Bode diagram of the open loop', min: 260, first: true },
   nyquist: { name: 'Nyquist plot', min: 240 },
   ssplant: { name: 'State-space model of the plant', min: 300 },

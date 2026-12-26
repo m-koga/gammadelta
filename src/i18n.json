@@ -704,8 +704,8 @@
  "Sensitivity S": {
   "ja": "感度関数 S"
  },
- "Sensitivity and complementary sensitivity": {
-  "ja": "感度関数と相補感度関数"
+ "Bode diagram of the sensitivity and complementary sensitivity": {
+  "ja": "感度関数と相補感度関数のボード線図"
  },
  "Sensitivity integral ∫ ln|S| dω": {
   "ja": "感度積分 ∫ ln|S| dω"

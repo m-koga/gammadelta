@@ -104,7 +104,7 @@ export function clearPlot(cv: HTMLCanvasElement, note: string) {
   g.fillText(note, W / 2, H / 2);
 }
 
-// the panel Sensitivity and complementary sensitivity: |S|, |T|, their bounds 1/|W_S|, 1/|W_T|, and |S| of the
+// the panel Bode diagram of the sensitivity and complementary sensitivity: |S|, |T|, their bounds 1/|W_S|, 1/|W_T|, and |S| of the
 // varied plants whose loop is stable (S of an unstable loop has no meaning as a gain)
 function drawSens(r: Result, xl: string, yl: string) {
   const g = r.gain,

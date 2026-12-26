@@ -34,7 +34,9 @@ test('a change of the settings changes the results and is kept', async ({ page }
 test('the language, the panels and the change log', async ({ page }) => {
   await page.goto(PAGE);
   await page.selectOption('#langSel', 'en');
-  await expect(page.locator('#panel-sens h3')).toHaveText('Sensitivity and complementary sensitivity');
+  await expect(page.locator('#panel-sens h3')).toHaveText(
+    'Bode diagram of the sensitivity and complementary sensitivity',
+  );
   await expect(page.locator('#panel-nyquist h3')).toHaveText('Nyquist plot');
   await expect(page.locator('#panel-nyquist')).toBeHidden();
   await panel(page, 'nyquist');
