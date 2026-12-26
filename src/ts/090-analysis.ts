@@ -3,27 +3,33 @@
 /* ================= The results of the settings =================
    analyze(st) computes everything the panels show: the plant G, the controller K (PID, or the H∞ mixed-sensitivity
    controller of the weights), the loop functions L = GK, S = (1 + L)⁻¹, T = L(1 + L)⁻¹, their gains on a grid of
-   frequencies, the step response from r to y and u, and the H∞ norms of the weighted functions. */
+   frequencies, the step response from r to y and u, and the H∞ norms of the weighted functions. It gathers the
+   computations of the other files (the step of a loop and its measures: 086; the set of plants, the gain errors and
+   the varied parameter: 088; the sampled loop: 071) and keeps only how the results of the settings are put together. */
 import { eig } from './030-matrix.ts';
 import { csigmaMax } from './032-svd.ts';
-import { freq, gain as staticGain, loopFunctions, series, type SS } from './034-ss.ts';
+import { freq, loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { MODELS, weightS, weightT, weightU } from './050-models.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { S as SETTINGS, type Design, type State } from './060-state.ts';
-import { saturatedStep, stepResponse } from './070-response.ts';
-import { c2d, dmargins, dstep, spectralRadius } from './071-discrete.ts';
+import { stepResponse } from './070-response.ts';
+import { sampledLoop, type SampledLoop } from './071-discrete.ts';
 import { mixedSensitivity, type MixResult } from './084-mixed.ts';
 import { margins, unwrappedPhase, type Margins } from './085-margins.ts';
-import { checkSpecs, stepMeasures, type SpecRow, type StepMeasures } from './086-specs.ts';
-import { setPoints, uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
+import { checkSpecs, loopStep, worstOf, type SpecRow, type StepMeasures } from './086-specs.ts';
+import { uncertainty, type UncertaintyResult } from './087-uncertainty.ts';
 import {
+  gerrCorners,
   intervalPolynomial,
-  pade2,
+  otherLoops,
   robustStability,
+  setPlants,
+  variantsOf,
   weightISS,
   type IntervalResult,
   type RobustResult,
+  type Variant,
 } from './088-robust.ts';
 import { performance, type PerformanceResult } from './089-performance.ts';
 import {
@@ -71,18 +77,7 @@ export interface Result {
   /** the digital implementation (null when the sampling period is 0): the discretized controller, the spectral
    *  radius of the sampled closed loop, its step response at the samples (y₁ and u₁ from r₁), the margins of the
    *  sampled single loop, and the plants of the set with a stable sampled loop */
-  disc: {
-    Ts: number;
-    Kd: SS;
-    rho: number;
-    stable: boolean;
-    t: number[];
-    y: number[];
-    u: number[];
-    margins: { pm: number; gmDb: number; vm: number } | null;
-    setStable: number | null;
-    setCount: number | null;
-  } | null;
+  disc: SampledLoop | null;
   /** the designs kept for comparison, each with its controller on the plant of the state */
   compare: CompareRow[];
   /** the evaluation of the weighted functions of the mixed-sensitivity problem (for any controller) */
@@ -142,20 +137,6 @@ interface CompareRow {
   crossSet: number | null;
 }
 
-interface Variant {
-  factor: number;
-  /** the value of the parameter */
-  value: number;
-  stable: boolean;
-  /** the poles of the closed loop and the largest real part */
-  poles: { re: number; im: number }[];
-  maxRe: number;
-  /** the step response from r to y, the gains of S and T */
-  y: number[];
-  S: number[];
-  T: number[];
-}
-
 // the range of frequencies: from the poles of G and the corners of the weights, with margins of two decades
 function range(G: SS, corners: number[]): [number, number] {
   const mags = [...(G.n ? eig(G.A) : []).map(z => Math.hypot(z.re, z.im)), ...corners].filter(x => x > 1e-9);
@@ -169,20 +150,6 @@ function range(G: SS, corners: number[]): [number, number] {
 export function samples(tEnd: number, poles: { re: number; im: number }[]): number {
   const w = Math.max(0, ...poles.map(z => Math.abs(z.im)));
   return Math.min(5000, Math.max(500, Math.ceil(((tEnd * w) / (2 * Math.PI)) * 20)));
-}
-
-// the plants of the set (a dead time by its Padé approximation of order 2)
-export function setPlants(
-  G: SS,
-  plantOf: (f: Record<string, number>) => SS,
-  ranges: { key: string; lo: number; hi: number }[],
-  n: number,
-  delay: number,
-): SS[] {
-  return setPoints(ranges, n, delay).map(p => {
-    const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
-    return p.theta > 0 ? series(pade2(p.theta), Gk) : Gk;
-  });
 }
 
 // the design specifications of a state; the norms on the frequencies of the results
@@ -199,67 +166,6 @@ function specsOf(
     nominal = loopStep(G, K, F, st.tEnd, N).m,
     set = sp.set && plants ? worstOf(plants.map(Gk => loopStep(Gk, K, F, st.tEnd, N).m)) : null;
   return { nominal, set, ...checkSpecs(sp, nominal, set, perf && { np: perf.np, rs: perf.rs, rp: perf.rp }) };
-}
-
-/** The plant with gain errors e (one per channel) at its input, G(I + diag(e)), or output, (I + diag(e))G */
-function gerrPlant(G: SS, where: 'input' | 'output', e: number[]): SS {
-  const k = where === 'input' ? G.m : G.p,
-    E = staticGain(
-      Array.from({ length: k }, (_, i) =>
-        Array.from({ length: k }, (_, j) => (i === j ? 1 + (e[i] ?? e[e.length - 1]) : 0)),
-      ),
-    );
-  return where === 'input' ? series(E, G) : series(G, E);
-}
-/** The plants with the gain errors of the settings at every combination of their signs (±|e_i|), the corners of the
- *  box of errors (for the comparison of designs of a multivariable plant) */
-export function gerrCorners(G: SS, where: 'input' | 'output', e: number[]): SS[] {
-  const k = where === 'input' ? G.m : G.p,
-    mag = Array.from({ length: k }, (_, i) => Math.abs(e[i] ?? e[e.length - 1]));
-  return Array.from({ length: 2 ** k }, (_, c) =>
-    gerrPlant(
-      G,
-      where,
-      mag.map((m, i) => ((c >> i) & 1 ? -m : m)),
-    ),
-  );
-}
-
-// the sampled loop of the settings: the plant held over each period (zero-order hold), the controller discretized
-function discOf(st: State, G: SS, K: SS, plants: SS[] | null): Result['disc'] {
-  const Ts = st.disc.Ts;
-  if (!(Ts > 0)) return null;
-  const Kd = c2d(K, Ts, st.disc.method),
-    { T, KS } = loopFunctions(c2d(G, Ts, 'zoh'), Kd),
-    rho = spectralRadius(T),
-    stable = rho < 1,
-    N = Math.min(5000, Math.max(1, Math.round(st.tEnd / Ts))),
-    t = Array.from({ length: N + 1 }, (_, k) => k * Ts),
-    siso = G.m === 1 && G.p === 1,
-    sampledStable = (Gk: SS) => spectralRadius(loopFunctions(c2d(Gk, Ts, 'zoh'), Kd).T) < 1;
-  return {
-    Ts,
-    Kd,
-    rho,
-    stable,
-    t,
-    y: stable ? dstep(T, N)[0] : t.map(() => NaN),
-    u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
-    margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, 'zoh')), Ts) : null,
-    setStable: plants ? plants.filter(sampledStable).length : null,
-    setCount: plants ? plants.length : null,
-  };
-}
-
-// the worst measures of the loops of a set, and how many are stable
-function worstOf(ms: StepMeasures[]): StepMeasures & { stable: number; count: number } {
-  return {
-    overshoot: Math.max(...ms.map(m => m.overshoot)),
-    settling: Math.max(...ms.map(m => m.settling)),
-    umax: Math.max(...ms.map(m => m.umax)),
-    stable: ms.filter(m => Number.isFinite(m.overshoot)).length,
-    count: ms.length,
-  };
 }
 
 /** The designs kept for comparison, each with its controller on the plant G (and the plants of the set) */
@@ -302,77 +208,6 @@ function intervalOf(st: State): IntervalResult | { error: string } {
 
 const norm = (G: SS) => (isStable(G) ? hinfnorm(G).norm : Infinity);
 
-/** The step response of a loop (from r₁: y₁ and u₁) and its measures, with the prefilter F and the limit umax of |u|
- *  (0: none; for a single loop only) */
-export function loopStep(
-  G: SS,
-  K: SS,
-  F: SS | null,
-  tEnd: number,
-  N: number,
-  umax = 0,
-): { t: number[]; y: number[]; u: number[]; m: StepMeasures; cross: number } {
-  const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
-  if (umax > 0 && G.m === 1 && G.p === 1) {
-    const r = saturatedStep(G, K, F, tEnd, N, umax);
-    return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u), cross: 0 };
-  }
-  const { T, KS } = loopFunctions(G, K),
-    ref = (H: SS) => (F ? series(F, H) : H),
-    t = Array.from({ length: N + 1 }, (_, k) => (k * tEnd) / N);
-  if (!isStable(T)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad, cross: Infinity };
-  const ys = stepResponse(ref(T), tEnd, N).y,
-    y = ys[0],
-    u = stepResponse(ref(KS), tEnd, N).y[0],
-    // the interaction: the largest |y_j| of the other outputs after the step of r₁
-    cross = Math.max(0, ...ys.slice(1).flatMap(v => v.map(Math.abs)));
-  return { t, y, u, m: stepMeasures(t, y, u), cross };
-}
-
-// the loops of the plant with the parameter varied by each factor, and of the plant with the gain errors, with the
-// same controller K (their poles: the samples of the step responses follow the fastest oscillation of every loop)
-function otherLoops(st: State, G: SS, K: SS) {
-  const params = st.p[st.plant],
-    vkey = st.vary.key,
-    loops =
-      st.vary.on && vkey in params
-        ? st.vary.factors.map(factor => {
-            const value = params[vkey] * factor,
-              lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
-            return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
-          })
-        : [],
-    gerrLoop = st.gerr.on
-      ? (() => {
-          const T = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
-          return { T, poles: T.n ? eig(T.A) : [] };
-        })()
-      : null;
-  return { loops, gerrLoop };
-}
-type OtherLoops = ReturnType<typeof otherLoops>;
-// the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them
-function variantsOf(o: OtherLoops, ref: (H: SS) => SS, g: (H: SS) => number[], tEnd: number, N: number) {
-  const variants: Variant[] = o.loops.map(({ factor, value, lv, poles: pv }) => ({
-      factor,
-      value,
-      stable: isStable(lv.T),
-      poles: pv,
-      maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
-      y: stepResponse(ref(lv.T), tEnd, N).y[0],
-      S: g(lv.S),
-      T: g(lv.T),
-    })),
-    l = o.gerrLoop,
-    gerr = l
-      ? {
-          stable: isStable(l.T),
-          maxRe: l.poles.length ? Math.max(...l.poles.map(z => z.re)) : -Infinity,
-          ys: stepResponse(ref(l.T), tEnd, N).y,
-        }
-      : null;
-  return { variants, gerr };
-}
 // the H∞ norms of S, T and of the weighted functions (Infinity when the loop is unstable)
 function normsOf(st: State, G: SS, lf: { S: SS; T: SS; KS: SS }, stable: boolean): Result['norms'] {
   const n = (H: SS) => (stable ? norm(H) : Infinity);
@@ -477,7 +312,7 @@ export function analyze(st: State = SETTINGS): Result {
     hinf,
     hls,
     red,
-    disc: discOf(st, G, K, set.plants),
+    disc: sampledLoop(G, K, set.plants, st.disc, st.tEnd),
     hlsGain: hls ? { Ls: g(hls.Gs), L: gain.L } : null,
     mix: mixedSensitivity(gain, KS, WS, WT, weightU(st.w), G, w),
     norms: normsOf(st, G, { S, T, KS }, stable),

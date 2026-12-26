@@ -7,7 +7,7 @@
    (drag, the arrow keys; a double-click goes back to the first size; Esc stops a drag). Above the settings, as in
    SigmaOmega, ≪ folds them into a narrow button (≫ shows them again) and ⇔ widens them. A panel is placed under the
    settings, at their width, by ⇤ in its title or by dragging ⠿ onto them, and goes back by ⇥ or by dragging it into
-   the views (121-layout-under.ts); the views keep one panel. The layout (115-layout.ts) is
+   the views; the views keep one panel. The layout (its operations: 058-layout.ts) is
    kept in the browser, and "Reset the layout" brings back the first one. The handles themselves: 488-panel-handles.ts;
    the menus that choose the panels shown: 492-panel-menus.ts. As LambdaPhi (490-panel-layout.ts). */
 import { minWidth, PANEL_IDS, type PanelId } from './057-panels.ts';

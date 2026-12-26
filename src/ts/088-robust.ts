@@ -7,11 +7,16 @@
    this is the same number. At each frequency the condition says that the disc of radius |W_I L| around L(jω) does
    not contain −1: |W_I L| < |1 + L|. 1/‖W_I T‖∞ is the factor by which the uncertainty may grow.
    The set of plants itself is checked plant by plant (a dead time by its Padé approximation of order 2).
-   An interval polynomial is checked by Kharitonov's four polynomials and by its value sets (039). */
+   An interval polynomial is checked by Kharitonov's four polynomials and by its value sets (039).
+   The plants of the set (setPlants), the plant with gain errors at its input or output (and the corners of the box of
+   errors), and the loops of the plant with a parameter varied by factors, with the same controller. */
 import { eig } from './030-matrix.ts';
-import { freq, loopFunctions, series, ss, tf, type SS } from './034-ss.ts';
+import { freq, gain as staticGain, loopFunctions, series, ss, tf, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { kharitonovTest, valueSet } from './039-kharitonov.ts';
+import { MODELS } from './050-models.ts';
+import type { State } from './060-state.ts';
+import { stepResponse } from './070-response.ts';
 import { setPoints, weightIGain, type Range, type WeightI } from './087-uncertainty.ts';
 
 /** W_I(s) = (τ s + r₀)/((τ/r_∞) s + 1) = r_∞ + (r₀ − r_∞)(r_∞/τ)/(s + r_∞/τ) as a state-space system */
@@ -139,4 +144,100 @@ export function intervalPolynomial(lo: number[], hi: number[], wmax: number): In
       );
     });
   return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
+}
+
+/** The plants of the set (a dead time by its Padé approximation of order 2) */
+export function setPlants(
+  G: SS,
+  plantOf: (f: Record<string, number>) => SS,
+  ranges: { key: string; lo: number; hi: number }[],
+  n: number,
+  delay: number,
+): SS[] {
+  return setPoints(ranges, n, delay).map(p => {
+    const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
+    return p.theta > 0 ? series(pade2(p.theta), Gk) : Gk;
+  });
+}
+/** The plant with gain errors e (one per channel) at its input, G(I + diag(e)), or output, (I + diag(e))G */
+function gerrPlant(G: SS, where: 'input' | 'output', e: number[]): SS {
+  const k = where === 'input' ? G.m : G.p,
+    E = staticGain(
+      Array.from({ length: k }, (_, i) =>
+        Array.from({ length: k }, (_, j) => (i === j ? 1 + (e[i] ?? e[e.length - 1]) : 0)),
+      ),
+    );
+  return where === 'input' ? series(E, G) : series(G, E);
+}
+/** The plants with the gain errors of the settings at every combination of their signs (±|e_i|), the corners of the
+ *  box of errors (for the comparison of designs of a multivariable plant) */
+export function gerrCorners(G: SS, where: 'input' | 'output', e: number[]): SS[] {
+  const k = where === 'input' ? G.m : G.p,
+    mag = Array.from({ length: k }, (_, i) => Math.abs(e[i] ?? e[e.length - 1]));
+  return Array.from({ length: 2 ** k }, (_, c) =>
+    gerrPlant(
+      G,
+      where,
+      mag.map((m, i) => ((c >> i) & 1 ? -m : m)),
+    ),
+  );
+}
+
+/** A loop of the plant with its parameter varied by a factor, as the results show it */
+export interface Variant {
+  factor: number;
+  /** the value of the parameter */
+  value: number;
+  stable: boolean;
+  /** the poles of the closed loop and the largest real part */
+  poles: { re: number; im: number }[];
+  maxRe: number;
+  /** the step response from r to y, the gains of S and T */
+  y: number[];
+  S: number[];
+  T: number[];
+}
+// the loops of the plant with the parameter varied by each factor, and of the plant with the gain errors, with the
+// same controller K (their poles: the samples of the step responses follow the fastest oscillation of every loop)
+export function otherLoops(st: State, G: SS, K: SS) {
+  const params = st.p[st.plant],
+    vkey = st.vary.key,
+    loops =
+      st.vary.on && vkey in params
+        ? st.vary.factors.map(factor => {
+            const value = params[vkey] * factor,
+              lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
+            return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+          })
+        : [],
+    gerrLoop = st.gerr.on
+      ? (() => {
+          const T = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
+          return { T, poles: T.n ? eig(T.A) : [] };
+        })()
+      : null;
+  return { loops, gerrLoop };
+}
+type OtherLoops = ReturnType<typeof otherLoops>;
+// the variants (the plant with the varied parameter) and the loop with the gain errors, as the results show them
+export function variantsOf(o: OtherLoops, ref: (H: SS) => SS, g: (H: SS) => number[], tEnd: number, N: number) {
+  const variants: Variant[] = o.loops.map(({ factor, value, lv, poles: pv }) => ({
+      factor,
+      value,
+      stable: isStable(lv.T),
+      poles: pv,
+      maxRe: pv.length ? Math.max(...pv.map(z => z.re)) : -Infinity,
+      y: stepResponse(ref(lv.T), tEnd, N).y[0],
+      S: g(lv.S),
+      T: g(lv.T),
+    })),
+    l = o.gerrLoop,
+    gerr = l
+      ? {
+          stable: isStable(l.T),
+          maxRe: l.poles.length ? Math.max(...l.poles.map(z => z.re)) : -Infinity,
+          ys: stepResponse(ref(l.T), tEnd, N).y,
+        }
+      : null;
+  return { variants, gerr };
 }

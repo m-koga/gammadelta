@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.23.8">
+<meta name="version" content="0.23.9">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -714,7 +714,7 @@ main.side-folded .side-open:hover {
   letter-spacing: 0.15em;
 }
 
-/* the panels placed under the settings panel, at its width (121-layout-under.ts); hidden with the folded panel */
+/* the panels placed under the settings panel, at its width (moveUnder of 058-layout.ts, 490-panel-layout.ts); hidden with the folded panel */
 .under-settings {
   display: flex;
   flex-direction: column;
@@ -1346,6 +1346,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.23.9",
+      d: "2026-12-26",
+      en: [
+        "Development: the results (090-analysis.ts, from 486 to 319 lines) keep only how the results of the settings are put together; the computations they used go to the files of their topics: the step of a loop and the worst measures of a set to the specifications (086), the plants of the set, the gain errors and the loops of the varied parameter to robust stability (088), the sampled loop to the discrete-time systems (071). The design task now imports them from there.",
+        "Development: the comments that named files of the sister apps as files of GammaDelta now name the files of GammaDelta, and a test checks that every file named in the comments exists."
+      ],
+      ja: [
+        "開発：結果（090-analysis.ts，486 行から 319 行）には設定の結果のまとめ方だけを残し，使っていた計算を話題のファイルに移した：閉ループの段階応答と集合の最悪の測定値を設計仕様（086）に，制御対象の集合・ゲインの誤差・パラメータを変えた閉ループをロバスト安定（088）に，サンプル値の閉ループを離散時間系（071）に。設計課題はそこから import するようにした。",
+        "開発：姉妹アプリのファイル名を GammaDelta のファイルとして挙げていたコメントを GammaDelta のファイルに直し，コメントで挙げたファイルが実在することをテストで確かめるようにした。"
+      ]
+    },
     {
       v: "0.23.8",
       d: "2026-12-25",
@@ -4859,6 +4871,7 @@ body.popwin.popwin-manual {
     dfreq: () => dfreq,
     dmargins: () => dmargins,
     dstep: () => dstep,
+    sampledLoop: () => sampledLoop,
     spectralRadius: () => spectralRadius
   });
   function c2d(G, Ts, method) {
@@ -4923,6 +4936,23 @@ body.popwin.popwin-manual {
       }
     }
     return { pm, gmDb, vm };
+  }
+  function sampledLoop(G, K, plants, disc, tEnd) {
+    const Ts = disc.Ts;
+    if (!(Ts > 0)) return null;
+    const Kd = c2d(K, Ts, disc.method), { T: T2, KS } = loopFunctions(c2d(G, Ts, "zoh"), Kd), rho = spectralRadius(T2), stable = rho < 1, N = Math.min(5e3, Math.max(1, Math.round(tEnd / Ts))), t = Array.from({ length: N + 1 }, (_, k) => k * Ts), siso = G.m === 1 && G.p === 1, sampledStable = (Gk) => spectralRadius(loopFunctions(c2d(Gk, Ts, "zoh"), Kd).T) < 1;
+    return {
+      Ts,
+      Kd,
+      rho,
+      stable,
+      t,
+      y: stable ? dstep(T2, N)[0] : t.map(() => NaN),
+      u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
+      margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, "zoh")), Ts) : null,
+      setStable: plants ? plants.filter(sampledStable).length : null,
+      setCount: plants ? plants.length : null
+    };
   }
 
   // src/ts/080-scenario.ts
@@ -5260,7 +5290,9 @@ body.popwin.popwin-manual {
   __export(specs_exports, {
     checkSpecs: () => checkSpecs,
     loopMeasures: () => loopMeasures,
-    stepMeasures: () => stepMeasures
+    loopStep: () => loopStep,
+    stepMeasures: () => stepMeasures,
+    worstOf: () => worstOf
   });
   function stepMeasures(t, y, u) {
     const f = y[y.length - 1], peak = Math.max(...y), band = 0.02 * Math.abs(f);
@@ -5302,6 +5334,26 @@ body.popwin.popwin-manual {
         if (sp[k]) rows2.push({ key: k, limit: 1, nominal: norms[k], set: null, ok: norms[k] < 1 });
     }
     return { rows: rows2, all: rows2.length > 0 && rows2.every((r) => r.ok) };
+  }
+  function loopStep(G, K, F, tEnd, N, umax = 0) {
+    const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
+    if (umax > 0 && G.m === 1 && G.p === 1) {
+      const r = saturatedStep(G, K, F, tEnd, N, umax);
+      return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u), cross: 0 };
+    }
+    const { T: T2, KS } = loopFunctions(G, K), ref = (H) => F ? series(F, H) : H, t = Array.from({ length: N + 1 }, (_, k) => k * tEnd / N);
+    if (!isStable(T2)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad, cross: Infinity };
+    const ys = stepResponse(ref(T2), tEnd, N).y, y = ys[0], u = stepResponse(ref(KS), tEnd, N).y[0], cross = Math.max(0, ...ys.slice(1).flatMap((v) => v.map(Math.abs)));
+    return { t, y, u, m: stepMeasures(t, y, u), cross };
+  }
+  function worstOf(ms) {
+    return {
+      overshoot: Math.max(...ms.map((m) => m.overshoot)),
+      settling: Math.max(...ms.map((m) => m.settling)),
+      umax: Math.max(...ms.map((m) => m.umax)),
+      stable: ms.filter((m) => Number.isFinite(m.overshoot)).length,
+      count: ms.length
+    };
   }
 
   // src/ts/087-uncertainty.ts
@@ -5371,10 +5423,14 @@ body.popwin.popwin-manual {
   // src/ts/088-robust.ts
   var robust_exports = {};
   __export(robust_exports, {
+    gerrCorners: () => gerrCorners,
     intervalPolynomial: () => intervalPolynomial,
+    otherLoops: () => otherLoops,
     pade2: () => pade2,
     robustStability: () => robustStability,
     roots: () => roots,
+    setPlants: () => setPlants,
+    variantsOf: () => variantsOf,
     weightISS: () => weightISS
   });
   function weightISS(w) {
@@ -5429,6 +5485,59 @@ body.popwin.popwin-manual {
       return Math.min(v.re[0], u.re[0]) <= 0 && Math.max(v.re[1], u.re[1]) >= 0 && Math.min(v.im[0], u.im[0]) <= 0 && Math.max(v.im[1], u.im[1]) >= 0;
     });
     return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
+  }
+  function setPlants(G, plantOf, ranges, n, delay) {
+    return setPoints(ranges, n, delay).map((p) => {
+      const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
+      return p.theta > 0 ? series(pade2(p.theta), Gk) : Gk;
+    });
+  }
+  function gerrPlant(G, where, e) {
+    const k = where === "input" ? G.m : G.p, E = gain(
+      Array.from(
+        { length: k },
+        (_, i) => Array.from({ length: k }, (_2, j) => i === j ? 1 + (e[i] ?? e[e.length - 1]) : 0)
+      )
+    );
+    return where === "input" ? series(E, G) : series(G, E);
+  }
+  function gerrCorners(G, where, e) {
+    const k = where === "input" ? G.m : G.p, mag = Array.from({ length: k }, (_, i) => Math.abs(e[i] ?? e[e.length - 1]));
+    return Array.from(
+      { length: 2 ** k },
+      (_, c) => gerrPlant(
+        G,
+        where,
+        mag.map((m, i) => c >> i & 1 ? -m : m)
+      )
+    );
+  }
+  function otherLoops(st, G, K) {
+    const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
+      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
+      return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
+    }) : [], gerrLoop = st.gerr.on ? (() => {
+      const T2 = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
+      return { T: T2, poles: T2.n ? eig(T2.A) : [] };
+    })() : null;
+    return { loops, gerrLoop };
+  }
+  function variantsOf(o, ref, g, tEnd, N) {
+    const variants = o.loops.map(({ factor, value: value2, lv, poles: pv }) => ({
+      factor,
+      value: value2,
+      stable: isStable(lv.T),
+      poles: pv,
+      maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
+      y: stepResponse(ref(lv.T), tEnd, N).y[0],
+      S: g(lv.S),
+      T: g(lv.T)
+    })), l = o.gerrLoop, gerr = l ? {
+      stable: isStable(l.T),
+      maxRe: l.poles.length ? Math.max(...l.poles.map((z) => z.re)) : -Infinity,
+      ys: stepResponse(ref(l.T), tEnd, N).y
+    } : null;
+    return { variants, gerr };
   }
 
   // src/ts/089-performance.ts
@@ -5517,10 +5626,7 @@ body.popwin.popwin-manual {
   var analysis_exports = {};
   __export(analysis_exports, {
     analyze: () => analyze,
-    gerrCorners: () => gerrCorners,
-    loopStep: () => loopStep,
-    samples: () => samples,
-    setPlants: () => setPlants
+    samples: () => samples
   });
   function range(G, corners) {
     const mags = [...(G.n ? eig(G.A) : []).map((z) => Math.hypot(z.re, z.im)), ...corners].filter((x) => x > 1e-9);
@@ -5532,61 +5638,9 @@ body.popwin.popwin-manual {
     const w = Math.max(0, ...poles.map((z) => Math.abs(z.im)));
     return Math.min(5e3, Math.max(500, Math.ceil(tEnd * w / (2 * Math.PI) * 20)));
   }
-  function setPlants(G, plantOf, ranges, n, delay) {
-    return setPoints(ranges, n, delay).map((p) => {
-      const Gk = Object.keys(p.factors).length ? plantOf(p.factors) : G;
-      return p.theta > 0 ? series(pade2(p.theta), Gk) : Gk;
-    });
-  }
   function specsOf(st, G, K, N, plants, perf, F) {
     const sp = st.spec, nominal = loopStep(G, K, F, st.tEnd, N).m, set = sp.set && plants ? worstOf(plants.map((Gk) => loopStep(Gk, K, F, st.tEnd, N).m)) : null;
     return { nominal, set, ...checkSpecs(sp, nominal, set, perf && { np: perf.np, rs: perf.rs, rp: perf.rp }) };
-  }
-  function gerrPlant(G, where, e) {
-    const k = where === "input" ? G.m : G.p, E = gain(
-      Array.from(
-        { length: k },
-        (_, i) => Array.from({ length: k }, (_2, j) => i === j ? 1 + (e[i] ?? e[e.length - 1]) : 0)
-      )
-    );
-    return where === "input" ? series(E, G) : series(G, E);
-  }
-  function gerrCorners(G, where, e) {
-    const k = where === "input" ? G.m : G.p, mag = Array.from({ length: k }, (_, i) => Math.abs(e[i] ?? e[e.length - 1]));
-    return Array.from(
-      { length: 2 ** k },
-      (_, c) => gerrPlant(
-        G,
-        where,
-        mag.map((m, i) => c >> i & 1 ? -m : m)
-      )
-    );
-  }
-  function discOf(st, G, K, plants) {
-    const Ts = st.disc.Ts;
-    if (!(Ts > 0)) return null;
-    const Kd = c2d(K, Ts, st.disc.method), { T: T2, KS } = loopFunctions(c2d(G, Ts, "zoh"), Kd), rho = spectralRadius(T2), stable = rho < 1, N = Math.min(5e3, Math.max(1, Math.round(st.tEnd / Ts))), t = Array.from({ length: N + 1 }, (_, k) => k * Ts), siso = G.m === 1 && G.p === 1, sampledStable = (Gk) => spectralRadius(loopFunctions(c2d(Gk, Ts, "zoh"), Kd).T) < 1;
-    return {
-      Ts,
-      Kd,
-      rho,
-      stable,
-      t,
-      y: stable ? dstep(T2, N)[0] : t.map(() => NaN),
-      u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
-      margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, "zoh")), Ts) : null,
-      setStable: plants ? plants.filter(sampledStable).length : null,
-      setCount: plants ? plants.length : null
-    };
-  }
-  function worstOf(ms) {
-    return {
-      overshoot: Math.max(...ms.map((m) => m.overshoot)),
-      settling: Math.max(...ms.map((m) => m.settling)),
-      umax: Math.max(...ms.map((m) => m.umax)),
-      stable: ms.filter((m) => Number.isFinite(m.overshoot)).length,
-      count: ms.length
-    };
   }
   function compareOf(st, G, plants, N) {
     return st.compare.items.map((d) => {
@@ -5617,44 +5671,6 @@ body.popwin.popwin-manual {
     }
   }
   var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
-  function loopStep(G, K, F, tEnd, N, umax = 0) {
-    const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
-    if (umax > 0 && G.m === 1 && G.p === 1) {
-      const r = saturatedStep(G, K, F, tEnd, N, umax);
-      return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u), cross: 0 };
-    }
-    const { T: T2, KS } = loopFunctions(G, K), ref = (H) => F ? series(F, H) : H, t = Array.from({ length: N + 1 }, (_, k) => k * tEnd / N);
-    if (!isStable(T2)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad, cross: Infinity };
-    const ys = stepResponse(ref(T2), tEnd, N).y, y = ys[0], u = stepResponse(ref(KS), tEnd, N).y[0], cross = Math.max(0, ...ys.slice(1).flatMap((v) => v.map(Math.abs)));
-    return { t, y, u, m: stepMeasures(t, y, u), cross };
-  }
-  function otherLoops(st, G, K) {
-    const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
-      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
-      return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
-    }) : [], gerrLoop = st.gerr.on ? (() => {
-      const T2 = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
-      return { T: T2, poles: T2.n ? eig(T2.A) : [] };
-    })() : null;
-    return { loops, gerrLoop };
-  }
-  function variantsOf(o, ref, g, tEnd, N) {
-    const variants = o.loops.map(({ factor, value: value2, lv, poles: pv }) => ({
-      factor,
-      value: value2,
-      stable: isStable(lv.T),
-      poles: pv,
-      maxRe: pv.length ? Math.max(...pv.map((z) => z.re)) : -Infinity,
-      y: stepResponse(ref(lv.T), tEnd, N).y[0],
-      S: g(lv.S),
-      T: g(lv.T)
-    })), l = o.gerrLoop, gerr = l ? {
-      stable: isStable(l.T),
-      maxRe: l.poles.length ? Math.max(...l.poles.map((z) => z.re)) : -Infinity,
-      ys: stepResponse(ref(l.T), tEnd, N).y
-    } : null;
-    return { variants, gerr };
-  }
   function normsOf(st, G, lf, stable) {
     const n = (H) => stable ? norm(H) : Infinity;
     return {
@@ -5727,7 +5743,7 @@ body.popwin.popwin-manual {
       hinf,
       hls,
       red,
-      disc: discOf(st, G, K, set.plants),
+      disc: sampledLoop(G, K, set.plants, st.disc, st.tEnd),
       hlsGain: hls ? { Ls: g(hls.Gs), L: gain2.L } : null,
       mix: mixedSensitivity(gain2, KS, WS2, WT2, weightU(st.w), G, w),
       norms: normsOf(st, G, { S: S2, T: T2, KS }, stable),

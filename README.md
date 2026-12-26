@@ -62,7 +62,7 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, the kinds of the settings (`059`), settings, step response, the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications (`086`), models of uncertainty (`087`), robust stability and interval polynomials (`088`), robust performance and the limits (`089`), results |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, the kinds of the settings (`059`), settings, step response, discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty (`087`), robust stability, interval polynomials, the plants of the set and the gain errors (`088`), robust performance and the limits (`089`), results |
 | `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
 | `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |

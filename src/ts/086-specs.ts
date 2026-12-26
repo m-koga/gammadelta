@@ -3,11 +3,11 @@
 /* ================= Design specifications =================
    The measures of a step response (overshoot relative to the final value, settling time to ±2 % of it, the largest
    |u|) and the specifications of a design: limits on these measures, and the verdicts of nominal performance,
-   robust stability and robust performance (089). With a set of plants (087, built in 090) the measures of the response are also
-   taken for every plant of the set with the same controller, and the worst is checked. */
-import { loopFunctions, type SS } from './034-ss.ts';
+   robust stability and robust performance (089). With a set of plants (087, built by setPlants of 088) the measures of the response are also
+   taken for every plant of the set with the same controller, and the worst is checked (loopStep, worstOf). */
+import { loopFunctions, series, type SS } from './034-ss.ts';
 import { isStable } from './035-norms.ts';
-import { stepResponse } from './070-response.ts';
+import { saturatedStep, stepResponse } from './070-response.ts';
 
 /** The measures of a step response y (and of the input u) on the times t */
 export interface StepMeasures {
@@ -91,4 +91,41 @@ export function checkSpecs(
     for (const k of ['np', 'rs', 'rp'] as const)
       if (sp[k]) rows.push({ key: k, limit: 1, nominal: norms[k], set: null, ok: norms[k] < 1 });
   return { rows, all: rows.length > 0 && rows.every(r => r.ok) };
+}
+
+/** The step response of a loop (from r₁: y₁ and u₁) and its measures, with the prefilter F and the limit umax of |u|
+ *  (0: none; for a single loop only) */
+export function loopStep(
+  G: SS,
+  K: SS,
+  F: SS | null,
+  tEnd: number,
+  N: number,
+  umax = 0,
+): { t: number[]; y: number[]; u: number[]; m: StepMeasures; cross: number } {
+  const bad = { overshoot: Infinity, settling: Infinity, umax: Infinity };
+  if (umax > 0 && G.m === 1 && G.p === 1) {
+    const r = saturatedStep(G, K, F, tEnd, N, umax);
+    return { t: r.t, y: r.y, u: r.u, m: r.diverged ? bad : stepMeasures(r.t, r.y, r.u), cross: 0 };
+  }
+  const { T, KS } = loopFunctions(G, K),
+    ref = (H: SS) => (F ? series(F, H) : H),
+    t = Array.from({ length: N + 1 }, (_, k) => (k * tEnd) / N);
+  if (!isStable(T)) return { t, y: t.map(() => NaN), u: t.map(() => NaN), m: bad, cross: Infinity };
+  const ys = stepResponse(ref(T), tEnd, N).y,
+    y = ys[0],
+    u = stepResponse(ref(KS), tEnd, N).y[0],
+    // the interaction: the largest |y_j| of the other outputs after the step of r₁
+    cross = Math.max(0, ...ys.slice(1).flatMap(v => v.map(Math.abs)));
+  return { t, y, u, m: stepMeasures(t, y, u), cross };
+}
+/** The worst measures of the loops of a set, and how many are stable */
+export function worstOf(ms: StepMeasures[]): StepMeasures & { stable: number; count: number } {
+  return {
+    overshoot: Math.max(...ms.map(m => m.overshoot)),
+    settling: Math.max(...ms.map(m => m.settling)),
+    umax: Math.max(...ms.map(m => m.umax)),
+    stable: ms.filter(m => Number.isFinite(m.overshoot)).length,
+    count: ms.length,
+  };
 }

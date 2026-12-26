@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Panels and sections of the settings in separate windows (as in SigmaOmega) =================
    ⧉ in the title of a panel, or at the top right of a section of the settings panel (Plant, Controller, …), moves it
-   into a new window of the browser: the same part of the same page, kept up to date, its plots zoomed and dragged as
-   in the page (412-plot-zoom.ts sets up every document). ↩ in the window, or closing it, brings it back to its place;
+   into a new window of the browser: the same part of the same page, kept up to date (its ids found and its texts
+   translated with those of the page: addDocument of 400-dom.ts). ↩ in the window, or closing it, brings it back to its place;
    so does hiding a panel (the menu Plots to show, or the settings no longer using it). The views keep one panel. A
    section leaves a note in the settings panel, shown when the section is chosen there (System setup), with buttons to
    show its window or bring it back. The user manual goes into a window too (⧉ in the bar of its dialog). The windows

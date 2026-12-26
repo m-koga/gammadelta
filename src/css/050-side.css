@@ -67,7 +67,7 @@ main.side-folded .side-open:hover {
   letter-spacing: 0.15em;
 }
 
-/* the panels placed under the settings panel, at its width (121-layout-under.ts); hidden with the folded panel */
+/* the panels placed under the settings panel, at its width (moveUnder of 058-layout.ts, 490-panel-layout.ts); hidden with the folded panel */
 .under-settings {
   display: flex;
   flex-direction: column;

@@ -26,7 +26,7 @@ export interface Layout {
   side: number;
   /** The settings panel folded into a narrow button (as in SigmaOmega) */
   folded: boolean;
-  /** The panels placed under the settings panel, at its width, in their order (121-layout-under.ts); each keeps its
+  /** The panels placed under the settings panel, at its width, in their order (490-panel-layout.ts); each keeps its
    *  place in the rows, where it goes back */
   under: PanelId[];
 }

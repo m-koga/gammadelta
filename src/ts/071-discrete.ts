@@ -5,10 +5,11 @@
    over each period: exp([[A, B], [0, 0]] Ts) = [[Φ, Γ], [0, I]]) or the bilinear (Tustin) transformation
    s = (2/Ts)(z − 1)/(z + 1). A discrete system is written with the same matrices (A, B, C, D) as a continuous one:
    x[k+1] = A x[k] + B u[k], y[k] = C x[k] + D u[k]; the feedback formulas of 034 (loopFunctions) hold for it too.
-   Its frequency response is G(e^{jωTs}), its stability |λ(A)| < 1. */
+   Its frequency response is G(e^{jωTs}), its stability |λ(A)| < 1. The sampled loop of a plant and a controller (the
+   digital implementation) is made of these. */
 import { add, expm, eye, inv, type Mat, mul, scale, sub, eig } from './030-matrix.ts';
 import { cmat, cmul, csolve, type CMat } from './031-complex.ts';
-import { ss, type SS } from './034-ss.ts';
+import { loopFunctions, series, ss, type SS } from './034-ss.ts';
 
 type DiscMethod = 'zoh' | 'tustin';
 
@@ -101,4 +102,53 @@ export function dmargins(L: SS, Ts: number, n = 4000): { pm: number; gmDb: numbe
     }
   }
   return { pm, gmDb, vm };
+}
+
+/** The sampled loop of a controller: the discretized controller, the spectral radius of the sampled closed loop, its
+ *  step response at the samples (y₁ and u₁ from r₁), the margins of the sampled single loop, and the plants of a set
+ *  with a stable sampled loop */
+export interface SampledLoop {
+  Ts: number;
+  Kd: SS;
+  rho: number;
+  stable: boolean;
+  t: number[];
+  y: number[];
+  u: number[];
+  margins: { pm: number; gmDb: number; vm: number } | null;
+  setStable: number | null;
+  setCount: number | null;
+}
+/** The sampled loop of the plant G and the controller K with the sampling period Ts (null: Ts = 0, no sampling): the
+ *  plant held over each period (zero-order hold), the controller discretized by the method; its responses to tEnd,
+ *  and the plants of the set that the sampled loop stabilizes */
+export function sampledLoop(
+  G: SS,
+  K: SS,
+  plants: SS[] | null,
+  disc: { Ts: number; method: 'zoh' | 'tustin' },
+  tEnd: number,
+): SampledLoop | null {
+  const Ts = disc.Ts;
+  if (!(Ts > 0)) return null;
+  const Kd = c2d(K, Ts, disc.method),
+    { T, KS } = loopFunctions(c2d(G, Ts, 'zoh'), Kd),
+    rho = spectralRadius(T),
+    stable = rho < 1,
+    N = Math.min(5000, Math.max(1, Math.round(tEnd / Ts))),
+    t = Array.from({ length: N + 1 }, (_, k) => k * Ts),
+    siso = G.m === 1 && G.p === 1,
+    sampledStable = (Gk: SS) => spectralRadius(loopFunctions(c2d(Gk, Ts, 'zoh'), Kd).T) < 1;
+  return {
+    Ts,
+    Kd,
+    rho,
+    stable,
+    t,
+    y: stable ? dstep(T, N)[0] : t.map(() => NaN),
+    u: stable ? dstep(KS, N)[0] : t.map(() => NaN),
+    margins: siso && stable ? dmargins(series(Kd, c2d(G, Ts, 'zoh')), Ts) : null,
+    setStable: plants ? plants.filter(sampledStable).length : null,
+    setCount: plants ? plants.length : null,
+  };
 }

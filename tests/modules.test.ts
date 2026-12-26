@@ -179,3 +179,25 @@ test('MODULES.md and CITATION.cff are up to date (npm run docs)', () => {
   assert.equal(fs.readFileSync(MODULES_MD, 'utf8'), modulesMd(), 'MODULES.md');
   assert.equal(fs.readFileSync(path.join(ROOT, 'CITATION.cff'), 'utf8'), citation(), 'CITATION.cff');
 });
+
+/* A file named in a comment (NNN-name.ts) is one of src/ts, so that the comments say where a thing is after a file is
+   split or renamed; a line that names a file of the sister apps (LambdaPhi, SigmaOmega) and the history of changes are
+   left out. */
+test('every source file named in the comments of src exists', () => {
+  const css = path.join(ROOT, 'src', 'css'),
+    texts = [
+      ...files()
+        .filter(f => f !== '010-changelog.ts')
+        .map(f => [f, src(f)]),
+      ...fs.readdirSync(css).map(f => [f, fs.readFileSync(path.join(css, f), 'utf8')]),
+    ],
+    missing = texts.flatMap(([f, text]) =>
+      text
+        .split('\n')
+        .filter(line => !/LambdaPhi|SigmaOmega/.test(line))
+        .flatMap(line => line.match(/\b\d{3}-[a-z0-9-]+\.ts\b/g) ?? [])
+        .filter(name => !files().includes(name))
+        .map(name => `${f}: ${name}`),
+    );
+  assert.deepEqual(missing, []);
+});

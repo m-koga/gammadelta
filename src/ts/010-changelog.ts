@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.23.9',
+    d: '2026-12-26',
+    en: [
+      'Development: the results (090-analysis.ts, from 486 to 319 lines) keep only how the results of the settings are put together; the computations they used go to the files of their topics: the step of a loop and the worst measures of a set to the specifications (086), the plants of the set, the gain errors and the loops of the varied parameter to robust stability (088), the sampled loop to the discrete-time systems (071). The design task now imports them from there.',
+      'Development: the comments that named files of the sister apps as files of GammaDelta now name the files of GammaDelta, and a test checks that every file named in the comments exists.',
+    ],
+    ja: [
+      '開発：結果（090-analysis.ts，486 行から 319 行）には設定の結果のまとめ方だけを残し，使っていた計算を話題のファイルに移した：閉ループの段階応答と集合の最悪の測定値を設計仕様（086）に，制御対象の集合・ゲインの誤差・パラメータを変えた閉ループをロバスト安定（088）に，サンプル値の閉ループを離散時間系（071）に。設計課題はそこから import するようにした。',
+      '開発：姉妹アプリのファイル名を GammaDelta のファイルとして挙げていたコメントを GammaDelta のファイルに直し，コメントで挙げたファイルが実在することをテストで確かめるようにした。',
+    ],
+  },
+  {
     v: '0.23.8',
     d: '2026-12-25',
     en: [
