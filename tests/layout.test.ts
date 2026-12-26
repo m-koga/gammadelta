@@ -4,6 +4,7 @@
 // the texts of the exported files
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { CARD_KEYS } from '../src/ts/059-kinds.ts';
 import {
   ANALYSIS_PANELS,
   FIRST_PANELS,
@@ -218,4 +219,9 @@ test('the panel Reduction and implementation of earlier versions opens as Model 
   assert.deepEqual(l.under, ['red', 'disc']);
   const st = readState({ panels: ['block', 'impl'] });
   assert.deepEqual(st.panels, ['block', 'red', 'disc']);
+});
+
+test('the menu System setup begins with the plant, its uncertainty and its variations, and ends with the interval polynomial', () => {
+  assert.deepEqual(CARD_KEYS.slice(0, 3), ['plant', 'uncertainty', 'simulation']);
+  assert.equal(CARD_KEYS.at(-1), 'interval');
 });

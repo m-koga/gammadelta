@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.40.0',
+    d: '2026-12-26',
+    en: [
+      'The menu System setup begins with Plant, Uncertainty of the plant and Variations of the plant (simulation), and ends with Interval polynomial.',
+    ],
+    ja: [
+      'メニュー「系の設定」を，「制御対象」「制御対象の不確かさ」「制御対象の変動（シミュレーション）」で始め，「区間多項式」で終わる順にした。',
+    ],
+  },
+  {
     v: '0.39.0',
     d: '2026-12-26',
     en: [
