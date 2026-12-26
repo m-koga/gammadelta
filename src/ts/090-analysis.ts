@@ -10,7 +10,8 @@ import { eig } from './030-matrix.ts';
 import { csigmaMax } from './032-svd.ts';
 import { freq, loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
-import { MODELS, weightS, weightT, weightU } from './050-models.ts';
+import { weightS, weightT, weightU } from './050-models.ts';
+import { plantSys } from './051-entered-plant.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { S as SETTINGS, type Design, type State } from './060-state.ts';
 import { stepResponse } from './070-response.ts';
@@ -235,7 +236,7 @@ function gainsOf(g: (H: SS) => number[], G: SS, K: SS, L: SS, S: SS, T: SS, WS: 
 function setOfState(st: State, G: SS) {
   const params = st.p[st.plant],
     plantOf = (f: Record<string, number>) =>
-      MODELS[st.plant].sys({
+      plantSys(st, {
         ...params,
         ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
       }),
@@ -245,7 +246,7 @@ function setOfState(st: State, G: SS) {
 }
 
 export function analyze(st: State = SETTINGS): Result {
-  const G = MODELS[st.plant].sys(st.p[st.plant]),
+  const G = plantSys(st),
     WS = weightS(st.w),
     WT = weightT(st.w),
     { K, hinf, hls, red, error } = controllerOf(st, G),

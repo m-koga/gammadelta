@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.25.0',
+    d: '2026-12-26',
+    en: [
+      'A plant of one’s own (card Plant, menu Model): State-space model (entered), the matrices A, B, C, D written as in MATLAB, or Transfer function (entered), each entry an expression in s (a product may be written without *, and binds closer than /), brought to its lowest terms, several entries as a matrix (entries separated by commas, rows by ;). A text with an error is marked with its message and not used; the size of the plant is shown. As many inputs as outputs (at most 4), at most 20 states. An entered plant has no parameters: its set of plants has its dead time only, and no parameter is varied. Saved and linked with the settings.',
+      'Development: 040-parser.ts, the parser of numbers and matrices of LambdaPhi (the same file), and 041-rational.ts, the transfer functions written in s; the test of the translations also checks the messages of the errors of the texts.',
+    ],
+    ja: [
+      '自分の制御対象（カード「制御対象」，メニュー「モデル」）：状態空間表現（入力）は行列 A，B，C，D を MATLAB と同じように書く。伝達関数（入力）は各要素を s の式で書き（積は * を省いてよく，そのときは / より先に計算する），既約にする。複数の要素は行列にする（要素をコンマ，行を ; で区切る）。誤りのある入力は印とメッセージを付けて使わず，制御対象の大きさを示す。入力と出力は同じ数で 4 個まで，状態は 20 個まで。入力した制御対象にはパラメータがないので，制御対象の集合はむだ時間だけで，パラメータは変えない。設定と一緒に保存し，リンクにも入る。',
+      '開発：LambdaPhi の数と行列の構文解析 040-parser.ts（同じファイル）と，s で書いた伝達関数の 041-rational.ts を足した。翻訳のテストは入力の誤りのメッセージも確かめる。',
+    ],
+  },
+  {
     v: '0.24.0',
     d: '2026-12-26',
     en: [

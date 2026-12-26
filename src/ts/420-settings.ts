@@ -6,6 +6,7 @@
    422-settings-events.ts (the inputs of the panels are written by their views: 408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
+import { ENTERED, enteredPlant, plantParams } from './051-entered-plant.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { $, el, hooks } from './400-dom.ts';
@@ -56,10 +57,14 @@ export function options(id: string, items: [string, string][], value: string) {
 function buildPlantAndController() {
   options(
     'plantSel',
-    Object.entries(MODELS).map(([k, m]) => [k, T(m.name)]),
+    [
+      ...Object.entries(MODELS).map(([k, m]) => [k, T(m.name)]),
+      ...Object.entries(ENTERED).map(([k, n]) => [k, T(n)]),
+    ] as [string, string][],
     S.plant,
   );
-  paramRows($('plantParams'), MODELS[S.plant].params, () => S.p[S.plant]);
+  paramRows($('plantParams'), plantParams(S.plant), () => S.p[S.plant]);
+  buildEntered();
   options(
     'ctrlSel',
     CTRL_KINDS.map(k => [k, ctrlName(k)]),
@@ -86,10 +91,24 @@ function buildPlantAndController() {
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
 }
-// the card Simulation: the end time, the parameter varied by factors, and the gain errors
+/** The texts of the entered plant (the one chosen shown), and the size of the plant */
+export function buildEntered(texts = S.entered) {
+  $('enteredSs').hidden = S.plant !== 'ss';
+  $('enteredTf').hidden = S.plant !== 'tf';
+  for (const k of ['A', 'B', 'C', 'D', 'G'] as const) {
+    $<HTMLTextAreaElement>(`plant${k}`).value = texts[k];
+    $<HTMLTextAreaElement>(`plant${k}`).classList.remove('bad');
+    $(`plant${k}Err`).textContent = '';
+  }
+  const G = S.plant === 'ss' || S.plant === 'tf' ? enteredPlant(S.plant, texts).G : null;
+  $('enteredSize').textContent = G ? T('{n} states, {m} inputs and {p} outputs', { n: G.n, m: G.m, p: G.p }) : '';
+}
+// the card Simulation: the end time, the parameter varied by factors (not for an entered plant, which has no
+// parameters), and the gain errors
 function buildSimulation() {
-  const ps = MODELS[S.plant].params;
-  if (!ps.some(p => p.key === S.vary.key)) S.vary.key = ps[0].key;
+  const ps = plantParams(S.plant);
+  $('varyOn').closest('label')!.hidden = !ps.length;
+  if (ps.length && !ps.some(p => p.key === S.vary.key)) S.vary.key = ps[0].key;
   options(
     'varyKey',
     ps.map(p => [p.key, `${T(p.name)} ${p.sym}`]),
@@ -97,7 +116,7 @@ function buildSimulation() {
   );
   $<HTMLInputElement>('varyOn').checked = S.vary.on;
   $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
-  $('varyBox').hidden = !S.vary.on;
+  $('varyBox').hidden = !S.vary.on || !ps.length;
   $<HTMLInputElement>('tEnd').value = String(S.tEnd);
   $<HTMLInputElement>('gerrOn').checked = S.gerr.on;
   $('gerrBox').hidden = !S.gerr.on;
@@ -152,7 +171,7 @@ const UNC_MODES = { mult: 'Relative (multiplicative)', add: 'Additive' } as cons
 /** The card Uncertainty from S.unc (the parameters of the plant in the selects of the ranges) */
 export function buildUncertainty() {
   const u = S.unc,
-    ps = MODELS[S.plant].params;
+    ps = plantParams(S.plant);
   $<HTMLInputElement>('uncOn').checked = u.on;
   $('uncBox').hidden = !u.on;
   options(

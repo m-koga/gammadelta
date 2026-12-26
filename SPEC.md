@@ -58,8 +58,9 @@ The plan:
 | Kind | Description |
 | --- | --- |
 | Example systems | Two-inertia system (motor and load joined by a shaft; the speed measured on the motor's or the load's side; parameters: inertias of the motor and the load, stiffness and damping of the shaft, viscous friction), first-order lag, mass-spring-damper, first-order lag with dead time (Padé approximation), 2 × 2 systems (the linearized four-tank system, a system whose gain differs greatly with direction), cart inverted pendulum (linearized) |
-| Transfer function | Coefficients of numerator and denominator; a transfer-function matrix for several inputs and outputs |
-| State space | Matrices A, B, C, D |
+| Transfer function | Each entry an expression in s (numbers, + − * / ^, parentheses; a product without * binds closer than /), brought to its lowest terms; a matrix of them (entries separated by commas, rows by ;) for several inputs and outputs; each entry realized in the controllable canonical form (version 0.25) |
+| State space | Matrices A, B, C, D written as in MATLAB; D = 0 is the zero matrix (version 0.25) |
+| Limits of an entered plant | As many inputs as outputs, at most 4; at most 20 states; each entry proper. A text with an error is marked with its message and not used (the settings keep the last plant without errors). An entered plant has no parameters: the set of plants has only its dead time, and no parameter can be varied |
 | Generalized plant | Matrices A, B₁, B₂, C₁, C₂, D₁₁, D₁₂, D₂₁, D₂₂ (second book, and further study in chapter 10) |
 
 ### 3.2 Uncertainty

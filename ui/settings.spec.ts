@@ -124,3 +124,43 @@ test('the block diagram goes to a setting by the keyboard (Enter on a part)', as
   await page.keyboard.press('Enter');
   await expect(page.locator('#plantSel')).toBeFocused();
 });
+
+test('a plant entered as a state-space model or as transfer functions, its errors shown and not kept', async ({
+  page,
+}) => {
+  await open(page);
+  await pid(page);
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'ss');
+  await expect(page.locator('#enteredSs')).toBeVisible();
+  await expect(page.locator('#enteredTf')).toBeHidden();
+  await expect(page.locator('#enteredSize')).toHaveText('状態 2 個，入力 1 個，出力 1 個');
+  // a third state in A alone: B is wrong, the plant of the settings unchanged
+  await page.fill('#plantA', '[0 1 0; 0 0 1; -6 -11 -6]');
+  await page.dispatchEvent('#plantA', 'change');
+  await expect(page.locator('#plantB')).toHaveClass(/bad/);
+  await expect(page.locator('#plantBErr')).toHaveText('B は 3 行（状態の数）でなければならない');
+  expect(await page.evaluate(() => (globalThis as unknown as { S: { entered: { A: string } } }).S.entered.A)).toBe(
+    '[0 1; -10 -2]',
+  );
+  // B and C of three states: the plant is kept and the results follow it
+  await page.fill('#plantB', '[0; 0; 6]');
+  await page.fill('#plantC', '[1 0 0]');
+  await page.dispatchEvent('#plantC', 'change');
+  await expect(page.locator('#enteredSize')).toHaveText('状態 3 個，入力 1 個，出力 1 個');
+  await expect(page.locator('#plantBErr')).toBeEmpty();
+  // a 2 × 2 matrix of transfer functions
+  await page.selectOption('#plantSel', 'tf');
+  await page.fill('#plantG', '[12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]');
+  await page.dispatchEvent('#plantG', 'change');
+  await expect(page.locator('#enteredSize')).toHaveText('状態 4 個，入力 2 個，出力 2 個');
+  await panel(page, 'tfplant');
+  await expect(page.locator('#tfPlantBox th')).toHaveText(['G11(s) =', 'G12(s) =', 'G21(s) =', 'G22(s) =']);
+  // an improper entry: its message
+  await page.fill('#plantG', '(s^2 + 1)/(s + 1)');
+  await page.dispatchEvent('#plantG', 'change');
+  await expect(page.locator('#plantGErr')).toContainText('プロパー');
+  // the parameter varied by factors is not offered for an entered plant
+  await card(page, 'simulation');
+  await expect(page.locator('#varyOn')).toBeHidden();
+});

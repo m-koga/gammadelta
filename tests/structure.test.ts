@@ -49,6 +49,8 @@ test('every string of the page has its translation in every language', () => {
     const src = read(`src/ts/${f}`);
     for (const m of src.matchAll(/\bT\(\s*'((?:[^'\\]|\\.)+)'/g)) keys.add(m[1]);
     for (const m of src.matchAll(/\/\/ T: (.+)/g)) keys.add(m[1].trim());
+    // the errors of the texts the user wrote, shown translated (T(e.message))
+    for (const m of src.matchAll(/new InputError\(\s*'((?:[^'\\]|\\.)+)'/g)) keys.add(m[1]);
   }
   const html = read('src/index.html');
   for (const m of html.matchAll(/data-i18n>([^<]+)</g)) keys.add(m[1]);

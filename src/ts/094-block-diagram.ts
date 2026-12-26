@@ -7,7 +7,7 @@
    line or of a fraction, symbols with subscripts and superscripts, and the names of the kinds of controller. The
    drawings are SVG text, with no page. */
 import { T } from './020-i18n.ts';
-import { MODELS } from './050-models.ts';
+import { plantParams, plantSys } from './051-entered-plant.ts';
 import type { CtrlKind } from './059-kinds.ts';
 import type { State } from './060-state.ts';
 
@@ -42,10 +42,9 @@ export interface DiagramParts {
 
 /** The parts of the block diagram of the state st */
 export function partsOf(st: State): DiagramParts {
-  const model = MODELS[st.plant],
-    G = model.sys(st.p[st.plant]),
+  const G = plantSys(st),
     siso = G.m === 1 && G.p === 1,
-    vp = model.params.find(q => q.key === st.vary.key);
+    vp = plantParams(st.plant).find(q => q.key === st.vary.key);
   return {
     ctrl: st.ctrl,
     p: G.p,

@@ -3,16 +3,8 @@
 /* ================= The settings S =================
    Everything the results depend on, in one object that the page edits, saves (localStorage), and writes into a link
    (080). readState() checks a saved or linked object and keeps only valid values. */
-import {
-  defaults,
-  isModel,
-  MODELS,
-  PID_PARAMS,
-  SHAPE_PARAMS,
-  WEIGHT_PARAMS,
-  type ModelKey,
-  type Param,
-} from './050-models.ts';
+import { defaults, MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
+import { ENTERED_DEFAULTS, enteredPlant, type EnteredTexts, isPlant, type PlantKey } from './051-entered-plant.ts';
 import { FIRST_PANELS, PANEL_IDS, type PanelId } from './057-panels.ts';
 import {
   CARD_KEYS,
@@ -28,8 +20,11 @@ import {
 } from './059-kinds.ts';
 
 export interface State {
-  plant: ModelKey;
-  /** the parameters of each plant, by plant */
+  /** the plant: an example (050) or one entered as a state-space model or as transfer functions (051) */
+  plant: PlantKey;
+  /** the texts of the entered plants (valid ones only) */
+  entered: EnteredTexts;
+  /** the parameters of each plant, by plant (none for an entered one) */
   p: Record<string, Record<string, number>>;
   ctrl: CtrlKind;
   pid: Record<string, number>;
@@ -122,7 +117,8 @@ export const MAX_COEFFS = 9;
 export function defaultState(): State {
   return {
     plant: 'twoMotor',
-    p: Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])),
+    entered: { ...ENTERED_DEFAULTS },
+    p: { ...Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])), ss: {}, tf: {} },
     ctrl: 'mixsyn',
     pid: defaults(PID_PARAMS),
     shape: defaults(SHAPE_PARAMS),
@@ -304,12 +300,24 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['compare', readCompare],
 ];
 
+// the texts of the entered plants: those of each form kept when they make a plant together (else its defaults)
+function readEntered(src: unknown, st: State) {
+  const e = objectOf(src);
+  if (!e) return;
+  const t = { ...st.entered };
+  for (const k of ['A', 'B', 'C', 'D', 'G'] as const)
+    if (typeof e[k] === 'string' && (e[k] as string).length <= 4000) t[k] = e[k] as string;
+  const ok = (kind: 'ss' | 'tf') => enteredPlant(kind, t).G !== null;
+  if (ok('ss')) Object.assign(st.entered, { A: t.A, B: t.B, C: t.C, D: t.D });
+  if (ok('tf')) st.entered.G = t.G;
+}
 /** A state from a saved or linked object: every valid value of it over the defaults */
 export function readState(src: unknown): State {
   const st = defaultState(),
     o = objectOf(src);
   if (!o) return st;
-  if (isModel(o.plant)) st.plant = o.plant;
+  if (isPlant(o.plant)) st.plant = o.plant;
+  readEntered(o.entered, st);
   const ps = objectOf(o.p);
   if (ps) for (const [k, m] of Object.entries(MODELS)) readParams(m.params, ps[k], st.p[k]);
   if (CTRL_KINDS.includes(o.ctrl as CtrlKind)) st.ctrl = o.ctrl as CtrlKind;

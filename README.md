@@ -6,7 +6,7 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 
 ## Features (version 0.5)
 
-- **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, a mass-spring-damper system, a lag with an unstable zero, an unstable first-order system, a 2 × 2 distillation column and a 2 × 2 four-tank system, with their parameters.
+- **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, a mass-spring-damper system, a lag with an unstable zero, an unstable first-order system, a 2 × 2 distillation column and a 2 × 2 four-tank system, with their parameters. A plant of one's own can be entered as a state-space model (A, B, C, D as in MATLAB) or as transfer functions in s (a matrix of them for several inputs and outputs).
 - **Norms and singular values** (panel): the singular values over frequency of $G$, $L$, $S$, $T$ or $KS$, the H∞ and H2 norms, the singular value decomposition at a chosen frequency with the principal directions and the condition number, and the gain in an input direction.
 - **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
 - **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the Bode diagram of the open loop (the gains of $G$, $K$ and $L = GK$, the phase of $L$); the Nyquist plot of $L$ with the circle of the vector margin; the step response; the results (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the gain, phase and vector margins, the order of the controller).
@@ -62,7 +62,8 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `037-loopshaping.ts` | H∞ loop shaping |
 | `038-balred.ts` | Hankel singular values and balanced truncation |
 | `039-kharitonov.ts` | Kharitonov's polynomials and the value set |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, the kinds of the settings (`059`), settings, step response, discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty (`087`), robust stability, interval polynomials, the plants of the set and the gain errors (`088`), robust performance and the limits (`089`), results |
+| `040-parser.ts`, `041-rational.ts` | numbers and matrices written as in MATLAB (the same file as LambdaPhi's); transfer functions written in s, in their lowest terms |
+| `050-models.ts` … `090-analysis.ts` | example plants and weights, the entered plant and the plant of the settings (`051`), the kinds of the settings (`059`), settings, step response, discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty (`087`), robust stability, interval polynomials, the plants of the set and the gain errors (`088`), robust performance and the limits (`089`), results |
 | `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
 | `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |

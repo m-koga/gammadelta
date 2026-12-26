@@ -13,6 +13,13 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .row input, .row select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
 .row input.bad { border-color: var(--warn); background: #fdecea; }
+/* a plant entered as matrices or transfer functions: a text box under its name, its error under it */
+.row.ta { grid-template-columns: 40px 1fr; align-items: start; }
+.row.ta span { font-family: 'JetBrains Mono', monospace; padding-top: 4px; }
+.row textarea { font: 12px 'JetBrains Mono', monospace; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; resize: vertical; box-sizing: border-box; }
+.row textarea.bad { border-color: var(--warn); background: #fdecea; }
+.note.err { color: var(--warn); margin: 0 0 4px 48px; }
+.note.err:empty { display: none; }
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
 .panel h3 { font-size: 15px; margin: 0 0 6px 14px; color: var(--accent); }
 .panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }

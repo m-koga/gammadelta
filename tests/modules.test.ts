@@ -151,7 +151,7 @@ test(`no file exports more than ${MAX_EXPORTS} names, but the shared toolkits`, 
    is its own, and can be changed without looking elsewhere. The matrices 030 are the same file as LambdaPhi's, which
    uses the rest of them. (The textbook calls the computing layers by name: its book.config.mjs and CLAUDE.md say which
    it needs.) */
-const SHARED = ['030-matrix.ts'];
+const SHARED = ['030-matrix.ts', '040-parser.ts'];
 test('every export is used outside its file', () => {
   const outside = ['tests', 'ui', 'scripts']
     .flatMap(d =>

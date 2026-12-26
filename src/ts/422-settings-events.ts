@@ -5,13 +5,14 @@
    update(): the numbers within their limits (marked when not), the selects and the checkboxes, the lists written as
    text (the factors of a varied parameter, the gain errors, the bounds of an interval polynomial), the ranges of the
    set of plants and the fit of its weight. The inputs of the panels are set up by their views (408-panel-views.ts). */
-import { isModel } from './050-models.ts';
+import { T } from './020-i18n.ts';
+import { enteredPlant, type EnteredTexts, isPlant } from './051-entered-plant.ts';
 import { CTRL_KINDS, MAX_FACTORS, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, hooks } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
-import { buildSettings, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
+import { buildEntered, buildSettings, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
 
 /** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
 function parseFactors(text: string): number[] | null {
@@ -98,12 +99,37 @@ function parseErrors(text: string): number[] | null {
     : null;
 }
 
+// the texts of an entered plant: read together when one changes (the matrices of a state-space model depend on each
+// other); kept in the settings when they make a plant, else each text with an error marked and its message shown
+function initEntered() {
+  const fields = ['A', 'B', 'C', 'D', 'G'] as const;
+  for (const f of fields)
+    $<HTMLTextAreaElement>(`plant${f}`).addEventListener('change', () => {
+      if (S.plant !== 'ss' && S.plant !== 'tf') return;
+      const texts = Object.fromEntries(
+          fields.map(k => [k, $<HTMLTextAreaElement>(`plant${k}`).value]),
+        ) as unknown as EnteredTexts,
+        { G, errors } = enteredPlant(S.plant, texts);
+      if (G) {
+        S.entered = texts;
+        buildEntered();
+        hooks.update();
+        return;
+      }
+      for (const k of fields) {
+        const e = errors[k];
+        $<HTMLTextAreaElement>(`plant${k}`).classList.toggle('bad', !!e);
+        $(`plant${k}Err`).textContent = e ? T(e.message, e.vars) : '';
+      }
+    });
+}
 // the plant and the kind of controller: the panel built again for them
 function initKinds() {
   onChange<HTMLSelectElement>('plantSel', s => {
-    if (isModel(s.value)) S.plant = s.value;
+    if (isPlant(s.value)) S.plant = s.value;
     buildSettings();
   });
+  initEntered();
   onChange<HTMLSelectElement>('ctrlSel', s => {
     const v = s.value as CtrlKind;
     if (CTRL_KINDS.includes(v)) S.ctrl = v;

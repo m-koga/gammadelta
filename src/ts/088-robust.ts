@@ -14,7 +14,7 @@ import { eig } from './030-matrix.ts';
 import { freq, gain as staticGain, loopFunctions, series, ss, tf, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { kharitonovTest, valueSet } from './039-kharitonov.ts';
-import { MODELS } from './050-models.ts';
+import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
 import { stepResponse } from './070-response.ts';
 import { setPoints, weightIGain, type Range, type WeightI } from './087-uncertainty.ts';
@@ -206,7 +206,7 @@ export function otherLoops(st: State, G: SS, K: SS) {
       st.vary.on && vkey in params
         ? st.vary.factors.map(factor => {
             const value = params[vkey] * factor,
-              lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value }), K);
+              lv = loopFunctions(plantSys(st, { ...params, [vkey]: value }), K);
             return { factor, value, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
           })
         : [],

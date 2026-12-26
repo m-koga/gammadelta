@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.24.0">
+<meta name="version" content="0.25.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -201,6 +201,13 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .row input, .row select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
 .row input.bad { border-color: var(--warn); background: #fdecea; }
+/* a plant entered as matrices or transfer functions: a text box under its name, its error under it */
+.row.ta { grid-template-columns: 40px 1fr; align-items: start; }
+.row.ta span { font-family: 'JetBrains Mono', monospace; padding-top: 4px; }
+.row textarea { font: 12px 'JetBrains Mono', monospace; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; resize: vertical; box-sizing: border-box; }
+.row textarea.bad { border-color: var(--warn); background: #fdecea; }
+.note.err { color: var(--warn); margin: 0 0 4px 48px; }
+.note.err:empty { display: none; }
 .note { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
 .panel h3 { font-size: 15px; margin: 0 0 6px 14px; color: var(--accent); }
 .panel-controls { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin-bottom: 6px; }
@@ -1106,8 +1113,25 @@ body.popwin.popwin-manual {
   <aside id="settings" class="card settings" aria-label="Settings">
     <section class="scard" id="plantCard" data-card="plant">
       <h2 data-i18n>Plant</h2>
-      <label class="row wide"><span data-i18n>Example</span><select id="plantSel"></select></label>
+      <label class="row wide"><span data-i18n>Model</span><select id="plantSel"></select></label>
       <div id="plantParams" class="params"></div>
+      <div id="enteredSs" class="entered">
+        <p class="note" data-i18n>The matrices as in MATLAB, the rows separated by ; or a new line: [0 1; -10 -2]. D = 0 is the zero matrix.</p>
+        <label class="row ta"><span>A</span><textarea id="plantA" rows="2" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantAErr"></p>
+        <label class="row ta"><span>B</span><textarea id="plantB" rows="2" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantBErr"></p>
+        <label class="row ta"><span>C</span><textarea id="plantC" rows="1" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantCErr"></p>
+        <label class="row ta"><span>D</span><textarea id="plantD" rows="1" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantDErr"></p>
+      </div>
+      <div id="enteredTf" class="entered">
+        <p class="note" data-i18n>Each entry an expression in s (a product may be written without *, and binds closer than /); several entries as a matrix, the entries separated by commas and the rows by ;: [1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)].</p>
+        <label class="row ta"><span>G(s)</span><textarea id="plantG" rows="3" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantGErr"></p>
+      </div>
+      <p class="note" id="enteredSize"></p>
     </section>
     <section class="scard" id="ctrlCard" data-card="controller">
       <h2 data-i18n>Controller</h2>
@@ -1350,6 +1374,18 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.25.0",
+      d: "2026-12-26",
+      en: [
+        "A plant of one’s own (card Plant, menu Model): State-space model (entered), the matrices A, B, C, D written as in MATLAB, or Transfer function (entered), each entry an expression in s (a product may be written without *, and binds closer than /), brought to its lowest terms, several entries as a matrix (entries separated by commas, rows by ;). A text with an error is marked with its message and not used; the size of the plant is shown. As many inputs as outputs (at most 4), at most 20 states. An entered plant has no parameters: its set of plants has its dead time only, and no parameter is varied. Saved and linked with the settings.",
+        "Development: 040-parser.ts, the parser of numbers and matrices of LambdaPhi (the same file), and 041-rational.ts, the transfer functions written in s; the test of the translations also checks the messages of the errors of the texts."
+      ],
+      ja: [
+        "自分の制御対象（カード「制御対象」，メニュー「モデル」）：状態空間表現（入力）は行列 A，B，C，D を MATLAB と同じように書く。伝達関数（入力）は各要素を s の式で書き（積は * を省いてよく，そのときは / より先に計算する），既約にする。複数の要素は行列にする（要素をコンマ，行を ; で区切る）。誤りのある入力は印とメッセージを付けて使わず，制御対象の大きさを示す。入力と出力は同じ数で 4 個まで，状態は 20 個まで。入力した制御対象にはパラメータがないので，制御対象の集合はむだ時間だけで，パラメータは変えない。設定と一緒に保存し，リンクにも入る。",
+        "開発：LambdaPhi の数と行列の構文解析 040-parser.ts（同じファイル）と，s で書いた伝達関数の 041-rational.ts を足した。翻訳のテストは入力の誤りのメッセージも確かめる。"
+      ]
+    },
     {
       v: "0.24.0",
       d: "2026-12-26",
@@ -2038,9 +2074,6 @@ body.popwin.popwin-manual {
  },
  "Every specification is met.": {
   "ja": "すべての仕様を満たす。"
- },
- "Example": {
-  "ja": "例"
  },
  "Except for the H∞ design, the weights are used only to evaluate the performance.": {
   "ja": "H∞ 設計のほかでは，重みは性能の評価だけに使う。"
@@ -3046,6 +3079,84 @@ body.popwin.popwin-manual {
  },
  "With several loops, each weight acts on every channel (diag(W, …, W)).": {
   "ja": "多ループでは，各重みがすべてのチャンネルにかかる（diag(W, …, W)）。"
+ },
+ "\"{text}\" is not a finite number": {
+  "ja": "「{text}」は有限の数でない"
+ },
+ "\"{text}\" is not finite": {
+  "ja": "「{text}」は有限でない"
+ },
+ "A \"]\" is missing": {
+  "ja": "「]」がない"
+ },
+ "A division by zero": {
+  "ja": "0 で割っている"
+ },
+ "A must be a square matrix": {
+  "ja": "A は正方行列でなければならない"
+ },
+ "A power must be an integer from −20 to 20": {
+  "ja": "べき乗は −20 から 20 までの整数"
+ },
+ "At most {max} inputs and outputs": {
+  "ja": "入力と出力は {max} 個まで"
+ },
+ "At most {max} states": {
+  "ja": "状態は {max} 個まで"
+ },
+ "B must have {n} rows (the number of states)": {
+  "ja": "B は {n} 行（状態の数）でなければならない"
+ },
+ "C must have {n} columns (the number of states)": {
+  "ja": "C は {n} 列（状態の数）でなければならない"
+ },
+ "Cannot read \"{text}\"": {
+  "ja": "「{text}」を読めない"
+ },
+ "D must be {p} × {m} (outputs × inputs)": {
+  "ja": "D は {p} × {m}（出力 × 入力）でなければならない"
+ },
+ "Each entry an expression in s (a product may be written without *, and binds closer than /); several entries as a matrix, the entries separated by commas and the rows by ;: [1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)].": {
+  "ja": "各要素を s の式で書く（積は * を省いてよく，そのときは / より先に計算する）。複数の要素は行列にし，要素をコンマで，行を ; で区切る：[1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)]。"
+ },
+ "Each entry must be proper (the numerator of no higher degree than the denominator)": {
+  "ja": "各要素はプロパーでなければならない（分子の次数は分母の次数以下）"
+ },
+ "Enter a transfer function": {
+  "ja": "伝達関数を入力する"
+ },
+ "Enter a value": {
+  "ja": "値を入力する"
+ },
+ "Every row must have the same number of elements": {
+  "ja": "すべての行の要素の数は同じでなければならない"
+ },
+ "Model": {
+  "ja": "モデル"
+ },
+ "State-space model (entered)": {
+  "ja": "状態空間表現（入力）"
+ },
+ "The denominator is zero": {
+  "ja": "分母が 0"
+ },
+ "The matrices as in MATLAB, the rows separated by ; or a new line: [0 1; -10 -2]. D = 0 is the zero matrix.": {
+  "ja": "行列は MATLAB と同じように書く（行は ; か改行で区切る）：[0 1; -10 -2]。D = 0 は零行列とする。"
+ },
+ "The plant must have as many outputs as inputs ({m})": {
+  "ja": "制御対象の出力の数は入力の数（{m}）と同じでなければならない"
+ },
+ "Transfer function (entered)": {
+  "ja": "伝達関数（入力）"
+ },
+ "Unknown name \"{name}\"": {
+  "ja": "不明な名前「{name}」"
+ },
+ "Unknown name \"{name}\" (write the transfer function in s)": {
+  "ja": "不明な名前「{name}」（伝達関数は s で書く）"
+ },
+ "{n} states, {m} inputs and {p} outputs": {
+  "ja": "状態 {n} 個，入力 {m} 個，出力 {p} 個"
  }
 };
   var isLang = (x) => typeof x === "string" && Object.prototype.hasOwnProperty.call(LANGUAGES, x);
@@ -4160,6 +4271,319 @@ body.popwin.popwin-manual {
     return { re: [reLo, reHi], im: [imLo, imHi] };
   }
 
+  // src/ts/040-parser.ts
+  var parser_exports = {};
+  __export(parser_exports, {
+    InputError: () => InputError,
+    asError: () => asError,
+    evalExpr: () => evalExpr,
+    matrixText: () => matrixText,
+    parseMatrix: () => parseMatrix
+  });
+  var InputError = class extends Error {
+    vars;
+    constructor(message, vars = {}) {
+      super(message);
+      this.vars = vars;
+    }
+  };
+  var asError = (e) => e instanceof InputError ? e : new InputError(String(e));
+  var FUNCS = {
+    sqrt: Math.sqrt,
+    exp: Math.exp,
+    log: Math.log,
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    abs: Math.abs
+  };
+  var CONSTS = { pi: Math.PI };
+  function evalExpr(text, vars = {}) {
+    const src = text.trim();
+    let i = 0;
+    const peek = () => {
+      while (src[i] === " " || src[i] === "	") i++;
+      return src[i];
+    };
+    const fail = () => {
+      throw new InputError('Cannot read "{text}"', { text: src });
+    };
+    function primary() {
+      const c = peek();
+      if (c === "(") {
+        i++;
+        const v2 = expr();
+        if (peek() !== ")") fail();
+        i++;
+        return v2;
+      }
+      const num3 = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
+      if (num3) {
+        i += num3[0].length;
+        return Number(num3[0]);
+      }
+      const name = /^[A-Za-z_]\w*/.exec(src.slice(i));
+      if (!name) fail();
+      const n = name[0];
+      i += n.length;
+      if (n in FUNCS) {
+        if (peek() !== "(") fail();
+        return FUNCS[n](primary());
+      }
+      if (Object.prototype.hasOwnProperty.call(vars, n)) return vars[n];
+      if (n in CONSTS) return CONSTS[n];
+      throw new InputError('Unknown name "{name}"', { name: n });
+    }
+    function power() {
+      const b = primary();
+      if (peek() === "^") {
+        i++;
+        return b ** unary();
+      }
+      return b;
+    }
+    function unary() {
+      const c = peek();
+      if (c === "-" || c === "+") {
+        i++;
+        const v2 = unary();
+        return c === "-" ? -v2 : v2;
+      }
+      return power();
+    }
+    function term2() {
+      let v2 = unary();
+      for (let c = peek(); c === "*" || c === "/"; c = peek()) {
+        i++;
+        const w = unary();
+        v2 = c === "*" ? v2 * w : v2 / w;
+      }
+      return v2;
+    }
+    function expr() {
+      let v2 = term2();
+      for (let c = peek(); c === "+" || c === "-"; c = peek()) {
+        i++;
+        const w = term2();
+        v2 = c === "+" ? v2 + w : v2 - w;
+      }
+      return v2;
+    }
+    if (!src) throw new InputError("Enter a value");
+    const v = expr();
+    if (peek() !== void 0) fail();
+    if (!Number.isFinite(v)) throw new InputError('"{text}" is not a finite number', { text: src });
+    return v;
+  }
+  function splitRow(row) {
+    const out = [];
+    let cur = "", depth = 0;
+    const isOp = (c) => c !== void 0 && "+-*/^".includes(c);
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i];
+      if (c === "(") depth++;
+      if (c === ")") depth--;
+      if (depth === 0 && c === ",") {
+        out.push(cur);
+        cur = "";
+        continue;
+      }
+      if (depth === 0 && (c === " " || c === "	")) {
+        let j = i;
+        while (row[j] === " " || row[j] === "	") j++;
+        const next = row[j], last = cur.trimEnd().slice(-1);
+        const joins = !cur.trim() || isOp(last) || last === "(" || next === void 0 || next === "," || "*/^".includes(next) || (next === "+" || next === "-") && (row[j + 1] === " " || row[j + 1] === "	");
+        if (!joins) {
+          out.push(cur);
+          cur = "";
+        }
+        i = j - 1;
+        continue;
+      }
+      cur += c;
+    }
+    if (cur.trim()) out.push(cur);
+    return out.map((s) => s.trim());
+  }
+  function parseMatrix(text, vars = {}) {
+    let t = text.trim();
+    if (t.startsWith("[")) {
+      if (!t.endsWith("]")) throw new InputError('A "]" is missing');
+      t = t.slice(1, -1);
+    }
+    const lines = t.split(/[;\n]/).map((r) => r.trim()).filter((r) => r);
+    const M = lines.map((r) => splitRow(r).map((e) => evalExpr(e, vars)));
+    if (M.some((r) => r.length !== M[0].length)) throw new InputError("Every row must have the same number of elements");
+    return M;
+  }
+  var matrixText = (M, fmt2 = (x) => String(x)) => "[" + M.map((r) => r.map(fmt2).join(" ")).join("; ") + "]";
+
+  // src/ts/041-rational.ts
+  var rational_exports = {};
+  __export(rational_exports, {
+    evalRational: () => evalRational,
+    lowestTerms: () => lowestTerms,
+    parseTfMatrix: () => parseTfMatrix
+  });
+  function trim(p) {
+    const i = p.findIndex((c) => c !== 0);
+    return i < 0 ? [0] : p.slice(i);
+  }
+  function mulP(a, b) {
+    const out = new Array(a.length + b.length - 1).fill(0);
+    a.forEach((x, i) => b.forEach((y, j) => out[i + j] += x * y));
+    return out;
+  }
+  function addP(a, b, k = 1) {
+    const n = Math.max(a.length, b.length), pa = [...new Array(n - a.length).fill(0), ...a], pb = [...new Array(n - b.length).fill(0), ...b];
+    return trim(pa.map((x, i) => x + k * pb[i]));
+  }
+  var isZero = (p) => trim(p).every((c) => c === 0);
+  var mul2 = (x, y) => ({ num: mulP(x.num, y.num), den: mulP(x.den, y.den) });
+  var add2 = (x, y, k = 1) => ({
+    num: addP(mulP(x.num, y.den), mulP(y.num, x.den), k),
+    den: mulP(x.den, y.den)
+  });
+  function div(x, y) {
+    if (isZero(y.num)) throw new InputError("A division by zero");
+    return { num: mulP(x.num, y.den), den: mulP(x.den, y.num) };
+  }
+  function pow(x, k) {
+    let r = { num: [1], den: [1] };
+    for (let i = 0; i < Math.abs(k); i++) r = mul2(r, x);
+    return k < 0 ? div({ num: [1], den: [1] }, r) : r;
+  }
+  var constant = (c) => ({ num: [c], den: [1] });
+  function evalRational(text) {
+    const src = text.trim();
+    let i = 0;
+    const peek = () => {
+      while (src[i] === " " || src[i] === "	") i++;
+      return src[i];
+    };
+    const fail = () => {
+      throw new InputError('Cannot read "{text}"', { text: src });
+    };
+    const startsPrimary = (c) => c !== void 0 && /[0-9.(s]/.test(c);
+    function primary() {
+      const c = peek();
+      if (c === "(") {
+        i++;
+        const v2 = expr();
+        if (peek() !== ")") fail();
+        i++;
+        return v2;
+      }
+      const num3 = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
+      if (num3) {
+        i += num3[0].length;
+        return constant(Number(num3[0]));
+      }
+      const name = /^[A-Za-z_]\w*/.exec(src.slice(i));
+      if (!name) fail();
+      i += name[0].length;
+      if (name[0] === "s") return { num: [1, 0], den: [1] };
+      throw new InputError('Unknown name "{name}" (write the transfer function in s)', { name: name[0] });
+    }
+    function power() {
+      const b = primary();
+      if (peek() !== "^") return b;
+      i++;
+      const e = unary(), k = trim(e.num).length === 1 && trim(e.den).length === 1 ? e.num.at(-1) / e.den.at(-1) : NaN;
+      if (!Number.isInteger(k) || Math.abs(k) > 20) throw new InputError("A power must be an integer from −20 to 20");
+      return pow(b, k);
+    }
+    function unary() {
+      const c = peek();
+      if (c === "-" || c === "+") {
+        i++;
+        const v2 = unary();
+        return c === "-" ? mul2(constant(-1), v2) : v2;
+      }
+      return power();
+    }
+    function product() {
+      let v2 = unary();
+      while (startsPrimary(peek())) v2 = mul2(v2, power());
+      return v2;
+    }
+    function term2() {
+      let v2 = product();
+      for (let c = peek(); c === "*" || c === "/"; c = peek()) {
+        i++;
+        const w = product();
+        v2 = c === "/" ? div(v2, w) : mul2(v2, w);
+      }
+      return v2;
+    }
+    function expr() {
+      let v2 = term2();
+      for (let c = peek(); c === "+" || c === "-"; c = peek()) {
+        i++;
+        v2 = add2(v2, term2(), c === "+" ? 1 : -1);
+      }
+      return v2;
+    }
+    if (!src) throw new InputError("Enter a transfer function");
+    const v = expr();
+    if (peek() !== void 0) fail();
+    if (![...v.num, ...v.den].every(Number.isFinite)) throw new InputError('"{text}" is not finite', { text: src });
+    return v;
+  }
+  function roots(p) {
+    const q = trim(p), n = q.length - 1;
+    if (n < 1) return [];
+    const A = zeros(n, n);
+    for (let j = 0; j < n; j++) A[0][j] = -q[j + 1] / q[0];
+    for (let k = 1; k < n; k++) A[k][k - 1] = 1;
+    return eig(A);
+  }
+  function divP(p, f) {
+    const r = p.slice(), q = [];
+    for (let k = 0; k + f.length <= r.length; k++) {
+      const c = r[k];
+      q.push(c);
+      f.forEach((x, j) => r[k + j] -= c * x);
+    }
+    return q.length ? q : [0];
+  }
+  function sharedFactor(num3, den) {
+    const ps = roots(den);
+    for (const z of roots(num3)) {
+      const big = Math.max(1, Math.hypot(z.re, z.im)), p = ps.find((p2) => Math.hypot(p2.re - z.re, p2.im - z.im) <= 1e-6 * big);
+      if (!p) continue;
+      const re = (z.re + p.re) / 2, im = Math.abs(z.im + p.im) / 2;
+      return im <= 1e-9 * big ? [1, -re] : [1, -2 * re, re * re + im * im];
+    }
+    return null;
+  }
+  function lowestTerms(r) {
+    let num3 = trim(r.num), den = trim(r.den);
+    if (isZero(den)) throw new InputError("The denominator is zero");
+    if (isZero(num3)) return { num: [0], den: [1] };
+    for (let f = sharedFactor(num3, den); f; f = sharedFactor(num3, den)) {
+      num3 = divP(num3, f);
+      den = divP(den, f);
+    }
+    const clean = (p) => {
+      const big = Math.max(...p.map(Math.abs));
+      return p.map((c) => Math.abs(c) < 1e-8 * big ? 0 : c / den[0]);
+    };
+    return { num: clean(num3), den: clean(den) };
+  }
+  function parseTfMatrix(text) {
+    let t = text.trim();
+    if (t.startsWith("[")) {
+      if (!t.endsWith("]")) throw new InputError('A "]" is missing');
+      t = t.slice(1, -1);
+    }
+    const lines = t.split(/[;\n]/).map((r) => r.trim()).filter((r) => r);
+    if (!lines.length) throw new InputError("Enter a transfer function");
+    const M = lines.map((r) => r.split(",").map((e) => lowestTerms(evalRational(e))));
+    if (M.some((r) => r.length !== M[0].length)) throw new InputError("Every row must have the same number of elements");
+    return M;
+  }
+
   // src/ts/050-models.ts
   var models_exports = {};
   __export(models_exports, {
@@ -4416,6 +4840,75 @@ body.popwin.popwin-manual {
   var weightT = (w) => tf([1, w.wt / w.MT], [w.AT, w.wt]);
   var weightU = (w) => tf([w.wu], [1]);
   var defaults = (ps) => Object.fromEntries(ps.map((p) => [p.key, p.def]));
+
+  // src/ts/051-entered-plant.ts
+  var entered_plant_exports = {};
+  __export(entered_plant_exports, {
+    ENTERED: () => ENTERED,
+    ENTERED_DEFAULTS: () => ENTERED_DEFAULTS,
+    MAX_CHANNELS: () => MAX_CHANNELS,
+    MAX_STATES: () => MAX_STATES,
+    enteredPlant: () => enteredPlant,
+    isPlant: () => isPlant,
+    plantParams: () => plantParams,
+    plantSys: () => plantSys
+  });
+  var ENTERED = { ss: "State-space model (entered)", tf: "Transfer function (entered)" };
+  var isPlant = (x) => isModel(x) || x === "ss" || x === "tf";
+  var ENTERED_DEFAULTS = {
+    A: "[0 1; -10 -2]",
+    B: "[0; 10]",
+    C: "[1 0]",
+    D: "0",
+    G: "10/(s^2 + 2 s + 10)"
+  };
+  var MAX_STATES = 20;
+  var MAX_CHANNELS = 4;
+  function fromMatrices(t) {
+    const errors = {}, read = (f) => {
+      try {
+        return parseMatrix(t[f]);
+      } catch (e) {
+        errors[f] = asError(e);
+        return null;
+      }
+    };
+    const A = read("A"), B = read("B"), C = read("C"), D0 = read("D");
+    if (!A || !B || !C || !D0) return { G: null, errors };
+    const n = rows(A);
+    if (!n || cols(A) !== n) errors.A = new InputError("A must be a square matrix");
+    else if (n > MAX_STATES) errors.A = new InputError("At most {max} states", { max: MAX_STATES });
+    else if (rows(B) !== n) errors.B = new InputError("B must have {n} rows (the number of states)", { n });
+    else if (cols(C) !== n) errors.C = new InputError("C must have {n} columns (the number of states)", { n });
+    if (Object.keys(errors).length) return { G: null, errors };
+    const m = cols(B), p = rows(C), D = rows(D0) && !(rows(D0) === 1 && cols(D0) === 1 && D0[0][0] === 0) ? D0 : zeros(p, m);
+    if (rows(D) !== p || cols(D) !== m) errors.D = new InputError("D must be {p} × {m} (outputs × inputs)", { p, m });
+    else if (m !== p) errors.C = new InputError("The plant must have as many outputs as inputs ({m})", { m });
+    else if (m > MAX_CHANNELS) errors.B = new InputError("At most {max} inputs and outputs", { max: MAX_CHANNELS });
+    return Object.keys(errors).length ? { G: null, errors } : { G: ss(A, B, C, D), errors };
+  }
+  function fromTf(t) {
+    try {
+      const M = parseTfMatrix(t.G), p = M.length, m = M[0].length;
+      if (m !== p) throw new InputError("The plant must have as many outputs as inputs ({m})", { m });
+      if (m > MAX_CHANNELS) throw new InputError("At most {max} inputs and outputs", { max: MAX_CHANNELS });
+      if (M.flat().some((e) => e.num.length > e.den.length))
+        throw new InputError("Each entry must be proper (the numerator of no higher degree than the denominator)");
+      const G = tfMatrix(M.map((r) => r.map((e) => [e.num, e.den])));
+      if (G.n > MAX_STATES) throw new InputError("At most {max} states", { max: MAX_STATES });
+      return { G, errors: {} };
+    } catch (e) {
+      return { G: null, errors: { G: asError(e) } };
+    }
+  }
+  var enteredPlant = (kind, t) => kind === "ss" ? fromMatrices(t) : fromTf(t);
+  var plantParams = (k) => isModel(k) ? MODELS[k].params : [];
+  function plantSys(st, params) {
+    if (isModel(st.plant)) return MODELS[st.plant].sys(params ?? st.p[st.plant]);
+    const { G, errors } = enteredPlant(st.plant, st.entered);
+    if (!G) throw new Error(`the entered plant has errors: ${Object.keys(errors).join(", ")}`);
+    return G;
+  }
 
   // src/ts/057-panels.ts
   var panels_exports = {};
@@ -4687,7 +5180,8 @@ body.popwin.popwin-manual {
   function defaultState() {
     return {
       plant: "twoMotor",
-      p: Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])),
+      entered: { ...ENTERED_DEFAULTS },
+      p: { ...Object.fromEntries(Object.entries(MODELS).map(([k, m]) => [k, defaults(m.params)])), ss: {}, tf: {} },
       ctrl: "mixsyn",
       pid: defaults(PID_PARAMS),
       shape: defaults(SHAPE_PARAMS),
@@ -4824,10 +5318,21 @@ body.popwin.popwin-manual {
     ["kh", readKh],
     ["compare", readCompare]
   ];
+  function readEntered(src, st) {
+    const e = objectOf(src);
+    if (!e) return;
+    const t = { ...st.entered };
+    for (const k of ["A", "B", "C", "D", "G"])
+      if (typeof e[k] === "string" && e[k].length <= 4e3) t[k] = e[k];
+    const ok = (kind) => enteredPlant(kind, t).G !== null;
+    if (ok("ss")) Object.assign(st.entered, { A: t.A, B: t.B, C: t.C, D: t.D });
+    if (ok("tf")) st.entered.G = t.G;
+  }
   function readState(src) {
     const st = defaultState(), o = objectOf(src);
     if (!o) return st;
-    if (isModel(o.plant)) st.plant = o.plant;
+    if (isPlant(o.plant)) st.plant = o.plant;
+    readEntered(o.entered, st);
     const ps = objectOf(o.p);
     if (ps) for (const [k, m] of Object.entries(MODELS)) readParams(m.params, ps[k], st.p[k]);
     if (CTRL_KINDS.includes(o.ctrl)) st.ctrl = o.ctrl;
@@ -5471,7 +5976,7 @@ body.popwin.popwin-manual {
     otherLoops: () => otherLoops,
     pade2: () => pade2,
     robustStability: () => robustStability,
-    roots: () => roots,
+    roots: () => roots2,
     setPlants: () => setPlants,
     variantsOf: () => variantsOf,
     weightISS: () => weightISS
@@ -5510,7 +6015,7 @@ body.popwin.popwin-manual {
       discs
     };
   }
-  function roots(a) {
+  function roots2(a) {
     const n = a.length - 1;
     if (n < 1) return [];
     const C = Array.from(
@@ -5527,7 +6032,7 @@ body.popwin.popwin-manual {
       const u = fine[Math.min(i + 1, fine.length - 1)];
       return Math.min(v.re[0], u.re[0]) <= 0 && Math.max(v.re[1], u.re[1]) >= 0 && Math.min(v.im[0], u.im[0]) <= 0 && Math.max(v.im[1], u.im[1]) >= 0;
     });
-    return { ...t, sets, zeroIn, roots: t.polys.map(roots) };
+    return { ...t, sets, zeroIn, roots: t.polys.map(roots2) };
   }
   function setPlants(G, plantOf, ranges, n, delay) {
     return setPoints(ranges, n, delay).map((p) => {
@@ -5557,7 +6062,7 @@ body.popwin.popwin-manual {
   }
   function otherLoops(st, G, K) {
     const params = st.p[st.plant], vkey = st.vary.key, loops = st.vary.on && vkey in params ? st.vary.factors.map((factor) => {
-      const value2 = params[vkey] * factor, lv = loopFunctions(MODELS[st.plant].sys({ ...params, [vkey]: value2 }), K);
+      const value2 = params[vkey] * factor, lv = loopFunctions(plantSys(st, { ...params, [vkey]: value2 }), K);
       return { factor, value: value2, lv, poles: lv.T.n ? eig(lv.T.A) : [] };
     }) : [], gerrLoop = st.gerr.on ? (() => {
       const T2 = loopFunctions(gerrPlant(G, st.gerr.where, st.gerr.e), K).T;
@@ -5617,7 +6122,7 @@ body.popwin.popwin-manual {
     const big = Math.max(...n.map(Math.abs));
     let m = n.length;
     while (m > 1 && Math.abs(n[m - 1]) <= 1e-9 * big) m--;
-    return roots(n.slice(0, m));
+    return roots2(n.slice(0, m));
   }
   function performance(G, K, WS2, W, w) {
     const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), abs = (H, x) => {
@@ -5736,14 +6241,14 @@ body.popwin.popwin-manual {
     };
   }
   function setOfState(st, G) {
-    const params = st.p[st.plant], plantOf = (f) => MODELS[st.plant].sys({
+    const params = st.p[st.plant], plantOf = (f) => plantSys(st, {
       ...params,
       ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
     }), uncOn = st.unc.on && G.m === 1 && G.p === 1, ranges = st.unc.ranges.filter((r) => r.key in params);
     return { plantOf, uncOn, ranges, plants: uncOn ? setPlants(G, plantOf, ranges, st.unc.n, st.unc.delay) : null };
   }
   function analyze(st = S) {
-    const G = MODELS[st.plant].sys(st.p[st.plant]), WS2 = weightS(st.w), WT2 = weightT(st.w), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
+    const G = plantSys(st), WS2 = weightS(st.w), WT2 = weightT(st.w), { K, hinf, hls, red, error } = controllerOf(st, G), Fr = prefilter(st.pre, G.p), ref = (H) => Fr ? series(Fr, H) : H;
     const { S: S2, T: T2, KS } = loopFunctions(G, K), L = series(K, G), poles = T2.n ? eig(T2.A) : [], stable = isStable(T2);
     const [a, b] = range(G, ctrlDef(st.ctrl).weights ? [st.w.wb, st.w.wt] : []), w = logspace(a, b, 400), g = (H) => w.map((x) => csigmaMax(freq(H, x))), gain2 = gainsOf(g, G, K, L, S2, T2, WS2, WT2);
     const other = otherLoops(st, G, K), N = samples(st.tEnd, [poles, ...other.loops.map((l) => l.poles), ...other.gerrLoop?.poles ?? []].flat()), step = stable ? stepResponse(ref(T2), st.tEnd, N) : null, us = stable ? stepResponse(ref(KS), st.tEnd, N).y : null, { variants, gerr } = variantsOf(other, ref, g, st.tEnd, N);
@@ -5800,7 +6305,7 @@ body.popwin.popwin-manual {
     tfEntries: () => tfEntries,
     tfEntry: () => tfEntry
   });
-  function trim(n, scale2, tol = 1e-9) {
+  function trim2(n, scale2, tol = 1e-9) {
     let m = n.length;
     while (m > 1 && Math.abs(n[m - 1]) <= tol * scale2[m - 1]) m--;
     return n.slice(0, m);
@@ -5809,13 +6314,13 @@ body.popwin.popwin-manual {
   function tfEntry(G, i, j, tol = 1e-6) {
     const d = G.D[i][j];
     if (!G.n) return { num: [d], den: [1], zeros: [], poles: [], gain: d };
-    const b = G.B.map((r) => [r[j]]), c = [G.C[i]], A = G.A, poles = eig(A), pd = polyFromRoots(poles), pe = polyFromRoots(eig(sub(A, mul(b, c)))), n = trim(
+    const b = G.B.map((r) => [r[j]]), c = [G.C[i]], A = G.A, poles = eig(A), pd = polyFromRoots(poles), pe = polyFromRoots(eig(sub(A, mul(b, c)))), n = trim2(
       pd.map((x, k) => d * x + pe[k] - x),
       pd.map((x, k) => Math.abs(d * x) + Math.abs(pe[k]) + Math.abs(x))
     );
     if (n.length === 1 && Math.abs(n[0]) <= 1e-9 * (Math.abs(d * pd[0]) + Math.abs(pe[0]) + Math.abs(pd[0])))
       return { num: [0], den: [1], zeros: [], poles: [], gain: 0 };
-    const gain2 = n[n.length - 1], zeros2 = roots(n), left = poles.slice(), kept = [];
+    const gain2 = n[n.length - 1], zeros2 = roots2(n), left = poles.slice(), kept = [];
     for (const z of zeros2) {
       let best = -1, dist = Infinity;
       left.forEach((p, k) => {
@@ -5921,7 +6426,7 @@ body.popwin.popwin-manual {
   function taskOf(kind, n) {
     const key2 = `${kind}:${n}`, hit = cache.get(key2);
     if (hit) return hit;
-    const def2 = TASKS[kind], { setup, vars, kp, ki } = def2.make(uniformOf(def2.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = MODELS[setup.plant].sys(params), plantOf = (f) => MODELS[setup.plant].sys({
+    const def2 = TASKS[kind], { setup, vars, kp, ki } = def2.make(uniformOf(def2.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = plantSys(setup), plantOf = (f) => plantSys(setup, {
       ...params,
       ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x]))
     }), plants = setPlants(G, plantOf, setup.unc.ranges, setup.unc.n, setup.unc.delay);
@@ -6077,7 +6582,7 @@ body.popwin.popwin-manual {
     val: () => val
   });
   function partsOf(st) {
-    const model = MODELS[st.plant], G = model.sys(st.p[st.plant]), siso = G.m === 1 && G.p === 1, vp = model.params.find((q) => q.key === st.vary.key);
+    const G = plantSys(st), siso = G.m === 1 && G.p === 1, vp = plantParams(st.plant).find((q) => q.key === st.vary.key);
     return {
       ctrl: st.ctrl,
       p: G.p,
@@ -6985,6 +7490,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   var settings_exports = {};
   __export(settings_exports, {
     SPEC_CHECKS: () => SPEC_CHECKS,
+    buildEntered: () => buildEntered,
     buildSettings: () => buildSettings,
     buildUncertainty: () => buildUncertainty,
     ctrlName: () => ctrlName,
@@ -7027,10 +7533,14 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   function buildPlantAndController() {
     options(
       "plantSel",
-      Object.entries(MODELS).map(([k, m]) => [k, T(m.name)]),
+      [
+        ...Object.entries(MODELS).map(([k, m]) => [k, T(m.name)]),
+        ...Object.entries(ENTERED).map(([k, n]) => [k, T(n)])
+      ],
       S.plant
     );
-    paramRows($("plantParams"), MODELS[S.plant].params, () => S.p[S.plant]);
+    paramRows($("plantParams"), plantParams(S.plant), () => S.p[S.plant]);
+    buildEntered();
     options(
       "ctrlSel",
       CTRL_KINDS.map((k) => [k, ctrlName(k)]),
@@ -7053,9 +7563,21 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     $("preWf").value = String(S.pre.wf);
     $("preOrder").value = String(S.pre.order);
   }
+  function buildEntered(texts = S.entered) {
+    $("enteredSs").hidden = S.plant !== "ss";
+    $("enteredTf").hidden = S.plant !== "tf";
+    for (const k of ["A", "B", "C", "D", "G"]) {
+      $(`plant${k}`).value = texts[k];
+      $(`plant${k}`).classList.remove("bad");
+      $(`plant${k}Err`).textContent = "";
+    }
+    const G = S.plant === "ss" || S.plant === "tf" ? enteredPlant(S.plant, texts).G : null;
+    $("enteredSize").textContent = G ? T("{n} states, {m} inputs and {p} outputs", { n: G.n, m: G.m, p: G.p }) : "";
+  }
   function buildSimulation() {
-    const ps = MODELS[S.plant].params;
-    if (!ps.some((p) => p.key === S.vary.key)) S.vary.key = ps[0].key;
+    const ps = plantParams(S.plant);
+    $("varyOn").closest("label").hidden = !ps.length;
+    if (ps.length && !ps.some((p) => p.key === S.vary.key)) S.vary.key = ps[0].key;
     options(
       "varyKey",
       ps.map((p) => [p.key, `${T(p.name)} ${p.sym}`]),
@@ -7063,7 +7585,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     );
     $("varyOn").checked = S.vary.on;
     $("varyFactors").value = S.vary.factors.join(", ");
-    $("varyBox").hidden = !S.vary.on;
+    $("varyBox").hidden = !S.vary.on || !ps.length;
     $("tEnd").value = String(S.tEnd);
     $("gerrOn").checked = S.gerr.on;
     $("gerrBox").hidden = !S.gerr.on;
@@ -7102,7 +7624,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
   var GERR_WHERE = { input: "At the input G(I + E)", output: "At the output (I + E)G" };
   var UNC_MODES = { mult: "Relative (multiplicative)", add: "Additive" };
   function buildUncertainty() {
-    const u = S.unc, ps = MODELS[S.plant].params;
+    const u = S.unc, ps = plantParams(S.plant);
     $("uncOn").checked = u.on;
     $("uncBox").hidden = !u.on;
     options(
@@ -7201,11 +7723,33 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
     const parts = text.split(/[\s,]+/).filter(Boolean).map(Number);
     return parts.length >= 1 && parts.length <= 4 && parts.every((x) => Number.isFinite(x) && x > -1 && x <= 100) ? parts : null;
   }
+  function initEntered() {
+    const fields = ["A", "B", "C", "D", "G"];
+    for (const f of fields)
+      $(`plant${f}`).addEventListener("change", () => {
+        if (S.plant !== "ss" && S.plant !== "tf") return;
+        const texts = Object.fromEntries(
+          fields.map((k) => [k, $(`plant${k}`).value])
+        ), { G, errors } = enteredPlant(S.plant, texts);
+        if (G) {
+          S.entered = texts;
+          buildEntered();
+          hooks.update();
+          return;
+        }
+        for (const k of fields) {
+          const e = errors[k];
+          $(`plant${k}`).classList.toggle("bad", !!e);
+          $(`plant${k}Err`).textContent = e ? T(e.message, e.vars) : "";
+        }
+      });
+  }
   function initKinds() {
     onChange("plantSel", (s) => {
-      if (isModel(s.value)) S.plant = s.value;
+      if (isPlant(s.value)) S.plant = s.value;
       buildSettings();
     });
+    initEntered();
     onChange("ctrlSel", (s) => {
       const v = s.value;
       if (CTRL_KINDS.includes(v)) S.ctrl = v;
@@ -7581,16 +8125,16 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
         { x: r.w, y: dB3(u.nominal), color: COLORS.L, label: T("nominal |G|") }
       ]
     });
-    const es = pick(u.errors).map(dB3), env = dB3(u.envelope), wt = dB3(u.weight), add2 = S.unc.mode === "add";
+    const es = pick(u.errors).map(dB3), env = dB3(u.envelope), wt = dB3(u.weight), add3 = S.unc.mode === "add";
     drawPlot(ecv, {
       xlog: true,
       xlabel: T("Frequency ω (rad/s)"),
-      ylabel: add2 ? T("Additive error (dB)") : T("Relative error (dB)"),
+      ylabel: add3 ? T("Additive error (dB)") : T("Relative error (dB)"),
       ylim: dbRange(env, wt),
       series: [
         ...es.map((y) => ({ x: r.w, y, ...thin })),
-        { x: r.w, y: env, color: COLORS.T, label: add2 ? T("largest |G_k − G|") : T("largest |G_k − G|/|G|") },
-        { x: r.w, y: wt, color: COLORS.S, label: add2 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
+        { x: r.w, y: env, color: COLORS.T, label: add3 ? T("largest |G_k − G|") : T("largest |G_k − G|/|G|") },
+        { x: r.w, y: wt, color: COLORS.S, label: add3 ? "|W_I G|" : "|W_I|", dash: [6, 4] }
       ]
     });
     const table4 = el("table"), row = (k, v, cls = "") => {
@@ -8004,7 +8548,7 @@ K = ${ss2}(Ak, Bk, Ck, Dk)${end}
       info.replaceChildren();
       return;
     }
-    const add2 = S.unc.mode === "add", name = add2 ? "|W_A KS|" : "|W_I T|", t = dB2(rb.T), iw = dB2(rb.invW), m = dB2(rb.mag), all = [...t, ...iw, ...m].filter(Number.isFinite), hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
+    const add3 = S.unc.mode === "add", name = add3 ? "|W_A KS|" : "|W_I T|", t = dB2(rb.T), iw = dB2(rb.invW), m = dB2(rb.mag), all = [...t, ...iw, ...m].filter(Number.isFinite), hi = Math.min(60, Math.ceil(Math.max(...all) / 10) * 10 + 10), lo = Math.max(hi - 100, Math.floor(Math.min(...all) / 10) * 10);
     drawPlot(cv, {
       xlog: true,
       xlabel: T("Frequency ω (rad/s)"),
@@ -8815,7 +9359,7 @@ u[k]   = C x[k] + D e[k]
     manualBody: () => manualBody,
     openManual: () => openManual
   });
-  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the state-space model of the generalized plant, the set of plants and its weight</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. <b>Show: Generalized plant</b> draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.</p>\n<p>In <b>Plots to show</b>, <b>State-space model of the plant</b> shows the matrix [A B; C D] of the plant G, and <b>State-space model of the generalized plant</b> the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it. <b>State-space model of the controller</b> shows [A_K B_K; C_K D_K] of the controller (u = K e), and <b>Transfer function of the plant</b> and <b>Transfer function of the controller</b> show each entry as a ratio of polynomials in its lowest terms (the poles and zeros that cancel removed, the denominator monic), with its poles and zeros. <b>Transfer functions of the weights</b> shows in the same way the weights W_S, W_T and W_u, the weight W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞ loop shaping, and says what each is used for (the weights of mixed sensitivity design only that controller; for the others they evaluate the performance).</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象・制御器・一般化プラントの MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図，制御対象と制御器の状態空間表現と伝達関数，一般化プラントの状態空間表現，制御対象の集合と重み</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．<b>表示：一般化プラント</b> にすると，一般化プラント P（入力 w，u，出力 z，y）とその下の制御器を描く：混合感度の一般化プラント（制御対象の集合の不確かさ Δ を含む），H∞ ループ整形では既約分解の問題の一般化プラント．</p>\n<p><b>表示する図</b> の <b>制御対象の状態空間表現</b> は制御対象 G の行列 [A B; C D] を，<b>一般化プラントの状態空間表現</b> はブロック線図と同じ一般化プラント P の行列 [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] を示す．行と列には，それが属する状態・入力・出力の名前（たとえば重み W_S の状態 x_S (W_S)，z₁ = W_S e）を付け，下にブロックの大きさを示す．<b>制御器の状態空間表現</b> は制御器（u = K e）の [A_K B_K; C_K D_K] を示す．<b>制御対象の伝達関数</b> と <b>制御器の伝達関数</b> は，各要素を既約な多項式の比（打ち消し合う極と零点を除き，分母の最高次の係数を 1 にしたもの）で示し，極と零点を添える．<b>重み関数の伝達関数</b> は，重み W_S，W_T，W_u，制御対象の集合を使うときの重み W_I，H∞ ループ整形の整形の重み W₁ を同じように示し，それぞれの用途を添える（混合感度の重みで設計するのはその制御器だけで，ほかの制御器では性能を評価する）．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
+  var MANUAL = {"en":"<h1 id=\"gammadelta-user-manual\">GammaDelta user manual</h1>\n<p>GammaDelta is a robust control simulator that runs in a browser. It is made for the textbook <i>Hands-On Robust Control</i> and works the same way as its sister apps SigmaOmega (classical control) and LambdaPhi (modern control).</p>\n<h2 id=\"the-screen\">The screen</h2>\n<p>The page has a header (the language and the version; the version opens the change log), the menu bar, the settings panel on the left and the panels on the right. Every change of a value computes again at once and redraws every panel.</p>\n<table><tr><th>Menu</th><th>What it does</th></tr><tr><td>File</td><td>Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (step response and frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python)</td></tr><tr><td>Plots to show</td><td>The block diagram, the step response, S and T, the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the state-space model of the generalized plant, the set of plants and its weight</td></tr><tr><td>System setup</td><td>The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation</td></tr><tr><td>Analysis and design</td><td>Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results</td></tr><tr><td>Exercises</td><td>The design tasks: a kind and a number make a task of one's own</td></tr><tr><td>View settings</td><td>The panels in one column, two columns or side by side; reset the layout; reopen the separate windows</td></tr><tr><td>Help</td><td>This manual</td></tr></table>\n<h2 id=\"the-settings-panel\">The settings panel</h2>\n<p>Only the section chosen in <b>System setup</b> is shown. <b>≪</b> above it folds it into a narrow button (<b>≫</b> shows it again), <b>⇔</b> widens it, and its right edge can be dragged. <b>⧉</b> at the top right of a section opens it in a separate window.</p>\n<ul><li><b>Plant</b>: an example (the two-inertia system with the motor or the load speed, a first-order lag, a mass-spring-damper, a lag with an unstable zero, an unstable first-order system, the distillation column, the four-tank system) and its parameters, or a plant of one's own: <b>State-space model (entered)</b>, the matrices A, B, C, D written as in MATLAB ([0 1; -10 -2], the rows separated by ; or a new line; D = 0 is the zero matrix), or <b>Transfer function (entered)</b>, each entry an expression in s such as 10/(s^2 + 2 s + 10) or 1/(s + 1)(0.5 s + 1) (a product may be written without *, and binds closer than /), several entries as a matrix with the entries separated by commas and the rows by ; ([12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]). A text is read when it is left; one with an error is marked with its message and not used. The plant has as many inputs as outputs (at most 4) and at most 20 states. An entered plant has no parameters: its set of plants is made of its dead time only, and no parameter can be varied.</li><li><b>Controller</b>: PID, H∞ mixed sensitivity, the decoupler G(0)⁻¹ with PID, loop shaping, or H∞ loop shaping; the weights W_S, W_T, W_u and γ/γ_opt; the prefilter of the reference.</li><li><b>Uncertainty</b>: a set of plants from ranges of up to two parameters and a dead time, and the weight W_I that covers it (<b>Fit the weight to the set</b>).</li><li><b>Design specifications</b>: limits of the step response, for the nominal plant and every plant of the set, and the verdicts of nominal performance, robust stability and robust performance.</li><li><b>Interval polynomial</b>: the bounds of the coefficients for Kharitonov's theorem.</li><li><b>Simulation</b>: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.</li></ul>\n<h2 id=\"the-panels\">The panels</h2>\n<p>Each panel has buttons at its top: <b>⠿</b> (top left) moves it (drag it to another row, beside another panel, or between two rows; or the arrow keys), <b>⧉</b> opens it in a separate window, <b>⇤</b> places it under the settings panel (<b>⇥</b> brings it back), and <b>×</b> hides it (show it again from its menu). The bottom edge of a panel sets its height, and the border between two panels side by side shares their widths; a double-click goes back to the first size. The layout is kept in the browser; <b>View settings › Reset the layout</b> brings back the first one.</p>\n<p>The <b>block diagram</b> shows the system the settings describe, drawn from the parts they use; a click on a part opens its setting. <b>Show: Generalized plant</b> draws instead the generalized plant P (inputs w, u; outputs z, y) with the controller below it: the plant of mixed sensitivity (with the uncertainty Δ of the set of plants), or for H∞ loop shaping the plant of the coprime-factor problem.</p>\n<p>In <b>Plots to show</b>, <b>State-space model of the plant</b> shows the matrix [A B; C D] of the plant G, and <b>State-space model of the generalized plant</b> the matrix [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] of the same generalized plant P as the block diagram, with its rows and columns labelled by the states, inputs and outputs they belong to (for example x_S (W_S), the state of the weight W_S, or z₁ = W_S e) and the sizes of the blocks under it. <b>State-space model of the controller</b> shows [A_K B_K; C_K D_K] of the controller (u = K e), and <b>Transfer function of the plant</b> and <b>Transfer function of the controller</b> show each entry as a ratio of polynomials in its lowest terms (the poles and zeros that cancel removed, the denominator monic), with its poles and zeros. <b>Transfer functions of the weights</b> shows in the same way the weights W_S, W_T and W_u, the weight W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞ loop shaping, and says what each is used for (the weights of mixed sensitivity design only that controller; for the others they evaluate the performance).</p>\n<h2 id=\"design-tasks\">Design tasks</h2>\n<p>Choose a kind in <b>Exercises</b>: the panel Design task appears at the top with the task of its number (change the number there and press <b>Start the task</b>). The plant, the set and the specifications are set and the controller becomes zero; design any controller, and each change is graded. <b>Reference design</b> shows a PI controller that meets the task.</p>\n<h2 id=\"links-and-files\">Links and files</h2>\n<p>The settings are kept in the browser. <b>File › Copy link</b> gives a link with the language and the settings in its address (<code>#lang=…&amp;s=…</code>); the links of the textbook have the same form. <b>Save to file</b> and <b>Open file</b> keep the settings in a JSON file. All computation is done in the browser, and nothing is sent anywhere.</p>","ja":"<h1 id=\"gammadelta-利用者マニュアル\">GammaDelta 利用者マニュアル</h1>\n<p>GammaDelta は，ブラウザで動くロバスト制御のシミュレーターである．教科書『動かしてわかるロバスト制御』のために作られ，古典制御の SigmaOmega，現代制御の LambdaPhi と同じ使い方である．</p>\n<h2 id=\"画面\">画面</h2>\n<p>画面は，ヘッダー（言語と版番号．版番号を押すと更新履歴が開く），メニューバー，左の設定パネル，右のパネルからなる．値を変えるとすぐに計算し直し，すべてのパネルが描き直される．</p>\n<table><tr><th>メニュー</th><th>働き</th></tr><tr><td>ファイル</td><td>設定のファイルを開く，設定をファイルに保存，設定を入れたリンクをコピー，既定値に戻す，結果の書き出し（ステップ応答と周波数応答の CSV，ブロック線図の PNG・SVG，制御対象・制御器・一般化プラントの MATLAB/Octave・Python）</td></tr><tr><td>表示する図</td><td>ブロック線図，ステップ応答，S と T，開ループのボード線図，ナイキスト線図，制御対象と制御器の状態空間表現と伝達関数，一般化プラントの状態空間表現，制御対象の集合と重み</td></tr><tr><td>系の設定</td><td>設定パネルに示す区画：制御対象，制御器，不確かさ，設計仕様，区間多項式，シミュレーション</td></tr><tr><td>解析・設計</td><td>ノルムと特異値，ロバスト安定，ロバスト性能と性能の限界，ハリトノフの定理，設計仕様，H∞ 設計，混合感度設計，H∞ ループ整形，設計の比較，低次元化と実装，結果</td></tr><tr><td>演習</td><td>設計課題：種類と番号で一人ひとりの課題を作る</td></tr><tr><td>表示の設定</td><td>パネルを 1 列・2 列・横に並べる，配置を元に戻す，別ウィンドウを開き直す</td></tr><tr><td>使い方</td><td>このマニュアル</td></tr></table>\n<h2 id=\"設定パネル\">設定パネル</h2>\n<p><b>系の設定</b> で選んだ区画だけが表示される．上の <b>≪</b> でパネルを細いボタンにたたみ（<b>≫</b> で元に戻る），<b>⇔</b> で幅を広げる．右端をドラッグしても幅を変えられる．区画の右上の <b>⧉</b> でその区画を別ウィンドウに開く．</p>\n<ul><li><b>制御対象</b>：例（2 慣性系のモーター側・負荷側の速度，1 次遅れ系，ばね・質量・ダンパ系，不安定な零点をもつ 1 次遅れ系，不安定な 1 次系，蒸留塔，4 タンク系）とそのパラメータ，または自分の制御対象．<b>状態空間表現（入力）</b> は行列 A，B，C，D を MATLAB と同じように書く（[0 1; -10 -2]．行は ; か改行で区切る．D = 0 は零行列）．<b>伝達関数（入力）</b> は各要素を 10/(s^2 + 2 s + 10) や 1/(s + 1)(0.5 s + 1) のように s の式で書く（積は * を省いてよく，そのときは / より先に計算する）．複数の要素は行列にし，要素をコンマで，行を ; で区切る（[12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]）．入力は欄を離れたときに読み，誤りがあれば印とメッセージを付けて使わない．制御対象の入力と出力は同じ数で 4 個まで，状態は 20 個まで．入力した制御対象にはパラメータがないので，制御対象の集合はむだ時間だけでつくり，パラメータを変えることはできない．</li><li><b>制御器</b>：PID，H∞ 混合感度，非干渉化 G(0)⁻¹ と PID，ループ整形，H∞ ループ整形．重み W_S，W_T，W_u と γ/γ_opt，目標値の前置補償器．</li><li><b>不確かさ</b>：2 つまでのパラメータの範囲とむだ時間による制御対象の集合と，それを覆う重み W_I（<b>重みを集合に合わせる</b>）．</li><li><b>設計仕様</b>：ステップ応答の上限（公称と集合のすべての制御対象で），公称性能・ロバスト安定・ロバスト性能の判定．</li><li><b>区間多項式</b>：ハリトノフの定理のための係数の上下限．</li><li><b>シミュレーション</b>：終了時刻，制御対象の入力側・出力側のゲインの誤差，倍率で変える制御対象のパラメータ．</li></ul>\n<h2 id=\"パネル\">パネル</h2>\n<p>パネルの上にボタンがある．左上の <b>⠿</b> でパネルを動かす（別の行，別のパネルの横，行と行の間にドラッグする．矢印キーでもよい）．<b>⧉</b> は別ウィンドウに開き，<b>⇤</b> は設定パネルの下に置き（<b>⇥</b> で戻す），<b>×</b> は隠す（そのメニューからまた表示できる）．パネルの下端で高さを，横に並んだパネルの境界で幅の割合を変えられ，ダブルクリックで元の大きさに戻る．配置はブラウザに保存され，<b>表示の設定 › 配置を元に戻す</b> で初めの配置に戻る．</p>\n<p><b>ブロック線図</b> は，設定が表す系を，使っている部分だけで描く．部分をクリックすると，その設定に移る．<b>表示：一般化プラント</b> にすると，一般化プラント P（入力 w，u，出力 z，y）とその下の制御器を描く：混合感度の一般化プラント（制御対象の集合の不確かさ Δ を含む），H∞ ループ整形では既約分解の問題の一般化プラント．</p>\n<p><b>表示する図</b> の <b>制御対象の状態空間表現</b> は制御対象 G の行列 [A B; C D] を，<b>一般化プラントの状態空間表現</b> はブロック線図と同じ一般化プラント P の行列 [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] を示す．行と列には，それが属する状態・入力・出力の名前（たとえば重み W_S の状態 x_S (W_S)，z₁ = W_S e）を付け，下にブロックの大きさを示す．<b>制御器の状態空間表現</b> は制御器（u = K e）の [A_K B_K; C_K D_K] を示す．<b>制御対象の伝達関数</b> と <b>制御器の伝達関数</b> は，各要素を既約な多項式の比（打ち消し合う極と零点を除き，分母の最高次の係数を 1 にしたもの）で示し，極と零点を添える．<b>重み関数の伝達関数</b> は，重み W_S，W_T，W_u，制御対象の集合を使うときの重み W_I，H∞ ループ整形の整形の重み W₁ を同じように示し，それぞれの用途を添える（混合感度の重みで設計するのはその制御器だけで，ほかの制御器では性能を評価する）．</p>\n<h2 id=\"設計課題\">設計課題</h2>\n<p><b>演習</b> で種類を選ぶと，パネル「設計課題」がいちばん上に現れ，その番号の課題が始まる（番号はパネルで変えて <b>課題を始める</b> を押す）．制御対象，集合，仕様が設定され，制御器は 0 になる．好きな制御器で設計すると，変更のたびに採点される．<b>参考の設計</b> は課題を満たす PI 制御器を示す．</p>\n<h2 id=\"リンクとファイル\">リンクとファイル</h2>\n<p>設定はブラウザに保存される．<b>ファイル › リンクをコピー</b> は，言語と設定をアドレス（<code>#lang=…&amp;s=…</code>）に入れたリンクを作る．教科書のリンクも同じ形である．<b>ファイルに保存</b> と <b>ファイルを開く</b> で，設定を JSON ファイルに保存し，開く．計算はすべてブラウザの中で行い，どこにも送らない．</p>"};
   function openManual(id = "") {
     const dlg = $("manualDlg"), body = $("manualBody");
     body.innerHTML = MANUAL[LANG] ?? MANUAL.en ?? "";
@@ -9708,7 +10252,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["050-models.ts", models_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["040-parser.ts", parser_exports], ["041-rational.ts", rational_exports], ["050-models.ts", models_exports], ["051-entered-plant.ts", entered_plant_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-impl-views.ts", impl_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;

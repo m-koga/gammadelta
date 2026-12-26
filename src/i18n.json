@@ -203,9 +203,6 @@
  "Every specification is met.": {
   "ja": "すべての仕様を満たす。"
  },
- "Example": {
-  "ja": "例"
- },
  "Except for the H∞ design, the weights are used only to evaluate the performance.": {
   "ja": "H∞ 設計のほかでは，重みは性能の評価だけに使う。"
  },
@@ -1210,5 +1207,83 @@
  },
  "With several loops, each weight acts on every channel (diag(W, …, W)).": {
   "ja": "多ループでは，各重みがすべてのチャンネルにかかる（diag(W, …, W)）。"
+ },
+ "\"{text}\" is not a finite number": {
+  "ja": "「{text}」は有限の数でない"
+ },
+ "\"{text}\" is not finite": {
+  "ja": "「{text}」は有限でない"
+ },
+ "A \"]\" is missing": {
+  "ja": "「]」がない"
+ },
+ "A division by zero": {
+  "ja": "0 で割っている"
+ },
+ "A must be a square matrix": {
+  "ja": "A は正方行列でなければならない"
+ },
+ "A power must be an integer from −20 to 20": {
+  "ja": "べき乗は −20 から 20 までの整数"
+ },
+ "At most {max} inputs and outputs": {
+  "ja": "入力と出力は {max} 個まで"
+ },
+ "At most {max} states": {
+  "ja": "状態は {max} 個まで"
+ },
+ "B must have {n} rows (the number of states)": {
+  "ja": "B は {n} 行（状態の数）でなければならない"
+ },
+ "C must have {n} columns (the number of states)": {
+  "ja": "C は {n} 列（状態の数）でなければならない"
+ },
+ "Cannot read \"{text}\"": {
+  "ja": "「{text}」を読めない"
+ },
+ "D must be {p} × {m} (outputs × inputs)": {
+  "ja": "D は {p} × {m}（出力 × 入力）でなければならない"
+ },
+ "Each entry an expression in s (a product may be written without *, and binds closer than /); several entries as a matrix, the entries separated by commas and the rows by ;: [1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)].": {
+  "ja": "各要素を s の式で書く（積は * を省いてよく，そのときは / より先に計算する）。複数の要素は行列にし，要素をコンマで，行を ; で区切る：[1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)]。"
+ },
+ "Each entry must be proper (the numerator of no higher degree than the denominator)": {
+  "ja": "各要素はプロパーでなければならない（分子の次数は分母の次数以下）"
+ },
+ "Enter a transfer function": {
+  "ja": "伝達関数を入力する"
+ },
+ "Enter a value": {
+  "ja": "値を入力する"
+ },
+ "Every row must have the same number of elements": {
+  "ja": "すべての行の要素の数は同じでなければならない"
+ },
+ "Model": {
+  "ja": "モデル"
+ },
+ "State-space model (entered)": {
+  "ja": "状態空間表現（入力）"
+ },
+ "The denominator is zero": {
+  "ja": "分母が 0"
+ },
+ "The matrices as in MATLAB, the rows separated by ; or a new line: [0 1; -10 -2]. D = 0 is the zero matrix.": {
+  "ja": "行列は MATLAB と同じように書く（行は ; か改行で区切る）：[0 1; -10 -2]。D = 0 は零行列とする。"
+ },
+ "The plant must have as many outputs as inputs ({m})": {
+  "ja": "制御対象の出力の数は入力の数（{m}）と同じでなければならない"
+ },
+ "Transfer function (entered)": {
+  "ja": "伝達関数（入力）"
+ },
+ "Unknown name \"{name}\"": {
+  "ja": "不明な名前「{name}」"
+ },
+ "Unknown name \"{name}\" (write the transfer function in s)": {
+  "ja": "不明な名前「{name}」（伝達関数は s で書く）"
+ },
+ "{n} states, {m} inputs and {p} outputs": {
+  "ja": "状態 {n} 個，入力 {m} 個，出力 {p} 個"
  }
 }

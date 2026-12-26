@@ -69,8 +69,25 @@
   <aside id="settings" class="card settings" aria-label="Settings">
     <section class="scard" id="plantCard" data-card="plant">
       <h2 data-i18n>Plant</h2>
-      <label class="row wide"><span data-i18n>Example</span><select id="plantSel"></select></label>
+      <label class="row wide"><span data-i18n>Model</span><select id="plantSel"></select></label>
       <div id="plantParams" class="params"></div>
+      <div id="enteredSs" class="entered">
+        <p class="note" data-i18n>The matrices as in MATLAB, the rows separated by ; or a new line: [0 1; -10 -2]. D = 0 is the zero matrix.</p>
+        <label class="row ta"><span>A</span><textarea id="plantA" rows="2" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantAErr"></p>
+        <label class="row ta"><span>B</span><textarea id="plantB" rows="2" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantBErr"></p>
+        <label class="row ta"><span>C</span><textarea id="plantC" rows="1" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantCErr"></p>
+        <label class="row ta"><span>D</span><textarea id="plantD" rows="1" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantDErr"></p>
+      </div>
+      <div id="enteredTf" class="entered">
+        <p class="note" data-i18n>Each entry an expression in s (a product may be written without *, and binds closer than /); several entries as a matrix, the entries separated by commas and the rows by ;: [1/(s + 1), 0.5/(2 s + 1); 0, 2/(s + 3)].</p>
+        <label class="row ta"><span>G(s)</span><textarea id="plantG" rows="3" spellcheck="false"></textarea></label>
+        <p class="note err" id="plantGErr"></p>
+      </div>
+      <p class="note" id="enteredSize"></p>
     </section>
     <section class="scard" id="ctrlCard" data-card="controller">
       <h2 data-i18n>Controller</h2>

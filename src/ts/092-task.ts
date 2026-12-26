@@ -12,7 +12,8 @@
      twoinertia  the two-inertia system (motor speed) with the load inertia in a range (Chapters 8, 12)
      lagdelay    a first-order lag with its gain in a range and a dead time (Chapters 4, 5)
    A new kind is an entry of TASKS. */
-import { MODELS, pid } from './050-models.ts';
+import { pid } from './050-models.ts';
+import { plantSys } from './051-entered-plant.ts';
 import { type TaskKind } from './059-kinds.ts';
 import { defaultState, type State } from './060-state.ts';
 import { loopStep } from './086-specs.ts';
@@ -155,9 +156,9 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
   const def = TASKS[kind],
     { setup, vars, kp, ki } = def.make(uniformOf(def.seed * 100003 + n * 7919)),
     params = setup.p[setup.plant],
-    G = MODELS[setup.plant].sys(params),
+    G = plantSys(setup),
     plantOf = (f: Record<string, number>) =>
-      MODELS[setup.plant].sys({
+      plantSys(setup, {
         ...params,
         ...Object.fromEntries(Object.entries(f).map(([k, x]) => [k, params[k] * x])),
       }),
