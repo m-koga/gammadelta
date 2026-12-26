@@ -18,15 +18,15 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|5| basics
-  computing -->|54| basics
-  computing -->|24| model
+  computing -->|56| basics
+  computing -->|31| model
   pagebasics -->|4| basics
   pagebasics -->|2| computing
   pagebasics -->|2| model
-  page -->|24| basics
-  page -->|38| model
-  page -->|74| pagebasics
-  page -->|26| computing
+  page -->|25| basics
+  page -->|41| model
+  page -->|76| pagebasics
+  page -->|28| computing
   startup -->|1| basics
   startup -->|1| model
   startup -->|1| computing
@@ -40,7 +40,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 28 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 31 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 24 files |
 | `031-complex.ts` | Complex matrices | 030 | 5 | 032 034 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 082 083 084 090 431 |
@@ -60,11 +60,12 @@ flowchart TD
 |---|---|---|---|---|
 | `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 051 060 082 090 092 093 420 432 |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
+| `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 074 075 076 429 492 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 408 434 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 073 076 408 434 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
-| `059-kinds.ts` | The kinds of the settings |  | 13 | 16 files |
-| `060-state.ts` | The settings S | 050 051 056 057 059 | 9 | 25 files |
+| `059-kinds.ts` | The kinds of the settings | 052 | 15 | 16 files |
+| `060-state.ts` | The settings S | 050 051 052 056 057 059 | 9 | 28 files |
 
 ## computing (070–399)
 
@@ -72,7 +73,11 @@ flowchart TD
 |---|---|---|---|---|
 | `070-response.ts` | Time response | 030 034 | 3 | 072 086 |
 | `071-discrete.ts` | Discrete-time systems | 030 031 034 | 7 | 090 |
-| `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 6 | 088 090 092 430 |
+| `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 6 | 076 088 090 092 430 |
+| `073-quiz-base.ts` | Self-check exercises: what a kind is made of, and the checking of an entry | 057 060 | 14 | 074 075 076 429 |
+| `074-quiz-loops.ts` | Self-check exercises: sensitivity, margins, norms, uncertainty and robust stability | 020 052 073 | 1 | 076 |
+| `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 076 |
+| `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 3 | 429 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
@@ -96,12 +101,12 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 6 | 26 files |
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 6 | 27 files |
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
 | `402-tables.ts` | The tables of the panels | 020 400 | 4 | 430 431 435 436 437 438 439 |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 487 490 494 |
-| `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 13 files |
+| `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 14 files |
 | `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 412 430 431 435 436 437 438 439 |
 | `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 410 | 8 | 430 431 432 434 435 436 437 438 439 |
 
@@ -109,9 +114,10 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 431 434 439 450 460 990 |
+| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 429 431 434 439 450 460 990 |
 | `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 430 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
+| `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 412 422 | 0 |  |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 087 090 091 093 400 408 412 | 0 |  |
@@ -132,7 +138,7 @@ flowchart TD
 | `488-panel-handles.ts` | The handles of the panels: dragged with the pointer, stepped with the arrow keys |  | 4 | 490 |
 | `489-phone-bar.ts` | The bar at the bottom of a smartphone: the settings or the views | 400 401 | 3 | 490 492 |
 | `490-panel-layout.ts` | Moving the panels and changing their sizes (the layout on the page) | 057 058 060 400 401 406 424 487 488 489 | 4 | 492 494 990 |
-| `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, Exercises, View settings | 020 057 059 060 092 400 401 405 489 490 | 1 | 990 |
+| `492-panel-menus.ts` | The menus of the panels: Plots to show, Analysis and design, Exercises, View settings | 020 052 057 059 060 092 400 401 405 489 490 | 1 | 990 |
 | `494-panel-windows.ts` | Panels and sections of the settings in separate windows (as in SigmaOmega) | 020 057 059 400 401 406 424 480 490 | 1 | 990 |
 
 ## start-up (990–999, the page)

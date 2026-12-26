@@ -4,6 +4,7 @@
    The lists the settings choose from (the kinds of controller with what each uses, the sections of the settings panel, the systems of the
    panel Norms and singular values, the kinds of design task) and the most items of their lists, apart from the
    settings themselves (060-state.ts), so that the files that only need a kind do not depend on the settings. */
+import type { QuizType } from './052-quiz-kinds.ts';
 /** The most parameters of the set of plants */
 export const MAX_RANGES = 2;
 /** The most factors of a varied parameter */
@@ -40,6 +41,45 @@ export type NormSys = (typeof NORM_SYSTEMS)[number];
 /** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
 export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
+
+// T: Sensitivity and margins
+// T: Norms and singular values
+// T: Models of uncertainty
+// T: Robust stability
+// T: Robust performance and the limits
+// T: Several inputs and outputs
+// T: Design
+// T: Model reduction and digital control
+// T: Design tasks
+/** The topics of the menu Exercises, in the order of the chapters of the textbook: their headings */
+export const TOPIC_NAMES = {
+  st: 'Sensitivity and margins',
+  norms: 'Norms and singular values',
+  unc: 'Models of uncertainty',
+  rs: 'Robust stability',
+  rp: 'Robust performance and the limits',
+  mimo: 'Several inputs and outputs',
+  design: 'Design',
+  impl: 'Model reduction and digital control',
+  task: 'Design tasks',
+} as const;
+/** The topics and their self-check exercises (052) or design tasks (092): each kind in exactly one topic
+ *  (tests/quiz.test.ts) */
+export const EXER_TOPICS: {
+  topic: keyof typeof TOPIC_NAMES;
+  quiz?: QuizType[];
+  task?: Exclude<TaskKind, 'none'>[];
+}[] = [
+  { topic: 'st', quiz: ['sens1', 'margins'] },
+  { topic: 'norms', quiz: ['norm1', 'peak2', 'svd'] },
+  { topic: 'unc', quiz: ['delay', 'gainunc'] },
+  { topic: 'rs', quiz: ['smallgain', 'kharitonov'] },
+  { topic: 'rp', quiz: ['bode', 'rhpzero'] },
+  { topic: 'mimo', quiz: ['rga'] },
+  { topic: 'design', quiz: ['ws'] },
+  { topic: 'impl', quiz: ['hankel', 'tustin'] },
+  { topic: 'task', task: ['twoinertia', 'lagdelay'] },
+];
 /** What the page knows of a kind of controller */
 interface CtrlDef {
   /** its name in the menu of the card Controller */

@@ -37,7 +37,7 @@ import { genPlantOf } from '../src/ts/093-genplant.ts';
 import { freqCSV, matricesText, stepCSV } from '../src/ts/095-export.ts';
 
 test('the table of the panels: every panel in one menu (or the exercises), the block diagram at the top', () => {
-  assert.equal(new Set([...PLOT_PANELS, ...ANALYSIS_PANELS, 'task']).size, PANEL_IDS.length);
+  assert.equal(new Set([...PLOT_PANELS, ...ANALYSIS_PANELS, 'task', 'quiz']).size, PANEL_IDS.length);
   // Plots to show in its groups: the control system, the plant, the controller, S and T, the open loop
   assert.deepEqual(PLOT_PANELS, [
     'block',

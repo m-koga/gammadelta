@@ -1399,5 +1399,428 @@
  },
  "Reopen the separate windows": {
   "ja": "別ウィンドウを開き直す"
+ },
+ "Sensitivity of a first-order loop": {
+  "ja": "1 次のループの感度"
+ },
+ "Gain crossover and phase margin": {
+  "ja": "ゲイン交差周波数と位相余裕"
+ },
+ "H∞ and H2 norms of a first-order system": {
+  "ja": "1 次系の H∞ ノルムと H2 ノルム"
+ },
+ "Resonance peak of a second-order system": {
+  "ja": "2 次系の共振ピーク"
+ },
+ "Singular values of a matrix": {
+  "ja": "行列の特異値"
+ },
+ "Relative error of a dead time": {
+  "ja": "むだ時間の相対誤差"
+ },
+ "Nominal gain of an uncertain gain": {
+  "ja": "不確かなゲインの公称値"
+ },
+ "Small-gain theorem": {
+  "ja": "スモールゲイン定理"
+ },
+ "Kharitonov's theorem": {
+  "ja": "ハリトノフの定理"
+ },
+ "Bode's sensitivity integral": {
+  "ja": "ボードの感度積分"
+ },
+ "Limit of an unstable zero": {
+  "ja": "不安定零点による限界"
+ },
+ "Relative gain array": {
+  "ja": "相対ゲイン配列"
+ },
+ "Weight of the sensitivity": {
+  "ja": "感度関数の重み"
+ },
+ "Hankel singular value of a first-order controller": {
+  "ja": "1 次の制御器のハンケル特異値"
+ },
+ "Discretization by Tustin's method": {
+  "ja": "タスティン変換による離散化"
+ },
+ "Self-check exercise": {
+  "ja": "自己採点の演習"
+ },
+ "Sensitivity and margins": {
+  "ja": "感度関数と安定余裕"
+ },
+ "Models of uncertainty": {
+  "ja": "不確かさのモデル"
+ },
+ "Several inputs and outputs": {
+  "ja": "多入出力系"
+ },
+ "Model reduction and digital control": {
+  "ja": "低次元化とディジタル制御"
+ },
+ "Design tasks": {
+  "ja": "設計課題"
+ },
+ "G(s) = 1/(s + {a}), K = {k} (a constant gain), L = GK, unit step reference.": {
+  "ja": "G(s) = 1/(s + {a})，K = {k}（定数ゲイン），L = GK，目標値は単位ステップ。"
+ },
+ "Find the steady-state error e(∞) of the step response, the bandwidth of T (where |T| falls to T(0)/√2) and ‖S‖∞.": {
+  "ja": "ステップ応答の定常偏差 e(∞)，T の帯域幅（|T| が T(0)/√2 に下がる周波数），‖S‖∞ を求めよ。"
+ },
+ "Steady-state error e(∞)": {
+  "ja": "定常偏差 e(∞)"
+ },
+ "Bandwidth of T (rad/s)": {
+  "ja": "T の帯域幅 (rad/s)"
+ },
+ "‖S‖∞": {
+  "ja": "‖S‖∞"
+ },
+ "T = L/(1 + L) = {k}/(s + {ak}) and S = 1/(1 + L) = (s + {a})/(s + {ak}).": {
+  "ja": "T = L/(1 + L) = {k}/(s + {ak})，S = 1/(1 + L) = (s + {a})/(s + {ak}) である。"
+ },
+ "The error to a unit step tends to S(0) = {a}/{ak} = {e}.": {
+  "ja": "単位ステップに対する偏差は S(0) = {a}/{ak} = {e} に近づく。"
+ },
+ "|T(jω)| = {k}/√(ω² + {ak}²) falls to T(0)/√2 at ω = {ak} rad/s.": {
+  "ja": "|T(jω)| = {k}/√(ω² + {ak}²) は ω = {ak} rad/s で T(0)/√2 に下がる。"
+ },
+ "|S(jω)|² = (ω² + {a}²)/(ω² + {ak}²) is below 1 and tends to 1 at high frequencies: ‖S‖∞ = 1.": {
+  "ja": "|S(jω)|² = (ω² + {a}²)/(ω² + {ak}²) は 1 より小さく，高い周波数で 1 に近づく：‖S‖∞ = 1。"
+ },
+ "L(s) = {k}/(s(s + {a})) (G = 1/(s(s + {a})), K = {k}).": {
+  "ja": "L(s) = {k}/(s(s + {a}))（G = 1/(s(s + {a}))，K = {k}）。"
+ },
+ "Find the gain crossover frequency ω_c (where |L| = 1) and the phase margin.": {
+  "ja": "ゲイン交差周波数 ω_c（|L| = 1 となる周波数）と位相余裕を求めよ。"
+ },
+ "Gain crossover ω_c (rad/s)": {
+  "ja": "ゲイン交差周波数 ω_c (rad/s)"
+ },
+ "Phase margin (deg)": {
+  "ja": "位相余裕 (deg)"
+ },
+ "|L(jω)| = {k}/(ω√(ω² + {a}²)) = 1 gives ω⁴ + {a2}ω² − {k2} = 0.": {
+  "ja": "|L(jω)| = {k}/(ω√(ω² + {a}²)) = 1 から ω⁴ + {a2}ω² − {k2} = 0。"
+ },
+ "ω_c² = (−{a2} + √({a4} + 4·{k2}))/2, so ω_c = {wc} rad/s.": {
+  "ja": "ω_c² = (−{a2} + √({a4} + 4·{k2}))/2 より ω_c = {wc} rad/s。"
+ },
+ "∠L(jω) = −90° − arctan(ω/{a}): the phase margin is 180° + ∠L(jω_c) = 90° − arctan({wc}/{a}) = {pm}°.": {
+  "ja": "∠L(jω) = −90° − arctan(ω/{a}) なので，位相余裕は 180° + ∠L(jω_c) = 90° − arctan({wc}/{a}) = {pm}°。"
+ },
+ "G(s) = {k}/(s + {a}).": {
+  "ja": "G(s) = {k}/(s + {a})。"
+ },
+ "Find the H∞ norm ‖G‖∞ and the H2 norm ‖G‖₂.": {
+  "ja": "H∞ ノルム ‖G‖∞ と H2 ノルム ‖G‖₂ を求めよ。"
+ },
+ "‖G‖∞": {
+  "ja": "‖G‖∞"
+ },
+ "‖G‖₂": {
+  "ja": "‖G‖₂"
+ },
+ "|G(jω)| = {k}/√(ω² + {a}²) is largest at ω = 0: ‖G‖∞ = {k}/{a} = {hinf}.": {
+  "ja": "|G(jω)| = {k}/√(ω² + {a}²) は ω = 0 で最大：‖G‖∞ = {k}/{a} = {hinf}。"
+ },
+ "The impulse response is g(t) = {k}e^(−{a}t): ‖G‖₂² = ∫ g(t)² dt = {k}²/(2·{a}), so ‖G‖₂ = {h2}.": {
+  "ja": "インパルス応答は g(t) = {k}e^(−{a}t)：‖G‖₂² = ∫ g(t)² dt = {k}²/(2·{a}) より ‖G‖₂ = {h2}。"
+ },
+ "G(s) = {c}/(s² + {b}s + {c}).": {
+  "ja": "G(s) = {c}/(s² + {b}s + {c})。"
+ },
+ "Find the H∞ norm ‖G‖∞ (the resonance peak) and the frequency ω_p of the peak.": {
+  "ja": "H∞ ノルム ‖G‖∞（共振ピーク）とピークの周波数 ω_p を求めよ。"
+ },
+ "Frequency of the peak ω_p (rad/s)": {
+  "ja": "ピークの周波数 ω_p (rad/s)"
+ },
+ "Compared with ω_n²/(s² + 2ζω_n s + ω_n²): ω_n = √{c} = {wn} and ζ = {b}/(2·{wn}) = {z}.": {
+  "ja": "ω_n²/(s² + 2ζω_n s + ω_n²) と比べて ω_n = √{c} = {wn}，ζ = {b}/(2·{wn}) = {z}。"
+ },
+ "For ζ < 1/√2 the gain has a peak at ω_p = ω_n√(1 − 2ζ²) = {wp} rad/s.": {
+  "ja": "ζ < 1/√2 のとき，ゲインは ω_p = ω_n√(1 − 2ζ²) = {wp} rad/s でピークをもつ。"
+ },
+ "Its value: ‖G‖∞ = 1/(2ζ√(1 − ζ²)) = {peak}.": {
+  "ja": "その値：‖G‖∞ = 1/(2ζ√(1 − ζ²)) = {peak}。"
+ },
+ "M = [{a} {b}; {c} {d}] (a constant gain matrix, y = Mu).": {
+  "ja": "M = [{a} {b}; {c} {d}]（定数のゲイン行列，y = Mu）。"
+ },
+ "Find the singular values σ₁ ≥ σ₂ of M and its condition number σ₁/σ₂.": {
+  "ja": "M の特異値 σ₁ ≥ σ₂ と条件数 σ₁/σ₂ を求めよ。"
+ },
+ "σ₁": {
+  "ja": "σ₁"
+ },
+ "σ₂": {
+  "ja": "σ₂"
+ },
+ "σ₁² and σ₂² are the eigenvalues of MᵀM: tr(MᵀM) = {a}² + {b}² + {c}² + {d}² = {s} and det(MᵀM) = (det M)² = {det2}.": {
+  "ja": "σ₁² と σ₂² は MᵀM の固有値：tr(MᵀM) = {a}² + {b}² + {c}² + {d}² = {s}，det(MᵀM) = (det M)² = {det2}。"
+ },
+ "σ² = (tr ± √(tr² − 4 det))/2 gives σ₁ = {s1} and σ₂ = {s2}.": {
+  "ja": "σ² = (tr ± √(tr² − 4 det))/2 より σ₁ = {s1}，σ₂ = {s2}。"
+ },
+ "The condition number: σ₁/σ₂ = {cond}.": {
+  "ja": "条件数：σ₁/σ₂ = {cond}。"
+ },
+ "A plant with a dead time of up to θ = {th} s: G_k(s) = G(s)e^(−θs).": {
+  "ja": "最大 θ = {th} s のむだ時間をもつ制御対象：G_k(s) = G(s)e^(−θs)。"
+ },
+ "Find the relative error |G_k − G|/|G| at ω₀ = {w0} rad/s, its largest value over all frequencies, and the lowest frequency where it reaches 1.": {
+  "ja": "ω₀ = {w0} rad/s での相対誤差 |G_k − G|/|G|，全周波数でのその最大値，それが 1 に達する最も低い周波数を求めよ。"
+ },
+ "Relative error at ω₀": {
+  "ja": "ω₀ での相対誤差"
+ },
+ "Largest relative error": {
+  "ja": "相対誤差の最大値"
+ },
+ "Lowest frequency where it reaches 1 (rad/s)": {
+  "ja": "1 に達する最も低い周波数 (rad/s)"
+ },
+ "(G_k − G)/G = e^(−jωθ) − 1, and |e^(−jωθ) − 1| = 2|sin(ωθ/2)|.": {
+  "ja": "(G_k − G)/G = e^(−jωθ) − 1 であり，|e^(−jωθ) − 1| = 2|sin(ωθ/2)|。"
+ },
+ "At ω₀ = {w0} rad/s: 2|sin({w0}·{th}/2)| = {e0}. Its largest value is 2, where ωθ = π.": {
+  "ja": "ω₀ = {w0} rad/s では 2|sin({w0}·{th}/2)| = {e0}。最大値は ωθ = π での 2。"
+ },
+ "It reaches 1 where sin(ωθ/2) = 1/2, ωθ = π/3: ω = π/(3·{th}) = {w1} rad/s. Above it the dead time cannot be ignored.": {
+  "ja": "sin(ωθ/2) = 1/2，すなわち ωθ = π/3 で 1 に達する：ω = π/(3·{th}) = {w1} rad/s。これより高い周波数ではむだ時間を無視できない。"
+ },
+ "The gain of a plant G(s) = k/(s + 1) is known to lie between {k1} and {k2}.": {
+  "ja": "制御対象 G(s) = k/(s + 1) のゲインは {k1} から {k2} の間にあることがわかっている。"
+ },
+ "Find the nominal gain k₀ that makes the largest relative error |k − k₀|/k₀ smallest, and that error.": {
+  "ja": "相対誤差 |k − k₀|/k₀ の最大値を最も小さくする公称ゲイン k₀ と，そのときの誤差を求めよ。"
+ },
+ "Nominal gain k₀": {
+  "ja": "公称ゲイン k₀"
+ },
+ "Largest relative error r₀": {
+  "ja": "相対誤差の最大値 r₀"
+ },
+ "The relative error |k − k₀|/k₀ is largest at an end of the range.": {
+  "ja": "相対誤差 |k − k₀|/k₀ は範囲の端で最大になる。"
+ },
+ "It is the same at both ends when k₀ − {k1} = {k2} − k₀: k₀ = ({k1} + {k2})/2 = {k0}.": {
+  "ja": "両端で等しくなるのは k₀ − {k1} = {k2} − k₀ のとき：k₀ = ({k1} + {k2})/2 = {k0}。"
+ },
+ "Then r₀ = ({k2} − {k1})/({k2} + {k1}) = {r0}: the set is G₀(1 + r₀Δ) with |Δ| ≤ 1.": {
+  "ja": "このとき r₀ = ({k2} − {k1})/({k2} + {k1}) = {r0}：集合は G₀(1 + r₀Δ)，|Δ| ≤ 1 である。"
+ },
+ "G(s) = 1/(s + {a}), K = {k}, and a set of plants G(1 + W_IΔ), ‖Δ‖∞ ≤ 1, with the constant weight W_I = {r}.": {
+  "ja": "G(s) = 1/(s + {a})，K = {k}，制御対象の集合 G(1 + W_IΔ)，‖Δ‖∞ ≤ 1（重みは定数 W_I = {r}）。"
+ },
+ "Find ‖W_I T‖∞, whether the loop is robustly stable by the small-gain theorem (1: yes, 0: no), and the largest constant weight for which it is.": {
+  "ja": "‖W_I T‖∞，スモールゲイン定理によりロバスト安定か（1：はい，0：いいえ），ロバスト安定となる定数の重みの最大値を求めよ。"
+ },
+ "‖W_I T‖∞": {
+  "ja": "‖W_I T‖∞"
+ },
+ "Robustly stable (1: yes, 0: no)": {
+  "ja": "ロバスト安定（1：はい，0：いいえ）"
+ },
+ "Largest W_I": {
+  "ja": "W_I の最大値"
+ },
+ "T = {k}/(s + {ak}): |T(jω)| is largest at ω = 0, ‖T‖∞ = {k}/{ak}.": {
+  "ja": "T = {k}/(s + {ak})：|T(jω)| は ω = 0 で最大，‖T‖∞ = {k}/{ak}。"
+ },
+ "‖W_I T‖∞ = {r}·{k}/{ak} = {peak}.": {
+  "ja": "‖W_I T‖∞ = {r}·{k}/{ak} = {peak}。"
+ },
+ "Robustly stable when ‖W_I T‖∞ < 1, that is for W_I < {ak}/{k} = {rmax}: here {verdict}.": {
+  "ja": "‖W_I T‖∞ < 1，すなわち W_I < {ak}/{k} = {rmax} のときロバスト安定：ここでは「{verdict}」。"
+ },
+ "The interval polynomial p(s) = s³ + a₂s² + a₁s + a₀ with {l2} ≤ a₂ ≤ {h2}, {l1} ≤ a₁ ≤ {h1} and {l0} ≤ a₀ ≤ {h0}.": {
+  "ja": "区間多項式 p(s) = s³ + a₂s² + a₁s + a₀，{l2} ≤ a₂ ≤ {h2}，{l1} ≤ a₁ ≤ {h1}，{l0} ≤ a₀ ≤ {h0}。"
+ },
+ "Find how many of the four Kharitonov polynomials are stable, and whether every polynomial of the family is stable (1: yes, 0: no).": {
+  "ja": "4 つのハリトノフ多項式のうち安定なものの数と，族のすべての多項式が安定か（1：はい，0：いいえ）を求めよ。"
+ },
+ "Stable Kharitonov polynomials": {
+  "ja": "安定なハリトノフ多項式の数"
+ },
+ "Every polynomial stable (1: yes, 0: no)": {
+  "ja": "すべての多項式が安定（1：はい，0：いいえ）"
+ },
+ "The four Kharitonov polynomials take the bounds of a₀, a₁, a₂ in the patterns (−, −, +), (+, +, −), (+, −, −) and (−, +, +).": {
+  "ja": "4 つのハリトノフ多項式は a₀，a₁，a₂ の上下限を (−, −, +)，(+, +, −)，(+, −, −)，(−, +, +) の組み合わせでとる。"
+ },
+ "{p}: a₂a₁ − a₀ = {d}, {verdict}.": {
+  "ja": "{p}：a₂a₁ − a₀ = {d}，{verdict}。"
+ },
+ "not stable": {
+  "ja": "不安定"
+ },
+ "A cubic with positive coefficients is stable when a₂a₁ > a₀ (Routh–Hurwitz). By Kharitonov's theorem every polynomial of the family is stable when the four are: here {verdict}.": {
+  "ja": "係数が正の 3 次多項式は a₂a₁ > a₀ のとき安定である（ラウス・フルビッツ）。ハリトノフの定理により，4 つが安定なら族のすべての多項式が安定：ここでは「{verdict}」。"
+ },
+ "G(s) = 1/((s − {p})(s + {a})), K = {k} (a constant gain).": {
+  "ja": "G(s) = 1/((s − {p})(s + {a}))，K = {k}（定数ゲイン）。"
+ },
+ "Find the smallest gain K for which the loop is stable, and the value of Bode's sensitivity integral ∫₀^∞ ln|S(jω)| dω.": {
+  "ja": "ループが安定になるゲイン K の下限と，ボードの感度積分 ∫₀^∞ ln|S(jω)| dω の値を求めよ。"
+ },
+ "Smallest stable gain": {
+  "ja": "安定になるゲインの下限"
+ },
+ "∫ ln|S| dω": {
+  "ja": "∫ ln|S| dω"
+ },
+ "The closed-loop characteristic polynomial is (s − {p})(s + {a}) + K = s² + {am}s + (K − {pa}): stable when K > {pa}.": {
+  "ja": "閉ループの特性多項式は (s − {p})(s + {a}) + K = s² + {am}s + (K − {pa})：K > {pa} のとき安定。"
+ },
+ "L has two more poles than zeros, and one unstable pole p = {p}: ∫₀^∞ ln|S(jω)| dω = π·{p} = {int}.": {
+  "ja": "L は極が零点より 2 つ多く，不安定極 p = {p} を 1 つもつ：∫₀^∞ ln|S(jω)| dω = π·{p} = {int}。"
+ },
+ "The area where |S| > 1 exceeds the area where |S| < 1: an unstable pole costs sensitivity.": {
+  "ja": "|S| > 1 の面積が |S| < 1 の面積を上回る：不安定極は感度の代償を払わせる。"
+ },
+ "G(s) = ({z} − s)/(s + 1), with an unstable zero at z = {z}, and the weight W_S(s) = ω_B/(Ms + Aω_B) with ω_B = {wb}, M = {M}, A = {A}.": {
+  "ja": "G(s) = ({z} − s)/(s + 1)（不安定零点 z = {z}），重み W_S(s) = ω_B/(Ms + Aω_B)，ω_B = {wb}，M = {M}，A = {A}。"
+ },
+ "Find the lower bound |W_S(z)| of ‖W_S S‖∞ for every stabilizing controller, and the largest ω_B for which ‖W_S S‖∞ < 1 is not excluded by it.": {
+  "ja": "安定化するすべての制御器に対する ‖W_S S‖∞ の下限 |W_S(z)| と，それによって ‖W_S S‖∞ < 1 が否定されない ω_B の最大値を求めよ。"
+ },
+ "Lower bound of ‖W_S S‖∞": {
+  "ja": "‖W_S S‖∞ の下限"
+ },
+ "Largest ω_B": {
+  "ja": "ω_B の最大値"
+ },
+ "At an unstable zero L(z) = 0, so S(z) = 1 for every controller that keeps the loop stable.": {
+  "ja": "不安定零点では L(z) = 0 なので，ループを安定に保つすべての制御器で S(z) = 1。"
+ },
+ "By the maximum modulus theorem ‖W_S S‖∞ ≥ |W_S(z)S(z)| = |W_S(z)| = {wb}/({M}·{z} + {A}·{wb}) = {bound}.": {
+  "ja": "最大値の原理により ‖W_S S‖∞ ≥ |W_S(z)S(z)| = |W_S(z)| = {wb}/({M}·{z} + {A}·{wb}) = {bound}。"
+ },
+ "|W_S(z)| < 1 asks for ω_B < Mz/(1 − A) = {wmax}: a slow unstable zero limits the bandwidth.": {
+  "ja": "|W_S(z)| < 1 には ω_B < Mz/(1 − A) = {wmax} が必要：遅い不安定零点は帯域幅を制限する。"
+ },
+ "The DC gain matrix G(0) = [{g11} {g12}; {g21} {g22}] of a plant with two inputs and two outputs.": {
+  "ja": "2 入力 2 出力の制御対象の直流ゲイン行列 G(0) = [{g11} {g12}; {g21} {g22}]。"
+ },
+ "Find the elements λ₁₁ and λ₁₂ of the relative gain array Λ of G(0), and the pairing with less interaction (1: u₁ to y₁ and u₂ to y₂; 2: u₁ to y₂ and u₂ to y₁).": {
+  "ja": "G(0) の相対ゲイン配列 Λ の要素 λ₁₁，λ₁₂ と，干渉の少ない組み合わせ（1：u₁ と y₁，u₂ と y₂。2：u₁ と y₂，u₂ と y₁）を求めよ。"
+ },
+ "λ₁₁": {
+  "ja": "λ₁₁"
+ },
+ "λ₁₂": {
+  "ja": "λ₁₂"
+ },
+ "Pairing (1 or 2)": {
+  "ja": "組み合わせ（1 または 2）"
+ },
+ "λ₁₁ = 1/(1 − g₁₂g₂₁/(g₁₁g₂₂)) = 1/(1 − ({g12})({g21})/(({g11})({g22}))) = {l11}.": {
+  "ja": "λ₁₁ = 1/(1 − g₁₂g₂₁/(g₁₁g₂₂)) = 1/(1 − ({g12})({g21})/(({g11})({g22}))) = {l11}。"
+ },
+ "Each row and each column of Λ adds up to 1: λ₁₂ = 1 − λ₁₁ = {l12}.": {
+  "ja": "Λ の各行・各列の和は 1：λ₁₂ = 1 − λ₁₁ = {l12}。"
+ },
+ "Pair the inputs and outputs whose λ is closer to 1: pairing {pair}.": {
+  "ja": "λ が 1 に近い入力と出力を組み合わせる：組み合わせ {pair}。"
+ },
+ "The weight of the sensitivity W_S(s) = ω_B/(Ms + Aω_B) with ω_B = {wb}, M = {M} and A = {A}; ‖W_S S‖∞ < 1 asks for |S(jω)| < 1/|W_S(jω)|.": {
+  "ja": "感度関数の重み W_S(s) = ω_B/(Ms + Aω_B)，ω_B = {wb}，M = {M}，A = {A}。‖W_S S‖∞ < 1 は |S(jω)| < 1/|W_S(jω)| を求める。"
+ },
+ "Find the bound of |S| at low frequencies, the frequency where the bound 1/|W_S| reaches 1, and the bound 1/|W_S(jω₀)| at ω₀ = {w0} rad/s.": {
+  "ja": "低い周波数での |S| の上限，上限 1/|W_S| が 1 に達する周波数，ω₀ = {w0} rad/s での上限 1/|W_S(jω₀)| を求めよ。"
+ },
+ "Frequency where 1/|W_S| = 1 (rad/s)": {
+  "ja": "1/|W_S| = 1 となる周波数 (rad/s)"
+ },
+ "Bound of |S| at ω₀": {
+  "ja": "ω₀ での |S| の上限"
+ },
+ "1/|W_S(jω)| = √(M²ω² + A²ω_B²)/ω_B: at ω = 0 it is A = {A}.": {
+  "ja": "1/|W_S(jω)| = √(M²ω² + A²ω_B²)/ω_B：ω = 0 では A = {A}。"
+ },
+ "It reaches 1 where M²ω² + A²ω_B² = ω_B²: ω = ω_B√(1 − A²)/M = {w1} rad/s.": {
+  "ja": "M²ω² + A²ω_B² = ω_B² で 1 に達する：ω = ω_B√(1 − A²)/M = {w1} rad/s。"
+ },
+ "At ω₀ = {w0}: √({M}²·{w0}² + {A}²·{wb}²)/{wb} = {b0}.": {
+  "ja": "ω₀ = {w0} では √({M}²·{w0}² + {A}²·{wb}²)/{wb} = {b0}。"
+ },
+ "The controller K(s) = {g}/(s + {a}), realized as ẋ = −{a}x + bu, y = cx with bc = {g}.": {
+  "ja": "制御器 K(s) = {g}/(s + {a})，実現は ẋ = −{a}x + bu，y = cx（bc = {g}）。"
+ },
+ "Find its Hankel singular value σ₁ and the bound 2σ₁ of the error ‖K − K_r‖∞ when it is truncated to order 0.": {
+  "ja": "そのハンケル特異値 σ₁ と，0 次に打ち切ったときの誤差 ‖K − K_r‖∞ の上限 2σ₁ を求めよ。"
+ },
+ "Bound 2σ₁": {
+  "ja": "上限 2σ₁"
+ },
+ "The controllability and observability Gramians solve −2·{a}P + b² = 0 and −2·{a}Q + c² = 0: P = b²/(2·{a}), Q = c²/(2·{a}).": {
+  "ja": "可制御グラミアンと可観測グラミアンは −2·{a}P + b² = 0，−2·{a}Q + c² = 0 の解：P = b²/(2·{a})，Q = c²/(2·{a})。"
+ },
+ "σ₁ = √(PQ) = |bc|/(2·{a}) = {g}/{a2} = {s1}, whatever b and c are.": {
+  "ja": "σ₁ = √(PQ) = |bc|/(2·{a}) = {g}/{a2} = {s1}（b，c のとり方によらない）。"
+ },
+ "The bound 2σ₁ = {b} equals ‖K‖∞ = {g}/{a}: truncating the whole controller leaves nothing.": {
+  "ja": "上限 2σ₁ = {b} は ‖K‖∞ = {g}/{a} に等しい：制御器をすべて打ち切ると何も残らない。"
+ },
+ "The controller K(s) = {g}/(s + {a}) is discretized by Tustin's method s = (2/T)(z − 1)/(z + 1) with the sampling period T = {T} s.": {
+  "ja": "制御器 K(s) = {g}/(s + {a}) を，サンプリング周期 T = {T} s のタスティン変換 s = (2/T)(z − 1)/(z + 1) で離散化する。"
+ },
+ "Find the pole of K(z) and its DC gain K(z = 1).": {
+  "ja": "K(z) の極と直流ゲイン K(z = 1) を求めよ。"
+ },
+ "Pole of K(z)": {
+  "ja": "K(z) の極"
+ },
+ "DC gain K(1)": {
+  "ja": "直流ゲイン K(1)"
+ },
+ "K(z) = {g}/((2/T)(z − 1)/(z + 1) + {a}) = {g}T(z + 1)/((2 + {a}T)z − (2 − {a}T)).": {
+  "ja": "K(z) = {g}/((2/T)(z − 1)/(z + 1) + {a}) = {g}T(z + 1)/((2 + {a}T)z − (2 − {a}T))。"
+ },
+ "Its pole: z = (2 − {a}T)/(2 + {a}T) = {pole} (the image of s = −{a}, inside the unit circle).": {
+  "ja": "その極：z = (2 − {a}T)/(2 + {a}T) = {pole}（s = −{a} の像で，単位円の内側）。"
+ },
+ "At z = 1 (s = 0): K(1) = {g}·2T/(2·{a}T) = {g}/{a} = {dc}: Tustin's method keeps the DC gain.": {
+  "ja": "z = 1（s = 0）で K(1) = {g}·2T/(2·{a}T) = {g}/{a} = {dc}：タスティン変換は直流ゲインを保つ。"
+ },
+ "Show the steps": {
+  "ja": "解き方を見る"
+ },
+ "Next step": {
+  "ja": "次の手順"
+ },
+ "All right: well done!": {
+  "ja": "すべて正解！"
+ },
+ "{n} of {m} right.": {
+  "ja": "{m} 問中 {n} 問正解。"
+ },
+ "Answer": {
+  "ja": "答え"
+ },
+ "Self-check exercise {n}: {name}": {
+  "ja": "自己採点の演習 {n}：{name}"
+ },
+ "Choose a self-check exercise in the menu Exercises.": {
+  "ja": "メニュー「演習」で自己採点の演習を選ぶ。"
+ },
+ "New problem": {
+  "ja": "新しい問題"
+ },
+ "Check": {
+  "ja": "答え合わせ"
+ },
+ "Show the answer": {
+  "ja": "答えを見る"
+ },
+ "Try it in the simulator": {
+  "ja": "シミュレーターで確かめる"
+ },
+ "Put this problem in the simulator and show the panel with the answer": {
+  "ja": "この問題をシミュレーターに設定し，答えを示すパネルを表示する"
  }
 }

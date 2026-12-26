@@ -202,6 +202,28 @@
       </div>
       <div id="taskInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-quiz">
+      <h3></h3>
+      <p id="quizNone" class="note" data-i18n>Choose a self-check exercise in the menu Exercises.</p>
+      <div id="quizBody">
+        <p id="quizTitle" class="quiz-title"></p>
+        <div class="toolbar-row">
+          <label class="row"><span data-i18n>Number</span><input type="number" id="quizN" step="1" min="1" max="9999"></label>
+          <button type="button" id="quizNew" class="btn" data-i18n>New problem</button>
+        </div>
+        <div id="quizData" class="quiz-data"></div>
+        <p id="quizAsk" class="quiz-ask"></p>
+        <div id="quizInputs" class="quiz-inputs"></div>
+        <div class="toolbar-row">
+          <button type="button" id="quizCheck" class="btn" data-i18n>Check</button>
+          <button type="button" id="quizShow" class="btn" data-i18n>Show the answer</button>
+          <button type="button" id="quizStepsBtn" class="btn"></button>
+          <button type="button" id="quizUse" class="btn" data-i18n data-i18n-title="Put this problem in the simulator and show the panel with the answer">Try it in the simulator</button>
+        </div>
+        <div id="quizOut" class="results quiz-out" aria-live="polite"></div>
+        <ol id="quizSteps" class="quiz-steps"></ol>
+      </div>
+    </section>
     <section class="panel card" id="panel-block">
       <h3></h3>
       <div class="panel-controls">

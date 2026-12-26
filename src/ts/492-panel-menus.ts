@@ -2,8 +2,9 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The menus of the panels: Plots to show, Analysis and design, Exercises, View settings =================
    As LambdaPhi: Plots to show and Analysis and design choose the panels shown (S.panels: kept in links and files),
-   each item checked when its panel is shown; Exercises chooses a kind of design task, which starts it (with the number
-   of the panel Design task) and shows its panel at the top of the views. View settings holds Reset the layout and the
+   each item checked when its panel is shown; Exercises chooses a self-check exercise (its panel shown) or a kind of
+   design task, which starts it (with the number of the panel Design task), grouped by topic, and shows the panel of
+   the exercise at the top of the views. View settings holds Reset the layout and the
    presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it, and its name in PANELS as its
    heading. */
 import { T } from './020-i18n.ts';
@@ -17,7 +18,8 @@ import {
   PLOT_PANELS,
   type PanelId,
 } from './057-panels.ts';
-import { TASK_KINDS } from './059-kinds.ts';
+import { QUIZ_NAMES, type QuizType } from './052-quiz-kinds.ts';
+import { EXER_TOPICS, TASK_KINDS, TOPIC_NAMES } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { TASKS } from './092-task.ts';
 import { $, hooks, translatePage } from './400-dom.ts';
@@ -73,28 +75,50 @@ function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
   $(`${menu}Btn`).addEventListener('click', check);
   check();
 }
-/** The items of the menu Exercises (again after a change of the language): the kinds of design task, the one of
- *  the settings checked */
+// an item of the menu Exercises, checked when it is the exercise of the settings
+function exerciseItem(text: string, data: Record<string, string>, checked: boolean, act: () => void) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'menuitemradio');
+  Object.assign(b.dataset, data);
+  b.textContent = T(text);
+  b.setAttribute('aria-checked', String(checked));
+  b.addEventListener('click', act);
+  return b;
+}
+/** The items of the menu Exercises (again before it opens and after a change of the language): as LambdaPhi, the
+ *  self-check exercises and design tasks grouped by topic in the order of the chapters (EXER_TOPICS), the topics
+ *  side by side in columns, then none; the exercise of the settings checked */
 function buildExerciseMenu() {
-  const list = $('designMenuList');
-  list.replaceChildren(
-    Object.assign(document.createElement('div'), { className: 'menu-head', textContent: T('Design task') }),
-    ...TASK_KINDS.map(k => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'menuitemradio');
-      b.dataset.task = k;
-      // T: None (no exercise)
-      b.textContent = T(k === 'none' ? 'None (no exercise)' : TASKS[k].name);
-      b.setAttribute('aria-checked', String(S.task.kind === k));
-      b.addEventListener('click', () => chooseTask(k));
-      return b;
-    }),
+  const cols = Object.assign(document.createElement('div'), { className: 'menu-cols' });
+  for (const t of EXER_TOPICS) {
+    const group = Object.assign(document.createElement('div'), { className: 'menu-group' });
+    group.setAttribute('role', 'group');
+    group.append(
+      Object.assign(document.createElement('div'), { className: 'menu-head', textContent: T(TOPIC_NAMES[t.topic]) }),
+    );
+    for (const k of t.quiz ?? [])
+      group.append(exerciseItem(QUIZ_NAMES[k], { quiz: k }, S.quiz.kind === k, () => chooseQuiz(k)));
+    for (const k of t.task ?? [])
+      group.append(exerciseItem(TASKS[k].name, { task: k }, S.task.kind === k, () => chooseTask(k)));
+    cols.append(group);
+  }
+  // T: None (no exercise)
+  const none = S.task.kind === 'none' && S.quiz.kind === 'none';
+  $('designMenuList').replaceChildren(
+    cols,
+    exerciseItem('None (no exercise)', { task: 'none' }, none, () => chooseTask('none')),
   );
+}
+// one exercise at a time: a design task or a self-check exercise; none: neither, their panels hidden
+function noQuiz() {
+  S.quiz = { ...S.quiz, kind: 'none' };
+  setPanel('quiz', false);
 }
 // a kind of design task chosen: started with the number of its panel, the panel shown at the top; none: the task
 // ended and its panel hidden
 function chooseTask(k: (typeof TASK_KINDS)[number]) {
+  noQuiz();
   if (k === 'none') {
     S.task = { ...S.task, kind: 'none' };
     setPanel('task', false);
@@ -105,6 +129,16 @@ function chooseTask(k: (typeof TASK_KINDS)[number]) {
   $<HTMLInputElement>('taskNo').value = String(S.task.n);
   $('taskStart').click();
   placeOnTop('task');
+}
+// a self-check exercise chosen: its panel shown at the top (the settings are not changed: the problem stands on its
+// own until Try it in the simulator)
+function chooseQuiz(k: QuizType) {
+  S.task = { ...S.task, kind: 'none' };
+  setPanel('task', false);
+  S.quiz = { ...S.quiz, kind: k };
+  setPanel('quiz', true);
+  hooks.update();
+  placeOnTop('quiz');
 }
 
 // T: Hide this panel

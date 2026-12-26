@@ -205,6 +205,35 @@ test('the design task: start, then the reference design meets it', async ({ page
   await expect(page.locator('#taskInfo .task-verdict.ok')).toBeVisible();
 });
 
+test('a self-check exercise: checked, its answer and steps shown, then tried in the simulator', async ({ page }) => {
+  await page.goto(PAGE);
+  await expect(page.locator('#panel-quiz')).toBeHidden();
+  await page.click('#designMenuBtn');
+  await page.click('#designMenuList [data-quiz="norm1"]');
+  await expect(page.locator('#panel-quiz')).toBeVisible();
+  expect(await page.evaluate(() => document.querySelector('#panels .prow')?.firstElementChild?.id)).toBe('panel-quiz');
+  await expect(page.locator('#quizInputs input')).toHaveCount(2);
+  // a wrong entry, then the answer and the steps
+  await page.locator('#quizIn0').fill('123456');
+  await page.click('#quizCheck');
+  await expect(page.locator('#quizOut .err')).toHaveCount(2);
+  await page.click('#quizShow');
+  await expect(page.locator('#quizOut')).toContainText('‖G‖∞');
+  await page.click('#quizStepsBtn');
+  await expect(page.locator('#quizSteps li')).toHaveCount(1);
+  // another number, another problem; choosing a design task ends the exercise
+  const first = await page.locator('#quizData').textContent();
+  await page.locator('#quizN').fill('2');
+  await page.locator('#quizN').dispatchEvent('change');
+  await expect(page.locator('#quizData')).not.toHaveText(first!);
+  await page.click('#quizUse');
+  await expect(page.locator('#panel-norms')).toBeVisible();
+  await page.click('#designMenuBtn');
+  await page.click('#designMenuList [data-task="twoinertia"]');
+  await expect(page.locator('#panel-quiz')).toBeHidden();
+  await expect(page.locator('#panel-task')).toBeVisible();
+});
+
 test('the design specifications', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#specInfo')).toContainText('カード「設計仕様」');
@@ -336,11 +365,10 @@ test('the layout: the settings panel folded and widened, a panel moved, the layo
   await expect(page.locator('#settings')).toBeVisible();
   const first = () => page.evaluate(() => document.querySelector('#panels .prow section')?.id);
   expect(await first()).toBe('panel-block');
-  // the step response moved up with the arrow keys of its handle (past the row of the hidden design task) into the row
-  // of the block diagram, then before it
+  // the step response moved up with the arrow keys of its handle (past the rows of the hidden design task and
+  // self-check exercise) into the row of the block diagram, then before it
   await page.locator('#panel-step .grip').focus();
-  await page.keyboard.press('ArrowUp');
-  await page.keyboard.press('ArrowUp');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp');
   await page.keyboard.press('ArrowLeft');
   expect(await first()).toBe('panel-step');
   await page.click('#viewMenuBtn');

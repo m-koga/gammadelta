@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.42.0** (2026-12-26)
+**Version 0.43.0** (2026-12-26)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -62,7 +62,9 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.8 Model reduction](#78-model-reduction)
   - [7.9 Digital control](#79-digital-control)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
-- [9. Design tasks](#9-design-tasks)
+- [9. Exercises](#9-exercises)
+  - [9.1 Self-check exercises](#91-self-check-exercises)
+  - [9.2 Design tasks](#92-design-tasks)
 - [10. Saving, sharing and exporting](#10-saving-sharing-and-exporting)
 - [11. The textbook](#11-the-textbook)
 <!-- END:toc -->
@@ -110,7 +112,7 @@ The header has the name, the language (Japanese or English; the settings stay as
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
 | **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem** |
-| **Exercises** | The kinds of design task (9) |
+| **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
 
@@ -135,7 +137,7 @@ The panels on the right are chosen in **Plots to show** and **Analysis and desig
 | **Open loop** | **Bode diagram of the open loop**, **Nyquist plot** (5.4) |
 | Analysis and design | the panels of chapters 5 to 7 |
 
-A panel the settings do not use (for example **H∞ loop shaping** with a PID controller) says so. The panel **Design task** comes from the menu **Exercises**.
+A panel the settings do not use (for example **H∞ loop shaping** with a PID controller) says so. The panels **Self-check exercise** and **Design task** come from the menu **Exercises**.
 
 ### 3.4 Moving the panels and changing their sizes
 
@@ -338,9 +340,31 @@ The **Prefilter of the reference** F(s) = 1/(s/ω_F + 1)ⁿ (4.3) shapes the res
 | Relative errors, factors | a list separated by commas or spaces | `0.2, -0.2`, `0.5, 2` |
 | Bounds of an interval polynomial | from a₀ upwards | `1, 3, 2, 1` |
 
-## 9. Design tasks
+## 9. Exercises
 
-**Exercises** lists the kinds of design task: **Robust speed control of a two-inertia system** and **Robust control of a first-order lag with a dead time**. Choosing one shows the panel **Design task** at the top; choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller). In a class, each student can get a number, and show the link of their design (**File › Copy link**).
+The menu **Exercises** lists, under the topics of the chapters of the textbook (numbered), the kinds of self-check exercise and, last, the design tasks. One exercise is chosen at a time; **None (no exercise)** ends it.
+
+### 9.1 Self-check exercises
+
+A self-check exercise is a small problem solved by hand. Choosing a kind shows the panel **Self-check exercise** at the top; it does not change the settings. Each **Number** (1 to 9999) gives a problem of its own, the same every time; **New problem** picks a number at random. Enter each answer (a number; a list separated by commas where the label asks for one) and press **Check**: each entry is marked right or wrong, within about 1 %. **Show the answer** gives the true values, and **Show the steps** shows the solution one step at a time (**Next step**). **Try it in the simulator** puts the problem in the settings (the plant, the controller, the set of plants, the weight or the sampling period of the problem; the other settings at their defaults) and shows the panel where the answer can be read.
+
+| Topic | Kinds |
+|---|---|
+| Sensitivity and margins | **Sensitivity of a first-order loop**, **Gain crossover and phase margin** |
+| Norms and singular values | **H∞ and H2 norms of a first-order system**, **Resonance peak of a second-order system**, **Singular values of a matrix** |
+| Models of uncertainty | **Relative error of a dead time**, **Nominal gain of an uncertain gain** |
+| Robust stability | **Small-gain theorem**, **Kharitonov's theorem** |
+| Robust performance and the limits | **Bode's sensitivity integral**, **Limit of an unstable zero** |
+| Several inputs and outputs | **Relative gain array** |
+| Design | **Weight of the sensitivity** |
+| Model reduction and digital control | **Hankel singular value of a first-order controller**, **Discretization by Tustin's method** |
+
+<!-- shot: quiz -->
+![A self-check exercise on the small-gain theorem, with its first steps](img/quiz.en.png)
+
+### 9.2 Design tasks
+
+**Exercises** lists the kinds of design task under **Design tasks**: **Robust speed control of a two-inertia system** and **Robust control of a first-order lag with a dead time**. Choosing one shows the panel **Design task** at the top; choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller). In a class, each student can get a number, and show the link of their design (**File › Copy link**).
 
 <!-- shot: task -->
 ![A design task met by the reference design](img/task.en.png)

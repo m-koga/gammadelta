@@ -19,6 +19,7 @@
 - **画面**（LambdaPhi と同じ）：メニューバー（ファイル，表示する図，系の設定，解析・設計，演習，表示の設定，使い方）。設定パネルは区画を 1 つずつ表示し，たたむ・広げる・幅を変えられる。パネルは行に並び，⠿ で動かし，端で大きさを変え，× で隠し，⇤ で設定パネルの下に置き，⧉ で別ウィンドウに開く。表示の設定で並べ方を選ぶ。スマートフォンでは下のバーで切り替える。設定のファイル，結果の書き出し（CSV，ブロック線図の PNG・SVG，制御対象・制御器・一般化プラントの MATLAB/Octave・Python），利用者マニュアル（`docs/manual/`）。
 - **ブロック線図**（パネル）：設定が表す系を，使っている部分（前置補償器，制御器，ディジタル実装，制御対象，ゲインの誤差，制御対象の集合の不確かさ）だけで描く。制御器の構造（PID の項，ループ整形の要素，K∞ と W₁，混合感度の重み）とパラメータの値も示す。部分をクリックするとその設定に移る。
 - **目標値・外乱・観測ノイズ・操作量の飽和**（設定の区画）：すべての入力の飽和 |u| ≤ u_max（刻みごとに模擬）、ステップ・ランプ・正弦波の目標値、制御対象の入力か出力に指定した時刻から加わるステップ・正弦波の外乱、指定した標準偏差の観測ノイズ。時間応答とブロック線図がそれに従う。
+- **自己採点の演習**（パネル）：手で解く 15 種類の問題を教科書の順の話題（感度関数と安定余裕，ノルムと特異値，不確かさのモデル，ロバスト安定，ロバスト性能と限界，多入出力系，設計，低次元化とディジタル制御）ごとに。番号ごとの問題，答え合わせ，答え，解き方，問題をシミュレーターに設定。
 - **設計課題**（パネル）：種類と番号で一人ひとりの課題（2 慣性系，むだ時間のある 1 次遅れ系）を作り，集合の最悪での仕様を判定する。参考の設計も示す。
 - **低次元化**（パネル）：制御器の平衡化打ち切り（ハンケル特異値，誤差の上限，安定が保証される誤差）。
 - **ディジタル制御**（パネル）：サンプリング周期（Tustin または 0 次ホールド）とサンプル点のステップ応答・余裕・制御器の更新式（低次元化で次数を指定したときは低次元化した制御器）。
@@ -69,6 +70,7 @@
 | `039-kharitonov.ts` | ハリトノフ多項式、値集合、区間多項式の判定 |
 | `040-parser.ts`、`041-rational.ts` | MATLAB と同じように書いた数と行列（LambdaPhi と同じファイル）。s で書いた伝達関数とその既約な形 |
 | `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、入力した制御対象と設定の制御対象（`051`）、信号の種類（`056`）と設定の種類（`059`）、設定、ステップ応答、目標値・外乱・ノイズとそれへの閉ループの応答（`072`）、離散時間系とサンプル値の閉ループ（`071`）、設定の制御器（`082`）、ノルムと特異値（`083`）、リンク、安定余裕（`085`）、設計仕様と閉ループの段階応答（`086`）、不確かさのモデルとその重みの系（`087`）、ロバスト安定・制御対象の集合・ゲインの誤差・パラメータの変動（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
+| `052-quiz-kinds.ts`、`073-quiz-base.ts` 〜 `076-quiz.ts` | 自己採点の演習：種類と名前、種類の作りと答えの判定、第 2〜5 章（`074`）と第 5〜14 章（`075`）の種類、その表（`076`）。パネルは `429` |
 | `057-panels.ts`、`058-layout.ts` | パネルの表、行に並ぶパネルの配置（LambdaPhi と同じ） |
 | `091-tf.ts` | 状態空間表現の系の伝達関数（各要素を既約な形で。極と零点） |
 | `093-genplant.ts` | 設定の一般化プラント（不確かさの入出力を含む混合感度，または H∞ ループ整形）と部分の名前 |
@@ -86,12 +88,13 @@
 | パネル | `PANELS`（`057-panels.ts`：名前，「表示する図」のグループか `analysis`）の 1 項目，`src/index.html` の区画 `id="panel-<id>"`（見出しは空の `<h3></h3>`。名前がそこに入る），ビューのファイル（`430`〜`439`）の描画 `addView('<id>', …)`。`tests/panels.test.ts` が 3 つがそろっているかを確かめる |
 | 設定の区画 | `CARD_NAMES`（`059-kinds.ts`。メニュー「系の設定」の順）の 1 項目と，`src/index.html` のカード `<section class="scard" data-card="<key>">`（見出しは空の `<h2></h2>`）。数の入力は `NUMBERS`（`422-settings-events.ts`）に |
 | 目標値・外乱の種類 | `REF_NAMES` か `DIST_NAMES`（`056-signal-kinds.ts`）と，その信号を作る `GENERATORS`（`072-signals.ts`）の 1 項目 |
+| 自己採点の演習の種類 | `QUIZ_NAMES`（`052-quiz-kinds.ts`），`074-quiz-loops.ts` か `075-quiz-design.ts` の 1 項目，`EXER_TOPICS`（`059-kinds.ts`）の話題 |
 | 設計課題の種類 | `TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`092-task.ts`）の 1 項目 |
 | 言語 | `LANGUAGES`（`015-languages.ts`）の 1 項目と，`src/i18n.json` のすべての項目の訳 |
 
 表から `T()` に渡すページの文字列は，表の上に `// T: …` と書く（翻訳のテストがそこから読む）。
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド、繰り返したコードがないこと）、`tests/modules.test.ts`（モジュールの大きさ・import・export、MODULES.md と CITATION.cff）、`tests/genplant.test.ts`（一般化プラント）、`tests/tf.test.ts`（伝達関数）、`tests/panels.test.ts`（各パネルが表・ページ・描画の登録にあること）、`tests/kinds.test.ts`（各制御器の種類を各例の制御対象で）、`ui/page.spec.ts`（設定とすべてのパネルの結果）、`ui/layout.spec.ts`（パネルの移動と大きさ、並べ方、設定パネルの下、スマートフォンのバー）、`ui/windows.spec.ts`（別ウィンドウ）、`ui/export.spec.ts`（メニュー「ファイル」）、`ui/settings.spec.ts`（設定の入力）。共通の準備は `ui/fixtures.ts`。
+テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/quiz.test.ts`（自己採点の演習をシミュレーターと比べる）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド、繰り返したコードがないこと）、`tests/modules.test.ts`（モジュールの大きさ・import・export、MODULES.md と CITATION.cff）、`tests/genplant.test.ts`（一般化プラント）、`tests/tf.test.ts`（伝達関数）、`tests/panels.test.ts`（各パネルが表・ページ・描画の登録にあること）、`tests/kinds.test.ts`（各制御器の種類を各例の制御対象で）、`ui/page.spec.ts`（設定とすべてのパネルの結果）、`ui/layout.spec.ts`（パネルの移動と大きさ、並べ方、設定パネルの下、スマートフォンのバー）、`ui/windows.spec.ts`（別ウィンドウ）、`ui/export.spec.ts`（メニュー「ファイル」）、`ui/settings.spec.ts`（設定の入力）。共通の準備は `ui/fixtures.ts`。
 
 ## ライセンス
 

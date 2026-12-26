@@ -18,6 +18,7 @@ import {
   type NormSys,
   type TaskKind,
 } from './059-kinds.ts';
+import { QUIZ_KINDS, type QuizKind } from './052-quiz-kinds.ts';
 import { DIST_NAMES, REF_NAMES, type DistKind, type RefKind, type Signals } from './056-signal-kinds.ts';
 
 export interface State {
@@ -78,6 +79,8 @@ export interface State {
   disc: { Ts: number; method: 'zoh' | 'tustin' };
   /** the design task: its kind ('none': no task) and number */
   task: { kind: TaskKind; n: number };
+  /** the self-check exercise: its kind ('none': no exercise) and number (the same number, the same problem) */
+  quiz: { kind: QuizKind; n: number };
   /** the panels shown (the menus Plots to show and Analysis and design) */
   panels: PanelId[];
   /** the section of the settings shown */
@@ -139,6 +142,7 @@ export function defaultState(): State {
     red: { order: 0 },
     disc: { Ts: 0, method: 'tustin' },
     task: { kind: 'none', n: 1 },
+    quiz: { kind: 'none', n: 1 },
     panels: [...FIRST_PANELS],
     card: 'plant',
     block: { mode: 'loop' },
@@ -276,12 +280,15 @@ function readImpl(o: Record<string, unknown>, st: State) {
   if (d && within(d.Ts, 0, 1e4)) st.disc.Ts = d.Ts;
   if (d && (d.method === 'zoh' || d.method === 'tustin')) st.disc.method = d.method;
 }
-// the design task, the panels shown (a list of them, or 'all' as the links of the textbook give), the section of the
+// the design task, the self-check exercise, the panels shown (a list of them, or 'all' as the links of the textbook give), the section of the
 // settings and the mode of the block diagram
 function readView(o: Record<string, unknown>, st: State) {
   const t = objectOf(o.task);
   if (t && TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
   if (t && integer(t.n, 1, 9999)) st.task.n = t.n;
+  const q = objectOf(o.quiz);
+  if (q && QUIZ_KINDS.includes(q.kind as QuizKind)) st.quiz.kind = q.kind as QuizKind;
+  if (q && integer(q.n, 1, 9999)) st.quiz.n = q.n;
   if (o.panels === 'all') st.panels = [...PANEL_IDS];
   else if (Array.isArray(o.panels))
     st.panels = PANEL_IDS.filter(id => renamedPanels(o.panels as unknown[]).includes(id));

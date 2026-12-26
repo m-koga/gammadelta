@@ -44,11 +44,12 @@ test('every link to a section reaches a heading, and the page has the manual of 
 
 // What a new entry of a table lacks: its description in the manual of each language (the name of the entry as the
 // page shows it, in English and translated by src/i18n.json)
-test('the manuals name every plant, panel, section of the settings, controller, design task, export and menu', async () => {
+test('the manuals name every plant, panel, section of the settings, controller, exercise, export and menu', async () => {
   const { MODELS } = await import('../src/ts/050-models.ts'),
     { PANEL_IDS, panelName, PLOT_GROUPS } = await import('../src/ts/057-panels.ts'),
     { CARD_NAMES, CONTROLLERS } = await import('../src/ts/059-kinds.ts'),
     { TASKS } = await import('../src/ts/092-task.ts'),
+    { QUIZ_NAMES } = await import('../src/ts/052-quiz-kinds.ts'),
     dict = JSON.parse(fs.readFileSync(new URL('../src/i18n.json', import.meta.url), 'utf8')) as Record<
       string,
       Record<string, string>
@@ -64,6 +65,7 @@ test('the manuals name every plant, panel, section of the settings, controller, 
       ...Object.values(PLOT_GROUPS).map((n): [string, string] => ['group of Plots to show', n]),
       ...Object.values(CARD_NAMES).map((n): [string, string] => ['section', n]),
       ...Object.values(CONTROLLERS).map((c): [string, string] => ['controller', c.name]),
+      ...Object.values(QUIZ_NAMES).map((n): [string, string] => ['self-check exercise', n]),
       ...Object.values(TASKS).map((t): [string, string] => ['design task', t.name]),
       ...exports.map((n): [string, string] => ['export', n]),
       ...menus.map((n): [string, string] => ['menu', n]),

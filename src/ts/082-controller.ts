@@ -209,4 +209,13 @@ const DESIGNS: Record<CtrlKind, (st: State, G: SS, G0: number[][]) => Controller
 
 /** The controller of a state for the plant G: the controller K (K = 0 after an error of the design), the H∞ design
  *  of mixed sensitivity, the H∞ loop shaping, and the error, if any */
-export const controllerOf = (st: State, G: SS): Controller => DESIGNS[st.ctrl](st, G, freq(G, 0).re);
+export const controllerOf = (st: State, G: SS): Controller => DESIGNS[st.ctrl](st, G, dcGain(G));
+// the gain G(0) of the plant (NaN for a plant with a pole at s = 0, as an integrator: the designs that need G(0)⁻¹
+// then report that it is singular)
+function dcGain(G: SS): number[][] {
+  try {
+    return freq(G, 0).re;
+  } catch {
+    return Array.from({ length: G.p }, () => new Array<number>(G.m).fill(NaN));
+  }
+}

@@ -13,7 +13,7 @@ interface PanelDef {
   name: string;
   /** in the menu Analysis and design (else in Plots to show) */
   analysis?: true;
-  /** the panel of the design task: in neither menu, shown by the menu Exercises */
+  /** the panels of the exercises (a design task, a self-check exercise): in neither menu, shown by the menu Exercises */
   exercise?: true;
   /** its item in the menu Plots to show, without the words its group heads (else its name) */
   short?: string;
@@ -46,6 +46,7 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Bode diagram
 // T: Transfer functions
 // T: Design task
+// T: Self-check exercise
 // T: Block diagram
 // T: State-space model of the plant
 // T: Transfer function of the plant
@@ -74,6 +75,7 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Performance evaluation
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
+  quiz: { name: 'Self-check exercise', min: 300, exercise: true },
   block: { name: 'Block diagram', group: 'system', min: 300, first: true, top: true },
   step: { name: 'Time response of the output', group: 'system', min: 260, first: true },
   input: { name: 'Time response of the input', group: 'system', min: 260 },

@@ -103,3 +103,21 @@
 .under-settings .card > h3:first-child {
   margin-right: 64px;
 }
+/* the menu Exercises (492-panel-menus.ts), as LambdaPhi: the topics numbered in the order of the chapters, side by side
+   in as many columns of at least 250 px as fit, each topic whole */
+#designMenuList {
+  width: min(860px, calc(100vw - 24px));
+  counter-reset: topic;
+}
+.menu-cols {
+  columns: 250px;
+  column-gap: 8px;
+}
+.menu-group {
+  break-inside: avoid;
+  padding-bottom: 6px;
+}
+#designMenuList .menu-cols .menu-head::before {
+  counter-increment: topic;
+  content: counter(topic) '. ';
+}

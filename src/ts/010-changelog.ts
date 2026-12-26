@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.43.0',
+    d: '2026-12-26',
+    en: [
+      "Self-check exercises, as LambdaPhi: fifteen kinds of small problems solved by hand (sensitivity of a first-order loop, gain crossover and phase margin, H∞ and H2 norms, resonance peak, singular values, relative error of a dead time, nominal gain of an uncertain gain, small-gain theorem, Kharitonov's theorem, Bode's sensitivity integral, limit of an unstable zero, relative gain array, weight of the sensitivity, Hankel singular value, Tustin's method). The panel Self-check exercise gives a problem for each number, checks the entries, shows the answer and the steps one at a time, and puts the problem in the simulator with the panel where its answer can be read.",
+      'The menu Exercises groups the self-check exercises and the design tasks by topic in the order of the chapters of the textbook, the topics numbered and side by side.',
+      'Fix: a PID or loop-shaping controller on a plant with a pole at s = 0 (an integrator) no longer stops the computation.',
+      'Development: the kinds are entries of QUIZ_NAMES (052) and of the tables of 074-quiz-loops.ts and 075-quiz-design.ts, under a topic of EXER_TOPICS (059); tests/quiz.test.ts checks that every answer agrees with what the simulator computes for the problem.',
+    ],
+    ja: [
+      '自己採点の演習を LambdaPhi と同じ形で入れた。手で解く小さな問題 15 種類（1 次のループの感度，ゲイン交差周波数と位相余裕，H∞・H2 ノルム，共振ピーク，特異値，むだ時間の相対誤差，不確かなゲインの公称値，スモールゲイン定理，ハリトノフの定理，ボードの感度積分，不安定零点による限界，相対ゲイン配列，感度関数の重み，ハンケル特異値，タスティン変換）。パネル「自己採点の演習」は番号ごとに問題を出し，答え合わせをし，答えと解き方を 1 段ずつ示し，問題をシミュレーターに設定して答えを読み取れるパネルを表示する。',
+      'メニュー「演習」で，自己採点の演習と設計課題を教科書の章の順に話題ごとにまとめ，番号を付けて横に並べた。',
+      '修正：s = 0 に極をもつ（積分器を含む）制御対象に PID やループ整形の制御器を使うと計算が止まっていた。',
+      '開発：種類は QUIZ_NAMES（052）と 074-quiz-loops.ts・075-quiz-design.ts の表の 1 項目で，EXER_TOPICS（059）の話題に入れる。tests/quiz.test.ts で，すべての答えがシミュレーターの計算と一致することを確かめる。',
+    ],
+  },
+  {
     v: '0.42.0',
     d: '2026-12-26',
     en: [

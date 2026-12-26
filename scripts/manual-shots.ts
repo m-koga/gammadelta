@@ -52,6 +52,13 @@ export const MANUAL_SHOTS: {
     target: '#panel-compare',
   },
   {
+    name: 'quiz',
+    state: { quiz: { kind: 'smallgain', n: 1 } },
+    click: ['#quizStepsBtn', '#quizStepsBtn'],
+    panels: ['quiz'],
+    target: '#panel-quiz',
+  },
+  {
     name: 'task',
     state: { task: { kind: 'twoinertia', n: 1 } },
     click: ['#taskStart', '#taskRef'],

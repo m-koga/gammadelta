@@ -38,4 +38,12 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .update-eq { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f7f5fb; border: 1px solid var(--line); border-radius: 6px; padding: 8px; overflow-x: auto; white-space: pre; }
 .task-goal { font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
 .task-verdict { font-weight: 700; margin: 8px 0 0; }
+/* the panel Self-check exercise (429-quiz-view.ts): the statement, the entries of the answers in a grid, the result and the steps */
+.quiz-title { font-weight: 700; margin: 4px 0 6px; }
+.quiz-data, .quiz-ask { font-size: 13px; line-height: 1.5; margin: 4px 0; }
+.quiz-inputs { display: grid; grid-template-columns: minmax(0, max-content) minmax(90px, 160px); justify-content: start; gap: 6px 10px; align-items: center; font-size: 13px; margin: 8px 0; }
+.quiz-inputs input { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.quiz-out { margin: 8px 0; line-height: 1.6; }
+.quiz-steps { font-size: 13px; line-height: 1.5; padding-left: 22px; }
+.quiz-steps li { margin: 4px 0; }
 .toolbar-row .row.wide-sel { grid-template-columns: auto minmax(0, 300px); }
