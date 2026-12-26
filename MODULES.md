@@ -108,9 +108,9 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 431 434 439 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 431 433 436 439 990 |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 430 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 4 | 433 440 490 494 |
-| `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 408 410 | 7 | 431 432 434 435 436 437 438 439 |
+| `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 408 410 422 | 7 | 431 432 434 435 436 437 438 439 |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 408 410 420 422 430 | 0 |  |
 | `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 088 090 091 093 400 408 430 | 0 |  |
 | `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |

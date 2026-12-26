@@ -229,7 +229,7 @@ test('the reference, the disturbance and the noise: the time response and the bl
 test('a number is read as it is typed, and the arrows of the end time step by 0.1', async ({ page }) => {
   await open(page);
   await pid(page);
-  await card(page, 'simulation');
+  // (the end time: in the panel Time response of the output)
   const end = () =>
     page.evaluate(() => (globalThis as unknown as { lastResult: { stepTimes: number[] } }).lastResult.stepTimes.at(-1));
   // typed, without Enter or leaving the input
@@ -238,6 +238,13 @@ test('a number is read as it is typed, and the arrows of the end time step by 0.
   await expect.poll(end).toBe(4);
   await page.keyboard.press('ArrowUp');
   await expect.poll(end).toBeCloseTo(4.1, 9);
+  // the same end time in the panel Time response of the input
+  await panel(page, 'input');
+  await expect(page.locator('#tEndIn')).toHaveValue('4.1');
+  await page.fill('#tEndIn', '2');
+  await page.locator('#tEndIn').dispatchEvent('change');
+  await expect.poll(end).toBe(2);
+  await expect(page.locator('#tEnd')).toHaveValue('2');
   // a parameter of the plant too
   await card(page, 'plant');
   const k = page.locator('#plantParams input').first();

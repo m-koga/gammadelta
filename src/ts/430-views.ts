@@ -8,6 +8,7 @@ import { $, el } from './400-dom.ts';
 import { S, type State } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 import { addView } from './408-panel-views.ts';
+import { numberInput } from './422-settings-events.ts';
 
 export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
 /** The colours of the varied plants */
@@ -421,7 +422,17 @@ function drawUncertainty(r: Result) {
 addView('sens', { draw: r => drawSens(r, T('Frequency ω (rad/s)'), T('Gain (dB)')) });
 addView('loop', { draw: r => drawLoop(r, T('Frequency ω (rad/s)'), T('Gain (dB)')) });
 addView('nyquist', { draw: drawNyquist });
-addView('step', { draw: drawStep });
-addView('input', { draw: drawInput });
+// the end time of the time responses: an input in each of the two panels, the same setting (as the panel Time
+// response of LambdaPhi)
+const endTime = (id: string) => ({
+  build: () => ($<HTMLInputElement>(id).value = String(S.tEnd)),
+  init: () =>
+    numberInput(id, 1e-3, 1e4, v => {
+      S.tEnd = v;
+      for (const other of ['tEnd', 'tEndIn']) if (other !== id) $<HTMLInputElement>(other).value = String(v);
+    }),
+});
+addView('step', { draw: drawStep, ...endTime('tEnd') });
+addView('input', { draw: drawInput, ...endTime('tEndIn') });
 addView('unc', { draw: drawUncertainty });
 addView('results', { draw: showResults });

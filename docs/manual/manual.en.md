@@ -10,7 +10,7 @@ The page has a header (the language and the version; the version opens the chang
 | --- | --- |
 | File | Open a file of settings, save the settings to a file, copy a link with the settings, reset to the defaults, and export the results (the time response — t, r, every y and every u — and the frequency responses as CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) |
 | Plots to show | The block diagram, the time response of the output (the outputs y), the time response of the input (the inputs u, with the limit of |u| of the design specifications when it is set), the Bode diagram of the sensitivity and complementary sensitivity (|S| and |T|), the Bode diagram of the open loop, the Nyquist plot, the state-space models and transfer functions of the plant and of the controller, the transfer functions of S and T and of the weights, the state-space model of the generalized plant, the set of plants and its weight |
-| System setup | The section of the settings shown: plant, controller, uncertainty, design specifications, interval polynomial, simulation |
+| System setup | The section of the settings shown: plant, controller, reference, disturbance, measurement noise, actuator saturation, uncertainty, design specifications, interval polynomial, variations of the plant |
 | Analysis and design | Norms and singular values, robust stability, robust performance and the limits, Kharitonov's theorem, the design specifications, H∞ design, mixed sensitivity, H∞ loop shaping, the comparison of designs, reduction and implementation, the results |
 | Exercises | The design tasks: a kind and a number make a task of one's own |
 | View settings | The panels in one column, two columns or side by side; reset the layout; reopen the separate windows |
@@ -31,7 +31,7 @@ Only the section chosen in **System setup** is shown. **≪** above it folds it 
 - **Actuator saturation** (as LambdaPhi): **Limit each input to |u| ≤ u_max** and the **Largest input u_max**. Every input the controller computes is limited before it enters the plant; the time responses are then simulated step by step (the plant and the controller held over each step), with no anti-windup. The block diagram draws its block, and the panel Time response of the input the limits ±u_max. The design specifications and the comparison of designs use the response without it.
 - **Measurement noise**: its standard deviation (0: none); added to every measured output (e = r − (y + n)), normal pseudo-random numbers that are the same each time. The block diagram draws it when it is not 0.
 - The panels Time response of the output and Time response of the input show the responses to these signals (with the default, a step reference alone, the step response); the design specifications are measured on the step response all the same, and the plants with a varied parameter or with gain errors get the same signals.
-- **Simulation**: the end time, gain errors at the input or output of the plant, and a parameter of the plant varied by factors.
+- **Variations of the plant**: gain errors at the input or output of the plant, and a parameter of the plant varied by factors, with the controller of the nominal plant. The end time of the time responses is set in the panels Time response of the output and Time response of the input (one value for both).
 
 ## The panels
 

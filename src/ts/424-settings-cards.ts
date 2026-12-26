@@ -17,7 +17,7 @@ import { dropdown } from './405-menu.ts';
 // T: Uncertainty
 // T: Design specifications
 // T: Interval polynomial
-// T: Simulation
+// T: Variations of the plant
 export const CARD_NAMES: Record<CardKey, string> = {
   plant: 'Plant',
   controller: 'Controller',
@@ -28,7 +28,7 @@ export const CARD_NAMES: Record<CardKey, string> = {
   uncertainty: 'Uncertainty',
   spec: 'Design specifications',
   interval: 'Interval polynomial',
-  simulation: 'Simulation',
+  simulation: 'Variations of the plant',
 };
 // what to do when a section is chosen: the settings panel shown when it is folded (490-panel-layout.ts)
 let reveal = () => {};

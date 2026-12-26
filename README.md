@@ -28,7 +28,7 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 - **H∞ design** (panel): the levels of the bisection on γ with the reason of each failure, the Riccati solutions X∞, Y∞ and the coupling condition at the chosen γ, the order and poles of the controller; γ/γ_opt below 1 shows why no controller exists.
 - **Classical loop shaping**: a compensator of gain, PI, lead or lag, notch and low-pass filter, with the bounds of $|L|$ from the weights on the Bode diagram.
 - **Design specifications** (card; the panel Verdicts of the design specifications): limits on the overshoot, the settling time and the largest |u| of the step response, for the nominal plant and every plant of the set, with the verdicts of nominal performance, robust stability and robust performance.
-- **Varying a parameter** (Simulation): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
+- **Varying a parameter** (Variations of the plant): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
 
 The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), and balanced truncation. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).

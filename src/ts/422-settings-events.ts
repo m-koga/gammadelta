@@ -51,7 +51,6 @@ const NUMBERS: [id: string, lo: number, hi: number, set: (v: number) => void][] 
   ['uncR0', 1e-9, 1e6, v => (S.unc.wI.r0 = v)],
   ['uncRinf', 1e-9, 1e6, v => (S.unc.wI.rinf = v)],
   ['uncTau', 1e-9, 1e9, v => (S.unc.wI.tau = v)],
-  ['tEnd', 1e-3, 1e4, v => (S.tEnd = v)],
   ['khWmax', 1e-9, 1e6, v => (S.kh.wmax = v)],
   ['specOs', 0, 1e6, v => (S.spec.os = v)],
   ['specTs', 0, 1e6, v => (S.spec.ts = v)],

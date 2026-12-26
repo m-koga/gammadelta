@@ -158,7 +158,6 @@ function buildSimulation() {
   $<HTMLInputElement>('varyOn').checked = S.vary.on;
   $<HTMLInputElement>('varyFactors').value = S.vary.factors.join(', ');
   $('varyBox').hidden = !S.vary.on || !ps.length;
-  $<HTMLInputElement>('tEnd').value = String(S.tEnd);
   $<HTMLInputElement>('gerrOn').checked = S.gerr.on;
   $('gerrBox').hidden = !S.gerr.on;
   options(

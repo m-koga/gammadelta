@@ -174,8 +174,7 @@
       <label class="row"><span data-i18n>Largest ω of the value sets</span><input type="number" id="khWmax" step="any" min="0"></label>
     </section>
     <section class="scard" id="simCard" data-card="simulation">
-      <h2 data-i18n>Simulation</h2>
-      <label class="row"><span data-i18n>End time (s)</span><input type="number" id="tEnd" step="0.1" min="0"></label>
+      <h2 data-i18n>Variations of the plant</h2>
       <label class="row check"><input type="checkbox" id="gerrOn"><span data-i18n>Gain errors of the plant</span></label>
       <div id="gerrBox">
         <label class="row wide"><span data-i18n>Where</span><select id="gerrWhere"></select></label>
@@ -225,10 +224,16 @@
     </section>
     <section class="panel card" id="panel-step">
       <h3 data-i18n>Time response of the output</h3>
+      <div class="panel-controls">
+        <label><span data-i18n>End time (s)</span> <input type="number" id="tEnd" step="0.1" min="0"></label>
+      </div>
       <canvas id="stepPlot"></canvas>
     </section>
     <section class="panel card" id="panel-input">
       <h3 data-i18n>Time response of the input</h3>
+      <div class="panel-controls">
+        <label><span data-i18n>End time (s)</span> <input type="number" id="tEndIn" step="0.1" min="0"></label>
+      </div>
       <canvas id="inputPlot"></canvas>
     </section>
     <section class="panel card" id="panel-ssplant">

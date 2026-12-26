@@ -50,15 +50,19 @@ test('a panel in a separate window: kept up to date, as tall as the window, back
       })
       .toBeLessThan(2);
   }
-  // a change of the page draws it again there
+  // a change of the page draws it again there; the end time, in the panel, set in its window
   const before = await win.evaluate(() => (document.getElementById('stepPlot') as HTMLCanvasElement).toDataURL());
   await page.click('#sysMenuBtn');
-  await page.click('#sysMenuList [data-card="simulation"]');
-  await page.fill('#tEnd', '3');
-  await page.locator('#tEnd').dispatchEvent('change');
+  await page.click('#sysMenuList [data-card="plant"]');
+  const jm = page.locator('#plantParams input').first();
+  await jm.fill('0.02');
+  await jm.dispatchEvent('change');
   await expect
     .poll(() => win.evaluate(() => (document.getElementById('stepPlot') as HTMLCanvasElement).toDataURL()))
     .not.toBe(before);
+  await win.fill('#tEnd', '3');
+  await win.locator('#tEnd').dispatchEvent('change');
+  await expect.poll(() => page.evaluate(() => (globalThis as unknown as { S: { tEnd: number } }).S.tEnd)).toBe(3);
   // ↩: back in the page, the window closed
   await win.click('#panel-step .pwin-in');
   await expect.poll(() => win.isClosed()).toBe(true);

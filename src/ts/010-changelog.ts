@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.34.0',
+    d: '2026-12-26',
+    en: [
+      'The section Simulation of the settings is named Variations of the plant (the gain errors and the parameter varied by factors); the end time of the time responses is set in the panels Time response of the output and Time response of the input, as in LambdaPhi (one value for both).',
+    ],
+    ja: [
+      '設定の区画「シミュレーション」の名前を「制御対象の変動」（ゲインの誤差と倍率で変えるパラメータ）にし，時間応答の終了時刻は LambdaPhi と同じく，パネル「出力の時間応答」と「入力の時間応答」で設定するようにした（両方で同じ値）。',
+    ],
+  },
+  {
     v: '0.33.0',
     d: '2026-12-26',
     en: [
