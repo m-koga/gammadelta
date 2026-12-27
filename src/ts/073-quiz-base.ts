@@ -38,6 +38,8 @@ export interface QuizDef {
   steps(p: QuizProblem): QuizLine[];
   use(p: QuizProblem, st: State): void;
   panel: PanelId;
+  /** other panels where parts of the answer are read (shown with it) */
+  also?: PanelId[];
 }
 
 /** A whole number from lo to hi, at random */

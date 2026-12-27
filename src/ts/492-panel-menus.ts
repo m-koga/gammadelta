@@ -130,13 +130,12 @@ function chooseTask(k: (typeof TASK_KINDS)[number]) {
   $('taskStart').click();
   placeOnTop('task');
 }
-// a self-check exercise chosen: its panel shown at the top (the settings are not changed: the problem stands on its
-// own until Try it in the simulator)
+// a self-check exercise chosen: only its panel shown, at the top (the settings are not changed: the problem stands on
+// its own until Try it in the simulator, which shows the panels where its answer is read)
 function chooseQuiz(k: QuizType) {
   S.task = { ...S.task, kind: 'none' };
-  setPanel('task', false);
   S.quiz = { ...S.quiz, kind: k };
-  setPanel('quiz', true);
+  for (const id of PANEL_IDS) setPanel(id, id === 'quiz');
   hooks.update();
   placeOnTop('quiz');
 }

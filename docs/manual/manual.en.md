@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.44.1** (2026-12-27)
+**Version 0.45.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -346,7 +346,7 @@ The menu **Exercises** lists, under the topics of the chapters of the textbook (
 
 ### 9.1 Self-check exercises
 
-A self-check exercise is a small problem solved by hand. Choosing a kind shows the panel **Self-check exercise** at the top; it does not change the settings. Each **Number** (1 to 9999) gives a problem of its own, the same every time; **New problem** picks a number at random. Enter each answer (a number; a list separated by commas where the label asks for one) and press **Check**: each entry is marked right or wrong, within about 1 %. **Show the answer** gives the true values, and **Show the steps** shows the solution one step at a time (**Next step**). **Try it in the simulator** puts the problem in the settings (the plant, the controller, the set of plants, the weight or the sampling period of the problem; the other settings at their defaults) and shows the panel where the answer can be read.
+A self-check exercise is a small problem solved by hand. Choosing a kind shows only the panel **Self-check exercise** (the other panels are closed); it does not change the settings. Each **Number** (1 to 9999) gives a problem of its own, the same every time; **New problem** picks a number at random. Enter each answer (a number; a list separated by commas where the label asks for one) and press **Check**: each entry is marked right or wrong, within about 1 %. **Show the answer** gives the true values, and **Show the steps** shows the solution one step at a time (**Next step**). **Try it in the simulator** puts the problem in the settings (the plant, the controller, the set of plants, the weight or the sampling period of the problem; the other settings at their defaults) and shows only the panels where the answer can be read, with the exercise.
 
 | Topic | Kinds |
 |---|---|
@@ -364,7 +364,7 @@ A self-check exercise is a small problem solved by hand. Choosing a kind shows t
 
 ### 9.2 Design tasks
 
-**Exercises** lists the kinds of design task under **Design tasks**: **Robust control of a first-order lag with a dead time** (its gain in a range and a dead time), **Robust stabilization of an unstable first-order system** (its gain in a range, an actuator lag), **Robust position control of a mass-spring-damper** (its mass and its damping in ranges) and **Robust speed control of a two-inertia system** (the load inertia in a range). Choosing one shows the panel **Design task** at the top; choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller; a PID controller for the mass-spring-damper). In a class, each student can get a number, and show the link of their design (**File › Copy link**).
+**Exercises** lists the kinds of design task under **Design tasks**: **Robust control of a first-order lag with a dead time** (its gain in a range and a dead time), **Robust stabilization of an unstable first-order system** (its gain in a range, an actuator lag), **Robust position control of a mass-spring-damper** (its mass and its damping in ranges) and **Robust speed control of a two-inertia system** (the load inertia in a range). Choosing one shows the panel **Design task** at the top, with only the panels the task needs (**Time response of the output**, **Time response of the input**, **Verdicts of the design specifications** and **Robust stability**; the others are closed); choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller; a PID controller for the mass-spring-damper). In a class, each student can get a number, and show the link of their design (**File › Copy link**).
 
 <!-- shot: task -->
 ![A design task met by the reference design](img/task.en.png)

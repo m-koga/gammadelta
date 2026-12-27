@@ -212,6 +212,9 @@ test('a self-check exercise: checked, its answer and steps shown, then tried in 
   await page.click('#designMenuList [data-quiz="norm1"]');
   await expect(page.locator('#panel-quiz')).toBeVisible();
   expect(await page.evaluate(() => document.querySelector('#panels .prow')?.firstElementChild?.id)).toBe('panel-quiz');
+  // only the panel of the exercise is open
+  await expect(page.locator('#panel-step')).toBeHidden();
+  await expect(page.locator('#panel-block')).toBeHidden();
   await expect(page.locator('#quizInputs input')).toHaveCount(2);
   // a wrong entry, then the answer and the steps
   await page.locator('#quizIn0').fill('123456');
@@ -228,10 +231,14 @@ test('a self-check exercise: checked, its answer and steps shown, then tried in 
   await expect(page.locator('#quizData')).not.toHaveText(first!);
   await page.click('#quizUse');
   await expect(page.locator('#panel-norms')).toBeVisible();
+  await expect(page.locator('#panel-results')).toBeHidden();
   await page.click('#designMenuBtn');
   await page.click('#designMenuList [data-task="twoinertia"]');
   await expect(page.locator('#panel-quiz')).toBeHidden();
   await expect(page.locator('#panel-task')).toBeVisible();
+  // the panels of the task only
+  await expect(page.locator('#panel-specs')).toBeVisible();
+  await expect(page.locator('#panel-norms')).toBeHidden();
 });
 
 test('the design specifications', async ({ page }) => {

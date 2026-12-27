@@ -65,7 +65,9 @@ test('the answers agree with the simulator for the settings of Try it in the sim
   for (const kind of KINDS)
     for (const n of [1, 2, 3, 4]) {
       const { st, panel } = quizSettings(kind, n, S);
-      assert.ok(st.panels.includes(panel), kind);
+      // only the panel of the exercise and those where its answer is read
+      assert.ok(st.panels.includes(panel) && st.panels.includes('quiz'), kind);
+      assert.ok(st.panels.length <= 4, `${kind}: ${st.panels}`);
       const r = analyze(readState(JSON.parse(JSON.stringify(st)))),
         want = values(kind, n),
         got = SHOWN[kind](r);

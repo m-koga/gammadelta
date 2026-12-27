@@ -76,7 +76,8 @@ function setupOf(
   st.ctrl = 'pid';
   st.pid = { kp: 0, ki: 0, kd: 0, tau: 0.001 };
   st.tEnd = tEnd;
-  st.panels = ['task', 'step', 'specs', 'robust'];
+  // the panels the task needs: the task, the responses of the output and the input, the verdicts and robust stability
+  st.panels = ['task', 'step', 'input', 'specs', 'robust'];
   return st;
 }
 

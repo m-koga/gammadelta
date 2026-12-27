@@ -61,6 +61,7 @@ const sens1: QuizDef = {
     st.tEnd = 4 / (x(p).a + x(p).k) + 1;
   },
   panel: 'results',
+  also: ['step', 'sens'],
 };
 
 // T: L(s) = {k}/(s(s + {a})) (G = 1/(s(s + {a})), K = {k}).
@@ -104,6 +105,7 @@ const margins: QuizDef = {
     st.tEnd = 10;
   },
   panel: 'results',
+  also: ['loop'],
 };
 
 // T: G(s) = {k}/(s + {a}).

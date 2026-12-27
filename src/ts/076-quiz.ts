@@ -22,14 +22,18 @@ export function quizProblem(kind: QuizType, n: number): QuizProblem {
 }
 /** The true answers of a problem of a kind */
 export const quizAnswers = (kind: QuizType, p: QuizProblem): QuizAnswer[] => QUIZZES[kind].answers(p);
-/** The settings that put the problem in the simulator (the other settings at their defaults; the panels, the section
- *  of the settings and the exercise kept, the panel with the answer added to those shown), and that panel */
+/** The panels of a kind: its own and those where its answer is read, in the order of the page */
+const quizPanels = (kind: QuizType): PanelId[] =>
+  PANEL_IDS.filter(id => id === 'quiz' || id === QUIZZES[kind].panel || (QUIZZES[kind].also ?? []).includes(id));
+/** The settings that put the problem in the simulator (the other settings at their defaults; the section of the
+ *  settings and the exercise kept; only the panel of the exercise and those where its answer is read shown), and the
+ *  panel with the answer */
 export function quizSettings(kind: QuizType, n: number, st: State): { st: State; panel: PanelId } {
   const next = defaultState(),
     def = QUIZZES[kind];
   def.use(quizProblem(kind, n), next);
   Object.assign(next, {
-    panels: PANEL_IDS.filter(id => id === def.panel || st.panels.includes(id)),
+    panels: quizPanels(kind),
     card: st.card,
     quiz: { ...st.quiz },
     task: { kind: 'none', n: st.task.n },

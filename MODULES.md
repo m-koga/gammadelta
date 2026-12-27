@@ -24,7 +24,7 @@ flowchart TD
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|25| basics
-  page -->|41| model
+  page -->|40| model
   page -->|76| pagebasics
   page -->|28| computing
   startup -->|1| basics
@@ -62,7 +62,7 @@ flowchart TD
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
 | `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 074 075 076 429 492 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 073 076 408 434 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 073 076 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings | 052 | 15 | 16 files |
 | `060-state.ts` | The settings S | 050 051 052 056 057 059 | 9 | 28 files |
@@ -122,7 +122,7 @@ flowchart TD
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `432-ss-views.ts` | The panels of the models: state space and transfer functions | 020 030 034 050 059 060 087 090 091 093 400 408 412 | 0 |  |
 | `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |
-| `434-task-views.ts` | The panel Design task | 020 057 059 060 090 092 400 408 412 420 | 0 |  |
+| `434-task-views.ts` | The panel Design task | 020 059 060 090 092 400 408 412 420 | 0 |  |
 | `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 402 408 410 412 | 0 |  |
 | `436-red-disc-views.ts` | The panels Model reduction and Digital control | 020 060 090 400 402 408 410 412 422 | 0 |  |
 | `437-hinf-views.ts` | The panel H∞ design | 020 090 400 402 408 410 412 | 0 |  |

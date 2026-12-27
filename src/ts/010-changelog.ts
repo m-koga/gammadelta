@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.45.0',
+    d: '2026-12-27',
+    en: [
+      'An exercise opens only the panels it needs and closes the others: a self-check exercise shows its own panel alone, and Try it in the simulator adds only the panels where its answer is read; a design task shows the panel Design task with the time responses of the output and the input, the verdicts of the design specifications and robust stability.',
+    ],
+    ja: [
+      '演習を始めると，必要なパネルだけを開き，ほかのパネルは閉じるようにした。自己採点の演習は演習のパネルだけを表示し，「シミュレーターで確かめる」は答えを読み取るパネルだけを加える。設計課題は「設計課題」のパネルと，出力・入力の時間応答，設計仕様の判定，ロバスト安定のパネルを表示する。',
+    ],
+  },
+  {
     v: '0.44.1',
     d: '2026-12-27',
     en: [

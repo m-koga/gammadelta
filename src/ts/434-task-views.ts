@@ -5,7 +5,6 @@
    the verdict of each specification on the worst plant of the set, and the verdict of the task; its inputs (the kind
    and the number of the task, Start the task and the reference design). */
 import { T } from './020-i18n.ts';
-import { PANEL_IDS } from './057-panels.ts';
 import { TASK_KINDS } from './059-kinds.ts';
 import { S, setState } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
@@ -68,7 +67,7 @@ function drawTask(r: Result) {
 }
 
 // the design task: start it (the plant, its set and the specifications of the task, no controller) or show its
-// reference design; the panels the task needs are added to those shown
+// reference design; only the panels the task needs are shown (the others closed)
 function initTask() {
   const openTask = (make: (k: TaskType, n: number) => ReturnType<typeof startTask>) => {
     const kind = $<HTMLSelectElement>('taskKind').value as (typeof TASK_KINDS)[number],
@@ -78,9 +77,7 @@ function initTask() {
       hooks.update();
       return;
     }
-    const st = make(kind, n),
-      shown = new Set([...S.panels, ...st.panels]);
-    st.panels = PANEL_IDS.filter(id => shown.has(id));
+    const st = make(kind, n);
     st.card = S.card;
     setState(st);
     buildSettings();
