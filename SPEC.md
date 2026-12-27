@@ -27,7 +27,7 @@ Terms and symbols (as in the textbook): plant $G$, controller $K$, generalized p
 
 The screen is made as LambdaPhi's: from the top, the header (icon, name and subtitle, language, version and changelog), the menu bar, the band of the scenario, the settings panel on the left and the panels on the right. The arrangement of the panels, the handles ⠿, ×, ⇤ and ⧉, zooming, panning and tooltips in the plots, the narrow screens and the bottom bar on phones, and the mathematics set by MathJax are as in LambdaPhi. The colour of the menu bar differs from the two sister apps (proposal: deep purple).
 
-Version 0.18: the menu bar, the settings panel (one section at a time; ≪, ⇔ and its right edge), the panels in rows (⠿, the edges, ×, ⇤ and ⧉; the presets of View settings), the separate windows, the bar on phones, the files, the exports and the user manual, as in LambdaPhi. The band of the scenario, the zoom of the plots and MathJax are not made yet. The menus as made:
+Version 0.18: the menu bar, the settings panel (one section at a time; ≪, ⇔ and its right edge), the panels in rows (⠿, the edges, ×, ⇤ and ⧉; the presets of View settings), the separate windows, the bar on phones, the files, the exports and the user manual, as in LambdaPhi. The band of the scenario and the zoom of the plots are not made yet; MathJax since version 0.56 (the state equations and transfer functions of the panels and the formulas of the card Controller, as HTML without the network). The menus as made:
 
 | Menu | Items (version 0.18) |
 | --- | --- |

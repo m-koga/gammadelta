@@ -11,12 +11,23 @@ export function $<E extends HTMLElement = HTMLElement>(id: string): E {
   if (!e) throw new Error(`no element #${id}`);
   return e as E;
 }
-// the documents of the separate windows that hold parts of the page (494-panel-windows.ts)
-const otherDocs = new Set<Document>();
-/** A document of a separate window joins the page (its ids found by $, its texts translated), or leaves it */
+// the documents of the separate windows that hold parts of the page (494-panel-windows.ts), and what each document
+// needs (the observer of the formulas to typeset, for one): set up in the page and in each of them
+const otherDocs = new Set<Document>(),
+  setups: ((d: Document) => void)[] = [];
+/** A document of a separate window joins the page (its ids found by $, its texts translated, its setups made), or
+ *  leaves it */
 export function addDocument(d: Document, on = true) {
-  if (on) otherDocs.add(d);
-  else otherDocs.delete(d);
+  if (!on) return void otherDocs.delete(d);
+  otherDocs.add(d);
+  for (const f of setups) f(d);
+}
+/** The page and the documents of its separate windows */
+export const allDocuments = (): Document[] => [document, ...otherDocs];
+/** What every document of the page needs: made now in the page, and in each separate window when it opens */
+export function eachDocument(f: (d: Document) => void) {
+  setups.push(f);
+  f(document);
 }
 /** A new element with a class and text */
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''): HTMLElementTagNameMap[K] {

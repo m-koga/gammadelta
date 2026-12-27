@@ -18,6 +18,7 @@ import { tfEntries, type TfEntry } from './091-tf.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
 import { $, el } from './400-dom.ts';
 import { num } from './412-view-kit.ts';
+import { fracSpan, texSpan } from './407-tex.ts';
 import { addView } from './408-panel-views.ts';
 import { weightISS } from './087-uncertainty.ts';
 
@@ -91,7 +92,7 @@ function drawSsPlant(r: Result) {
   const box = $('ssPlantBox'),
     G = r.G;
   box.replaceChildren(
-    line(named('ẋ = A x + B u,  y = C x + D u')),
+    line(texSpan('\\dot{x} = Ax + Bu,\\quad y = Cx + Du', named('ẋ = A x + B u,  y = C x + D u'))),
     ssTable(G, [{ name: 'x', size: G.n }], [{ name: 'u', size: G.m }], [{ name: 'y', size: G.p }]),
     line(
       `${T('States')} n = ${G.n}, ${T('inputs')} m = ${G.m}, ${T('outputs')} p = ${G.p}: ` +
@@ -123,7 +124,12 @@ function drawSsGen(r: Result) {
               (g.inputs.length > 2 ? ' ' + T('With the uncertainty of the set of plants (w_Δ, z_Δ).') : ''),
       ),
     ),
-    line(named('ẋ = A x + B_1 w + B_2 u,  z = C_1 x + D_11 w + D_12 u,  y = C_2 x + D_21 w + D_22 u')),
+    line(
+      texSpan(
+        '\\dot{x} = Ax + B_1 w + B_2 u,\\quad z = C_1 x + D_{11} w + D_{12} u,\\quad y = C_2 x + D_{21} w + D_{22} u',
+        named('ẋ = A x + B_1 w + B_2 u,  z = C_1 x + D_11 w + D_12 u,  y = C_2 x + D_21 w + D_22 u'),
+      ),
+    ),
     ssTable(g.P.sys, g.states, g.inputs, g.outputs),
     line(named(`n = ${b.n}, n_w = ${b.nw}, n_u = ${b.nu}, n_z = ${b.nz}, n_y = ${b.ny}: `) + named(dims)),
   );
@@ -135,7 +141,12 @@ function drawSsCtrl(r: Result) {
     K = r.K,
     order = S.red.order > 0 && r.red && r.red.order < r.red.full;
   box.replaceChildren(
-    line(named('ẋ_K = A_K x_K + B_K e,  u = C_K x_K + D_K e')),
+    line(
+      texSpan(
+        '\\dot{x}_K = A_K x_K + B_K e,\\quad u = C_K x_K + D_K e',
+        named('ẋ_K = A_K x_K + B_K e,  u = C_K x_K + D_K e'),
+      ),
+    ),
     ...(K.n || K.m
       ? [ssTable(K, [{ name: 'x_K', size: K.n }], [{ name: 'e', size: K.m }], [{ name: 'u', size: K.p }])]
       : []),
@@ -186,8 +197,8 @@ function tfTable(rows: { name: string; e: TfEntry }[]): HTMLTableElement {
       th = el('th', ''),
       td = el('td', ''),
       info = el('td', 'pz');
-    th.innerHTML = `${name}(s) =`;
-    td.innerHTML = fraction(e);
+    th.innerHTML = texSpan(`${name.replace(/<sub>(.+?)<\/sub>/g, '_{$1}')}(s) =`, `${name}(s) =`);
+    td.innerHTML = fracSpan(e.num, e.den, fraction(e));
     info.innerHTML = e.gain === 0 ? '' : `${T('poles')}: ${rootsText(e.poles)}<br>${T('zeros')}: ${rootsText(e.zeros)}`;
     tr.append(th, td, info);
     t.append(tr);

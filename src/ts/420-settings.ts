@@ -12,6 +12,7 @@ import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { plantSketch } from './415-plant-sketch.ts';
 import { buildCtrlTabs } from './418-ctrl-tabs.ts';
+import { texSpan } from './407-tex.ts';
 import { $, el, liveNumber } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
 
@@ -167,15 +168,25 @@ function buildPlantAndController() {
     pidText = 'K_P + K_I/s + K_D s/(τ s + 1)';
   $('pidTitle').textContent = dec ? T('PID of each loop C(s)') : T('PID controller K(s)');
   $('pidBox').dataset.label = dec ? 'C(s)' : 'K(s)';
-  $('pidFormula').textContent = dec ? `K(s) = G(0)⁻¹ C(s),  C(s) = ${pidText}` : `K(s) = ${pidText}`;
+  const pidTex = 'K_P + \\dfrac{K_I}{s} + \\dfrac{K_D s}{\\tau s + 1}';
+  $('pidFormula').innerHTML = texSpan(
+    dec ? `K(s) = G(0)^{-1} C(s),\\quad C(s) = ${pidTex}` : `K(s) = ${pidTex}`,
+    dec ? `K(s) = G(0)⁻¹ C(s),  C(s) = ${pidText}` : `K(s) = ${pidText}`,
+  );
   $('shapeBox').hidden = !kind.shape;
   const K = kind.w1 ? 'W₁(s)' : 'K(s)';
   $('shapeBox').dataset.label = K;
   $('shapeTitle').textContent = kind.w1 ? T('Shaping weight W₁(s)') : T('Compensator K(s)');
-  $('shapeFormula').textContent =
+  $('shapeFormula').innerHTML = texSpan(
+    // on three lines, to fit the card: the gain and PI, the lead or lag, the notch and the filter
+    `\\begin{aligned}${kind.w1 ? 'W_1(s)' : 'K(s)'} &= k\\,\\dfrac{s + \\omega_I}{s}` +
+      '\\cdot\\dfrac{1 + \\sqrt{\\alpha}\\,s/\\omega_m}{1 + s/(\\sqrt{\\alpha}\\,\\omega_m)} \\\\ ' +
+      '&\\quad\\cdot\\dfrac{s^2 + 2\\zeta_z\\omega_n s + \\omega_n^2}{s^2 + 2\\zeta_p\\omega_n s + \\omega_n^2}' +
+      '\\cdot\\dfrac{1}{s/\\omega_f + 1}\\end{aligned}',
     `${K} = k · (s + ω_I)/s · ` +
-    T('lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²)') +
-    ' · 1/(s/ω_f + 1)';
+      T('lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²)') +
+      ' · 1/(s/ω_f + 1)',
+  );
   $('shapeW1Note').hidden = !kind.w1;
   $('alignRow').hidden = !kind.w1;
   $<HTMLInputElement>('shapeAlign').checked = S.align;

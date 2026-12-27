@@ -1910,8 +1910,8 @@
  "None (zero-input response)": {
   "ja": "なし（零入力応答）"
  },
- "A frequency of 0 leaves its element out.": {
-  "ja": "周波数を 0 にした要素は使わない。"
+ "The factors, in order: gain, integral action (PI), lead or lag, notch and low-pass filter; a frequency of 0 leaves its element out.": {
+  "ja": "因子は順に，ゲイン，積分動作（PI），進み・遅れ，ノッチ，ローパスフィルター。周波数を 0 にした要素は使わない。"
  },
  "Compensator K(s)": {
   "ja": "補償器 K(s)"

@@ -12,6 +12,16 @@
 <link rel="apple-touch-icon" href="@@TOUCH_ICON@@">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+// MathJax typesets the formulas of the panels and of the card Controller (407-tex.ts); without the network they stay as HTML
+window.MathJax = {
+  tex: { inlineMath: [], displayMath: [] },
+  svg: { fontCache: 'local' },
+  options: { enableMenu: false },
+  startup: { typeset: false, ready: () => { MathJax.startup.defaultReady(); MathJax.startup.promise.then(() => window.renderTeX && window.renderTeX()); } }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 <style>
 /*@@CSS@@*/
 </style>
@@ -104,7 +114,7 @@
       <div id="shapeBox" class="ctrl-box" data-tab="shape">
         <h4 id="shapeTitle"></h4>
         <p class="note formula" id="shapeFormula"></p>
-        <p class="note" data-i18n>A frequency of 0 leaves its element out.</p>
+        <p class="note" data-i18n>The factors, in order: gain, integral action (PI), lead or lag, notch and low-pass filter; a frequency of 0 leaves its element out.</p>
         <p class="note" id="shapeW1Note" data-i18n>H∞ loop shaping: this compensator is the shaping weight W₁; the controller K∞ of the robust stabilization of G W₁ is put after it (K = W₁ K∞).</p>
         <div id="shapeParams" class="params"></div>
         <label class="row" id="alignRow"><span data-i18n>Several loops: W₁ includes G(0)⁻¹ (aligned at low frequencies)</span><input type="checkbox" id="shapeAlign"></label>
@@ -117,24 +127,24 @@
       <div id="mixParams">
         <div class="ctrl-box" data-tab="ws" data-label="W_S(s)">
           <h4 data-i18n>Weight on the sensitivity W_S(s)</h4>
-          <p class="note formula">W_S(s) = ω_B/(M s + A ω_B)</p>
+          <p class="note formula"><span class="tex" data-tex="W_S(s) = \dfrac{\omega_B}{M s + A\,\omega_B}">W_S(s) = ω_B/(M s + A ω_B)</span></p>
           <div id="wsParams" class="params"></div>
         </div>
         <div class="ctrl-box" data-tab="wt" data-label="W_T(s)">
           <h4 data-i18n>Weight on the complementary sensitivity W_T(s)</h4>
-          <p class="note formula">W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)</p>
+          <p class="note formula"><span class="tex" data-tex="W_T(s) = \dfrac{s + \omega_T/M_T}{A_T s + \omega_T}">W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)</span></p>
           <div id="wtParams" class="params"></div>
         </div>
         <div class="ctrl-box" data-tab="wu" data-label="W_u">
           <h4 data-i18n>Weight on the control input W_u</h4>
-          <p class="note formula">W_u = w_u</p>
+          <p class="note formula"><span class="tex" data-tex="W_u = w_u">W_u = w_u</span></p>
           <div id="wuParams" class="params"></div>
         </div>
         <p class="note" id="pidWeightNote" data-i18n>Except for the H∞ design, the weights are used only to evaluate the performance.</p>
       </div>
       <div class="ctrl-box" data-tab="pre" data-label="F(s)">
         <h4 data-i18n>Prefilter of the reference F(s)</h4>
-        <p class="note formula">F(s) = 1/(s/ω_F + 1)ⁿ</p>
+        <p class="note formula"><span class="tex" data-tex="F(s) = \dfrac{1}{(s/\omega_F + 1)^n}">F(s) = 1/(s/ω_F + 1)ⁿ</span></p>
         <p class="note" data-i18n>Two degrees of freedom: F shapes the response to the reference without changing the loop; ω_F = 0: none.</p>
         <label class="row"><span><span data-i18n>Bandwidth of the prefilter</span><span class="sym">ω_F</span></span><input type="number" id="preWf" step="any" min="0"></label>
         <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>

@@ -3,6 +3,7 @@
 /* ================= The toolkit of the views: colours, numbers, ranges of dB and empty plots =================
    What every file of the views (430–439) shares: the colours of the curves, how the panels write a number and a
    complex number, gains in dB and their range, and a plot cleared with a short note (a panel with nothing to draw). */
+import { fmtNum } from './042-tex.ts';
 import { fitCanvas } from './410-plot.ts';
 
 export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
@@ -18,13 +19,8 @@ export const COLORS = {
   u: '#d9452b',
   r: '#8a829a',
 };
-/** The number as the panels write it */
-export const num = (x: number, digits = 4): string =>
-  !Number.isFinite(x)
-    ? '∞'
-    : Math.abs(x) >= 1e5 || (x !== 0 && Math.abs(x) < 1e-3)
-      ? x.toExponential(digits - 1)
-      : String(+x.toPrecision(digits));
+/** The number as the panels write it (042-tex.ts) */
+export const num = fmtNum;
 
 // a range of dB for the data in steps of 10 dB: at most top dB, and at most span dB from the bottom to the top
 export function dbRangeTo(top: number, span: number, ...vs: number[][]): [number, number] {

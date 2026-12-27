@@ -10,7 +10,7 @@ GammaDelta is a simulator of robust control that runs in the browser, for a cour
 *Hands-On Robust Control*. Its name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty. It is the third app
 of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and
 [LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), made the same way and with the same screen. The
-published page is a single file, `index.html`, with every computation in it (no library is loaded); it is built from
+published page is a single file, `index.html`, with every computation in it (MathJax is loaded from a CDN to typeset the formulas); it is built from
 the sources in `src/`.
 
 ## Features
@@ -50,6 +50,8 @@ the sources in `src/`.
   noise and the initial state, for the nominal plant and the plants of the set.
 - **Models**: the state-space model and the transfer functions of the plant, the controller, the generalized plant, S
   and T and the weights, each entry of a transfer function in its lowest terms with its poles and zeros.
+- **Formulas** of the panels (state equations, transfer functions) and of the card Controller typeset in TeX by
+  MathJax, as in LambdaPhi (shown as HTML without the network).
 
 ### Analysis
 
@@ -158,8 +160,8 @@ There are three ways to use GammaDelta:
   layers for other pages and programs ([REUSE.md](REUSE.md)).
 - **From the source**: `npm ci && npm run build`, then open `index.html`.
 
-The page loads its fonts from the internet (Google Fonts); without a connection it still works, with the fonts of the
-system.
+The page loads its fonts and the formula renderer (MathJax) from the internet; without a connection it still works,
+with the fonts of the system and the formulas shown as HTML.
 
 ### Comparison with other tools
 
@@ -263,6 +265,7 @@ They check the following (`tests/` folder).
 | `structure.test.ts` | The order of the modules, the license lines, the dictionary (every text translated, no entry unused), the built page, no code repeated |
 | `modules.test.ts` | The modules: one topic each, at most 600 lines a file and 80 a function, at most 14 imports and 16 exports, every export used outside its file, no name exported twice; `MODULES.md` and `CITATION.cff` up to date |
 | `pages.test.ts` | The GitHub Pages files (`scripts/pages.ts`): the page differs from `index.html` only by the manifest link and the theme colour, the manifest names the app and icons that exist with the right sizes; the release notes from the change log |
+| `tex.test.ts` | The TeX of the formulas (`042-tex.ts`): numbers as the panels write them, polynomials and fractions |
 | `timing.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case measured there stays far below the time of an interaction |
 
 ### Browser tests
@@ -276,7 +279,7 @@ npx playwright install chromium    # can be skipped if Chrome is installed (/usr
 npm run test:ui
 ```
 
-`index.html` is built from `src/` before the tests start, and the tests load nothing from the network. The tests run in
+`index.html` is built from `src/` before the tests start, and the tests load nothing from the network (the formulas stay as HTML, or a stand-in of MathJax typesets them). The tests run in
 parallel; a test fails on any error of the page (`ui/fixtures.ts`). Useful ways to run them:
 
 ```
@@ -291,6 +294,7 @@ npx playwright test --headed                     # watch the browser
 | `settings.spec.ts` | The inputs of the settings panel and of the panels: each number written within its limits and marked outside them, the ranges of the set and its weight, the lists written as text, the inputs of the panels, the block diagram by the keyboard, an entered plant and its errors, the reference, disturbance and noise, the response of the input, the saturation, the states and the initial state |
 | `export.spec.ts` | The menu File: every export downloaded with its name and contents, a file that is not a state refused, the link copied |
 | `layout.spec.ts` | The layout of the panels: a panel dragged by ⠿, Esc stopping a drag, the heights and widths, the width of the settings, the presets, the panels under the settings, the bar of a smartphone |
+| `tex.spec.ts` | The formulas of the panels and of the card Controller: shown as HTML without MathJax, each with its TeX; typeset in place of the HTML when MathJax is there (a stand-in), from the cache when typeset before |
 | `windows.spec.ts` | Panels, sections of the settings and the manual in separate windows: opened, kept up to date and brought back |
 
 ### Coverage
@@ -387,10 +391,10 @@ shows the imports between the layers and what each file holds):
 
 | Files | Layer | What it holds |
 | --- | --- | --- |
-| 010–049 | Basics | change log, languages, translation (`T()`), matrices (`030`, shared with LambdaPhi), complex matrices, singular values, Lyapunov and Riccati equations, state-space models, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov, the parser (`040`, shared) and transfer functions in s |
+| 010–049 | Basics | change log, languages, translation (`T()`), matrices (`030`, shared with LambdaPhi), complex matrices, singular values, Lyapunov and Riccati equations, state-space models, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov, the parser (`040`, shared) and transfer functions in s, the format and TeX of numbers and polynomials (`042`) |
 | 050–069 | Model | the example plants and weights (`MODELS`), the entered plant, the kinds of the exercises, signals, panels (`PANELS`), layout and settings (`CONTROLLERS`, `CARD_NAMES`), the settings `S` |
 | 070–399 | Computing | responses, discrete time, signals, self-check exercises, scenarios, the controller of the settings, norms, mixed sensitivity, margins, specifications, uncertainty, robust stability and performance, the results `analyze()`, transfer functions, design tasks, the generalized plant, the block diagram, the texts of the exports. No access to the page |
-| 400–419 | Page basics | elements and translation of the page, hooks, tables, menus and windows (shared with LambdaPhi), the views of the panels (`408`), plots, the sketches of the plants, the tabs of the card Controller |
+| 400–419 | Page basics | elements and translation of the page, hooks, tables, menus and windows (shared with LambdaPhi), the formulas typeset by MathJax (`407`), the views of the panels (`408`), plots, the sketches of the plants, the tabs of the card Controller |
 | 420–989 | Page | the settings panel and its events, the views of each panel (`430`–`439`), `update()`, export and files, language, the manual, the change log, the handles, the phone bar, the layout and the menus of the panels, separate windows |
 | 990 | Start-up | builds the page |
 
@@ -481,6 +485,7 @@ the simulator itself sends no settings or results anywhere, and a link made with
 
 | Software | License | How it is used |
 | --- | --- | --- |
+| [MathJax](https://www.mathjax.org/) 3 | Apache-2.0 | Typesets the formulas; loaded from the jsDelivr CDN |
 | [Noto Sans JP](https://fonts.google.com/noto) | SIL Open Font License 1.1 | Font of the interface; loaded from Google Fonts |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | SIL Open Font License 1.1 | Font of the numbers and formulas; loaded from Google Fonts |
 

@@ -62,7 +62,7 @@ export function releaseNotes(v?: string): string {
     '',
     '### Files / ファイル',
     '',
-    `- \`index.html\`: the whole simulator in one file; open it in a browser (it loads its fonts from the internet). / シミュレーター全体の 1 ファイル。ブラウザで開いて使う（フォントをインターネットから読み込む）。`,
+    `- \`index.html\`: the whole simulator in one file; open it in a browser (it loads fonts and MathJax from the internet). / シミュレーター全体の 1 ファイル。ブラウザで開いて使う（フォントと MathJax をインターネットから読み込む）。`,
     `- \`gammadelta-core.js\`, \`.mjs\`, \`.d.mts\`, \`.d.ts\`: the computing layers for other pages and programs, such as the Web edition of the textbook (\`GammaDeltaCore\`; an ES module and its types; REUSE.md). / ほかのページやプログラム（教科書の Web 版など）で使う計算の層（ES モジュールと型も。REUSE.md）。`,
     `- \`gammadelta-site-v${e.v}.zip\`: the web site (the page with its manifest and icons) for your own server. / 自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）。`,
     '',

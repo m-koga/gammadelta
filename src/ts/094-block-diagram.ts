@@ -81,7 +81,8 @@ export const IT = ' font-style="italic"',
   MID = ' text-anchor="middle"',
   SMALL = ' font-size="11" fill="#666b75"',
   BH = 40;
-export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // the width of a text of the given size (px), roughly: a wide character (Japanese) as wide as the size
 export const textW = (t: string, size: number) =>
   [...t].reduce((w, c) => w + (c.charCodeAt(0) > 0x2e80 ? size : 0.6 * size), 0);

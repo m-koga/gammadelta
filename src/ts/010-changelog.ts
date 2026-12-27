@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.56.0',
+    d: '2026-12-27',
+    en: [
+      'The formulas are typeset by MathJax, as in LambdaPhi: the state equations of the panels of the state-space models, the transfer functions (each entry as a fraction, with its name), and the formulas of the card Controller (K(s), W₁(s), W_S(s), W_T(s), W_u, F(s)); the formula of the compensator of loop shaping on three lines. Without the network (MathJax is loaded from jsDelivr) they stay as text.',
+    ],
+    ja: [
+      'LambdaPhi と同じく，数式を MathJax で組むようにした：状態空間表現のパネルの状態方程式，伝達関数（各要素を名前とともに分数で），「制御器」の区画の式（K(s)，W₁(s)，W_S(s)，W_T(s)，W_u，F(s)。ループ整形の補償器の式は 3 行に）。ネットワークがないとき（MathJax は jsDelivr から読み込む）は文字のまま表示する。',
+    ],
+  },
+  {
     v: '0.55.0',
     d: '2026-12-27',
     en: [

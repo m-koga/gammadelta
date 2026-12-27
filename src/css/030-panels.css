@@ -134,3 +134,18 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
 }
+/* a formula typeset by MathJax (407-tex.ts), a little larger than the text around it; its HTML until then */
+.tex > mjx-container {
+  font-size: 108%;
+  margin: 0 !important;
+}
+.tex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ctrl-box > .note.formula > .tex > mjx-container {
+  font-size: 118%;
+}

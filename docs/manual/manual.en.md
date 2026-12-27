@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.55.0** (2026-12-27)
+**Version 0.56.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -83,7 +83,7 @@ It was made for lectures of robust control and for the textbook *Hands-On Robust
 
 ### 1.2 What it runs on
 
-One HTML file, in a recent Chrome, Edge, Firefox or Safari; nothing to install. All computation is done in the browser, and the settings are sent nowhere. A link of the Web edition of the textbook opens GammaDelta with the settings of its example or problem.
+One HTML file, in a recent Chrome, Edge, Firefox or Safari; nothing to install. All computation is done in the browser, and the settings are sent nowhere. The formulas (the state equations and transfer functions of the panels, the formulas of the card Controller) are typeset by MathJax, loaded from the internet; without a connection they are shown as plain text. A link of the Web edition of the textbook opens GammaDelta with the settings of its example or problem.
 
 ### 1.3 How names are written
 
