@@ -138,10 +138,10 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
 }
-/* a formula typeset by MathJax (407-tex.ts), shown at 0.8 times its size beside the text (--tex-scale); its HTML
+/* a formula typeset by MathJax (407-tex.ts), shown at 0.9 times its former size (--tex-scale); its HTML
    until then */
 :root {
-  --tex-scale: 0.8;
+  --tex-scale: 0.9;
 }
 .tex > mjx-container {
   font-size: calc(108% * var(--tex-scale));
