@@ -113,6 +113,10 @@
 .results table.tfm td.pz {
   font-size: 12px;
   color: var(--muted);
+  min-width: 13em;
+}
+.results table.tfm td.pz .root {
+  white-space: nowrap;
 }
 .results .frac {
   display: inline-flex;

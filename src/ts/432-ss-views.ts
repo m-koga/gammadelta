@@ -187,7 +187,8 @@ function rootsText(r: Complex[]): string {
     if (Math.abs(z.im) <= 1e-9 * big) out.push(num(z.re));
     else if (z.im > 0) out.push(`${num(z.re)} ± ${num(z.im)}j`);
   }
-  return out.join(', ');
+  // each root kept on one line
+  return out.map(x => `<span class="root">${x}</span>`).join(', ');
 }
 // transfer functions as a table: each with its name (HTML), as a fraction, and with its poles and zeros
 function tfTable(rows: { name: string; e: TfEntry }[]): HTMLTableElement {

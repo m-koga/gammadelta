@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.56.2',
+    d: '2026-12-27',
+    en: [
+      'Fix: the poles and zeros beside a long transfer function typeset by MathJax are no longer squeezed into a narrow column.',
+    ],
+    ja: [
+      '修正：MathJax で組んだ長い伝達関数の横の極と零点が，狭い列に押し込まれないようにし，根の 1 つずつを 1 行に収めた。',
+    ],
+  },
+  {
     v: '0.56.1',
     d: '2026-12-27',
     en: [
