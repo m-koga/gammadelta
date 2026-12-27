@@ -12,6 +12,12 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.56.4',
+    d: '2026-12-27',
+    en: ['The formulas typeset by MathJax are shown at 0.8 times their former size (the CSS variable --tex-scale).'],
+    ja: ['MathJax で組んだ式を，これまでの 0.8 倍の大きさで表示するようにした（CSS の変数 --tex-scale）。'],
+  },
+  {
     v: '0.56.3',
     d: '2026-12-27',
     en: [

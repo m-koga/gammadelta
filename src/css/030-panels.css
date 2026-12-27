@@ -138,9 +138,13 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
 }
-/* a formula typeset by MathJax (407-tex.ts), a little larger than the text around it; its HTML until then */
+/* a formula typeset by MathJax (407-tex.ts), shown at 0.8 times its size beside the text (--tex-scale); its HTML
+   until then */
+:root {
+  --tex-scale: 0.8;
+}
 .tex > mjx-container {
-  font-size: 108%;
+  font-size: calc(108% * var(--tex-scale));
   margin: 0 !important;
 }
 .tex {
@@ -151,7 +155,7 @@
   vertical-align: middle;
 }
 .ctrl-box > .note.formula > .tex > mjx-container {
-  font-size: 118%;
+  font-size: calc(118% * var(--tex-scale));
 }
 /* a formula displayed on a line of its own under its sentence (the panel Transfer functions of the weights) */
 .results .note.formula.display {
