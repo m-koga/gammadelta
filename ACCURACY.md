@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document shows how accurate those computations are, and what they were compared with and how. It describes version 0.52.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
+GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document describes the numerical methods (algorithms) of those computations, and shows how accurate they are and what they were compared with and how. It describes version 0.52.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
 
 ## Summary
 
@@ -47,16 +47,103 @@ The computations behind the numbers on the screen are checked in three ways.
 | Frequencies | singular values at ω = 0.1, 1, 3, 10; discretization at ω = 1, 10, 100 (T = 0.01 s); reduction at ω = 0.1, 1, 10, 30, 100 |
 | Errors | relative errors \|x − x_ref\| / \|x_ref\|; for a complex value \|z − z_ref\| / \|z_ref\|; matrices in the Frobenius norm; Hankel singular values divided by the largest; the step response divided by its largest value; the phase margin as an absolute error in degrees |
 
-The numerical methods (each file of `src/ts` describes them at its top):
+The numerical methods are described in the next section, [Numerical methods (algorithms)](#numerical-methods-algorithms).
 
-- H∞ norm: the algorithm of Bruinsma and Steinbuch (the imaginary eigenvalues of a Hamiltonian matrix), relative accuracy 10⁻⁹ (`035-norms.ts`)
-- H2 norm and Hankel singular values: from the Gramians (Lyapunov equations) (`033-riccati.ts`, `038-balred.ts`)
-- Riccati equations: the stable invariant subspace of the Hamiltonian matrix by its sign function (Newton's iteration with scaling), refined by Newton's method on the equation (`033-riccati.ts`)
-- Time responses: the matrix exponential of the zero-order hold, exact at the sample times (no error of a time step) (`070-response.ts`)
-- Frequency responses: (jωI − A)X = B solved by Gaussian elimination in complex arithmetic with partial pivoting, each row first divided by its largest element, so that matrices with rows of very different sizes (as a companion form) keep their accuracy (`031-complex.ts`)
-- Stability margins: the crossings found on a fine logarithmic grid and refined by bisection (`085-margins.ts`)
-- Bode's sensitivity integral: adaptive Simpson's rule in ln ω (each panel halved until its two halves agree with the whole to 10⁻⁷); where |S| is close to 1, ln|S| = −½ ln(1 + 2 Re L + |L|²) is computed from L so as not to lose digits; outside 10⁻³ ω_min to 10⁶ ω_max the parts are added from the way ln|S| behaves there (a constant or ln ω below, a negative power of ω above) (`089-performance.ts`)
-- H∞ design: bisection on γ by the existence conditions (two Riccati equations and the spectral radius), relative accuracy 10⁻⁴, and the central controller (`036-hinf.ts`)
+## Numerical methods (algorithms)
+
+GammaDelta uses no numerical library: every computation is its own TypeScript code. The methods are standard ones of numerical linear algebra and robust control, chosen for a good balance of accuracy and speed on the small systems of a course (up to about 20 states). Each file also describes them at its top.
+
+### Basic matrix computations (`030-matrix.ts`, shared with LambdaPhi)
+
+| Computation | Method | Accuracy |
+| --- | --- | --- |
+| Linear equations AX = B | LU decomposition with partial pivoting | Backward stable; a singular matrix (a pivot too small) is an error |
+| Matrix exponential e^A | Scaling and squaring (halved until the 1-norm is at most 1/2) with the diagonal Padé approximant of degree 6 | Used by the time responses and the zero-order-hold discretization; the error of the approximant is below the rounding of double precision |
+| Eigenvalues | Balancing (rows and columns of comparable size), reduction to Hessenberg form, shifted QR algorithm (Francis double shift) | Balancing keeps the accuracy for systems with poles of very different sizes |
+| Eigenvectors | Inverse iteration with a small shift | Real eigenvalues only (for showing modes) |
+
+### Complex matrices and the singular value decomposition (`031-complex.ts`, `032-svd.ts`)
+
+| Computation | Method | Accuracy |
+| --- | --- | --- |
+| Frequency response G(jω) = C(jωI − A)⁻¹B + D | (jωI − A)X = B by Gaussian elimination in complex arithmetic with partial pivoting | Each row is first divided by its largest element, so that a matrix with rows of very different sizes (a companion form) is not taken for singular; one system at many frequencies reuses its work arrays (for speed) |
+| Singular value decomposition A = UΣVᵀ | One-sided Jacobi method (Hestenes): plane rotations of pairs of columns until they are orthogonal; the norms of the columns are the singular values | Good relative accuracy down to small singular values. A complex matrix is decomposed through its real form [[Re, −Im], [Im, Re]] (each singular value twice); the largest singular value of a system of one input and one output is |G(jω)| |
+
+### Lyapunov and Riccati equations (`033-riccati.ts`)
+
+- **Lyapunov equations** FᵀX + XF + M = 0: solved as a linear system of n² unknowns by the Kronecker product. Simple and reliable, but its cost grows as n⁶, hence the limit of about 20 states. Used for the Gramians (H2 norm, Hankel singular values).
+- **Riccati equations** AᵀX + XA − XRX + Q = 0 (R may be indefinite, as in the H∞ Riccati equations, where R = B₂B₂ᵀ − γ⁻²B₁B₁ᵀ): the stabilizing solution comes from the stable invariant subspace of the Hamiltonian matrix H = [A −R; −Q −Aᵀ].
+  - That subspace is found by the sign function of H (Newton's iteration with scaling by the determinant).
+  - The solution is then refined by Newton's method on the equation (each step a Lyapunov equation), which makes the residual small.
+  - An eigenvalue of H on the imaginary axis means that there is no stabilizing solution (used by the existence conditions of the H∞ design).
+  - For the LQR example the difference from `control.care` is 4 × 10⁻¹⁵ ([Results](#results)).
+
+### Norms (`035-norms.ts`)
+
+- **H∞ norm** ‖G‖∞ = sup_ω σ̄(G(jω)): the algorithm of Bruinsma and Steinbuch (a faster form of that of Boyd, Balakrishnan and Kabamba).
+  - For a lower bound γ, the frequencies where σ̄(G(jω)) = γ are the imaginary eigenvalues jω of a Hamiltonian matrix H(γ).
+  - σ̄ is computed at the middles of the intervals they bound, and the largest becomes the next lower bound. This is repeated until H((1 + 2·tol)·bound) has no imaginary eigenvalue.
+  - With tol = 10⁻⁹ the norm is known to a relative accuracy of 10⁻⁹. Unlike a search on a grid of frequencies, it does not miss the peak of a sharp resonance.
+  - For an unstable system with no pole on the imaginary axis the same gives the L∞ norm.
+- **H2 norm** ‖G‖₂ = √tr(CWCᵀ), W the controllability Gramian; for a stable, strictly proper system.
+
+### H∞ design (`036-hinf.ts`)
+
+- **Existence conditions**: u and y of the generalized plant P are first scaled so that D₁₂ᵀD₁₂ = I and D₂₁D₂₁ᵀ = I (Cholesky factors). A level γ is then tested by three conditions (Zhou, Doyle and Glover, ch. 17, without the assumptions D₁₂ᵀC₁ = 0, B₁D₂₁ᵀ = 0):
+  1. the Riccati equation of X∞ has a stabilizing solution, with X∞ ⪰ 0;
+  2. the dual equation of Y∞ has a stabilizing solution, with Y∞ ⪰ 0;
+  3. the spectral radius condition ρ(X∞Y∞) < γ².
+- **γ_opt**: found by bisection on these conditions to a relative accuracy of 10⁻⁴. The panel H∞ design shows the condition that fails at each step.
+- **Controller**: the central controller for γ = (the setting γ / γ_opt, by default 1.1) × γ_opt. Near γ_opt the matrix Z = (I − γ⁻²Y∞X∞)⁻¹ becomes ill conditioned, hence the slightly larger γ by default.
+- **How it is checked**: the controller is checked to stabilize the loop and to give ‖F_l(P, K)‖∞ < γ, by the H∞ norm above ([Results](#results)).
+
+### H∞ loop shaping (`037-loopshaping.ts`)
+
+- The two Riccati equations (X and Z) of the normalized coprime factors of the shaped plant G_s = G W₁ give γ_min = √(1 + ρ(XZ)) and ε_max = 1/γ_min (Glover and McFarlane).
+- The central controller for γ > γ_min is given by the formulas of Skogestad and Postlethwaite, sec. 9.4 (one inverse, no iteration).
+- How it is checked: ‖[I; K](I + G_s K)⁻¹[I G_s]‖∞ lies between γ_min and γ.
+
+### Reduction and discretization (`038-balred.ts`, `071-discrete.ts`, `070-response.ts`)
+
+- **Hankel singular values and balanced truncation**: the square-root method.
+  - The Gramians are factored by Cholesky, P = LₚLₚᵀ and Q = L_qL_qᵀ, and the SVD of L_qᵀLₚ gives the balancing transformation.
+  - The product PQ is never formed, which keeps the accuracy. Before the Gramians are solved, a diagonal similarity makes the rows and columns of A of comparable size (for systems with poles far apart).
+  - The error bound 2(σ_{r+1} + … + σ_n) is shown too. An unstable system is reduced in its stable part only.
+- **Discretization**:
+  - The zero-order hold is exp([[A, B], [0, 0]] T) = [[Φ, Γ], [0, I]], exact for an input held over each period.
+  - The bilinear (Tustin) transformation s = (2/T)(z − 1)/(z + 1) is done in state space.
+- **Time responses**: the system and the generator of its input (step, ramp, sine) together are propagated by one matrix exponential, exact at the sample times (no error of a time step). The number of samples is 20 a period of the fastest oscillating pole (500 to 5000). With saturation the loop is not linear, and it is propagated step by step with the input limited.
+
+### Analysis of the loop (`085-margins.ts`, `089-performance.ts`, `091-tf.ts`)
+
+- **Stability margins**:
+  - The phase and gain crossovers are found on a logarithmic grid of 3000 points from 10⁻⁴ to 10⁶ rad/s.
+  - Each interval where the sign changes is refined by bisection.
+  - The vector margin min|1 + L| is refined by golden section around the minimum of the grid.
+- **Peak of robust performance** ‖|W_S S| + |W T|‖∞: a grid of 2000 points, refined by golden section around its maximum (the H∞ norm of a sum of gains has no Hamiltonian test).
+- **Bode's sensitivity integral**:
+  - It is integrated by adaptive Simpson's rule in ln ω (each panel halved until its two halves agree with the whole to 10⁻⁷).
+  - Where |S| is close to 1, ln|S| = −½ ln(1 + 2 Re L + |L|²) is computed from L so as not to lose digits.
+  - Outside 10⁻³ ω_min to 10⁶ ω_max the parts are added analytically from the way ln|S| behaves there: a constant or ln ω below, a negative integer power of ω above.
+  - The difference from the formula π Σ Re p − (π/2) lim sL(s) is 10⁻⁸ or less.
+- **Transfer functions and zeros**:
+  - The denominator is det(sI − A), made from the eigenvalues of A.
+  - The numerator is d det(sI − A) + det(sI − A + bc) − det(sI − A), made from the eigenvalues of the matrix A − bc.
+  - The poles and zeros that cancel (to a relative 10⁻⁶) are removed, so that each entry is in its lowest terms.
+
+### Uncertainty and parameters (`087-uncertainty.ts`, `088-robust.ts`, `039-kharitonov.ts`)
+
+- **Set of plants**: the ranges of the parameters on a grid (geometric for a positive range). A dead time is kept as e^{−jωθ} in the frequency responses, and taken by its Padé approximation of order 2 for poles and stability.
+- **Fitting the weight W_I**: r₀ and r_∞ come from the envelope of the errors, and the smallest τ that covers it is found by bisection.
+- **Small-gain test**: ‖W_I T‖∞ < 1 is decided by the H∞ norm, and the closed loop of each plant of the set is also checked by its eigenvalues.
+- **Kharitonov's theorem**: the four polynomials are tested by the Routh–Hurwitz criterion (every element of the first column of the Routh array positive). Their roots are shown as the eigenvalues of the companion matrix, and the value set is the rectangle with the four corners p(jω).
+
+### Why these methods, and their limits
+
+- **Stopping rules**: every iterative computation (the H∞ norm, the Riccati equations, the bisection on γ, the sensitivity integral) stops on a relative accuracy, so the accuracy does not depend on the units of the system.
+- **Agreement with the textbook**: the numbers of the textbook (`data/numbers.tex` of `m-koga/gammadelta-textbook`) are computed by this same computing layer, so the app and the book always agree.
+- **Accuracy may fall for large systems**: the methods are meant for small systems. Systems of more than 20 states (the cost of the Kronecker product), or nearly uncontrollable or unobservable ones (ill-conditioned Gramians), may lose accuracy.
+- **Methods not handled**: μ analysis and design by LMI are not handled (planned for the second textbook).
 
 ## Results
 

@@ -99,7 +99,7 @@ GammaDelta はロバスト制御の学習のためのシミュレーターです
 
 仕様（画面、設定、表示、演習、ファイル、計算方法、非機能要件、開発とテスト）は [SPEC.ja.md](SPEC.ja.md)（[English](SPEC.md)）にあります。書かれている動作が変わる変更をしたら、両方の言語で更新してください。計画（章ごとの機能、版の順序と進み具合）は [PLAN.md](PLAN.md) にあります。
 
-数値精度（python-control・SLICOT、解析解、設計の性質と何をどう比べたか、その結果）は [ACCURACY.ja.md](ACCURACY.ja.md)（[English](ACCURACY.md)）にあります。
+数値精度（計算ごとの計算の方法（アルゴリズム）、python-control・SLICOT、解析解、設計の性質と何をどう比べたか、その結果）は [ACCURACY.ja.md](ACCURACY.ja.md)（[English](ACCURACY.md)）にあります。
 
 時間効率（ページを開くまで、変更に応えるまで、言語を切り替えるまでの時間を、Chrome で通常の速さと処理を 4 倍遅くした状態で測ったもの）は [PERFORMANCE.ja.md](PERFORMANCE.ja.md)（[English](PERFORMANCE.md)）にあります。
 

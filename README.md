@@ -183,8 +183,8 @@ development and tests) is in [SPEC.md](SPEC.md) ([日本語](SPEC.ja.md)). Updat
 alters the behavior it describes. The plan (functions by chapter, the order of the versions and the progress) is in
 [PLAN.md](PLAN.md) (Japanese).
 
-The numerical accuracy (what is evaluated against python-control and SLICOT, analytic solutions and the properties of
-the designs, how, and the results) is in [ACCURACY.md](ACCURACY.md) ([日本語](ACCURACY.ja.md)).
+The numerical accuracy (the numerical methods (algorithms) of each computation, what is evaluated against
+python-control and SLICOT, analytic solutions and the properties of the designs, how, and the results) is in [ACCURACY.md](ACCURACY.md) ([日本語](ACCURACY.ja.md)).
 
 The time efficiency (how long the page takes to open, to respond to a change and to change the language, measured in
 Chrome at normal speed and with the processor slowed down 4 times) is in [PERFORMANCE.md](PERFORMANCE.md)
