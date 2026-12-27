@@ -10,6 +10,8 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .row { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 8px; font-size: 13px; margin: 4px 0; }
 .row.check { grid-template-columns: auto 1fr; justify-content: start; }
 .row.wide { grid-template-columns: 70px 1fr; }
+.row.with-unit { grid-template-columns: 1fr 96px 64px; }
+.row.with-unit .unit { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .row input, .row select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
 .row .sym { font-family: 'JetBrains Mono', monospace; color: var(--muted); margin-left: 4px; }
 .row input.bad { border-color: var(--warn); background: #fdecea; }

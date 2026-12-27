@@ -35,6 +35,11 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
         v => (obj()[p.key] = v),
       );
       row.append(name, inp);
+      // the unit of a parameter of a physical model, after its value
+      if (p.unit !== undefined) {
+        row.classList.add('with-unit');
+        row.append(el('span', 'unit', p.unit));
+      }
       return row;
     }),
   );

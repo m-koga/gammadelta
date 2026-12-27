@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.50.0',
+    d: '2026-12-27',
+    en: [
+      'The card Plant shows the units of the parameters of a physical model after their values (kg·m², N·m/rad and N·m·s/rad for the two-inertia systems; kg, N·s/m and N/m for the mass-spring-damper; s for the distillation column; cm², cm³/(V·s) and V for the four-tank system).',
+    ],
+    ja: [
+      '「制御対象」の区画で，物理モデルのパラメータの単位を値の後ろに表示するようにした（2 慣性系は kg·m²，N·m/rad，N·m·s/rad，ばね・質量・ダンパ系は kg，N·s/m，N/m，蒸留塔は s，4 タンク系は cm²，cm³/(V·s)，V）。',
+    ],
+  },
+  {
     v: '0.49.0',
     d: '2026-12-27',
     en: [

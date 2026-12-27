@@ -13,6 +13,8 @@ export interface Param {
   def: number;
   min: number;
   max: number;
+  /** the unit of a parameter of a physical model ('' for a ratio) */
+  unit?: string;
 }
 /** A state of a physical model: its symbol, what it is (English; translated when shown) and its unit */
 interface StateInfo {
@@ -55,17 +57,17 @@ const TWO_INERTIA_STATES: StateInfo[] = [
 ];
 const TWO_INERTIA: Param[] = [
   // T: Motor inertia
-  { key: 'JM', sym: 'J_M', name: 'Motor inertia', def: 0.01, min: 1e-6, max: 1e3 },
+  { key: 'JM', sym: 'J_M', name: 'Motor inertia', def: 0.01, min: 1e-6, max: 1e3, unit: 'kg·m²' },
   // T: Load inertia
-  { key: 'JL', sym: 'J_L', name: 'Load inertia', def: 0.02, min: 1e-6, max: 1e3 },
+  { key: 'JL', sym: 'J_L', name: 'Load inertia', def: 0.02, min: 1e-6, max: 1e3, unit: 'kg·m²' },
   // T: Shaft stiffness
-  { key: 'k', sym: 'k', name: 'Shaft stiffness', def: 10, min: 1e-6, max: 1e6 },
+  { key: 'k', sym: 'k', name: 'Shaft stiffness', def: 10, min: 1e-6, max: 1e6, unit: 'N·m/rad' },
   // T: Shaft damping
-  { key: 'c', sym: 'c', name: 'Shaft damping', def: 0.002, min: 0, max: 1e3 },
+  { key: 'c', sym: 'c', name: 'Shaft damping', def: 0.002, min: 0, max: 1e3, unit: 'N·m·s/rad' },
   // T: Motor friction
-  { key: 'dM', sym: 'd_M', name: 'Motor friction', def: 0.02, min: 0, max: 1e3 },
+  { key: 'dM', sym: 'd_M', name: 'Motor friction', def: 0.02, min: 0, max: 1e3, unit: 'N·m·s/rad' },
   // T: Load friction
-  { key: 'dL', sym: 'd_L', name: 'Load friction', def: 0.02, min: 0, max: 1e3 },
+  { key: 'dL', sym: 'd_L', name: 'Load friction', def: 0.02, min: 0, max: 1e3, unit: 'N·m·s/rad' },
 ];
 
 /** The example plants */
@@ -100,11 +102,11 @@ export const MODELS = {
     name: 'Mass-spring-damper',
     params: [
       // T: Mass
-      { key: 'm', sym: 'm', name: 'Mass', def: 1, min: 1e-6, max: 1e6 },
+      { key: 'm', sym: 'm', name: 'Mass', def: 1, min: 1e-6, max: 1e6, unit: 'kg' },
       // T: Damping
-      { key: 'c', sym: 'c', name: 'Damping', def: 0.4, min: 0, max: 1e6 },
+      { key: 'c', sym: 'c', name: 'Damping', def: 0.4, min: 0, max: 1e6, unit: 'N·s/m' },
       // T: Stiffness
-      { key: 'k', sym: 'k', name: 'Stiffness', def: 4, min: 0, max: 1e6 },
+      { key: 'k', sym: 'k', name: 'Stiffness', def: 4, min: 0, max: 1e6, unit: 'N/m' },
     ],
     // states: the position and the velocity of the mass; input: the force; output: the position
     sys: p =>
@@ -157,7 +159,7 @@ export const MODELS = {
     name: 'Distillation column (2 × 2)',
     params: [
       // T: Time constant
-      { key: 'tau', sym: 'τ', name: 'Time constant', def: 75, min: 1e-6, max: 1e6 },
+      { key: 'tau', sym: 'τ', name: 'Time constant', def: 75, min: 1e-6, max: 1e6, unit: 's' },
     ],
     // G(s) = 1/(τs + 1) [[87.8, −86.4], [108.2, −109.6]] (the LV model of Skogestad and Postlethwaite): two
     // states, x' = −x/τ + M u/τ, y = x
@@ -192,17 +194,17 @@ export const MODELS = {
     name: 'Four-tank system (2 × 2)',
     params: [
       // T: Cross-section of a tank
-      { key: 'S', sym: 'S', name: 'Cross-section of a tank', def: 30, min: 1e-3, max: 1e6 },
+      { key: 'S', sym: 'S', name: 'Cross-section of a tank', def: 30, min: 1e-3, max: 1e6, unit: 'cm²' },
       // T: Cross-section of an outlet
-      { key: 'a', sym: 'a', name: 'Cross-section of an outlet', def: 0.1, min: 1e-6, max: 1e6 },
+      { key: 'a', sym: 'a', name: 'Cross-section of an outlet', def: 0.1, min: 1e-6, max: 1e6, unit: 'cm²' },
       // T: Pump constant
-      { key: 'kp', sym: 'k', name: 'Pump constant', def: 3, min: 1e-6, max: 1e6 },
+      { key: 'kp', sym: 'k', name: 'Pump constant', def: 3, min: 1e-6, max: 1e6, unit: 'cm³/(V·s)' },
       // T: Share of pump 1 to tank 1
-      { key: 'g1', sym: 'γ₁', name: 'Share of pump 1 to tank 1', def: 0.7, min: 0.01, max: 0.99 },
+      { key: 'g1', sym: 'γ₁', name: 'Share of pump 1 to tank 1', def: 0.7, min: 0.01, max: 0.99, unit: '' },
       // T: Share of pump 2 to tank 2
-      { key: 'g2', sym: 'γ₂', name: 'Share of pump 2 to tank 2', def: 0.6, min: 0.01, max: 0.99 },
+      { key: 'g2', sym: 'γ₂', name: 'Share of pump 2 to tank 2', def: 0.6, min: 0.01, max: 0.99, unit: '' },
       // T: Voltage at the operating point
-      { key: 'v0', sym: 'v₀', name: 'Voltage at the operating point', def: 5, min: 1e-3, max: 1e3 },
+      { key: 'v0', sym: 'v₀', name: 'Voltage at the operating point', def: 5, min: 1e-3, max: 1e3, unit: 'V' },
     ],
     // the linearized four-tank system of LambdaPhi (Johansson): states the levels h1 … h4 (cm, deviations; tanks 3
     // and 4 above tanks 1 and 2), inputs the pump voltages (V), outputs the levels of the lower tanks;

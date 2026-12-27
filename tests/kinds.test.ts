@@ -54,3 +54,9 @@ test('the states of every physical model: one for each state of its state-space 
   }
   assert.deepEqual(statesOf('tf'), []);
 });
+
+test('the parameters of every physical model have their units, those of the other examples none', () => {
+  for (const [k, m] of Object.entries(MODELS))
+    for (const p of m.params as { key: string; unit?: string }[])
+      assert.equal(typeof p.unit === 'string', statesOf(k).length > 0, `${k} ${p.key}`);
+});
