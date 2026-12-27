@@ -175,7 +175,8 @@ function drawStep(r: Result, st: State) {
       ],
       series: [
         ...(r.step ? outputs(r.step.ys, tt) : []),
-        { x: tt, y: rr, color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 },
+        // (no reference: the zero-input response alone, without r)
+        ...(st.ref.kind === 'none' ? [] : [{ x: tt, y: rr, color: COLORS.r, label: 'r', dash: [6, 4], width: 1.2 }]),
         ...vs,
         ...(r.gerr
           ? outputs(r.gerr.ys, tt, ` ${T('(gain errors)')}`).map(o => ({ ...o, dash: [5, 3], width: 1.4 }))

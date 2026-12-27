@@ -194,3 +194,16 @@ test('the initial state of a plant that is not a physical model: the states of i
     assert.ok(Math.abs(c.step!.y[k] - free) < 1e-6, `t = ${t}`);
   });
 });
+
+test('no reference: the zero-input response from the initial state alone (zero from rest)', () => {
+  const base = { ...defaultState(), plant: 'msd' as const, ctrl: 'pid' as const, tEnd: 10 };
+  base.pid = { kp: 1, ki: 0, kd: 0, tau: 0.001 };
+  base.ref = { ...base.ref, kind: 'none' };
+  const rest = analyze(readState(JSON.parse(JSON.stringify(base))));
+  assert.ok(rest.step!.y.every(v => v === 0) && rest.step!.r.every(v => v === 0));
+  const b = analyze(readState(JSON.parse(JSON.stringify({ ...base, x0: { msd: { x1: 1 } } })))),
+    wd = Math.sqrt(5 - 0.04);
+  b.step!.t.forEach((t, k) =>
+    assert.ok(Math.abs(b.step!.y[k] - Math.exp(-0.2 * t) * (Math.cos(wd * t) + (0.2 / wd) * Math.sin(wd * t))) < 1e-6),
+  );
+});

@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.48.0** (2026-12-27)
+**Version 0.49.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -185,7 +185,7 @@ Except for the H∞ design, the weights are used only to evaluate the performanc
 
 ### 4.4 Reference, disturbance, noise, saturation and end time
 
-- **Reference**: the reference r₁ of the time responses, a **Step signal**, a **Ramp signal** or a **Sine wave**, with its **Amplitude** (and the **Angular frequency ω (rad/s)** of a sine). r in the block diagram opens this section.
+- **Reference**: the reference r₁ of the time responses, a **Step signal**, a **Ramp signal** or a **Sine wave**, with its **Amplitude** (and the **Angular frequency ω (rad/s)** of a sine), or **None (zero-input response)**: r = 0, so that the time responses show the response from the **Initial state** of the plant (4.1) alone, with the disturbance and the noise if any. r in the block diagram opens this section.
 - **Disturbance**: none, a step or a sine, added **At the input of the plant (u + d)** or **At the output of the plant (y + d)**, on one channel of a multivariable plant, from the **Start time t₀ (s)**. The block diagram draws it when its amplitude is not 0.
 - **Measurement noise**: its **Standard deviation σ (0: none)**, added to every measured output (e = r − (y + n)); normal pseudo-random numbers, the same each time.
 - **Actuator saturation**: **Limit each input to |u| ≤ u_max** with the **Largest input u_max**. Every input the controller computes is limited before it enters the plant, and the time responses are simulated step by step. There is no anti-windup: an integrator goes on integrating while the input is limited. The block diagram draws its block, and the panel Time response of the input the limits ±u_max.

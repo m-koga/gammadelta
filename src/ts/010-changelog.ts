@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.49.0',
+    d: '2026-12-27',
+    en: [
+      'The reference can be None (zero-input response): r = 0, so that the time responses show the response of the loop from the initial state of the plant alone (with the disturbance and the noise, if any); the panel Time response of the output then draws no r. The verdicts of the design specifications stay those of the step from rest.',
+    ],
+    ja: [
+      '目標値の種類に「なし（零入力応答）」を加えた。r = 0 で，時間応答は制御対象の初期状態からの閉ループの応答だけになる（外乱やノイズがあればそれも加わる）。出力の時間応答のパネルには r を描かない。設計仕様の判定は静止状態からのステップ応答のまま。',
+    ],
+  },
+  {
     v: '0.48.0',
     d: '2026-12-27',
     en: [

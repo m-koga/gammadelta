@@ -6,8 +6,14 @@
 // T: Step signal
 // T: Ramp signal
 // T: Sine wave
-/** The kinds of reference r₁, as the page names them */
-export const REF_NAMES = { step: 'Step signal', ramp: 'Ramp signal', sine: 'Sine wave' };
+// T: None (zero-input response)
+/** The kinds of reference r₁, as the page names them (none: r = 0, the response from the initial state alone) */
+export const REF_NAMES = {
+  step: 'Step signal',
+  ramp: 'Ramp signal',
+  sine: 'Sine wave',
+  none: 'None (zero-input response)',
+};
 export type RefKind = keyof typeof REF_NAMES;
 // T: None
 /** The kinds of disturbance, as the page names them */

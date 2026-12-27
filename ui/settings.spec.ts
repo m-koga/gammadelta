@@ -323,6 +323,18 @@ test('the states of a physical model and its initial state: listed, written into
       page.evaluate(() => (globalThis as unknown as { lastResult: { step: { y: number[] } } }).lastResult.step.y[0]),
     )
     .toBeCloseTo(2, 6);
+  // no reference: the zero-input response alone, without the amplitude
+  await card(page, 'reference');
+  await page.selectOption('#refKind', 'none');
+  await expect(page.locator('#refAmpRow')).toBeHidden();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (globalThis as unknown as { lastResult: { step: { y: number[] } } }).lastResult.step.y.at(-1),
+      ),
+    )
+    .toBeLessThan(1);
+  await card(page, 'plant');
   // another plant: the initial state of its state-space model, without the table of states
   await page.selectOption('#plantSel', 'ss');
   await expect(page.locator('#plantStates table.states')).toHaveCount(0);

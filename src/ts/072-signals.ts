@@ -47,7 +47,7 @@ export function signalAt(kind: RefKind | DistKind, amp: number, freq: number, t:
 export function forcedResponse(
   H: SS,
   j: number,
-  kind: 'step' | 'ramp' | 'sine',
+  kind: 'step' | 'ramp' | 'sine' | 'none',
   amp: number,
   freq: number,
   t0: number,
@@ -57,7 +57,7 @@ export function forcedResponse(
   const h = tEnd / N,
     k0 = Math.min(N + 1, Math.max(0, Math.round(t0 / h))),
     y = Array.from({ length: H.p }, () => new Array<number>(N + 1).fill(0));
-  if (amp === 0 || k0 > N) return y;
+  if (kind === 'none' || amp === 0 || k0 > N) return y;
   // a step: the step response of 070 (the same numbers), shifted
   if (kind === 'step') {
     // (from 0: the same call as the step response of the results without signals, so the same numbers)

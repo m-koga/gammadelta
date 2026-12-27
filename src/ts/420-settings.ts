@@ -214,6 +214,7 @@ export function buildSignals() {
   );
   $('distChRow').hidden = k < 2;
   $('refFreqRow').hidden = S.ref.kind !== 'sine';
+  $('refAmpRow').hidden = S.ref.kind === 'none';
   $('distBox').hidden = S.dist.kind === 'none';
   $('distFreqRow').hidden = S.dist.kind !== 'sine';
   for (const [id, v] of [
