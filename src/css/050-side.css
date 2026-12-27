@@ -208,3 +208,5 @@ body.popwin {
 .ctrl-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #ctrlCard .tab-off { display: none; }
 #ctrlCard .ctrl-box { margin-top: 0; border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
+/* a formula displayed on a line of its own in the card Controller (the norm γ bounds) */
+.ctrl-box > .note.formula.display { text-align: center; margin: 4px 0 8px; }

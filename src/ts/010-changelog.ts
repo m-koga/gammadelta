@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.56.1',
+    d: '2026-12-27',
+    en: [
+      'The tab γ (H∞ design) of the card Controller shows the norm that γ bounds as a displayed formula under its sentence: ‖[W_S S; W_u KS; W_T T]‖∞ < γ for mixed sensitivity, and ‖[I; K∞](I + G_s K∞)⁻¹[I G_s]‖∞ < γ with G_s = G W₁ for H∞ loop shaping.',
+    ],
+    ja: [
+      '「制御器」の区画のタブ γ（H∞ 設計）で，γ が抑えるノルムを説明文の下に別行立ての式で示すようにした：混合感度では ‖[W_S S; W_u KS; W_T T]‖∞ < γ，H∞ ループ整形では ‖[I; K∞](I + G_s K∞)⁻¹[I G_s]‖∞ < γ（G_s = G W₁）。',
+    ],
+  },
+  {
     v: '0.56.0',
     d: '2026-12-27',
     en: [

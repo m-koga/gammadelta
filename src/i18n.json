@@ -836,8 +836,8 @@
  "The controller has unstable poles: it is not reduced": {
   "ja": "制御器が不安定な極をもつので低次元化しない"
  },
- "The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.": {
-  "ja": "制御器は ‖[W_S S; W_u KS; W_T T]‖∞ < γ とする。"
+ "The controller K makes": {
+  "ja": "制御器 K は次を満たす："
  },
  "The controller stays the one of the nominal plant; the responses of the plant with the parameter multiplied by each factor are drawn over it.": {
   "ja": "制御器は公称の制御対象のもののまま，パラメータを各倍率で変えた制御対象の応答を重ねて描く。"
@@ -1916,8 +1916,8 @@
  "Compensator K(s)": {
   "ja": "補償器 K(s)"
  },
- "K∞ makes ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ.": {
-  "ja": "K∞ は ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ とする。"
+ "The controller K∞ makes": {
+  "ja": "制御器 K∞ は次を満たす："
  },
  "PID controller K(s)": {
   "ja": "PID 制御器 K(s)"

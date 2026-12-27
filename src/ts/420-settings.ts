@@ -137,6 +137,26 @@ export function options(id: string, items: [string, string][], value: string) {
   );
   sel.value = value;
 }
+// the frame H∞ design of the card Controller: after the weights for mixed sensitivity, which they define, else after
+// the compensator; its γ and the norm γ bounds, as a displayed formula under its sentence
+function buildHinfBox(kind: ReturnType<typeof ctrlDef>) {
+  const hinf = $('hinfBox');
+  hinf.hidden = !kind.gamma;
+  if (kind.weights) $('mixParams').after(hinf);
+  else $('mixParams').before(hinf);
+  $('gammaLabel').textContent = kind.gamma ?? '';
+  $('mixNote').textContent = kind.weights ? T('The controller K makes') : T('The controller K∞ makes');
+  $('mixFormula').innerHTML = kind.weights
+    ? texSpan(
+        '\\left\\|\\begin{bmatrix} W_S S \\\\ W_u K S \\\\ W_T T \\end{bmatrix}\\right\\|_\\infty < \\gamma',
+        '‖[W_S S; W_u KS; W_T T]‖∞ < γ',
+      )
+    : texSpan(
+        // the shaped plant G_s = G W₁ on a second line, to fit the card
+        '\\begin{gathered}\\left\\|\\begin{bmatrix} I \\\\ K_\\infty \\end{bmatrix}(I + G_s K_\\infty)^{-1}\\begin{bmatrix} I & G_s \\end{bmatrix}\\right\\|_\\infty < \\gamma \\\\ G_s = G W_1\\end{gathered}',
+        '‖[I; K∞](I + G_s K∞)⁻¹[I G_s]‖∞ < γ,  G_s = G W₁',
+      );
+}
 // the cards Plant and Controller: the example and its parameters, the kind of controller and the inputs it uses
 function buildPlantAndController() {
   options(
@@ -196,15 +216,7 @@ function buildPlantAndController() {
   paramRows($('wtParams'), weight(['wt', 'MT', 'AT']), () => S.w);
   paramRows($('wuParams'), weight(['wu']), () => S.w);
   $('pidWeightNote').hidden = !!kind.weights;
-  // γ: after the weights for mixed sensitivity, which they define, else after the compensator
-  const hinf = $('hinfBox');
-  hinf.hidden = !kind.gamma;
-  if (kind.weights) $('mixParams').after(hinf);
-  else $('mixParams').before(hinf);
-  $('gammaLabel').textContent = kind.gamma ?? '';
-  $('mixNote').textContent = kind.weights
-    ? T('The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.')
-    : T('K∞ makes ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ.');
+  buildHinfBox(kind);
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
