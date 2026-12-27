@@ -1906,5 +1906,14 @@
  },
  "Level of tank {n} (deviation)": {
   "ja": "タンク {n} の水位（偏差）"
+ },
+ "State": {
+  "ja": "状態"
+ },
+ "x₁, x₂, … are the states of the matrices A, B, C, D entered.": {
+  "ja": "x₁，x₂，… は入力した行列 A，B，C，D の状態である。"
+ },
+ "x₁, x₂, … are the states of the state-space model of the transfer function (the panel State-space model of the plant shows it).": {
+  "ja": "x₁，x₂，… は伝達関数の状態空間表現の状態である（パネル「制御対象の状態空間表現」に表示される）。"
  }
 }

@@ -247,13 +247,13 @@ function setOfState(st: State, G: SS) {
 // the time responses to the signals of the settings: of the nominal loop (null when it is unstable), of the plants
 // with the varied parameter and of the plant with the gain errors; the other loops first: the samples of the responses
 // follow the fastest oscillation of every closed loop (and the frequency of a sine reference or disturbance)
-// the initial state of a physical model (its values x1, x2, … in the settings, 0 for the others), when it is the
-// state of G; none for a plant without physical states
+// the initial state of the plant (its values x1, x2, … in the settings, 0 for the others): the states of a physical
+// model when they are those of G, else the states of the state-space model G (entered, or of a transfer function)
 function initialState(st: State, G: SS): number[] | undefined {
   const states = statesOf(st.plant),
     x = st.x0[st.plant];
-  if (!x || states.length !== G.n) return undefined;
-  return states.map((_, i) => x[`x${i + 1}`] ?? 0);
+  if (!x || (states.length && states.length !== G.n)) return undefined;
+  return Array.from({ length: G.n }, (_, i) => x[`x${i + 1}`] ?? 0);
 }
 function timeResponses(
   st: State,

@@ -323,7 +323,8 @@ test('the states of a physical model and its initial state: listed, written into
       page.evaluate(() => (globalThis as unknown as { lastResult: { step: { y: number[] } } }).lastResult.step.y[0]),
     )
     .toBeCloseTo(2, 6);
-  // an entered plant has no states
-  await page.selectOption('#plantSel', 'tf');
-  await expect(page.locator('#plantStates')).toBeHidden();
+  // another plant: the initial state of its state-space model, without the table of states
+  await page.selectOption('#plantSel', 'ss');
+  await expect(page.locator('#plantStates table.states')).toHaveCount(0);
+  await expect(page.locator('#plantStates input')).toHaveCount(2);
 });

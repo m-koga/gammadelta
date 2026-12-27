@@ -174,3 +174,23 @@ test('the initial state of a physical model: the free response of the loop is ad
   const c = analyze(readState(JSON.parse(JSON.stringify({ ...base, x0: { twoMotor: { x1: 1 } } }))));
   assert.deepEqual(c.step!.y, a.step!.y);
 });
+
+test('the initial state of a plant that is not a physical model: the states of its state-space model', () => {
+  // the first-order lag 1/(s + 1) with K = 1: the free response decays as e^(−2t) from C x(0)
+  const base = { ...defaultState(), plant: 'lag' as const, ctrl: 'pid' as const, tEnd: 3 };
+  base.pid = { kp: 1, ki: 0, kd: 0, tau: 0.001 };
+  const a = analyze(readState(JSON.parse(JSON.stringify(base)))),
+    b = analyze(readState(JSON.parse(JSON.stringify({ ...base, x0: { lag: { x1: 1 } } })))),
+    y0 = b.step!.y[0] - a.step!.y[0];
+  assert.ok(Math.abs(y0) > 1e-3);
+  b.step!.t.forEach((t, k) => assert.ok(Math.abs(b.step!.y[k] - a.step!.y[k] - y0 * Math.exp(-2 * t)) < 1e-6));
+  // the matrices entered: y = x1 of [0 1; -10 -2] from x(0) = (1, 0), without the controller (K = 0)
+  const ss = { ...base, plant: 'ss' as const, x0: { ss: { x1: 1 } } };
+  ss.pid = { kp: 0, ki: 0, kd: 0, tau: 0.001 };
+  const c = analyze(readState(JSON.parse(JSON.stringify(ss)))),
+    wd = 3;
+  c.step!.t.forEach((t, k) => {
+    const free = Math.exp(-t) * (Math.cos(wd * t) + Math.sin(wd * t) / wd);
+    assert.ok(Math.abs(c.step!.y[k] - free) < 1e-6, `t = ${t}`);
+  });
+});

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.48.0',
+    d: '2026-12-27',
+    en: [
+      'The initial state can be set for every plant: for one that is not a physical model (the first-order lag, the lag with an unstable zero, the unstable first-order system, and the plants entered as matrices or transfer functions), the card Plant has an input for each state of its state-space model (the states of the matrices entered, or of the realization of the transfer function shown in the panel State-space model of the plant).',
+    ],
+    ja: [
+      'すべての制御対象で初期状態を設定できるようにした。物理モデルでない制御対象（1 次遅れ系，不安定零点をもつ遅れ系，不安定な 1 次系，行列や伝達関数で入力した制御対象）では，「制御対象」の区画に状態空間表現の状態ごとの欄を出す（入力した行列の状態，または伝達関数の状態空間表現の状態。パネル「制御対象の状態空間表現」に表示される）。',
+    ],
+  },
+  {
     v: '0.47.0',
     d: '2026-12-27',
     en: [

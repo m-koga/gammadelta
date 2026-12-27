@@ -42,13 +42,56 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
 
 // T: States
 // T: Initial state
-// what the states of a physical model are (symbol, meaning, unit) and its initial state, one input for each state
-// (none for a model without physical states or an entered plant)
+// T: State
+// T: x₁, x₂, … are the states of the matrices A, B, C, D entered.
+// T: x₁, x₂, … are the states of the state-space model of the transfer function (the panel State-space model of the plant shows it).
+// the initial state of a plant that is not a physical model: one input for each state of its state-space model (the
+// matrices entered, or the realization of its transfer function), with a note of what these states are
+function realizationStates(box: HTMLElement) {
+  let n = 0;
+  try {
+    n = plantSys(S).n;
+  } catch {
+    n = 0;
+  }
+  box.hidden = n === 0;
+  if (!n) return box.replaceChildren();
+  const sub = (i: number) => String(i + 1).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[Number(d)]),
+    rows = el('div', 'params');
+  paramRows(
+    rows,
+    Array.from({ length: n }, (_, i) => ({
+      key: `x${i + 1}`,
+      sym: `x${sub(i)}(0)`,
+      name: T('State'),
+      def: 0,
+      min: -1e6,
+      max: 1e6,
+    })),
+    () => {
+      const x = (S.x0[S.plant] ??= {});
+      for (let i = 0; i < n; i++) x[`x${i + 1}`] ??= 0;
+      return x;
+    },
+  );
+  const note = el(
+    'p',
+    'note',
+    S.plant === 'ss'
+      ? T('x₁, x₂, … are the states of the matrices A, B, C, D entered.')
+      : T(
+          'x₁, x₂, … are the states of the state-space model of the transfer function (the panel State-space model of the plant shows it).',
+        ),
+  );
+  box.replaceChildren(el('h4', '', T('Initial state')), note, rows);
+}
+// what the states of a physical model are (symbol, meaning, unit) and its initial state, one input for each state;
+// for another plant, the initial state of its state-space model
 function buildStates() {
   const box = $('plantStates'),
     states = statesOf(S.plant);
-  box.hidden = !states.length;
-  if (!states.length) return box.replaceChildren();
+  if (!states.length) return realizationStates(box);
+  box.hidden = false;
   const table = el('table', 'states');
   states.forEach((s, i) => {
     const tr = el('tr');
@@ -103,7 +146,6 @@ function buildPlantAndController() {
   sketch.hidden = !sketch.innerHTML;
   if (S.plant in MODELS) sketch.setAttribute('aria-label', T(MODELS[S.plant as keyof typeof MODELS].name));
   paramRows($('plantParams'), plantParams(S.plant), () => S.p[S.plant]);
-  buildStates();
   buildEntered();
   options(
     'ctrlSel',
@@ -142,6 +184,7 @@ export function buildEntered(texts = S.entered) {
   }
   const G = S.plant === 'ss' || S.plant === 'tf' ? enteredPlant(S.plant, texts).G : null;
   $('enteredSize').textContent = G ? T('{n} states, {m} inputs and {p} outputs', { n: G.n, m: G.m, p: G.p }) : '';
+  buildStates();
 }
 /** The cards Reference, Disturbance, Measurement noise and Actuator saturation: the kinds, the channels of the plant, the values */
 export function buildSignals() {

@@ -201,7 +201,7 @@ function readX0(v: Record<string, unknown>, st: State) {
   for (const [plant, x] of Object.entries(v)) {
     const o = objectOf(x);
     if (!/^\w{1,20}$/.test(plant) || !o) continue;
-    const kept = Object.fromEntries(Object.entries(o).filter(([k, y]) => /^x\d$/.test(k) && within(y, -1e6, 1e6)));
+    const kept = Object.fromEntries(Object.entries(o).filter(([k, y]) => /^x\d{1,2}$/.test(k) && within(y, -1e6, 1e6)));
     if (Object.keys(kept).length) st.x0[plant] = kept as Record<string, number>;
   }
 }
