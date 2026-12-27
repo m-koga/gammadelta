@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.54.0',
+    d: '2026-12-27',
+    en: [
+      'The frames of the card Controller are chosen by tabs under Kind (K(s), W₁(s) or C(s), γ, W_S(s), W_T(s), W_u, F(s); the arrow keys, Home and End move between them): one frame is shown at a time, so the card is short. A new kind of controller shows its first tab (the controller itself); otherwise the tab chosen stays.',
+    ],
+    ja: [
+      '「制御器」の区画の枠を，「種類」の下のタブ（K(s)，W₁(s) または C(s)，γ，W_S(s)，W_T(s)，W_u，F(s)。矢印キー・Home・End でも移れる）で選ぶようにした。枠は 1 つずつ表示するので，区画が短くなる。制御器の種類を変えると最初のタブ（制御器そのもの）を表示し，そのほかは選んだタブのままにする。',
+    ],
+  },
+  {
     v: '0.53.0',
     d: '2026-12-27',
     en: [

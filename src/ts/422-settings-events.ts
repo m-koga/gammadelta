@@ -13,6 +13,7 @@ import { MAX_COEFFS, S } from './060-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, hooks, liveNumber } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
+import { initCtrlTabs } from './418-ctrl-tabs.ts';
 import { buildEntered, buildSettings, buildSignals, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
 
 /** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
@@ -220,4 +221,5 @@ export function initSettings() {
   initSimulation();
   initSpecs();
   initViews();
+  initCtrlTabs();
 }

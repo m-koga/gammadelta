@@ -77,7 +77,7 @@ Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numb
 | `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
 | `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |
 | `094-block-diagram.ts` … `098-diagram.ts` | the block diagram (SVG): its parts and drawing toolkit (`094`), the controller (`096`), the generalized plant (`097`), the control system (`098`); the texts of the exported files (`095`) |
-| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`) with the sketches of the example plants (`415`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, with their toolkit `412`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
+| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`) with the sketches of the example plants (`415`) and the tabs of the card Controller (`418`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, with their toolkit `412`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
 
 ### How to extend
 

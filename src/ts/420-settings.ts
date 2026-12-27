@@ -11,6 +11,7 @@ import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import { plantSketch } from './415-plant-sketch.ts';
+import { buildCtrlTabs } from './418-ctrl-tabs.ts';
 import { $, el, liveNumber } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
 
@@ -165,9 +166,11 @@ function buildPlantAndController() {
   const dec = S.ctrl === 'decouple',
     pidText = 'K_P + K_I/s + K_D s/(τ s + 1)';
   $('pidTitle').textContent = dec ? T('PID of each loop C(s)') : T('PID controller K(s)');
+  $('pidBox').dataset.label = dec ? 'C(s)' : 'K(s)';
   $('pidFormula').textContent = dec ? `K(s) = G(0)⁻¹ C(s),  C(s) = ${pidText}` : `K(s) = ${pidText}`;
   $('shapeBox').hidden = !kind.shape;
   const K = kind.w1 ? 'W₁(s)' : 'K(s)';
+  $('shapeBox').dataset.label = K;
   $('shapeTitle').textContent = kind.w1 ? T('Shaping weight W₁(s)') : T('Compensator K(s)');
   $('shapeFormula').textContent =
     `${K} = k · (s + ω_I)/s · ` +
@@ -194,6 +197,7 @@ function buildPlantAndController() {
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
+  buildCtrlTabs(S.ctrl);
 }
 /** The texts of the entered plant (the one chosen shown), and the size of the plant */
 export function buildEntered(texts = S.entered) {

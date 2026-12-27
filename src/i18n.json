@@ -1945,5 +1945,8 @@
  },
  "PID of each loop C(s)": {
   "ja": "各ループの PID C(s)"
+ },
+ "Transfer functions of the controller": {
+  "ja": "制御器の伝達関数"
  }
 }

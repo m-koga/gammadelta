@@ -25,7 +25,7 @@ flowchart TD
   pagebasics -->|2| model
   page -->|25| basics
   page -->|40| model
-  page -->|77| pagebasics
+  page -->|79| pagebasics
   page -->|28| computing
   startup -->|1| basics
   startup -->|1| model
@@ -101,7 +101,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 6 | 27 files |
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 6 | 28 files |
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
 | `402-tables.ts` | The tables of the panels | 020 400 | 4 | 430 431 435 436 437 438 439 |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
@@ -110,13 +110,14 @@ flowchart TD
 | `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 412 430 431 435 436 437 438 439 |
 | `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 410 | 8 | 430 431 432 434 435 436 437 438 439 |
 | `415-plant-sketch.ts` | The sketch of the plant in the card Plant | 020 | 1 | 420 |
+| `418-ctrl-tabs.ts` | The tabs of the card Controller | 400 | 2 | 420 422 |
 
 ## page (420–989, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 415 | 7 | 422 429 431 434 439 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 430 431 433 436 439 990 |
+| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 415 418 | 7 | 422 429 431 434 439 450 460 990 |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 418 420 | 3 | 430 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
 | `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 412 422 | 0 |  |
@@ -158,6 +159,7 @@ Every other element with an id is read and written by one file only (the ids bui
 | `#khHi` | `420-settings.ts`, `422-settings-events.ts` |
 | `#khLo` | `420-settings.ts`, `422-settings-events.ts` |
 | `#panels` | `487-panel-drop.ts`, `494-panel-windows.ts` |
+| `#pidWeightNote` | `418-ctrl-tabs.ts`, `420-settings.ts` |
 | `#settings` | `487-panel-drop.ts`, `490-panel-layout.ts`, `990-init.ts` |
 | `#taskKind` | `434-task-views.ts`, `492-panel-menus.ts` |
 | `#taskNo` | `434-task-views.ts`, `492-panel-menus.ts` |

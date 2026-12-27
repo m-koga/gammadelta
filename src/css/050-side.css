@@ -200,3 +200,11 @@ body.popwin {
 .ctrl-box > h4 { margin: 0 0 2px; font-size: 13px; color: var(--accent); }
 .ctrl-box > .note.formula { margin: 2px 0 6px; color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; overflow-wrap: anywhere; }
 .ctrl-box > .note.formula[hidden] { display: none; }
+/* the tabs of the card Controller (418-ctrl-tabs.ts): one box shown at a time */
+.ctrl-tabs { display: flex; flex-wrap: wrap; gap: 1px; margin: 8px 0 0; border-bottom: 2px solid var(--accent2); }
+.ctrl-tab { font: inherit; font-size: 12px; padding: 3px 7px; border: 1px solid var(--line); border-bottom: none; border-radius: 6px 6px 0 0; background: var(--bg, #f6f4fa); color: var(--muted); cursor: pointer; }
+.ctrl-tab:hover { color: var(--accent); }
+.ctrl-tab[aria-selected='true'] { background: var(--accent2); border-color: var(--accent2); color: #fff; font-weight: 600; }
+.ctrl-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#ctrlCard .tab-off { display: none; }
+#ctrlCard .ctrl-box { margin-top: 0; border-top: none; border-top-left-radius: 0; border-top-right-radius: 0; }
