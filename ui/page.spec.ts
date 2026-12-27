@@ -138,6 +138,39 @@ test('the controller of loop shaping', async ({ page }) => {
   expect(await page.evaluate(() => (globalThis as unknown as { S: { shape: { wn: number } } }).S.shape.wn)).toBe(38.73);
 });
 
+test('the card Controller: each transfer function in its own box, with its formula before its parameters', async ({
+  page,
+}) => {
+  await page.goto(PAGE);
+  await card(page, 'controller');
+  // mixed sensitivity (the start-up kind): the three weights, then the H∞ design with γ / γ_opt, then the prefilter
+  const boxes = page.locator('#ctrlCard .ctrl-box:visible > h4');
+  await expect(boxes).toHaveText([
+    '感度関数の重み W_S(s)',
+    '相補感度関数の重み W_T(s)',
+    '操作量の重み W_u',
+    'H∞ 設計',
+    '目標値の前置補償器 F(s)',
+  ]);
+  await expect(page.locator('#wsParams').locator('xpath=..').locator('.formula')).toHaveText(
+    'W_S(s) = ω_B/(M s + A ω_B)',
+  );
+  await expect(page.locator('#wsParams input')).toHaveCount(3);
+  await expect(page.locator('#wtParams input')).toHaveCount(3);
+  await expect(page.locator('#wuParams input')).toHaveCount(1);
+  // H∞ loop shaping: the shaping weight W₁(s) first, then γ / γ_min, then the weights for the evaluation
+  await page.selectOption('#ctrlSel', 'hinfls');
+  await expect(boxes.first()).toHaveText('整形の重み W₁(s)');
+  await expect(page.locator('#shapeFormula')).toContainText('W₁(s) = k · (s + ω_I)/s');
+  await expect(boxes.nth(1)).toHaveText('H∞ 設計');
+  await expect(page.locator('#gammaLabel')).toHaveText('γ / γ_min');
+  // the decoupler: the PID of each loop and K = G(0)⁻¹ C
+  await page.selectOption('#ctrlSel', 'decouple');
+  await expect(page.locator('#pidTitle')).toHaveText('各ループの PID C(s)');
+  await expect(page.locator('#pidFormula')).toHaveText('K(s) = G(0)⁻¹ C(s),  C(s) = K_P + K_I/s + K_D s/(τ s + 1)');
+  await expect(page.locator('#hinfBox')).toBeHidden();
+});
+
 test('the panel of the H∞ design', async ({ page }) => {
   await page.goto(PAGE);
   await expect(page.locator('#hinfInfo td').first()).toHaveText('γ_opt');
@@ -154,7 +187,7 @@ test('the panel of the mixed-sensitivity design', async ({ page }) => {
   // the default weights: |W_T T| at low frequencies sets γ; a larger M_T leaves |W_S S| the largest term
   await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_T T|');
   await card(page, 'controller');
-  const mt = page.locator('#weightParams input[data-key="MT"]');
+  const mt = page.locator('#wtParams input[data-key="MT"]');
   await mt.fill('10');
   await mt.dispatchEvent('change');
   await expect(page.locator('#mixInfo tr', { hasText: '最も大きい項' }).locator('td.v')).toHaveText('|W_S S|');

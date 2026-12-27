@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.53.0',
+    d: '2026-12-27',
+    en: [
+      'The card Controller puts each transfer function in its own frame, with its formula just before its parameters: the PID controller K(s) (with the decoupler, the PID C(s) of each loop and K(s) = G(0)⁻¹ C(s)), the compensator K(s) or the shaping weight W₁(s), the weights W_S(s), W_T(s) and W_u, and the prefilter F(s); γ / γ_opt or γ / γ_min is in a frame H∞ design with the norm it bounds (after the weights for mixed sensitivity, after W₁ for H∞ loop shaping).',
+    ],
+    ja: [
+      '「制御器」の区画で，伝達関数ごとに枠で囲み，そのパラメータの直前に式を示すようにした：PID 制御器 K(s)（非干渉化では各ループの PID C(s) と K(s) = G(0)⁻¹ C(s)），補償器 K(s) または整形の重み W₁(s)，重み W_S(s)，W_T(s)，W_u，前置補償器 F(s)。γ / γ_opt または γ / γ_min は，それが抑えるノルムとともに枠「H∞ 設計」に入れた（混合感度では重みの後，H∞ ループ整形では W₁ の後）。',
+    ],
+  },
+  {
     v: '0.52.0',
     d: '2026-12-27',
     en: [

@@ -159,21 +159,38 @@ function buildPlantAndController() {
   );
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
-  // the inputs the kind of controller uses (059-kinds.ts)
+  // the inputs the kind of controller uses (059-kinds.ts), each transfer function in its own box with its formula
   const kind = ctrlDef(S.ctrl);
+  $('pidBox').hidden = !kind.pid;
+  const dec = S.ctrl === 'decouple',
+    pidText = 'K_P + K_I/s + K_D s/(τ s + 1)';
+  $('pidTitle').textContent = dec ? T('PID of each loop C(s)') : T('PID controller K(s)');
+  $('pidFormula').textContent = dec ? `K(s) = G(0)⁻¹ C(s),  C(s) = ${pidText}` : `K(s) = ${pidText}`;
   $('shapeBox').hidden = !kind.shape;
+  const K = kind.w1 ? 'W₁(s)' : 'K(s)';
+  $('shapeTitle').textContent = kind.w1 ? T('Shaping weight W₁(s)') : T('Compensator K(s)');
+  $('shapeFormula').textContent =
+    `${K} = k · (s + ω_I)/s · ` +
+    T('lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²)') +
+    ' · 1/(s/ω_f + 1)';
   $('shapeW1Note').hidden = !kind.w1;
   $('alignRow').hidden = !kind.w1;
   $<HTMLInputElement>('shapeAlign').checked = S.align;
-  paramRows($('weightParams'), WEIGHT_PARAMS, () => S.w);
-  $('pidParams').hidden = !kind.pid;
   // the weights are shown for every controller: they design the H∞ controller and evaluate the performance
-  $('gammaRow').hidden = !kind.gamma;
-  $('gammaLabel').textContent = kind.gamma ?? '';
+  const weight = (keys: string[]) => WEIGHT_PARAMS.filter(q => keys.includes(q.key));
+  paramRows($('wsParams'), weight(['wb', 'M', 'A']), () => S.w);
+  paramRows($('wtParams'), weight(['wt', 'MT', 'AT']), () => S.w);
+  paramRows($('wuParams'), weight(['wu']), () => S.w);
   $('pidWeightNote').hidden = !!kind.weights;
-  $('mixNote').textContent =
-    T('Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.') +
-    (kind.weights ? ' ' + T('The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.') : '');
+  // γ: after the weights for mixed sensitivity, which they define, else after the compensator
+  const hinf = $('hinfBox');
+  hinf.hidden = !kind.gamma;
+  if (kind.weights) $('mixParams').after(hinf);
+  else $('mixParams').before(hinf);
+  $('gammaLabel').textContent = kind.gamma ?? '';
+  $('mixNote').textContent = kind.weights
+    ? T('The controller makes ‖[W_S S; W_u KS; W_T T]‖∞ < γ.')
+    : T('K∞ makes ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ.');
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
   $<HTMLSelectElement>('preOrder').value = String(S.pre.order);

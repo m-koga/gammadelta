@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.52.0** (2026-12-27)
+**Version 0.53.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -181,7 +181,7 @@ The plant has as many inputs as outputs (at most 4) and at most 20 states, and e
 | **Loop shaping (gain, PI, lead, notch, filter)** | K(s) = k · (s + ω_I)/s · lead or lag · notch · low-pass filter; a frequency of 0 leaves its element out (7.1) |
 | **H∞ loop shaping (Glover–McFarlane)** | The compensator of loop shaping is the shaping weight W₁, and the controller K∞ that robustly stabilizes G W₁ is put after it, K = W₁ K∞; **γ / γ_min**. With several loops, **Several loops: W₁ includes G(0)⁻¹** aligns the loops at low frequencies (7.4) |
 
-Except for the H∞ design, the weights are used only to evaluate the performance (the panels of S and T, robust performance). The **Prefilter of the reference** F(s) = 1/(s/ω_F + 1)ⁿ (its **Bandwidth of the prefilter** and **Order of the prefilter**; ω_F = 0: none) gives every controller a second degree of freedom (7.5).
+Each transfer function of the card, K(s) (or the shaping weight W₁(s), or the PID C(s) of each loop with the decoupler), W_S(s), W_T(s), W_u and F(s), is in its own frame, its formula given just before its parameters; the frame **H∞ design** holds γ / γ_opt or γ / γ_min. Except for the H∞ design, the weights are used only to evaluate the performance (the panels of S and T, robust performance). The **Prefilter of the reference** F(s) = 1/(s/ω_F + 1)ⁿ (its **Bandwidth of the prefilter** and **Order of the prefilter**; ω_F = 0: none) gives every controller a second degree of freedom (7.5).
 
 ### 4.4 Reference, disturbance, noise, saturation and end time
 

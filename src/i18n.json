@@ -341,9 +341,6 @@
  "Item": {
   "ja": "項目"
  },
- "K(s) = k · (s + ω_I)/s · lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1); a frequency of 0 leaves its element out.": {
-  "ja": "K(s) = k · (s + ω_I)/s · 進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²) · 1/(s/ω_f + 1)。周波数を 0 にした要素は使わない。"
- },
  "KS (r to u)": {
   "ja": "KS（r から u）"
  },
@@ -601,9 +598,6 @@
  },
  "Prefilter": {
   "ja": "前置補償器"
- },
- "Prefilter of the reference (two degrees of freedom): F(s) = 1/(s/ω_F + 1)ⁿ; ω_F = 0: none.": {
-  "ja": "目標値の前置補償器（2 自由度）：F(s) = 1/(s/ω_F + 1)ⁿ。ω_F = 0 で使わない。"
  },
  "Proportional gain": {
   "ja": "比例ゲイン"
@@ -1000,9 +994,6 @@
  },
  "Weights of the design": {
   "ja": "設計の重み"
- },
- "Weights: W_S(s) = ω_B/(M s + A ω_B), W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T), W_u = w_u.": {
-  "ja": "重み：W_S(s) = ω_B/(M s + A ω_B)，W_T(s) = (s + ω_T/M_T)/(A_T s + ω_T)，W_u = w_u。"
  },
  "Where": {
   "ja": "場所"
@@ -1918,5 +1909,41 @@
  },
  "None (zero-input response)": {
   "ja": "なし（零入力応答）"
+ },
+ "A frequency of 0 leaves its element out.": {
+  "ja": "周波数を 0 にした要素は使わない。"
+ },
+ "Compensator K(s)": {
+  "ja": "補償器 K(s)"
+ },
+ "K∞ makes ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ.": {
+  "ja": "K∞ は ‖[I; K∞](I + G W₁ K∞)⁻¹[I G W₁]‖∞ < γ とする。"
+ },
+ "PID controller K(s)": {
+  "ja": "PID 制御器 K(s)"
+ },
+ "Prefilter of the reference F(s)": {
+  "ja": "目標値の前置補償器 F(s)"
+ },
+ "Shaping weight W₁(s)": {
+  "ja": "整形の重み W₁(s)"
+ },
+ "Two degrees of freedom: F shapes the response to the reference without changing the loop; ω_F = 0: none.": {
+  "ja": "2 自由度：F はループを変えずに目標値への応答を整える。ω_F = 0 で使わない。"
+ },
+ "Weight on the complementary sensitivity W_T(s)": {
+  "ja": "相補感度関数の重み W_T(s)"
+ },
+ "Weight on the control input W_u": {
+  "ja": "操作量の重み W_u"
+ },
+ "Weight on the sensitivity W_S(s)": {
+  "ja": "感度関数の重み W_S(s)"
+ },
+ "lead (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · notch (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²)": {
+  "ja": "進み (1 + √α s/ω_m)/(1 + s/(√α ω_m)) · ノッチ (s² + 2ζ_z ω_n s + ω_n²)/(s² + 2ζ_p ω_n s + ω_n²)"
+ },
+ "PID of each loop C(s)": {
+  "ja": "各ループの PID C(s)"
  }
 }
