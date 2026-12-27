@@ -42,11 +42,11 @@ flowchart TD
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 32 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 24 files |
-| `031-complex.ts` | Complex matrices | 030 | 5 | 032 034 071 083 089 |
+| `031-complex.ts` | Complex matrices | 030 | 6 | 032 034 035 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 082 083 084 090 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 |
 | `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 23 files |
-| `035-norms.ts` | Norms of systems | 030 032 033 034 | 4 | 036 038 082 083 086 088 089 090 |
+| `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 036 038 082 083 086 088 089 090 |
 | `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 082 |
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
 | `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 2 | 082 |

@@ -57,7 +57,8 @@ export function scriptFiles(below = Infinity): string[] {
     .sort();
 }
 
-/** The entry of a bundle: every file in order, then their exported names on globalThis (getters, read live) */
+/** The entry of a bundle: every file in order, then their exported names on globalThis (getters, read live); a name
+ *  that the page (or Node) already has is an error */
 export function entry(files: string[], target = 'globalThis'): string {
   return `${files.map((f, i) => `import * as m${i} from './${f}';`).join('\n')}
 const seen = {};
@@ -65,6 +66,9 @@ for (const [file, m] of [${files.map((f, i) => `['${f}', m${i}]`).join(', ')}])
   for (const name of Object.keys(m)) {
     if (seen[name]) throw new Error(name + ' is exported by both ' + seen[name] + ' and ' + file);
     seen[name] = file;
+    // a name of the page's own (performance, name, …) would be hidden for every script of the page (the ids of its
+    // elements, which the browser also gives as names, are not)
+    if (name in ${target} && !(typeof document !== 'undefined' && document.getElementById(name))) throw new Error(name + ' (' + file + ') hides a property of ' + '${target}');
     Object.defineProperty(${target}, name, { get: () => m[name], configurable: true, enumerable: true });
   }
 `;

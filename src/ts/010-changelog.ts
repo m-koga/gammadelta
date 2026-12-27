@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.51.0',
+    d: '2026-12-27',
+    en: [
+      'Faster: a change of the settings is computed 3 to 9 times faster (0.05–0.15 s on an ordinary laptop instead of 0.3–1.1 s), with the same results: the frequency responses are solved in complex arithmetic on flat arrays with their work arrays reused, and the largest singular value of a system of one input and one output is its absolute value.',
+      "Fix: the page no longer hides the browser's own performance (the timing API) under the function of robust performance, now robustPerformance.",
+      'Development: the documents ACCURACY.md and PERFORMANCE.md (with Japanese versions) explain what is evaluated, how and the results: the accuracy now also against python-control for the stability margins, the step response, discretization and balanced truncation, and against analytic solutions (npm run accuracy, tests/accuracy.test.ts); the time of starting, of a change and of a change of the language in a real browser at two speeds (npm run performance, tests/timing.test.ts). The build fails when an exported name would hide a name of the page.',
+    ],
+    ja: [
+      '高速化：設定を変えたときの計算を 3〜9 倍速くした（普通のノート PC で 0.3〜1.1 s かかっていたのが 0.05〜0.15 s。結果は同じ）。周波数応答を複素数のまま平らな配列で解き作業用の配列を使い回すようにし，1 入力 1 出力の系の最大特異値を絶対値で求めるようにした。',
+      '修正：ロバスト性能を計算する関数の名前がブラウザの performance（時間を測る API）を隠していたので，robustPerformance に改めた。',
+      '開発：数値精度と時間効率の評価の内容と結果を説明する文書 ACCURACY.md と PERFORMANCE.md（日本語版も）を作った。精度は，安定余裕・ステップ応答・離散化・平衡化打ち切りも python-control と比べ，解析解とも比べる（npm run accuracy，tests/accuracy.test.ts）。時間は，起動・変更・言語の切り替えを実際のブラウザで 2 つの処理速度で測る（npm run performance，tests/timing.test.ts）。ページの名前を隠す名前を書き出すとビルドが失敗するようにした。',
+    ],
+  },
+  {
     v: '0.50.0',
     d: '2026-12-27',
     en: [

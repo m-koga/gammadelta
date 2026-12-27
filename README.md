@@ -32,6 +32,7 @@ A simulator for a course of robust control that runs in the browser as one HTML 
 - **Design specifications** (card; the panel Verdicts of the design specifications): limits on the overshoot, the settling time and the largest |u| of the step response, for the nominal plant and every plant of the set, with the verdicts of nominal performance, robust stability and robust performance.
 - **Varying a parameter** (Variations of the plant (simulation)): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
 - Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
+- **Accuracy and speed**: the computations are checked against python-control and SLICOT, analytic solutions and the properties of the designs ([ACCURACY.md](ACCURACY.md)); a change of the settings is computed and drawn in 0.07–0.2 s on an ordinary laptop ([PERFORMANCE.md](PERFORMANCE.md)).
 
 The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), and balanced truncation. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).
 
@@ -54,6 +55,7 @@ Open `index.html` in a browser. To build it from the sources: `npm ci`, then `np
 | `npm run shared` | the files shared with LambdaPhi that differ from its clone next to this one (`-- --copy` copies them there) |
 | `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
 | `npm run reference` | the reference values from python-control and slycot (Python) |
+| `npm run performance` | the tables of [PERFORMANCE.md](PERFORMANCE.md) (Chrome; about a minute) |
 
 Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numbers; the files below 400 are the computing layer (no page), the others build the page. [MODULES.md](MODULES.md) maps them (layers, imports, exports; made by `npm run docs`), and `tests/modules.test.ts` checks their rules (at most 600 lines a file and 80 a function, few imports and exports, every export used). See `.claude/skills/gammadelta-dev/SKILL.md` (Japanese) for the details.
 

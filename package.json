@@ -20,6 +20,7 @@
     "test:all": "npm test && npm run test:ui",
     "reference": "python3 tests/reference/make.py",
     "accuracy": "node scripts/accuracy.ts",
+    "performance": "node scripts/performance.ts",
     "coverage": "node scripts/coverage.ts"
   },
   "engines": {

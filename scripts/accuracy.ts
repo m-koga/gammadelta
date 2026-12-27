@@ -1,39 +1,233 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// The accuracy of the computing layer against python-control and SLICOT: prints the tables of ACCURACY.md
+// Numerical accuracy of GammaDelta's computing layer (see ACCURACY.md): compares it with python-control and slycot
+// (SLICOT), whose values tests/reference/make.py wrote into tests/reference/values.json, and with analytic solutions,
+// and checks the H∞ designs by the properties they must have. Prints the tables of ACCURACY.md (or, with --lang=ja,
+// of ACCURACY.ja.md) as Markdown. Usage: npm run accuracy [-- --lang=ja]   (a few seconds; no Python)
 import { readFileSync } from 'node:fs';
 import type { Mat } from '../src/ts/030-matrix.ts';
 import { csvd } from '../src/ts/032-svd.ts';
-import { freq, lft, ss, tf } from '../src/ts/034-ss.ts';
+import { care, normF, ricResidual } from '../src/ts/033-riccati.ts';
+import { freq, lft, ss, tf, type SS } from '../src/ts/034-ss.ts';
 import { h2norm, hinfnorm } from '../src/ts/035-norms.ts';
 import { hinfLevel, hinfsyn, mixsynPlant } from '../src/ts/036-hinf.ts';
 import { ncfController, ncfMargin, ncfPlant } from '../src/ts/037-loopshaping.ts';
-import { hankelSV } from '../src/ts/038-balred.ts';
+import { balred, hankelSV } from '../src/ts/038-balred.ts';
+import { kharitonovTest } from '../src/ts/039-kharitonov.ts';
+import { stepResponse } from '../src/ts/070-response.ts';
+import { c2d, dfreq } from '../src/ts/071-discrete.ts';
+import { margins } from '../src/ts/085-margins.ts';
 
+const ja = process.argv.includes('--lang=ja');
+const tr = (en: string, j: string) => (ja ? j : en);
 type Sys = { A: Mat; B: Mat; C: Mat; D: Mat };
+type Pt = { w: number; re: number; im: number };
 const ref = JSON.parse(readFileSync(new URL('../tests/reference/values.json', import.meta.url), 'utf8')) as {
   versions: { control: string };
   systems: Record<
     string,
     { sys: Sys; hinf: number; h2: number | null; hsv: number[] | null; freq: { w: number; sv: number[] }[] }
   >;
+  care: { A: Mat; B: Mat; Q: Mat; R: Mat; X: Mat };
+  margins: Record<string, { sys: Sys; gm: number | null; pm: number; wpc: number | null; wgc: number }>;
+  step: { sys: Sys; tEnd: number; y: number[] };
+  c2d: { sys: Sys; Ts: number; methods: Record<'tustin' | 'zoh', Pt[]> };
+  balred: { sys: Sys; r: number; freq: Pt[] };
 };
+const sysOf = (s: Sys) => ss(s.A, s.B, s.C, s.D);
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(1e-300, Math.abs(b));
 const e = (x: number) => (x === 0 ? '0' : x.toExponential(1));
+const crel = (re: number, im: number, p: Pt) => Math.hypot(re - p.re, im - p.im) / Math.hypot(p.re, p.im);
+const out: string[] = [];
+const table = (title: string, head: string[], rows: string[][]) => {
+  out.push(`### ${title}`, '', `| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`);
+  for (const r of rows) out.push(`| ${r.join(' | ')} |`);
+  out.push('');
+};
 
-console.log(`Reference: python-control ${ref.versions.control} with slycot (SLICOT).\n`);
-console.log('| System | n | ‖G‖∞ | rel. error | ‖G‖₂ rel. error | Hankel σ max rel. error | σ(G(jω)) max rel. error |');
-console.log('|---|---|---|---|---|---|---|');
-for (const [name, r] of Object.entries(ref.systems)) {
-  const G = ss(r.sys.A, r.sys.B, r.sys.C, r.sys.D),
-    h = hinfnorm(G).norm,
-    h2 = r.h2 === null ? '—' : e(rel(h2norm(G), r.h2)),
-    hsv = r.hsv ? e(Math.max(...hankelSV(G).map((x, i) => Math.abs(x - r.hsv![i]) / r.hsv![0]))) : '—',
-    sv = Math.max(...r.freq.flatMap(f => csvd(freq(G, f.w)).s.map((x, i) => rel(x, f.sv[i]) || 0)));
-  console.log(`| ${name} | ${G.n} | ${r.hinf.toPrecision(8)} | ${e(rel(h, r.hinf))} | ${h2} | ${hsv} | ${e(sv)} |`);
+// 1. norms, Hankel singular values and singular values of the frequency response, against python-control and SLICOT
+table(
+  tr(
+    'Norms and singular values (against python-control and SLICOT)',
+    'ノルムと特異値（python-control・SLICOT と比較）',
+  ),
+  [
+    tr('System', '系'),
+    'n',
+    '‖G‖∞',
+    tr('‖G‖∞ rel. error', '‖G‖∞ 相対誤差'),
+    tr('‖G‖₂ rel. error', '‖G‖₂ 相対誤差'),
+    tr('Hankel σ max rel. error', 'ハンケル特異値 最大相対誤差'),
+    tr('σ(G(jω)) max rel. error', 'σ(G(jω)) 最大相対誤差'),
+  ],
+  Object.entries(ref.systems).map(([name, r]) => {
+    const G = sysOf(r.sys),
+      h = hinfnorm(G).norm,
+      h2 = r.h2 === null ? '—' : e(rel(h2norm(G), r.h2)),
+      hsv = r.hsv ? e(Math.max(...hankelSV(G).map((x, i) => Math.abs(x - r.hsv![i]) / r.hsv![0]))) : '—',
+      sv = Math.max(...r.freq.flatMap(f => csvd(freq(G, f.w)).s.map((x, i) => rel(x, f.sv[i]) || 0)));
+    return [name, `${G.n}`, r.hinf.toPrecision(8), e(rel(h, r.hinf)), h2, hsv, e(sv)];
+  }),
+);
+
+// 2. the Riccati equation of LQR
+{
+  const c = ref.care,
+    X = care(c.A, c.B, c.Q, c.R)!,
+    diff = normF(X.map((r, i) => r.map((x, j) => x - c.X[i][j]))) / normF(c.X),
+    Binv = c.B.map(r => r.map(x => x / c.R[0][0])),
+    BRB = c.A.map((_, i) => c.A.map((__, j) => c.B[i][0] * Binv[j][0])),
+    res = normF(ricResidual(c.A, BRB, c.Q, X)) / normF(c.Q);
+  table(
+    tr('Riccati equation of LQR (against control.care)', 'LQR のリッカチ方程式（control.care と比較）'),
+    [
+      tr('Equation', '方程式'),
+      tr('‖X − X_ref‖F / ‖X_ref‖F', '‖X − X_ref‖F / ‖X_ref‖F'),
+      tr('residual / ‖Q‖F', '残差 / ‖Q‖F'),
+    ],
+    [['A = [0 1; −2 −3], B = [0; 1], Q = diag(10, 1), R = 0.5', e(diff), e(res)]],
+  );
 }
 
-const twoInertia = ss(
+// 3. stability margins of two loops
+{
+  const names: Record<string, [string, string]> = {
+    'motor-pi': ['two-inertia (motor speed) × PI 0.2 + 1/s', '2 慣性系（モーター速度）× PI 0.2 + 1/s'],
+    type3: ['4/(s(s + 1)(s + 2))', '4/(s(s + 1)(s + 2))'],
+  };
+  table(
+    tr('Stability margins (against control.stability_margins)', '安定余裕（control.stability_margins と比較）'),
+    [
+      tr('Loop', 'ループ'),
+      tr('PM [deg]', '位相余裕 [deg]'),
+      tr('PM error [deg]', '位相余裕の誤差 [deg]'),
+      tr('ω_gc rel. error', 'ω_gc 相対誤差'),
+      tr('GM [dB]', 'ゲイン余裕 [dB]'),
+      tr('GM rel. error', 'ゲイン余裕 相対誤差'),
+      tr('ω_pc rel. error', 'ω_pc 相対誤差'),
+    ],
+    Object.entries(ref.margins).map(([k, r]) => {
+      const m = margins(sysOf(r.sys)),
+        fin = r.gm !== null;
+      return [
+        ja ? names[k][1] : names[k][0],
+        r.pm.toFixed(4),
+        e(Math.abs(m.pm - r.pm)),
+        e(rel(m.wgc, r.wgc)),
+        fin ? (20 * Math.log10(r.gm!)).toFixed(4) : '∞',
+        fin ? e(rel(m.gm, r.gm!)) : m.gm === Infinity ? tr('∞ (same)', '∞（一致）') : String(m.gm),
+        fin ? e(rel(m.wpc, r.wpc!)) : '—',
+      ];
+    }),
+  );
+}
+
+// 4. time and discrete responses, and model reduction
+{
+  const s = ref.step,
+    T = sysOf(s.sys),
+    y = stepResponse(T, s.tEnd, s.y.length - 1).y[0],
+    yMax = Math.max(...s.y.map(Math.abs)),
+    stepErr = Math.max(...y.map((v, k) => Math.abs(v - s.y[k]))) / yMax;
+  const K = sysOf(ref.c2d.sys),
+    disc = (['tustin', 'zoh'] as const).map(m => {
+      const Kd = c2d(K, ref.c2d.Ts, m);
+      return Math.max(
+        ...ref.c2d.methods[m].map(p => {
+          const F = dfreq(Kd, p.w, ref.c2d.Ts);
+          return crel(F.re[0][0], F.im[0][0], p);
+        }),
+      );
+    });
+  const Gr = balred(sysOf(ref.balred.sys), ref.balred.r).sys,
+    brErr = Math.max(
+      ...ref.balred.freq.map(p => {
+        const F = freq(Gr, p.w);
+        return crel(F.re[0][0], F.im[0][0], p);
+      }),
+    );
+  table(
+    tr(
+      'Responses, discretization and reduction (against python-control)',
+      '応答・離散化・低次元化（python-control と比較）',
+    ),
+    [tr('Computation', '計算'), tr('Compared', '比べたもの'), tr('max rel. error', '最大相対誤差')],
+    [
+      [
+        tr('Step response of the closed loop T (two-inertia × PI)', '閉ループ T のステップ応答（2 慣性系 × PI）'),
+        tr('501 times on 0–1 s (error / ‖y‖∞)', '0〜1 s の 501 時刻（誤差 / ‖y‖∞）'),
+        e(stepErr),
+      ],
+      [
+        tr('Tustin discretization of a 3rd-order controller, T = 0.01 s', '3 次の制御器の双一次変換，T = 0.01 s'),
+        tr('K(e^{jωT}) at ω = 1, 10, 100', 'ω = 1, 10, 100 の K(e^{jωT})'),
+        e(disc[0]),
+      ],
+      [
+        tr('Zero-order-hold discretization of the same controller', '同じ制御器の零次ホールド離散化'),
+        tr('K(e^{jωT}) at ω = 1, 10, 100', 'ω = 1, 10, 100 の K(e^{jωT})'),
+        e(disc[1]),
+      ],
+      [
+        tr(
+          'Balanced truncation of the two-inertia system (load) to 2 states',
+          '2 慣性系（負荷側）の平衡化打ち切り（2 状態）',
+        ),
+        tr('G_r(jω) at ω = 0.1, 1, 10, 30, 100', 'ω = 0.1, 1, 10, 30, 100 の G_r(jω)'),
+        e(brErr),
+      ],
+    ],
+  );
+}
+
+// 5. against analytic solutions
+{
+  const z = 0.005,
+    lowdamp = tf([1], [1, 2 * z, 1]),
+    lag = tf([1], [1, 2]),
+    first = tf([1], [1, 1]),
+    st = stepResponse(first, 5, 500),
+    stErr = Math.max(...st.y[0].map((v, k) => Math.abs(v - (1 - Math.exp(-st.t[k]))))),
+    Ts = 0.1,
+    dPole = c2d(first, Ts, 'zoh').A[0][0],
+    kh = kharitonovTest([1, 3, 2, 1], [2, 5, 4, 1]),
+    khUn = kharitonovTest([1, 1, 0.5, 1], [3, 2, 1, 1]);
+  table(
+    tr('Against analytic solutions', '解析解と比較'),
+    [tr('Computation', '計算'), tr('Exact value', '厳密な値'), tr('error', '誤差')],
+    [
+      [
+        tr('‖1/(s² + 2ζs + 1)‖∞, ζ = 0.005', '‖1/(s² + 2ζs + 1)‖∞，ζ = 0.005'),
+        '1/(2ζ√(1 − ζ²))',
+        `${e(rel(hinfnorm(lowdamp).norm, 1 / (2 * z * Math.sqrt(1 - z * z))))} ${tr('(rel.)', '（相対）')}`,
+      ],
+      ['‖1/(s + 2)‖₂', '1/2', `${e(rel(h2norm(lag), 0.5))} ${tr('(rel.)', '（相対）')}`],
+      [
+        tr('Step response of 1/(s + 1), 501 times on 0–5 s', '1/(s + 1) のステップ応答，0〜5 s の 501 時刻'),
+        '1 − e^{−t}',
+        `${e(stErr)} ${tr('(abs.)', '（絶対）')}`,
+      ],
+      [
+        tr('Pole of 1/(s + 1) by zero-order hold, T = 0.1 s', '1/(s + 1) の零次ホールド離散化の極，T = 0.1 s'),
+        'e^{−T}',
+        `${e(rel(dPole, Math.exp(-Ts)))} ${tr('(rel.)', '（相対）')}`,
+      ],
+      [
+        tr('Kharitonov: s³ + [2, 4]s² + [3, 5]s + [1, 2]', 'ハリトノフ：s³ + [2, 4]s² + [3, 5]s + [1, 2]'),
+        tr('robustly stable', 'ロバスト安定'),
+        kh.robust ? tr('same', '一致') : tr('differs', '不一致'),
+      ],
+      [
+        tr('Kharitonov: s³ + [0.5, 1]s² + [1, 2]s + [1, 3]', 'ハリトノフ：s³ + [0.5, 1]s² + [1, 2]s + [1, 3]'),
+        tr('not robustly stable', 'ロバスト安定でない'),
+        !khUn.robust ? tr('same', '一致') : tr('differs', '不一致'),
+      ],
+    ],
+  );
+}
+
+// 6. H∞ synthesis, checked by the properties it must have
+const twoInertia: SS = ss(
   [
     [-2.2, 0.2, -1000],
     [0.1, -1.1, 500],
@@ -43,33 +237,58 @@ const twoInertia = ss(
   [[1, 0, 0]],
   [[0]],
 );
-console.log('\n| Synthesis | γ_opt | test at 0.99 γ_opt | test at 1.01 γ_opt | γ of K | ‖F_l(P, K)‖∞ |');
-console.log('|---|---|---|---|---|---|');
-const cases: [string, ReturnType<typeof mixsynPlant>][] = [
+const pass = (ok: boolean) => (ok ? tr('passes', '満たす') : tr('fails', '満たさない'));
+table(
+  tr('H∞ synthesis (mixed sensitivity), checked by its properties', 'H∞ 制御器の設計（混合感度）：性質による確認'),
   [
-    '1/(s+1)², W_S, W_u, W_T',
-    mixsynPlant(tf([1], [1, 2, 1]), tf([0.5], [1, 0.01]), tf([0.1], [1]), tf([1, 1], [0.1, 1])),
+    tr('Problem', '問題'),
+    'γ_opt',
+    tr('condition at 0.99 γ_opt', '0.99 γ_opt での存在条件'),
+    tr('condition at 1.01 γ_opt', '1.01 γ_opt での存在条件'),
+    tr('γ of K', 'K の γ'),
+    '‖F_l(P, K)‖∞',
   ],
-  [
-    'two-inertia, W_S, W_u, W_T',
-    mixsynPlant(twoInertia, tf([20], [1, 0.1]), tf([0.01], [1]), tf([1, 20], [0.02, 200])),
-  ],
-];
-for (const [name, P] of cases) {
-  const r = hinfsyn(P);
-  console.log(
-    `| ${name} | ${r.gammaOpt.toPrecision(6)} | ${hinfLevel(P, 0.99 * r.gammaOpt).ok ? 'passes' : 'fails'} | ${hinfLevel(P, 1.01 * r.gammaOpt).ok ? 'passes' : 'fails'} | ${r.gamma.toPrecision(6)} | ${hinfnorm(lft(P, r.K)).norm.toPrecision(6)} |`,
-  );
-}
-console.log('\n| Loop shaping | γ_min | γ of K | ‖[I; K](I + GK)⁻¹[I G]‖∞ |');
-console.log('|---|---|---|---|');
-for (const [name, Gs] of [
-  ['10/(s² + 0.5s + 4)', tf([10], [1, 0.5, 4])],
-  ['2/(s + 1)', tf([2], [1, 1])],
-] as const) {
-  const m = ncfMargin(Gs)!,
-    { K, gamma } = ncfController(Gs);
-  console.log(
-    `| ${name} | ${m.gammaMin.toPrecision(6)} | ${gamma.toPrecision(6)} | ${hinfnorm(lft(ncfPlant(Gs), K)).norm.toPrecision(6)} |`,
-  );
-}
+  (
+    [
+      [
+        '1/(s+1)², W_S, W_u, W_T',
+        mixsynPlant(tf([1], [1, 2, 1]), tf([0.5], [1, 0.01]), tf([0.1], [1]), tf([1, 1], [0.1, 1])),
+      ],
+      [
+        tr('two-inertia, W_S, W_u, W_T', '2 慣性系，W_S, W_u, W_T'),
+        mixsynPlant(twoInertia, tf([20], [1, 0.1]), tf([0.01], [1]), tf([1, 20], [0.02, 200])),
+      ],
+    ] as [string, ReturnType<typeof mixsynPlant>][]
+  ).map(([name, P]) => {
+    const r = hinfsyn(P);
+    return [
+      name,
+      r.gammaOpt.toPrecision(6),
+      pass(hinfLevel(P, 0.99 * r.gammaOpt).ok),
+      pass(hinfLevel(P, 1.01 * r.gammaOpt).ok),
+      r.gamma.toPrecision(6),
+      hinfnorm(lft(P, r.K)).norm.toPrecision(6),
+    ];
+  }),
+);
+table(
+  tr('H∞ loop shaping, checked by its properties', 'H∞ ループ整形：性質による確認'),
+  [tr('Shaped plant', '整形した制御対象'), 'γ_min', tr('γ of K', 'K の γ'), '‖[I; K](I + GK)⁻¹[I G]‖∞'],
+  (
+    [
+      ['10/(s² + 0.5s + 4)', tf([10], [1, 0.5, 4])],
+      ['2/(s + 1)', tf([2], [1, 1])],
+    ] as const
+  ).map(([name, Gs]) => {
+    const m = ncfMargin(Gs)!,
+      { K, gamma } = ncfController(Gs);
+    return [name, m.gammaMin.toPrecision(6), gamma.toPrecision(6), hinfnorm(lft(ncfPlant(Gs), K)).norm.toPrecision(6)];
+  }),
+);
+out.push(
+  tr(
+    `Reference: python-control ${ref.versions.control} with slycot (SLICOT).`,
+    `参照：python-control ${ref.versions.control} と slycot（SLICOT）。`,
+  ),
+);
+console.log(out.join('\n'));

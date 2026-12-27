@@ -10,6 +10,7 @@
      imaginary eigenvalue for γ = (1 + 2·tol)·(lower bound), so the norm is known to the relative accuracy tol.
      For an unstable system without poles on the imaginary axis the same gives the L∞ norm. */
 import { eig, eye, type Mat, mul, scale, solve, sub, transpose, add } from './030-matrix.ts';
+import { freqFn } from './031-complex.ts';
 import { csigmaMax, singularValues } from './032-svd.ts';
 import { ctrbGramian, spectralAbscissa } from './033-riccati.ts';
 import { freq, type SS } from './034-ss.ts';
@@ -91,7 +92,12 @@ export function hinfnorm(G: SS, tol = 1e-9): { norm: number; freq: number } {
 }
 
 /** The gain |H(jw)| of a system of one input and one output */
-export const gainAt = (H: SS, w: number) => {
-  const F = freq(H, w);
-  return Math.hypot(F.re[0][0], F.im[0][0]);
-};
+export const gainAt = (H: SS, w: number) => gainFn(H)(w);
+/** The gain |H(jω)| of a system of one input and one output as a function of ω (for many frequencies) */
+export function gainFn(H: SS): (w: number) => number {
+  const f = freqFn(H.A, H.B, H.C, H.D);
+  return w => {
+    const F = f(w);
+    return Math.hypot(F.re[0][0], F.im[0][0]);
+  };
+}

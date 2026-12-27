@@ -29,7 +29,7 @@ description: Use when changing, testing or releasing the GammaDelta (Robust Cont
 - モジュールの決まり（`tests/modules.test.ts`、LambdaPhi と同じ）：1 ファイル 600 行・1 関数 80 行まで、import するファイル 14 個・export する名前 16 個まで（テストに理由を書いたファイルを除く）、export はすべてファイルの外で使う、同じ名前を 2 つのファイルから export しない（ページの起動が止まる）。超えそうなら話題ごとに名前のある部分へ分ける。`MODULES.md`（`npm run docs`）がモジュールの地図。網羅率は `npm run coverage`（単体テストとブラウザのテスト。実行されない行は `coverage/uncovered-lines.txt`）。
 - 制御器の種類を足すときは `CONTROLLERS`（059）に 1 項目（名前、ブロック線図での短い名前、使う設定の欄：`pid`・`shape`・`w1`・`gamma`・`weights`）、その設計を 082 の `DESIGNS`（型が求める）に足す。新しいパラメータは 050 と設定パネル、新しい形のブロック線図は 096。`tests/kinds.test.ts` が全種類を全例で確かめる。
 - 例の制御対象を足すときは `MODELS`（050）に 1 項目を足し、名前とパラメータ名の訳を `src/i18n.json` に足す。表に置いて後で `T()` に渡す文字列は、その前の行に `// T: …` と書く（`tests/structure.test.ts` が辞書と照らす）。
-- 数値の計算を変えたら、解析解か参照値（`tests/reference/values.json`、`npm run reference`）と比べるテストを足し、`npm run accuracy` の表を `ACCURACY.md`・`ACCURACY.ja.md` に写す。
+- 数値の計算を変えたら、解析解か参照値（`tests/reference/values.json`、`npm run reference`）と比べるテストを足し、`npm run accuracy`（`-- --lang=ja`）の表を `ACCURACY.md`・`ACCURACY.ja.md` に写す。計算や描画の時間が変わる変更では `npm run performance`（`-- --lang=ja`、約 1 分）の表を `PERFORMANCE.md`・`PERFORMANCE.ja.md` に写す。
 
 ## 2. 進め方
 

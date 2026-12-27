@@ -10,7 +10,7 @@
 import { eig, eye, mul, scale, sub, type Complex } from './030-matrix.ts';
 import { cmat, cmul, csolve } from './031-complex.ts';
 import { loopFunctions, series, type SS } from './034-ss.ts';
-import { hinfnorm, isStable, gainAt } from './035-norms.ts';
+import { hinfnorm, isStable, gainFn } from './035-norms.ts';
 import { roots } from './039-kharitonov.ts';
 
 /** G(s) at a complex point s = σ + jω (single input and output) */
@@ -79,16 +79,17 @@ export interface PerformanceResult {
 }
 
 /** Robust performance and the limits of the loop of G and K for the weights W_S and W, on the frequencies w */
-export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): PerformanceResult {
+export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): PerformanceResult {
   const { S, T } = loopFunctions(G, K),
     L = series(K, G),
     stable = isStable(T),
-    ws = w.map(x => gainAt(WS, x) * gainAt(S, x)),
-    wt = w.map(x => gainAt(W, x) * gainAt(T, x)),
+    [gWS, gS, gW, gT] = [WS, S, W, T].map(gainFn),
+    ws = w.map(x => gWS(x) * gS(x)),
+    wt = w.map(x => gW(x) * gT(x)),
     norm = (H: SS) => (stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }),
     np = norm(series(S, WS)),
     rs = norm(series(T, W)),
-    sumAt = (x: number) => gainAt(WS, x) * gainAt(S, x) + gainAt(W, x) * gainAt(T, x);
+    sumAt = (x: number) => gWS(x) * gS(x) + gW(x) * gT(x);
   // the peak of the sum: on a grid of 2000 points, then refined by golden section between the neighbours
   let rp = Infinity,
     rpFreq = NaN;
@@ -112,7 +113,7 @@ export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Performan
   const lo = w[0] * 1e-3,
     hi = w[w.length - 1] * 1e3,
     big = Array.from({ length: 20001 }, (_, i) => lo * (hi / lo) ** (i / 20000)),
-    ln = big.map(x => Math.log(gainAt(S, x)));
+    ln = big.map(x => Math.log(gS(x)));
   let value = ln[0] * big[0];
   for (let i = 1; i < big.length; i++) value += ((ln[i] + ln[i - 1]) / 2) * (big[i] - big[i - 1]);
   const polesL = L.n ? eig(L.A) : [],
@@ -126,7 +127,7 @@ export function performance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Performan
     last = ln.reduce((m, v, i) => (Math.abs(v) > 0.01 * lnMax ? i : m), 0),
     top = Math.min(hi, big[last] * 1.5),
     lw = Array.from({ length: 600 }, (_, i) => (top * i) / 599),
-    lnS = lw.map(x => Math.log(gainAt(S, x)));
+    lnS = lw.map(x => Math.log(gS(x)));
   const rz = zerosSISO(G).filter(z => z.re > 1e-9),
     rpG = (G.n ? eig(G.A) : []).filter(z => z.re > 1e-9),
     mag = (H: SS, s: Complex) => {

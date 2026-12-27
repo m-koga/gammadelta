@@ -99,4 +99,9 @@ export function csvd(A: CMat): { s: number[]; u: CVec; v: CVec; U: CVec[]; V: CV
 }
 
 /** The largest singular value of a complex matrix */
-export const csigmaMax = (A: CMat): number => (rows(A.re) && cols(A.re) ? svd(realForm(A)).s[0] : 0);
+export const csigmaMax = (A: CMat): number =>
+  rows(A.re) === 1 && cols(A.re) === 1
+    ? Math.hypot(A.re[0][0], A.im[0][0])
+    : rows(A.re) && cols(A.re)
+      ? svd(realForm(A)).s[0]
+      : 0;

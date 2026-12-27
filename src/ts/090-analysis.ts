@@ -29,7 +29,7 @@ import {
   type RobustResult,
   type Variant,
 } from './088-robust.ts';
-import { performance, type PerformanceResult } from './089-performance.ts';
+import { robustPerformance, type PerformanceResult } from './089-performance.ts';
 import {
   controllerOf,
   diag,
@@ -307,7 +307,7 @@ export function analyze(st: State = SETTINGS): Result {
     Lw = siso ? logspace(a, b, 2000).map(x => freq(L, x)) : [],
     set = setOfState(st, G),
     u = st.unc,
-    perf = siso ? performance(G, K, WS, set.uncOn ? weightISS(u.wI) : WT, w) : null;
+    perf = siso ? robustPerformance(G, K, WS, set.uncOn ? weightISS(u.wI) : WT, w) : null;
   return {
     margins: siso ? margins(L, a - 2, b + 2) : null,
     phaseL: siso ? unwrappedPhase(L, w) : [],

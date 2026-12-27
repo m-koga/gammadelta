@@ -58,6 +58,43 @@ A = np.array([[0, 1], [-2, -3]]); B = np.array([[0], [1]]); Q = np.diag([10.0, 1
 X, _, _ = ct.care(A, B, Q, R)
 out["care"] = {"A": mat(A), "B": mat(B), "Q": mat(Q), "R": mat(R), "X": mat(X)}
 
+# the loop of the two-inertia system (motor speed) with the PI controller K = 0.2 + 1/s, and of 4/(s(s + 1)(s + 2)): stability
+# margins (gain margin as a ratio, phase margin in degrees, their frequencies)
+pi = ct.tf([0.2, 1], [1, 0])
+loops = {"motor-pi": ct.ss(pi * ct.ss2tf(two_inertia())), "type3": ct.ss(ct.tf([4], [1, 3, 2, 0]))}
+out["margins"] = {}
+for name, L in loops.items():
+    gm, pm, sm, wpc, wgc, wms = ct.stability_margins(L)
+    fin = lambda x: float(x) if np.isfinite(x) else None  # JSON has no infinity or NaN: null (no crossing)
+    out["margins"][name] = {"sys": sys_json(L), "gm": fin(gm), "pm": fin(pm), "wpc": fin(wpc), "wgc": fin(wgc),
+                            "sm": fin(sm)}
+
+# the step response of the closed loop T = L/(1 + L) of the two-inertia system with the PI controller, on 501 times
+T = ct.feedback(loops["motor-pi"], 1)
+t = np.linspace(0, 1, 501)
+resp = ct.step_response(T, T=t)
+out["step"] = {"sys": sys_json(ct.ss(T)), "tEnd": 1.0, "y": [float(v) for v in np.squeeze(resp.outputs)]}
+
+# discretization of a third-order controller with the sampling period 0.01 s (Tustin and zero-order hold): the frequency
+# responses of the discrete systems at w = 1, 10, 100 rad/s (the realizations differ, the responses do not)
+Kc = ct.ss(ct.tf([20, 40, 10], [1, 12, 30, 0.1]))
+out["c2d"] = {"sys": sys_json(Kc), "Ts": 0.01, "methods": {}}
+for method in ["tustin", "zoh"]:
+    Kd = ct.c2d(Kc, 0.01, method)
+    rows = []
+    for wi in [1.0, 10.0, 100.0]:
+        F = complex(np.squeeze(Kd(np.exp(1j * wi * 0.01))))
+        rows.append({"w": wi, "re": F.real, "im": F.imag})
+    out["c2d"]["methods"][method] = rows
+
+# balanced truncation of the two-inertia system (load speed) to 2 states: the frequency response of the reduced system
+Gl = two_inertia(out="load")
+Gr = ct.balred(Gl, 2, method="truncate")
+out["balred"] = {"sys": sys_json(Gl), "r": 2, "freq": []}
+for wi in [0.1, 1.0, 10.0, 30.0, 100.0]:
+    F = complex(np.squeeze(Gr(1j * wi)))
+    out["balred"]["freq"].append({"w": wi, "re": F.real, "im": F.imag})
+
 path = os.path.join(os.path.dirname(__file__), "values.json")
 with open(path, "w") as f:
     json.dump(out, f, indent=1)

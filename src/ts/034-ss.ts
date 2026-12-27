@@ -7,7 +7,7 @@
    usual ones: series, parallel, the block diagonal, and the lower linear fractional transformation F_l(P, K) of a
    generalized plant P and a controller K, the closed loop of the H∞ problem. */
 import { cols, eye, type Mat, mul, rows, solve, sub, add, zeros, scale } from './030-matrix.ts';
-import { type CMat, cmat, cmul, csolve } from './031-complex.ts';
+import { type CMat, freqFn } from './031-complex.ts';
 
 /** A linear system: its matrices and sizes */
 export interface SS {
@@ -154,12 +154,7 @@ export function tfMatrix(entries: [number[], number[]][][]): SS {
 export const scaled = (G: SS, k: number): SS => ({ ...G, C: scale(G.C, k), D: scale(G.D, k) });
 
 /** The frequency response G(jω) (p × m) */
-export function freq(G: SS, w: number): CMat {
-  if (!G.n) return cmat(G.D);
-  const X = csolve({ re: scale(G.A, -1), im: scale(eye(G.n), w) }, cmat(G.B));
-  const Y = cmul(cmat(G.C), X);
-  return { re: add(Y.re, G.D), im: Y.im };
-}
+export const freq = (G: SS, w: number): CMat => freqFn(G.A, G.B, G.C, G.D)(w);
 
 /** A generalized plant: a system whose last nu inputs are the controller's output u and last ny outputs are the
  *  measurements y (the first inputs are w, the first outputs z) */

@@ -32,6 +32,7 @@
 - **設計仕様**（カード。パネル「設計仕様の判定」）：ステップ応答の行き過ぎ量・整定時間・|u| の最大値の上限を，公称の制御対象と集合のすべての制御対象で判定し，公称性能・ロバスト安定・ロバスト性能の判定も加える。
 - **パラメータを変える**（制御対象の変動（シミュレーション））：1 つのパラメータを数個の倍率で変えた制御対象に，公称の制御対象の制御器をつなぎ，ステップ応答と |S| を公称のものに重ね，各閉ループが安定かを示す。
 - 日本語と英語。設定はブラウザに保存し、リンク（ファイル › リンクをコピー）でも渡せる。
+- **精度と速さ**：計算を python-control・SLICOT、解析解、設計の性質と比べて確かめている（[ACCURACY.ja.md](ACCURACY.ja.md)）。設定の変更は普通のノート PC で 0.07〜0.2 s で計算して描き直す（[PERFORMANCE.ja.md](PERFORMANCE.ja.md)）。
 
 計算の層には、まだ画面に出ていない機能もある：複素行列の特異値、リアプノフ・リカッチ方程式、H∞・H2 ノルム、一般の一般化プラントの H∞ 設計、H∞ ループ整形（Glover–McFarlane）、平衡化打ち切り。これからの予定は [PLAN.md](PLAN.md)、仕様は [SPEC.ja.md](SPEC.ja.md)。
 
@@ -54,6 +55,7 @@
 | `npm run shared` | LambdaPhi と共有するファイルのうち、隣に clone した LambdaPhi と違うものを示す（`-- --copy` でそちらへ写す） |
 | `npm run accuracy` | [ACCURACY.ja.md](ACCURACY.ja.md) の表 |
 | `npm run reference` | python-control と slycot から参照値を作る（Python） |
+| `npm run performance` | [PERFORMANCE.ja.md](PERFORMANCE.ja.md) の表（Chrome，約 1 分） |
 
 ソース：`src/ts/NNN-*.ts` は番号の順につなぐ ES モジュール。400 未満が計算の層（ページに触れない）、それ以外がページ。[MODULES.md](MODULES.md) がその地図（層、import、export。`npm run docs` で作る）で、`tests/modules.test.ts` がその決まり（1 ファイル 600 行・1 関数 80 行まで、少ない import と export、使われない export がない）を確かめる。詳しくは `.claude/skills/gammadelta-dev/SKILL.md`。
 
