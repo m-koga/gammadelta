@@ -20,12 +20,12 @@ flowchart TD
   model -->|5| basics
   computing -->|56| basics
   computing -->|31| model
-  pagebasics -->|4| basics
+  pagebasics -->|5| basics
   pagebasics -->|2| computing
   pagebasics -->|2| model
   page -->|25| basics
   page -->|40| model
-  page -->|76| pagebasics
+  page -->|77| pagebasics
   page -->|28| computing
   startup -->|1| basics
   startup -->|1| model
@@ -40,7 +40,7 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 31 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 32 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 24 files |
 | `031-complex.ts` | Complex matrices | 030 | 5 | 032 034 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 082 083 084 090 431 |
@@ -109,12 +109,13 @@ flowchart TD
 | `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 14 files |
 | `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 412 430 431 435 436 437 438 439 |
 | `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 410 | 8 | 430 431 432 434 435 436 437 438 439 |
+| `415-plant-sketch.ts` | The sketch of the plant in the card Plant | 020 | 1 | 420 |
 
 ## page (420–989, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 | 7 | 422 429 431 434 439 450 460 990 |
+| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 408 415 | 7 | 422 429 431 434 439 450 460 990 |
 | `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 420 | 3 | 430 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
 | `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |

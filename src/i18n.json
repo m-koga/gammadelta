@@ -1834,5 +1834,50 @@
  },
  "Make the position of the mass-spring-damper follow a step reference for every plant of the set, with the mass from {mlo} to {mhi} times the nominal one and the damping from {clo} to {chi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.": {
   "ja": "質量が公称値の {mlo} 倍から {mhi} 倍，減衰が {clo} 倍から {chi} 倍までの集合のすべての制御対象で，ばね・質量・ダンパ系の位置をステップ状の目標値に追従させる。最悪の制御対象の行き過ぎ量，整定時間，|u| の最大値が仕様を満たすこと。制御器は何を使ってもよい。"
+ },
+ "Motor": {
+  "ja": "モーター"
+ },
+ "Shaft": {
+  "ja": "軸"
+ },
+ "Load": {
+  "ja": "負荷"
+ },
+ "torque": {
+  "ja": "トルク"
+ },
+ "force": {
+  "ja": "力"
+ },
+ "position": {
+  "ja": "位置"
+ },
+ "Actuator": {
+  "ja": "アクチュエーター"
+ },
+ "step response": {
+  "ja": "ステップ応答"
+ },
+ "reflux": {
+  "ja": "還流"
+ },
+ "boilup": {
+  "ja": "再沸"
+ },
+ "top composition": {
+  "ja": "塔頂の組成"
+ },
+ "bottom composition": {
+  "ja": "塔底の組成"
+ },
+ "Pump 1": {
+  "ja": "ポンプ 1"
+ },
+ "Pump 2": {
+  "ja": "ポンプ 2"
+ },
+ "level": {
+  "ja": "水位"
  }
 }

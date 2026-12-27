@@ -162,3 +162,27 @@ body.popwin {
 .pop-note button + button {
   margin-left: 8px;
 }
+
+/* the sketch of the example plant in the card Plant (415-plant-sketch.ts) */
+.plant-sketch { margin: 4px 0 8px; }
+.plant-sketch[hidden] { display: none; }
+.plant-sketch-svg { width: 100%; max-width: 420px; height: auto; display: block; font: 11px system-ui, sans-serif; }
+.plant-sketch-svg text { fill: var(--ink); }
+.plant-sketch-svg text.small { font-size: 9.5px; fill: var(--muted); }
+.plant-sketch-svg text.in { fill: #c0392b; }
+.plant-sketch-svg text.in2 { fill: #d9822b; }
+.plant-sketch-svg text.out { fill: #1f6fd6; }
+.plant-sketch-svg .sub { font-size: 8px; }
+.plant-sketch-svg .ln, .plant-sketch-svg .ar, .plant-sketch-svg .axis { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.plant-sketch-svg .ar.in, .plant-sketch-svg .ln.in { stroke: #c0392b; }
+.plant-sketch-svg .ln.in2 { stroke: #d9822b; }
+.plant-sketch-svg .ar.out, .plant-sketch-svg polyline.out { stroke: #1f6fd6; fill: none; stroke-width: 1.6; }
+.plant-sketch-svg .axis { stroke: var(--muted); stroke-width: 1; }
+.plant-sketch-svg .dash { stroke-dasharray: 3 2; }
+.plant-sketch-svg marker path { fill: var(--ink); }
+.plant-sketch-svg .blk { fill: #fff; stroke: var(--ink); stroke-width: 1.3; }
+.plant-sketch-svg .blk.b1 { fill: #e7eefb; }
+.plant-sketch-svg .blk.b2 { fill: #fdf0dc; }
+.plant-sketch-svg .wall { stroke: var(--ink); stroke-width: 3; }
+.plant-sketch-svg .tray { stroke: var(--muted); stroke-width: 1; }
+.plant-sketch-svg .water { fill: #bcd5f5; }

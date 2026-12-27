@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.46.0',
+    d: '2026-12-27',
+    en: [
+      'The card Plant shows a sketch of the example plant under the choice of the model: the two-inertia system (motor, shaft, load; the speed measured at the motor or at the load), the first-order lag, the mass-spring-damper, the lag with an unstable zero, the unstable first-order system with its actuator, the distillation column and the four-tank system, with the symbols of their parameters, the input u and the output y; the small step responses show the lag, the inverse response of an unstable zero and the growth of an unstable pole.',
+    ],
+    ja: [
+      '設定の「制御対象」の区画に，例の制御対象の概略図を加えた（モデルの選択の下）。2 慣性系（モーター，軸，負荷。モーター側または負荷側の速度を測る），1 次遅れ系，ばね・質量・ダンパ系，不安定零点をもつ遅れ系，アクチュエーターをもつ不安定な 1 次系，蒸留塔，4 タンク系を，パラメータの記号，入力 u と出力 y とともに描く。小さなステップ応答で，遅れ，不安定零点の逆応答，不安定極による発散を示す。',
+    ],
+  },
+  {
     v: '0.45.0',
     d: '2026-12-27',
     en: [

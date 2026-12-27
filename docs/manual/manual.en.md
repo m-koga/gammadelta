@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.45.0** (2026-12-27)
+**Version 0.46.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -147,7 +147,7 @@ Each panel has buttons at its top: **⠿** (top left) moves it (drag it to anoth
 
 ### 4.1 The example plants
 
-**Plant › Model** chooses one of these, with its parameters below:
+**Plant › Model** chooses one of these. Under the choice, a sketch shows the plant with the symbols of its parameters, its input $u$ (red) and its output $y$ (blue); its parameters follow:
 
 | Plant | What it shows |
 |---|---|

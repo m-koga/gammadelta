@@ -10,6 +10,7 @@ import { defaultState } from '../src/ts/060-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { partsOf } from '../src/ts/094-block-diagram.ts';
 import { diagramOf } from '../src/ts/098-diagram.ts';
+import { plantSketch } from '../src/ts/415-plant-sketch.ts';
 
 test('every kind of controller is designed for every example plant, and drawn with its name', () => {
   for (const plant of Object.keys(MODELS) as (keyof typeof MODELS)[])
@@ -33,4 +34,10 @@ test('the kinds of controller say what they use consistently', () => {
     // the weights design only an H∞ controller
     if (d.weights) assert.ok(d.gamma, k);
   }
+});
+
+test('every example plant has a sketch in the card Plant, and an entered plant none', () => {
+  for (const k of Object.keys(MODELS)) assert.match(plantSketch(k), /^<svg[\s\S]*<\/svg>$/, k);
+  assert.equal(plantSketch('tf'), '');
+  assert.equal(plantSketch('ss'), '');
 });

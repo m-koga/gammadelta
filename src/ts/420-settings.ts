@@ -10,6 +10,7 @@ import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plan
 import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
+import { plantSketch } from './415-plant-sketch.ts';
 import { $, el, liveNumber } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
 
@@ -61,6 +62,11 @@ function buildPlantAndController() {
     ] as [string, string][],
     S.plant,
   );
+  // the sketch of an example plant (none for a plant entered by the user)
+  const sketch = $('plantSketch');
+  sketch.innerHTML = plantSketch(S.plant);
+  sketch.hidden = !sketch.innerHTML;
+  if (S.plant in MODELS) sketch.setAttribute('aria-label', T(MODELS[S.plant as keyof typeof MODELS].name));
   paramRows($('plantParams'), plantParams(S.plant), () => S.p[S.plant]);
   buildEntered();
   options(
