@@ -105,7 +105,7 @@ GammaDelta はロバスト制御の学習のためのシミュレーターです
 
 ### 参考文献
 
-シミュレーターの方法は、ロバスト制御と数値線形代数の標準的な文献に従っています（計算ごとの方法は [SPEC.ja.md の 9 章](SPEC.ja.md#9-計算方法案) と `src/ts` の各ファイルの先頭）。主なものを挙げます。教科書『動かしてわかるロバスト制御』も引用しています。
+シミュレーターの方法は、ロバスト制御と数値線形代数の標準的な文献に従っています（計算ごとの方法は [ACCURACY.ja.md の「計算の方法」](ACCURACY.ja.md#計算の方法アルゴリズム)、[SPEC.ja.md の 9 章](SPEC.ja.md#9-計算方法案)、`src/ts` の各ファイルの先頭）。主なものを挙げます。教科書『動かしてわかるロバスト制御』も引用しています。
 
 - 教科書：S. Skogestad and I. Postlethwaite, *Multivariable Feedback Control: Analysis and Design*, 2nd ed., Wiley, 2005; K. Zhou, J. C. Doyle and K. Glover, *Robust and Optimal Control*, Prentice Hall, 1996; J. C. Doyle, B. A. Francis and A. R. Tannenbaum, *Feedback Control Theory*, Macmillan, 1992.
 - H∞ 制御：J. C. Doyle, K. Glover, P. P. Khargonekar and B. A. Francis, "State-space solutions to standard H₂ and H∞ control problems," *IEEE Transactions on Automatic Control*, vol. 34, no. 8, pp. 831–847, 1989.

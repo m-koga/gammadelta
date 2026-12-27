@@ -193,7 +193,8 @@ Chrome at normal speed and with the processor slowed down 4 times) is in [PERFOR
 ### References
 
 The methods of the simulator follow the standard literature of robust control and numerical linear algebra (the
-methods of each computation are listed in [SPEC.md, section 9](SPEC.md#9-numerical-methods-proposal) and at the top of
+methods of each computation are explained in [ACCURACY.md](ACCURACY.md#numerical-methods-algorithms), listed in
+[SPEC.md, section 9](SPEC.md#9-numerical-methods-proposal) and at the top of
 each file of `src/ts`). The main sources, which the textbook *Hands-On Robust Control* also cites:
 
 - Textbooks: S. Skogestad and I. Postlethwaite, *Multivariable Feedback Control: Analysis and Design*, 2nd ed., Wiley,
