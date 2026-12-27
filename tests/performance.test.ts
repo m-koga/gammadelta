@@ -43,13 +43,22 @@ test('a polynomial from its roots, the zeros of a system and its value at a comp
 
 test('Bode’s sensitivity integral: −(π/2) lim sL(s) for a stable L, π p for an unstable pole p', () => {
   const lag = analyze(readState({ plant: 'lag', ctrl: 'pid', pid: { kp: 2, ki: 1, kd: 0, tau: 0.001 } })).perf!;
-  assert.ok(near(lag.integral.value, -Math.PI, 1e-3), String(lag.integral.value));
+  assert.ok(near(lag.integral.value, -Math.PI, 1e-7), String(lag.integral.value));
   assert.ok(near(lag.integral.formula!, -Math.PI, 1e-12));
   const up = analyze(readState({ plant: 'upole', ctrl: 'pid', pid: { kp: 3, ki: 1, kd: 0, tau: 0.001 } }));
   assert.ok(up.stable);
-  assert.ok(near(up.perf!.integral.value, Math.PI, 1e-3));
+  assert.ok(near(up.perf!.integral.value, Math.PI, 1e-7), String(up.perf!.integral.value));
   assert.equal(up.perf!.rhpPoles.length, 1);
   assert.ok(up.perf!.boundT !== null && up.perf!.rs >= up.perf!.boundT - 1e-9);
+});
+
+test('the sensitivity integral follows a sharp resonance, an integrator and a slow decay of ln|S|', () => {
+  // the start-up settings (H∞ mixed sensitivity), a PID controller on the two-inertia system (resonance, integrator)
+  // and H∞ loop shaping: the integral is (π/2)·0 or −(π/2) lim sL(s) to 10⁻⁷
+  for (const s of [{}, { ctrl: 'pid' }, { ctrl: 'hinfls' }, { plant: 'msd', ctrl: 'pid' }]) {
+    const it = analyze(readState(s)).perf!.integral;
+    assert.ok(near(it.value, it.formula!, 1e-7), `${JSON.stringify(s)}: ${it.value} vs ${it.formula}`);
+  }
 });
 
 test('an unstable zero bounds ‖W_S S‖∞ from below by |W_S(z)|; the robust performance lies between', () => {

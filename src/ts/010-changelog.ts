@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.52.0',
+    d: '2026-12-27',
+    en: [
+      "Bode's sensitivity integral (panel Robust performance and limits) is computed by adaptive Simpson's rule in ln ω instead of trapezoids on 20 001 frequencies, with ln|S| taken from L where |S| is close to 1, over a wider range of frequencies and with the parts outside it added from the way ln|S| behaves there: it now agrees with the formula π Σ Re p − (π/2) lim sL(s) to 10⁻⁷ or better (before: to 10⁻² for some loops), and a change of the settings of a loop of one input and one output is computed 15–40 % faster.",
+    ],
+    ja: [
+      'ボードの感度積分（パネル「ロバスト性能と性能の限界」）を，20 001 個の周波数での台形公式ではなく，ln ω についての適応シンプソン則で計算するようにした。|S| が 1 に近いところでは ln|S| を L から求め，周波数の範囲を広げ，範囲の外は ln|S| のふるまいから足す。式 π Σ Re p − (π/2) lim sL(s) と 10⁻⁷ 以下の誤差で一致するようになり（これまでは系によって 10⁻² 程度），1 入力 1 出力のループでは設定を変えたときの計算が 15〜40 % 速くなった。',
+    ],
+  },
+  {
     v: '0.51.0',
     d: '2026-12-27',
     en: [

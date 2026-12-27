@@ -17,6 +17,8 @@ import { kharitonovTest } from '../src/ts/039-kharitonov.ts';
 import { stepResponse } from '../src/ts/070-response.ts';
 import { c2d, dfreq } from '../src/ts/071-discrete.ts';
 import { margins } from '../src/ts/085-margins.ts';
+import { readState } from '../src/ts/060-state.ts';
+import { analyze } from '../src/ts/090-analysis.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const tr = (en: string, j: string) => (ja ? j : en);
@@ -191,6 +193,7 @@ table(
     Ts = 0.1,
     dPole = c2d(first, Ts, 'zoh').A[0][0],
     kh = kharitonovTest([1, 3, 2, 1], [2, 5, 4, 1]),
+    integral = (o: Record<string, unknown>) => analyze(readState(o)).perf!.integral,
     khUn = kharitonovTest([1, 1, 0.5, 1], [3, 2, 1, 1]);
   table(
     tr('Against analytic solutions', '解析解と比較'),
@@ -212,6 +215,24 @@ table(
         'e^{−T}',
         `${e(rel(dPole, Math.exp(-Ts)))} ${tr('(rel.)', '（相対）')}`,
       ],
+      ...(
+        [
+          [{}, tr('mixed sensitivity, two-inertia system', '混合感度，2 慣性系'), '0'],
+          [{ ctrl: 'pid' }, tr('PID, two-inertia system', 'PID，2 慣性系'), '−(π/2) lim sL(s)'],
+          [
+            { plant: 'upole', ctrl: 'pid', pid: { kp: 3, ki: 1, kd: 0, tau: 0.001 } },
+            tr('PI, unstable 1st order', 'PI，不安定な 1 次系'),
+            'π p − (π/2) lim sL(s)',
+          ],
+        ] as const
+      ).map(([o, name, exact]) => {
+        const it = integral(o);
+        return [
+          `${tr('Sensitivity integral', '感度積分')} ∫₀^∞ ln\\|S(jω)\\| dω${tr(': ', '：')}${name}`,
+          exact,
+          `${e(Math.abs(it.value - it.formula!) / Math.max(1, Math.abs(it.formula!)))} ${tr('(rel. or abs.)', '（相対または絶対）')}`,
+        ];
+      }),
       [
         tr('Kharitonov: s³ + [2, 4]s² + [3, 5]s + [1, 2]', 'ハリトノフ：s³ + [2, 4]s² + [3, 5]s + [1, 2]'),
         tr('robustly stable', 'ロバスト安定'),

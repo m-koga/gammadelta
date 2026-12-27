@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document shows how accurate those computations are, and what they were compared with and how. It describes version 0.51.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
+GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document shows how accurate those computations are, and what they were compared with and how. It describes version 0.52.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
 
 ## Summary
 
@@ -15,6 +15,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | Stability margins (phase and gain margins and the crossover frequencies) | `control.stability_margins` | 10⁻¹¹ or less |
 | Step response, discretization (zero-order hold, Tustin), balanced truncation | python-control | 5 × 10⁻¹³ or less |
 | Resonance peak, first-order response, pole of a discretization, Kharitonov's theorem | analytic solutions and hand calculation | 6 × 10⁻¹⁵ or less; every verdict the same |
+| Bode's sensitivity integral | the formula π Σ Re p − (π/2) lim sL(s) | 7 × 10⁻⁹ or less |
 | H∞ controllers (mixed sensitivity), H∞ loop shaping | the properties the controller must have | all hold |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
@@ -30,7 +31,7 @@ The computations behind the numbers on the screen are checked in three ways.
    - The step response of a closed loop (`control.step_response`)
    - The discretization of a controller: Tustin and zero-order hold (`control.c2d`). The state-space realization depends on the method, so the discrete frequency responses K(e^{jωT}) are compared
    - Model reduction by balanced truncation (`control.balred`), compared by the frequency response as well
-2. **Against analytic solutions.** Problems whose answer is a formula: the resonance peak 1/(2ζ√(1 − ζ²)) of a second-order system, the H2 norm of a first-order system, the step response 1 − e^{−t} of a first-order lag, the pole e^{−T} of a zero-order-hold discretization, and the verdicts of Kharitonov's theorem (by the Routh–Hurwitz conditions, by hand).
+2. **Against analytic solutions.** Problems whose answer is a formula: the resonance peak 1/(2ζ√(1 − ζ²)) of a second-order system, the H2 norm of a first-order system, the step response 1 − e^{−t} of a first-order lag, the pole e^{−T} of a zero-order-hold discretization, the verdicts of Kharitonov's theorem (by the Routh–Hurwitz conditions, by hand), and Bode's sensitivity integral (the formula π Σ Re p − (π/2) lim sL(s); loops with mixed sensitivity, PID, and PI on an unstable first-order system).
 3. **By the properties a result must have.** An H∞ controller is not necessarily the same as that of another program (for one γ there are many). So the properties it must have are checked.
    - The optimum γ_opt found by bisection: the existence conditions fail just below (0.99 γ_opt) and hold just above (1.01 γ_opt)
    - The controller K made with γ = 1.1 γ_opt stabilizes the loop and gives ‖F_l(P, K)‖∞ < γ
@@ -54,6 +55,7 @@ The numerical methods (each file of `src/ts` describes them at its top):
 - Time responses: the matrix exponential of the zero-order hold, exact at the sample times (no error of a time step) (`070-response.ts`)
 - Frequency responses: (jωI − A)X = B solved by Gaussian elimination in complex arithmetic with partial pivoting, each row first divided by its largest element, so that matrices with rows of very different sizes (as a companion form) keep their accuracy (`031-complex.ts`)
 - Stability margins: the crossings found on a fine logarithmic grid and refined by bisection (`085-margins.ts`)
+- Bode's sensitivity integral: adaptive Simpson's rule in ln ω (each panel halved until its two halves agree with the whole to 10⁻⁷); where |S| is close to 1, ln|S| = −½ ln(1 + 2 Re L + |L|²) is computed from L so as not to lose digits; outside 10⁻³ ω_min to 10⁶ ω_max the parts are added from the way ln|S| behaves there (a constant or ln ω below, a negative power of ω above) (`089-performance.ts`)
 - H∞ design: bisection on γ by the existence conditions (two Riccati equations and the spectral radius), relative accuracy 10⁻⁴, and the central controller (`036-hinf.ts`)
 
 ## Results
@@ -99,6 +101,9 @@ The numerical methods (each file of `src/ts` describes them at its top):
 | ‖1/(s + 2)‖₂ | 1/2 | 0 (rel.) |
 | Step response of 1/(s + 1), 501 times on 0–5 s | 1 − e^{−t} | 5.4e-15 (abs.) |
 | Pole of 1/(s + 1) by zero-order hold, T = 0.1 s | e^{−T} | 1.2e-16 (rel.) |
+| Sensitivity integral ∫₀^∞ ln\|S(jω)\| dω: mixed sensitivity, two-inertia system | 0 | 6.4e-9 (rel. or abs.) |
+| Sensitivity integral ∫₀^∞ ln\|S(jω)\| dω: PID, two-inertia system | −(π/2) lim sL(s) | 4.1e-11 (rel. or abs.) |
+| Sensitivity integral ∫₀^∞ ln\|S(jω)\| dω: PI, unstable 1st order | π p − (π/2) lim sL(s) | 1.3e-10 (rel. or abs.) |
 | Kharitonov: s³ + [2, 4]s² + [3, 5]s + [1, 2] | robustly stable | same |
 | Kharitonov: s³ + [0.5, 1]s² + [1, 2]s + [1, 3] | not robustly stable | same |
 

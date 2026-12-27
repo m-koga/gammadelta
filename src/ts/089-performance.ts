@@ -8,7 +8,7 @@
    pᵢ of L (for a strictly proper L and a stable closed loop); an unstable zero z of G makes S(z) = 1, so
    ‖W_S S‖∞ ≥ |W_S(z)|, and an unstable pole p makes T(p) = 1, so ‖W T‖∞ ≥ |W(p)|. */
 import { eig, eye, mul, scale, sub, type Complex } from './030-matrix.ts';
-import { cmat, cmul, csolve } from './031-complex.ts';
+import { cmat, cmul, csolve, freqFn } from './031-complex.ts';
 import { loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable, gainFn } from './035-norms.ts';
 import { roots } from './039-kharitonov.ts';
@@ -109,13 +109,20 @@ export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Per
     rpFreq = Math.exp((a + b) / 2);
     rp = Math.max(v[k], sumAt(rpFreq));
   }
-  // the sensitivity integral on a grid from 10⁻³ ω_min to 10³ ω_max (trapezoids in ω)
-  const lo = w[0] * 1e-3,
-    hi = w[w.length - 1] * 1e3,
-    big = Array.from({ length: 20001 }, (_, i) => lo * (hi / lo) ** (i / 20000)),
-    ln = big.map(x => Math.log(gS(x)));
-  let value = ln[0] * big[0];
-  for (let i = 1; i < big.length; i++) value += ((ln[i] + ln[i - 1]) / 2) * (big[i] - big[i - 1]);
+  // the sensitivity integral from 10⁻³ ω_min to 10⁶ ω_max (sensitivityIntegral), ln|S| = −½ ln(1 + 2 Re L + |L|²)
+  // computed from L so that it keeps its accuracy where |S| is close to 1
+  const fL = freqFn(L.A, L.B, L.C, L.D),
+    lnS1 = (x: number) => {
+      const F = fL(x),
+        re = F.re[0][0],
+        im = F.im[0][0];
+      return -0.5 * Math.log1p(2 * re + re * re + im * im);
+    },
+    lo = w[0] * 1e-3,
+    hi = w[w.length - 1] * 1e6,
+    { value, samples } = sensitivityIntegral(lnS1, lo, hi),
+    big = samples.map(q => q[0]),
+    ln = samples.map(q => q[1]);
   const polesL = L.n ? eig(L.A) : [],
     unstableL = polesL.filter(z => z.re > 0).reduce((acc, z) => acc + z.re, 0),
     proper = L.D[0][0] === 0,
@@ -150,4 +157,66 @@ export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Per
     boundS: rz.length ? Math.max(...rz.map(z => mag(WS, z))) : null,
     boundT: rpG.length ? Math.max(...rpG.map(p => mag(W, p))) : null,
   };
+}
+
+/** ∫ ln|S(jω)| dω from 0 to ∞ for ln|S(jω)| = lnS(ω): adaptive Simpson's rule in u = ln ω on [ln lo, ln hi]
+ *  (each panel halved until its two halves agree with the whole to 10⁻⁷ of the integral of |ln|S|| ω du, so that a
+ *  sharp resonance is followed), with the parts below lo and above hi from the way ln|S| behaves there.
+ *  Returns the value and the samples (ω, ln|S|) in the order of ω. */
+function sensitivityIntegral(lnS: (w: number) => number, lo: number, hi: number) {
+  const pts = new Map<number, number>(),
+    f = (u: number) => {
+      let v = pts.get(u);
+      if (v === undefined) pts.set(u, (v = lnS(Math.exp(u))));
+      return v * Math.exp(u);
+    },
+    a = Math.log(lo),
+    b = Math.log(hi),
+    n = 128,
+    h = (b - a) / n;
+  // a first pass on n panels gives the scale of the tolerance
+  let scale = 0;
+  for (let i = 0; i <= 2 * n; i++) scale += Math.abs(f(a + (i * h) / 2)) * (h / 2);
+  const tol = 1e-7 * (scale || 1);
+  const simpson = (x: number, y: number, fx: number, fm: number, fy: number) => ((y - x) / 6) * (fx + 4 * fm + fy);
+  const adapt = (
+    x: number,
+    y: number,
+    fx: number,
+    fm: number,
+    fy: number,
+    whole: number,
+    eps: number,
+    depth: number,
+  ): number => {
+    const m = (x + y) / 2,
+      fl = f((x + m) / 2),
+      fr = f((m + y) / 2),
+      left = simpson(x, m, fx, fl, fm),
+      right = simpson(m, y, fm, fr, fy),
+      d = left + right - whole;
+    if (depth >= 24 || Math.abs(d) <= 15 * eps) return left + right + d / 15;
+    return adapt(x, m, fx, fl, fm, left, eps / 2, depth + 1) + adapt(m, y, fm, fr, fy, right, eps / 2, depth + 1);
+  };
+  let value = 0;
+  for (let i = 0; i < n; i++) {
+    const x = a + i * h,
+      y = x + h,
+      fx = f(x),
+      fm = f(x + h / 2),
+      fy = f(y);
+    value += adapt(x, y, fx, fm, fy, simpson(x, y, fx, fm, fy), tol / n, 0);
+  }
+  // below lo, ln|S| ≈ α + β ln ω (β = 0, or the number of integrators of L): ∫₀^lo = lo (ln|S(j lo)| − β); above hi,
+  // ln|S| ≈ c ω⁻ᵏ (k = 2 for a loop of relative degree 1 or more): ∫_hi^∞ = hi ln|S(j hi)| / (k − 1); β and k from the
+  // slopes over the last factor 2, rounded to the integers they are for a rational S
+  const lnAt = (u: number) => f(u) / Math.exp(u),
+    beta = Math.min(4, Math.max(0, Math.round((lnAt(a + Math.LN2) - lnAt(a)) / Math.LN2))),
+    lb = lnAt(b),
+    lb2 = lnAt(b - Math.LN2),
+    kr = lb !== 0 && lb2 / lb > 0 ? Math.log(lb2 / lb) / Math.LN2 : 2,
+    k = Number.isFinite(kr) ? Math.max(2, Math.round(kr)) : 2;
+  value += lo * (lnAt(a) - beta) + (hi * lb) / (k - 1);
+  const samples = [...pts.entries()].sort((p, q) => p[0] - q[0]).map(([u, v]) => [Math.exp(u), v] as const);
+  return { value, samples };
 }
