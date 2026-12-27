@@ -1,103 +1,495 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Masanobu Koga -->
+<img src="src/icon.svg" width="96" alt="GammaDelta icon">
+
 # GammaDelta — Robust Control Simulator
 
-[日本語](README.ja.md)
+English | [日本語](README.ja.md)
 
-A simulator for a course of robust control that runs in the browser as one HTML page (`index.html`, no installation). It is the third of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and [LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), and the app of the textbook *Hands-On Robust Control*. The name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty.
+GammaDelta is a simulator of robust control that runs in the browser, for a course of robust control and its textbook
+*Hands-On Robust Control*. Its name comes from γ, the bound of the H∞ norm, and Δ, the uncertainty. It is the third app
+of a family with [SigmaOmega](https://github.com/m-koga/sigmaomega) (classical control) and
+[LambdaPhi](https://github.com/m-koga/lambdaphi) (modern control), made the same way and with the same screen. The
+published page is a single file, `index.html`, with every computation in it (no library is loaded); it is built from
+the sources in `src/`.
 
-## Features (version 0.5)
+## Features
 
-- **Plants**: the two-inertia system (torsional resonance) with the motor or the load speed measured, a first-order lag, a mass-spring-damper system, a lag with an unstable zero, an unstable first-order system, a 2 × 2 distillation column and a 2 × 2 four-tank system, with their parameters. A plant of one's own can be entered as a state-space model (A, B, C, D as in MATLAB) or as transfer functions in s (a matrix of them for several inputs and outputs).
-- **Norms and singular values** (panel): the singular values over frequency of $G$, $L$, $S$, $T$ or $KS$, the H∞ and H2 norms, the singular value decomposition at a chosen frequency with the principal directions and the condition number, and the gain in an input direction.
-- **Controllers**: a PID controller, or the H∞ mixed-sensitivity controller of the weights $W_S$, $W_u$, $W_T$ (γ_opt by bisection, the controller for a γ a little above it).
-- **Time responses** (panels): the outputs y (Time response) and the inputs u (Time response of the input, with the limit of |u| of the design specifications) to the reference, the disturbance and the noise.
-- **Panels**: the gains of $S$ and $T$ under the bounds $1/|W_S|$ and $1/|W_T|$; the Bode diagram of the open loop (the gains of $G$, $K$ and $L = GK$, the phase of $L$); the Nyquist plot of $L$ with the circle of the vector margin; the step response; the performance evaluation (stability, γ_opt and γ, the H∞ norms of $S$, $T$ and of the weighted functions, the gain, phase and vector margins, the order of the controller).
-- **Uncertainty of the plant** (card; the panel Set of plants and weight): a set of plants from ranges of up to two parameters and a dead time, its relative or additive errors, and a first-order weight $W_I$ that covers them, fitted at a click.
-- **Robust stability** (panel): $|T|$ under $1/|W_I|$ and $|W_I T|$ with $\|W_I T\|_\infty$, the verdict of the small-gain theorem and the stability margin, and the plants of the set checked one by one; discs of uncertainty $|W_I L|$ on the Nyquist plot.
-- **Robust performance and the limits** (panel): $|W_S S|$, $|W T|$ and their sum with the three verdicts (nominal performance, robust stability, robust performance), $\ln|S|$ on a linear axis with Bode's sensitivity integral, and the bounds from the unstable zeros and poles of $G$.
-- **Interval polynomial** (card and panel): Kharitonov's four polynomials and their stability, and the value sets with the origin.
-- **Multivariable robustness**: the relative gain array at a chosen frequency, the input sensitivity $S_I$ and complementary sensitivity $T_I$, the decoupler $G(0)^{-1}$ with PID, and gain errors at the input or the output of the plant in the simulation.
-- **Screen** (as LambdaPhi): the menu bar (File, Plots to show, System setup, Analysis and design, Exercises, View settings, Help); the settings panel showing one section at a time, folded, widened or resized; the panels in rows, moved with ⠿, resized by their edges, hidden with ×, placed under the settings with ⇤ or opened in a separate window with ⧉, with the presets of View settings; a bar at the bottom of a phone; files of settings, exports (CSV, the block diagram as PNG or SVG, the plant, the controller and the generalized plant for MATLAB/Octave or Python) and the user manual (`docs/manual/`).
-- **Block diagram** (panel): the system the settings describe, drawn from the parts they use (prefilter, controller, digital implementation, plant, gain errors, the uncertainty of the set of plants), with the structure of the controller (the terms of PID, the elements of loop shaping, K∞ and W₁, the weights of mixed sensitivity) and the values of its parameters; a click on a part goes to its setting.
-- **Reference, Disturbance, Measurement noise, Actuator saturation** (sections of the settings): the saturation |u| ≤ u_max of every input, simulated step by step; a step, ramp or sine reference; a step or sine disturbance at the input or the output of the plant from a chosen time; measurement noise of a chosen standard deviation; the time response and the block diagram follow them.
-- **Self-check exercises** (panel): fifteen kinds of problems solved by hand, by topic in the order of the textbook (sensitivity and margins, norms and singular values, models of uncertainty, robust stability, robust performance and the limits, several inputs and outputs, design, model reduction and digital control); a problem for each number, the check of the entries, the answer, the steps, and the problem put in the simulator.
-- **Design tasks** (panel): a task of one's own from a kind and a number (first-order lag with a dead time, unstable first-order system, mass-spring-damper, two-inertia system), with specifications on the worst plant of the set, the verdicts, and a reference design.
-- **Model reduction** (panel): balanced truncation of the controller with its Hankel singular values, the error bound and the error that keeps the loop stable.
-- **Digital control** (panel): a sampling period (Tustin or zero-order hold) with the sampled step response, margins and the update equations of the controller (the reduced one when an order is set in Model reduction).
-- **H∞ loop shaping** (controller and panel): the compensator of loop shaping as the weight W₁ and the Glover–McFarlane robust stabilization of G W₁; the shaped and achieved loops, γ_min, ε_max and ε, the order and poles of the controller.
-- **Two degrees of freedom**: a prefilter of the reference F(s) = 1/(s/ω_F + 1)ⁿ for every controller.
-- **Comparison of designs** (panel): up to four kept designs on the same plant and set, their step responses, nominal and worst measures, optionally with a limit of |u|.
-- **Mixed-sensitivity design** (panel): the weighted functions |W_S S|, |W_u KS|, |W_T T| against γ and the term that sets it, |S|, |T|, |KS| against γ/|W|, the bandwidths of S and T, the peaks of |S|, |T| and |u|, the roll-off of K, the orders of G and the weights, and robust stability over the set of plants.
-- **H∞ design** (panel): the levels of the bisection on γ with the reason of each failure, the Riccati solutions X∞, Y∞ and the coupling condition at the chosen γ, the order and poles of the controller; γ/γ_opt below 1 shows why no controller exists.
-- **Classical loop shaping**: a compensator of gain, PI, lead or lag, notch and low-pass filter, with the bounds of $|L|$ from the weights on the Bode diagram.
-- **Design specifications** (card; the panel Verdicts of the design specifications): limits on the overshoot, the settling time and the largest |u| of the step response, for the nominal plant and every plant of the set, with the verdicts of nominal performance, robust stability and robust performance.
-- **Varying a parameter** (Variations of the plant (simulation)): the plant with one parameter multiplied by each of a few factors, with the controller of the nominal plant; their step responses and |S| over the nominal ones, and whether each closed loop is stable.
-- Japanese and English; the settings are kept in the browser, and a link (File › Copy link) carries them.
-- **Accuracy and speed**: the computations are checked against python-control and SLICOT, analytic solutions and the properties of the designs ([ACCURACY.md](ACCURACY.md)); a change of the settings is computed and drawn in 0.07–0.2 s on an ordinary laptop ([PERFORMANCE.md](PERFORMANCE.md)).
+### System setup
 
-The computing layer already has more than the page shows yet: singular values of complex matrices, Lyapunov and Riccati equations, H∞ and H2 norms, H∞ synthesis for a general generalized plant, H∞ loop shaping (Glover–McFarlane), and balanced truncation. What comes next is in [PLAN.md](PLAN.md) (Japanese) and the specification in [SPEC.md](SPEC.md).
+- **Plant**: an example plant with its physical parameters and their units (the two-inertia system with a torsional
+  resonance, its motor or its load speed measured; a first-order lag with a dead time; a mass-spring-damper system; a
+  lag with an unstable zero; an unstable first-order system; a 2 × 2 distillation column; a 2 × 2 four-tank system),
+  drawn as a sketch, with the meaning of its states and an initial state x(0); or a plant of one's own, entered as a
+  state-space model (A, B, C, D written as in MATLAB) or as transfer functions in s (a matrix of them for several inputs
+  and outputs).
+- **Uncertainty of the plant**: a set of plants from ranges of up to two parameters and a dead time, its relative
+  (multiplicative) or additive errors, and a first-order weight W_I that covers them, fitted at a click.
+- **Variations of the plant (simulation)**: one parameter multiplied by a few factors with the controller of the
+  nominal plant, and gain errors at the input or the output of a multivariable plant.
+- **Controller**: a PID controller, the H∞ mixed-sensitivity controller of the weights W_S, W_u, W_T (γ_opt by
+  bisection, the controller for γ a little above it), the decoupler G(0)⁻¹ with PID, a compensator of classical loop
+  shaping (gain, PI, lead or lag, notch, low-pass filter), or H∞ loop shaping (Glover–McFarlane); a prefilter of the
+  reference F(s) = 1/(s/ω_F + 1)ⁿ gives every controller a second degree of freedom. Each transfer function of the card
+  (K(s), W₁(s), W_S(s), W_T(s), W_u, F(s), and γ) is a frame with its formula before its parameters, chosen by a tab.
+- **Reference, disturbance, measurement noise and actuator saturation**: a step, ramp or sine reference, or none (the
+  zero-input response from x(0)); a step or sine disturbance at the input or the output of the plant from a chosen
+  time; measurement noise of a chosen standard deviation; the saturation |u| ≤ u_max of every input, simulated step by
+  step.
+- **Design specifications**: limits on the overshoot, the settling time and the largest |u| of the step response, for
+  the nominal plant and every plant of the set.
+- **Interval polynomial**: the ranges of the coefficients of a characteristic polynomial (Kharitonov's theorem).
+- **System setup menu**: as in LambdaPhi, one section of the settings at a time.
+- **Block diagram**: the system the settings describe, drawn from the parts they use (prefilter, controller with its
+  structure and the values of its parameters, digital implementation, plant, gain errors, the uncertainty of the set),
+  or the generalized plant of the H∞ design; a click on a part goes to its setting.
 
-## Use
+### Responses and models
 
-Open `index.html` in a browser. To build it from the sources: `npm ci`, then `npm run build`.
+- **Time responses** of the outputs y and the inputs u (with the limit of |u|) to the reference, the disturbance, the
+  noise and the initial state, for the nominal plant and the plants of the set.
+- **Models**: the state-space model and the transfer functions of the plant, the controller, the generalized plant, S
+  and T and the weights, each entry of a transfer function in its lowest terms with its poles and zeros.
 
-## Development
+### Analysis
 
-| Command | What it does |
-| --- | --- |
-| `npm run build` | builds `index.html` from `src/` |
-| `npm test` | build, type check and the unit tests (`tests/*.test.ts`) |
-| `npm run test:ui` | the browser tests (`ui/*.spec.ts`, Playwright) |
-| `npm run test:all` | both |
-| `npm run docs` | [MODULES.md](MODULES.md) (the map of the modules) and `CITATION.cff` |
-| `npm run coverage` | the coverage of `src/ts` by file, by the unit tests and the browser tests (as LambdaPhi; `-- --unit` for the unit tests only): `coverage/summary.json`, `coverage/uncovered.txt` (functions never run), `coverage/uncovered-lines.txt` |
-| `npm run core` | the computing layers as `core/gammadelta-core.js` (global `GammaDeltaCore`), `.mjs` and their types ([REUSE.md](REUSE.md)) |
-| `npm run manual` | fills the generated blocks of the user manual (version, languages, contents); `-- --shots` retakes its screenshots (`docs/manual/img/`) |
-| `npm run shared` | the files shared with LambdaPhi that differ from its clone next to this one (`-- --copy` copies them there) |
-| `npm run accuracy` | the tables of [ACCURACY.md](ACCURACY.md) |
-| `npm run reference` | the reference values from python-control and slycot (Python) |
-| `npm run performance` | the tables of [PERFORMANCE.md](PERFORMANCE.md) (Chrome; about a minute) |
+- **Bode diagrams** of the sensitivity S and complementary sensitivity T under the bounds 1/|W_S| and 1/|W_T|, and of
+  the open loop (the gains of G, K and L = GK, the phase of L); the **Nyquist plot** of L with the circle of the vector
+  margin and the discs of uncertainty |W_I L|.
+- **Norms and singular values**: the singular values over frequency of G, L, S, T or KS, the H∞ and H2 norms, the
+  singular value decomposition at a chosen frequency with the principal directions and the condition number, and the
+  gain in an input direction.
+- **Performance evaluation**: stability, γ_opt and γ, the H∞ norms of S, T and of the weighted functions, the gain,
+  phase and vector margins, the order of the controller.
 
-Source files: `src/ts/NNN-*.ts` are ES modules joined in the order of their numbers; the files below 400 are the computing layer (no page), the others build the page. [MODULES.md](MODULES.md) maps them (layers, imports, exports; made by `npm run docs`), and `tests/modules.test.ts` checks their rules (at most 600 lines a file and 80 a function, few imports and exports, every export used). See `.claude/skills/gammadelta-dev/SKILL.md` (Japanese) for the details.
+### Robustness
 
-| File | Contents |
-| --- | --- |
-| `030-matrix.ts` | matrices, eigenvalues, matrix exponential (the same file as LambdaPhi's) |
-| `031-complex.ts`, `032-svd.ts` | complex matrices; singular value decomposition (one-sided Jacobi) |
-| `033-riccati.ts` | Lyapunov and Riccati equations |
-| `034-ss.ts` | state-space models, connections, LFT, S and T |
-| `035-norms.ts` | H∞ norm (Bruinsma–Steinbuch) and H2 norm |
-| `036-hinf.ts` | H∞ synthesis (DGKF) and the generalized plant of mixed sensitivity |
-| `037-loopshaping.ts` | H∞ loop shaping |
-| `038-balred.ts` | Hankel singular values and balanced truncation |
-| `039-kharitonov.ts` | Kharitonov's polynomials, the value set and the test of an interval polynomial |
-| `040-parser.ts`, `041-rational.ts` | numbers and matrices written as in MATLAB (the same file as LambdaPhi's); transfer functions written in s, in their lowest terms |
-| `050-models.ts` … `090-analysis.ts` | example plants and weights, the entered plant and the plant of the settings (`051`), the kinds of the signals (`056`) and of the settings (`059`), settings, step response, the reference, disturbance and noise and the response of a loop to them (`072`), discrete-time systems and the sampled loop (`071`), the controller of the settings (`082`), norms and singular values (`083`), links, stability margins (`085`), design specifications and the step of a loop (`086`), models of uncertainty and their weights as systems (`087`), robust stability, the plants of the set, the gain errors and the varied parameter (`088`), robust performance and the limits (`089`), results |
-| `052-quiz-kinds.ts`, `073-quiz-base.ts` … `076-quiz.ts` | the self-check exercises: their kinds and names, what a kind is made of and the checking of an entry, the kinds of chapters 2–5 (`074`) and 5–14 (`075`), their table (`076`); the panel in `429` |
-| `057-panels.ts`, `058-layout.ts` | the table of the panels; the layout of the panels in rows (as LambdaPhi) |
-| `091-tf.ts` | the transfer functions of a state-space system, each entry in its lowest terms with its poles and zeros |
-| `093-genplant.ts` | the generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, or H∞ loop shaping) with its parts named |
-| `094-block-diagram.ts` … `098-diagram.ts` | the block diagram (SVG): its parts and drawing toolkit (`094`), the controller (`096`), the generalized plant (`097`), the control system (`098`); the texts of the exported files (`095`) |
-| `400-dom.ts` … `990-init.ts` | the page: the settings panel and its events (`420`, `422`) with the sketches of the example plants (`415`) and the tabs of the card Controller (`418`), the menus (`405`, `424`, `450`, `492`), the layout, its handles and where a dragged panel goes (`487`–`490`), the separate windows (`494`), the manual (`480`), the views of the panels (`430`–`439`, with their toolkit `412`, each registering in `408` its drawing, which `update()` of `440` draws, and its inputs; the norms in `431`) |
+- **Set of plants and weight**: the relative or additive errors of the plants of the set and the weight W_I over them.
+- **Robust stability**: |T| under 1/|W_I| and |W_I T| with ‖W_I T‖∞, the verdict of the small-gain theorem and the
+  stability margin, and the plants of the set checked one by one.
+- **Robust performance and the limits**: |W_S S|, |W T| and their sum with the three verdicts (nominal performance,
+  robust stability, robust performance), ln|S| with Bode's sensitivity integral, and the bounds from the unstable
+  zeros and poles of G.
+- **Interval polynomials**: Kharitonov's four polynomials and their stability, and the value sets with the origin.
+- **Several inputs and outputs**: the relative gain array at a chosen frequency, the input sensitivity S_I and
+  complementary sensitivity T_I, and the gain errors at the input or the output.
 
-### How to extend
+### Design
 
-Most things are one entry of a table; the type checker and the tests find what is missing.
+- **H∞ design**: the levels of the bisection on γ with the reason of each failure, the Riccati solutions X∞, Y∞ and the
+  coupling condition at the chosen γ, the order and poles of the controller; γ/γ_opt below 1 shows why no controller
+  exists.
+- **Mixed-sensitivity design**: the weighted functions |W_S S|, |W_u KS|, |W_T T| against γ and the term that sets it,
+  |S|, |T|, |KS| against γ/|W|, the bandwidths of S and T, the peaks of |S|, |T| and |u|, the roll-off of K, the orders
+  of G and the weights, and robust stability over the set.
+- **Classical loop shaping**: the compensator with the bounds of |L| from the weights on the Bode diagram.
+- **H∞ loop shaping**: the compensator as the shaping weight W₁ and the robust stabilization of G W₁ (K = W₁ K∞); the
+  shaped and achieved loops, γ_min, ε_max and ε, the order and poles of the controller; with several loops, W₁ aligned
+  by G(0)⁻¹.
+- **Verdicts of the design specifications**: the measures of the step response for the nominal plant and the worst of
+  the set, with the verdicts of nominal performance, robust stability and robust performance.
+- **Comparison of designs**: up to four kept designs on the same plant and set, their step responses and nominal and
+  worst measures, optionally with a limit of |u|.
+- **Model reduction**: balanced truncation of the controller with its Hankel singular values, the error bound and the
+  error that keeps the loop stable.
+- **Digital control**: a sampling period (Tustin or zero-order hold), the sampled step response and margins, and the
+  update equations of the controller (the reduced one when an order is set).
+
+### Exercises
+
+The menu **Exercises** lists every kind of exercise by topic, in the order of the textbook; choosing one opens its
+panel with the panels it needs and closes the others. Every exercise is made from an exercise number (the same number
+gives the same problem).
+
+- **Self-check exercises** (15 kinds): the sensitivity of a first-order loop, the gain crossover and the phase margin,
+  the H∞ and H2 norms of a first-order system, the resonance peak of a second-order system, the singular values of a
+  matrix, the relative error of a dead time, the nominal gain of an uncertain gain, the small-gain theorem,
+  Kharitonov's theorem, Bode's sensitivity integral, the limit of an unstable zero, the relative gain array, the
+  weight of the sensitivity, the Hankel singular value of a first-order controller, and discretization by Tustin's
+  method. The entries are checked, the answer and the steps shown, and "Try it in the simulator" puts the problem in
+  the settings.
+- **Design tasks**: a first-order lag with a dead time, an unstable first-order system, a mass-spring-damper system and
+  the two-inertia system, each number with its own plant, set of plants and specifications on the worst plant of the
+  set; the panel grades every change, and "Reference design" puts a design that meets the task.
+
+### Files and export
+
+- **Links and files** (menu File, as in LambdaPhi): "Copy link" puts the settings in the address (`#lang=…&s=…`); "Save
+  to file" and "Open file" use a JSON file; "Reset to defaults".
+- **Export of the results** (menu File): the time response and the frequency responses as CSV, the block diagram as
+  PNG or SVG, and the plant, the controller and the generalized plant as a script of MATLAB/Octave or Python.
+
+### Screen and layout
+
+- **Menu bar** (as in LambdaPhi): File, Plots to show, System setup, Analysis and design, Exercises, View settings,
+  Help.
+- **Panels**: "Plots to show" chooses the panels of plots and models (in groups: control system, plant, controller,
+  sensitivity and complementary sensitivity, open loop), "Analysis and design" those of the analysis and the design; a
+  × on each panel closes it.
+- **Layout** (as in LambdaPhi): the panels are moved by ⠿ (side by side in a row), the bottom edge of a panel sets the
+  height of its drawing, the border between two panels their widths and the right edge of the settings their width; ≪
+  folds the settings and ⇔ widens them; ⇤ places a panel under the settings; ⧉ opens a panel, a section of the
+  settings or the user manual in a separate window of the browser, kept up to date (↩ brings it back); the presets 1
+  column, 2 columns and Side by side; the layout is kept in the browser.
+- **Smartphones**: a bar at the bottom shows the settings or the views.
+- **Icon**: γ and Δ over a gain curve that stays under its bound, on deep purple (`src/icon.svg`), in the header and as
+  the favicon.
+
+### Help and languages
+
+- **User manual** in the app ("Help" at the right end of the menu bar) and as Markdown in [docs/manual](docs/manual/):
+  [manual.en.md](docs/manual/manual.en.md), [manual.ja.md](docs/manual/manual.ja.md), with screenshots of the page in
+  each language.
+- **Languages**: Japanese and English (switched at the top right; the choice is saved in the browser).
+- **The textbook**: the links of the textbook *Hands-On Robust Control* (`m-koga/gammadelta-textbook`) open the page
+  with the state of an example or a problem, and its Web edition computes with the computing layers of GammaDelta
+  (`gammadelta-core.js`).
+
+## Usage
+
+- **Download or build**: open `index.html` in a browser; it is the whole simulator in one file. From the source:
+  `npm ci && npm run build`, then open `index.html`.
+- **Online**: a GitHub Pages site and releases with `index.html` and the core are planned, as for LambdaPhi.
+
+The page loads its fonts from the internet (Google Fonts); without a connection it still works, with the fonts of the
+system.
+
+### Comparison with other tools
+
+GammaDelta is a simulator for learning robust control: it runs in the browser without installation, links every panel
+to the settings, shows the reasons of a design (the bisection on γ, the term that sets it, the verdicts), and grades
+its exercises. It is meant for the small systems of a course (up to about twenty states). For large systems, μ
+analysis and D–K iteration, LMI, LPV or model predictive control, identification from data or code generation for
+hardware, use general tools such as MATLAB (Robust Control Toolbox), Python (python-control with slycot), Julia
+(RobustAndOptimalControl.jl) or GNU Octave (control package). The plant, the controller and the generalized plant can
+be exported as a MATLAB/Octave or Python script.
+
+### Citing GammaDelta
+
+[CITATION.cff](CITATION.cff) gives the reference (GitHub shows it as *Cite this repository*). It is generated with the
+version and date of the newest entry of the change log.
+
+The specification (screen, settings, displays, exercises, files, numerical methods, non-functional requirements,
+development and tests) is in [SPEC.md](SPEC.md) ([日本語](SPEC.ja.md)). Update it, in both languages, whenever a change
+alters the behavior it describes. The plan (functions by chapter, the order of the versions and the progress) is in
+[PLAN.md](PLAN.md) (Japanese).
+
+The numerical accuracy (what is evaluated against python-control and SLICOT, analytic solutions and the properties of
+the designs, how, and the results) is in [ACCURACY.md](ACCURACY.md) ([日本語](ACCURACY.ja.md)).
+
+The time efficiency (how long the page takes to open, to respond to a change and to change the language, measured in
+Chrome at normal speed and with the processor slowed down 4 times) is in [PERFORMANCE.md](PERFORMANCE.md)
+([日本語](PERFORMANCE.ja.md)).
+
+### References
+
+The methods of the simulator follow the standard literature of robust control and numerical linear algebra (the
+methods of each computation are listed in [SPEC.md, section 9](SPEC.md#9-numerical-methods-proposal) and at the top of
+each file of `src/ts`). The main sources, which the textbook *Hands-On Robust Control* also cites:
+
+- Textbooks: S. Skogestad and I. Postlethwaite, *Multivariable Feedback Control: Analysis and Design*, 2nd ed., Wiley,
+  2005; K. Zhou, J. C. Doyle and K. Glover, *Robust and Optimal Control*, Prentice Hall, 1996; J. C. Doyle,
+  B. A. Francis and A. R. Tannenbaum, *Feedback Control Theory*, Macmillan, 1992.
+- H∞ control: J. C. Doyle, K. Glover, P. P. Khargonekar and B. A. Francis, "State-space solutions to standard H₂ and
+  H∞ control problems," *IEEE Transactions on Automatic Control*, vol. 34, no. 8, pp. 831–847, 1989.
+- H∞ loop shaping: D. McFarlane and K. Glover, "A loop-shaping design procedure using H∞ synthesis," *IEEE
+  Transactions on Automatic Control*, vol. 37, no. 6, pp. 759–769, 1992; G. Vinnicombe, *Uncertainty and Feedback: H∞
+  Loop-Shaping and the ν-Gap Metric*, Imperial College Press, 2001.
+- Parametric uncertainty: V. L. Kharitonov, "Asymptotic stability of an equilibrium position of a family of systems of
+  linear differential equations," *Differentsial'nye Uravneniya*, vol. 14, no. 11, pp. 2086–2088, 1978; B. R. Barmish,
+  *New Tools for Robustness of Linear Systems*, Macmillan, 1994.
+- Computation: N. A. Bruinsma and M. Steinbuch, "A fast algorithm to compute the H∞-norm of a transfer function
+  matrix," *Systems & Control Letters*, vol. 14, no. 4, pp. 287–293, 1990.
+
+## Automated tests
+
+Requires Node.js 22.18 or later. Run `npm ci` once (it installs TypeScript for the type check, esbuild for the build,
+and Playwright for the browser tests).
+
+```
+npm test          # build index.html, type-check src/ts, the scripts and the tests, then run all the unit tests
+npm run test:ui   # the browser tests
+npm run test:all  # both
+```
+
+The unit tests import the files of the computing layers of `src/ts` (below 400) directly, so they need no build and no
+browser. Useful ways to run them:
+
+```
+node --test tests/hinf.test.ts                   # one file
+node --test --test-name-pattern="Riccati"        # tests whose name matches
+```
+
+They check the following (`tests/` folder).
+
+| File | What it checks |
+|---|---|
+| `core.test.ts` | The computing layer against the reference values of python-control and SLICOT (`tests/reference/values.json`): H∞ and H2 norms, Hankel singular values, singular values of the frequency response, the Riccati equation |
+| `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the stability margins, the step response, discretization and balanced truncation against python-control, with bounds far above the errors measured |
+| `hinf.test.ts` | H∞ synthesis, mixed sensitivity, H∞ loop shaping and Kharitonov's theorem, checked by what they must guarantee |
+| `margins.test.ts` | The stability margins against loops whose margins are known in closed form |
+| `norms.test.ts` | Norms, the singular value decomposition at a frequency and the gain in a direction |
+| `signals.test.ts` | The reference, the disturbance, the noise and the initial state: the responses against exact solutions, and the responses of a closed loop |
+| `uncertainty.test.ts` | Models of uncertainty: the set of plants, its errors and the weight that covers it |
+| `robust.test.ts` | Robust stability by the small-gain theorem, the set checked plant by plant, and interval polynomials |
+| `performance.test.ts` | Robust performance, Bode's sensitivity integral (against its formula to 10⁻⁷) and the bounds from unstable zeros and poles |
+| `mimo.test.ts` | Multivariable robustness: the relative gain array, the decoupler, gain errors at the input or the output |
+| `mimo-robust.test.ts` | The four-tank system, the aligned shaping weight of H∞ loop shaping, and the comparison of designs over the corners of the input gain errors |
+| `specs.test.ts` | Design specifications: the measures of a step response and the verdicts, over the set of plants too |
+| `shape.test.ts` | Classical loop shaping: the compensator and the bounds of the loop from the weights |
+| `mixed.test.ts` | The evaluation of a mixed-sensitivity design: the weighted gains, the bandwidths, the roll-off and the orders |
+| `hls.test.ts` | H∞ loop shaping as a controller, the prefilter, the step response with a limited input, and the comparison of designs |
+| `impl.test.ts` | The reduction of a controller by balanced truncation and its digital implementation (discretization, the sampled loop and its margins) |
+| `genplant.test.ts` | The generalized plant of the settings (mixed sensitivity with the channel of the uncertainty, H∞ loop shaping), whose closed loops are the weighted functions |
+| `tf.test.ts` | The transfer functions of a state-space system, each entry in its lowest terms |
+| `entered.test.ts` | The plant entered as a state-space model or as transfer functions: reading the texts, their errors, and every kind of controller on it |
+| `state.test.ts` | The settings, the links and the results of the example plants |
+| `kinds.test.ts` | The tables to extend: each kind of controller on each example plant (its design, its loop and its block diagram), the sketches, states and units of the example plants |
+| `quiz.test.ts` | Self-check exercises: every kind in one topic and in the dictionary, the same number gives the same problem, the answers agree with the simulator for the settings of Try it in the simulator, the check of an entry |
+| `task.test.ts` | Design tasks: the same number gives the same task, every reference design meets its task, and the grade checks the conditions |
+| `block-diagram.test.ts` | The block diagram: the parts follow the settings, and each part goes to its settings |
+| `layout.test.ts` | The layout of the panels, the table of the panels, the settings of the panels and the sections, and the texts of the exported files |
+| `panels.test.ts` | Each panel has its entry of `PANELS`, its section in `src/index.html` and its drawing |
+| `manual.test.ts` | The user manual: its generated blocks are up to date, every screenshot exists, its links reach a heading, and it names every part of the page |
+| `core-api.test.ts` | The core (`scripts/build-core.ts`): its public API is in the script and the ES module, the module runs in Node and computes as the page does |
+| `shared.test.ts` | The files shared with LambdaPhi (`scripts/shared.ts`): each is here, names neither app, and is the same as LambdaPhi's when it is cloned next to this one |
+| `structure.test.ts` | The order of the modules, the license lines, the dictionary (every text translated, no entry unused), the built page, no code repeated |
+| `modules.test.ts` | The modules: one topic each, at most 600 lines a file and 80 a function, at most 14 imports and 16 exports, every export used outside its file, no name exported twice; `MODULES.md` and `CITATION.cff` up to date |
+| `timing.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case measured there stays far below the time of an interaction |
+
+### Browser tests
+
+The page itself is tested in a browser with [Playwright](https://playwright.dev/) (`ui/` folder). This needs a one-time
+installation:
+
+```
+npm ci
+npx playwright install chromium    # can be skipped if Chrome is installed (/usr/bin/google-chrome)
+npm run test:ui
+```
+
+`index.html` is built from `src/` before the tests start, and the tests load nothing from the network. The tests run in
+parallel; a test fails on any error of the page (`ui/fixtures.ts`). Useful ways to run them:
+
+```
+npx playwright test ui/page.spec.ts              # one file
+npx playwright test -g "controller"              # tests whose name matches
+npx playwright test --headed                     # watch the browser
+```
+
+| File | What it checks |
+|---|---|
+| `page.spec.ts` | The settings and their results in every panel: the plants, the controllers and the card Controller with its tabs, the uncertainty and the set, robust stability and performance, the H∞ designs, the specifications, the exercises and tasks, the models and transfer functions, the block diagram |
+| `settings.spec.ts` | The inputs of the settings panel and of the panels: each number written within its limits and marked outside them, the ranges of the set and its weight, the lists written as text, the inputs of the panels, the block diagram by the keyboard, an entered plant and its errors, the reference, disturbance and noise, the response of the input, the saturation, the states and the initial state |
+| `export.spec.ts` | The menu File: every export downloaded with its name and contents, a file that is not a state refused, the link copied |
+| `layout.spec.ts` | The layout of the panels: a panel dragged by ⠿, Esc stopping a drag, the heights and widths, the width of the settings, the presets, the panels under the settings, the bar of a smartphone |
+| `windows.spec.ts` | Panels, sections of the settings and the manual in separate windows: opened, kept up to date and brought back |
+
+### Coverage
+
+```
+npm run coverage            # unit tests and browser tests
+npm run coverage -- --unit  # unit tests only (no browser needed)
+```
+
+This runs the tests while recording which parts of `src/ts/*.ts` are executed, and prints a table per file with the
+share of code lines run by the unit tests, the browser tests and both together (`scripts/coverage.ts`, as in
+LambdaPhi). The functions that never ran are listed in `coverage/uncovered.txt`, the lines that never ran in
+`coverage/uncovered-lines.txt`. At version 0.54.0 the tests together run 97.9 % of the code lines (the unit tests
+64.1 %, the browser tests 91.0 %) and 1553 of 1606 functions.
+
+After adding or changing features, run `npm test` (and `npm run test:ui` for changes to the page) and make sure all
+tests pass before publishing. On every push to GitHub, GitHub Actions (`.github/workflows/test.yml`) runs the same
+tests; see the "Actions" tab of the repository for results.
+
+## Development (source files and build)
+
+The page is edited in `src/` and built into the single file `index.html`, which is what is published and distributed.
+Do not edit `index.html` directly.
+
+| Path | What it is |
+|---|---|
+| `src/index.html` | The page template, with placeholders for the version, the copyright, the icon, the style sheet and the script, and the sections of the settings and the panels |
+| `src/css/NNN-*.css` | The style sheet, one file for each part of the page (base, layout, menus, menu bar, panels, handles, the settings panel, the sizes of the panels, the manual, and last the rules for narrow screens), joined in the order of their numbers |
+| `src/i18n.json` | The dictionary (keys are the English strings) |
+| `src/ts/010–399` | The computing layers (no page): change log, languages, translation, matrices, complex matrices, singular values, Lyapunov and Riccati equations, state-space models and LFT, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov's theorem, the parser, the models and the entered plant, the kinds of the settings, settings, responses, signals, self-check exercises, scenarios, the controller of the settings, margins, specifications, uncertainty, robust stability and performance, the results (`analyze()`), transfer functions, design tasks, the generalized plant, the block diagram and the texts of the exports |
+| `src/ts/400–990` | The page: elements, hooks, tables, menus, windows, the views of the panels, plots, the sketches of the plants, the tabs of the card Controller, the settings panel, the views of each panel, `update()`, export, files, language, the manual, the change log, the handles, the phone bar, the layout, separate windows, start-up |
+| `src/icon.svg` | The icon (γ and Δ over a gain curve under its bound); the build puts it into the header and uses it as the favicon |
+| `docs/manual/` | The user manual (`manual.<lang>.md`, one per language) and its screenshots `img/` |
+| `scripts/build.ts` | Builds `index.html` (`npm run build`; `npm run check` checks that it is up to date) |
+| `scripts/manual*.ts` | Fills the generated blocks of the manual (version, languages, contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
+| `scripts/build-core.ts`, `scripts/core-api.ts` | Builds the core, the computing layers for other pages and programs (`npm run core`; not committed): `core/gammadelta-core.js` (sets `GammaDeltaCore`), `.mjs` (an ES module, also for Node), and their types. `scripts/core-api.ts` lists its public API, the names kept from one version to the next. The textbook uses it for its numbers and its Web edition ([REUSE.md](REUSE.md)) |
+| `scripts/app.ts`, `scripts/shared.ts`, `REUSE.md` | The files shared with LambdaPhi (`SHARED`, the same file in both apps) take what is particular to GammaDelta from `scripts/app.ts`; `npm run shared` lists those that differ from `../lambdaphi`, `-- --copy` copies them there |
+| `MODULES.md`, `scripts/modules.ts` | The layers of `src/ts` and each file: what it holds, imports and exports, and who uses it (`npm run docs`; do not edit) |
+| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite GammaDelta, written by `npm run docs` from the change log |
+| `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests (`npm run coverage`, `-- --unit`; written to `coverage/`) |
+| `scripts/browser.ts` | The browser of the development scripts (screenshots, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
+| `SPEC.md`, `SPEC.ja.md` | The specification |
+| `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy.ts`, `tests/reference/` | The numerical accuracy (`npm run accuracy` prints the tables); the reference values of python-control and slycot (`npm run reference`, Python only for that) |
+| `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`) |
+| `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
+| `CLAUDE.md`, `.claude/` | For the maintainer only: the procedure for the AI coding assistant he works with (Claude Code; the skill is in Japanese). Not needed to use or contribute |
+| `tests/`, `ui/` | Unit tests and browser tests (see [Automated tests](#automated-tests)) |
+| `.github/` | GitHub Actions (`workflows/test.yml` on every push) and Dependabot (`dependabot.yml`) |
+| `LICENSE` | The Apache License 2.0 |
+
+```
+npm run build       # build index.html from src/
+npm run check       # check that index.html is up to date
+npm run typecheck   # type-check src/ts, the scripts and the tests with TypeScript
+npm run format      # format the TypeScript files with Prettier (npm run format:check only checks)
+npm test            # build, type-check, then run the unit tests
+npm run docs        # MODULES.md and CITATION.cff
+npm run core        # core/gammadelta-core.{js,mjs,d.mts,d.ts}, the computing layers for other pages and programs
+npm run accuracy    # compare with python-control, SLICOT and analytic solutions; the tables of ACCURACY.md
+npm run reference   # the reference values from python-control and slycot (needs Python with control and slycot)
+npm run performance # measure the times in Chrome and print the tables of PERFORMANCE.md (about a minute)
+npm run manual      # fill the generated blocks of docs/manual/manual.<lang>.md (-- --shots: screenshots first)
+npm run shared      # the files shared with LambdaPhi that differ from ../lambdaphi (-- --copy copies them)
+npm run coverage    # test coverage of src/ts
+```
+
+The build (`scripts/build.ts`) bundles the modules of `src/ts` with [esbuild](https://esbuild.github.io/) into one
+script of the page, in the order of their file names: the types are removed and the code stays readable (not
+minified). The exported names are put on `globalThis` for the tests and the textbook; a name that would hide one the
+page already has (such as `performance`) fails the build. GitHub Actions checks that the committed `index.html`
+matches the build of `src/` and that the type check passes.
+
+### Structure of the script
+
+```
+user input ──▶ 422 (change S) ──▶ update() (440) ──▶ analyze(S) (090): plant, controller, loop, analysis, design
+                                                      │
+                                                      ▼
+                                          each panel shown: its view draws the results (408, 430–439)
+layout (058, 487–494: rows, widths, heights, folding, windows) ──▶ the panels placed and drawn again
+```
+
+The files are in layers, each using only the ones below it (`tests/structure.test.ts` checks this; [MODULES.md](MODULES.md)
+shows the imports between the layers and what each file holds):
+
+| Files | Layer | What it holds |
+| --- | --- | --- |
+| 010–049 | Basics | change log, languages, translation (`T()`), matrices (`030`, shared with LambdaPhi), complex matrices, singular values, Lyapunov and Riccati equations, state-space models, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov, the parser (`040`, shared) and transfer functions in s |
+| 050–069 | Model | the example plants and weights (`MODELS`), the entered plant, the kinds of the exercises, signals, panels (`PANELS`), layout and settings (`CONTROLLERS`, `CARD_NAMES`), the settings `S` |
+| 070–399 | Computing | responses, discrete time, signals, self-check exercises, scenarios, the controller of the settings, norms, mixed sensitivity, margins, specifications, uncertainty, robust stability and performance, the results `analyze()`, transfer functions, design tasks, the generalized plant, the block diagram, the texts of the exports. No access to the page |
+| 400–419 | Page basics | elements and translation of the page, hooks, tables, menus and windows (shared with LambdaPhi), the views of the panels (`408`), plots, the sketches of the plants, the tabs of the card Controller |
+| 420–989 | Page | the settings panel and its events, the views of each panel (`430`–`439`), `update()`, export and files, language, the manual, the change log, the handles, the phone bar, the layout and the menus of the panels, separate windows |
+| 990 | Start-up | builds the page |
+
+- **The computing layers do not touch the page.** They take the settings and return results, so the unit tests and
+  the textbook (`GammaDeltaCore`) use them directly. `update()` (`440-update.ts`) computes the results once with
+  `analyze()` and draws the panels shown.
+- **A panel is a view.** Each panel registers its drawing with `addView` (`408-panel-views.ts`); `update()` draws every
+  panel shown without knowing their names.
+- **Limits of a file.** At most 600 lines a file and 80 a function, at most 14 files imported and 16 names exported
+  (the files named in `tests/modules.test.ts` excepted), every export used outside its file, no name exported twice.
+
+### Extending
+
+Most of GammaDelta is made from tables: a new kind of thing is one entry of its table, and the rest of the page follows.
+After any of these: add the translations of its names (`src/i18n.json`), describe it in the manuals
+(`docs/manual/manual.<lang>.md`), update `SPEC.md` / `SPEC.ja.md`, and run `npm test` and `npm run test:ui`. The type
+checker and the tests name what is missing.
 
 | To add | What to write |
 | --- | --- |
-| an example plant | an entry of `MODELS` (`050-models.ts`); its name and the names of its parameters in `src/i18n.json` (`tests/kinds.test.ts` runs every kind of controller on it) |
-| a kind of controller | an entry of `CONTROLLERS` (`059-kinds.ts`: its name and what it uses) and of `DESIGNS` (`082-controller.ts`: how it is made) |
-| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` (its name is written there) and its drawing, `addView('<id>', …)` in a file of the views (`430`–`439`); `tests/panels.test.ts` checks the three |
+| an example plant | an entry of `MODELS` (`050-models.ts`: its name, parameters with their units, its states, its system); its sketch in `SKETCHES` (`415-plant-sketch.ts`); its name and the names of its parameters in `src/i18n.json` (`tests/kinds.test.ts` runs every kind of controller on it) |
+| a kind of controller | an entry of `CONTROLLERS` (`059-kinds.ts`: its name and what it uses) and of `DESIGNS` (`082-controller.ts`: how it is made); a new frame of the card Controller is a `.ctrl-box` with `data-tab` and `data-label` in `src/index.html` (`418-ctrl-tabs.ts` makes its tab) |
+| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`430`–`439`); `tests/panels.test.ts` checks the three |
 | a section of the settings | an entry of `CARD_NAMES` (`059-kinds.ts`, in the order of the menu System setup) and its card `<section class="scard" data-card="<key>">` with an empty `<h2></h2>` in `src/index.html`; its numbers in `NUMBERS` (`422-settings-events.ts`) |
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
 | a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts` or `075-quiz-design.ts`, and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
 | a kind of design task | `TASK_KINDS` (`059-kinds.ts`) and its entry of `TASKS` (`092-task.ts`) |
+| an export | an entry of `EXPORTS` (`448-export.ts`); a text made from the results in `095-export.ts` |
 | a language | an entry of `LANGUAGES` (`015-languages.ts`) and its text of every entry of `src/i18n.json` |
 
-A string of the page given to `T()` from a table is listed above the table as `// T: …` (the test of the translations reads it).
+### Code style
 
-Tests: `tests/core.test.ts` (against python-control/SLICOT), `tests/hinf.test.ts` (H∞ synthesis, loop shaping, Kharitonov), `tests/state.test.ts` (settings, links, results), `tests/margins.test.ts` (stability margins), `tests/norms.test.ts` (norms and singular values), `tests/uncertainty.test.ts` (models of uncertainty), `tests/robust.test.ts` (robust stability, interval polynomials), `tests/performance.test.ts` (robust performance, sensitivity integral, bounds), `tests/mimo.test.ts` (RGA, decoupler, gain errors), `tests/specs.test.ts` (design specifications), `tests/shape.test.ts` (loop shaping), `tests/mixed.test.ts` (evaluation of mixed sensitivity), `tests/hls.test.ts` (H∞ loop shaping, prefilter, limited input, comparison), `tests/mimo-robust.test.ts` (four-tank system, aligned weight, gain-error corners), `tests/impl.test.ts` (reduction, discretization, sampled loop), `tests/quiz.test.ts` (self-check exercises against the simulator), `tests/task.test.ts` (design tasks), `tests/block-diagram.test.ts` (block diagram), `tests/layout.test.ts` (layout of the panels, exported files), `tests/structure.test.ts` (module order, license lines, dictionary, build, no repeated code), `tests/modules.test.ts` (sizes, imports and exports of the modules, MODULES.md and CITATION.cff), `tests/genplant.test.ts` (generalized plant), `tests/tf.test.ts` (transfer functions), `tests/panels.test.ts` (each panel in the table, the page and the views), `tests/kinds.test.ts` (each kind of controller on each example plant), `ui/page.spec.ts` (the settings and their results in every panel), `ui/layout.spec.ts` (moving and sizing the panels, presets, under the settings, the bar of a smartphone), `ui/windows.spec.ts` (separate windows), `ui/export.spec.ts` (the menu File), `ui/settings.spec.ts` (the inputs of the settings), with their common setup in `ui/fixtures.ts`.
+- The TypeScript files are formatted with [Prettier](https://prettier.io/) (`.prettierrc.json`: 120 columns, single
+  quotes). Run `npm run format` before committing; GitHub Actions checks it with `npm run format:check`.
+- Every source file starts with `SPDX-License-Identifier: Apache-2.0` and `Copyright 2026 Masanobu Koga`, and a file of
+  `src/ts` then with its title (`/* ===== title ===== */`). One topic a file.
+- UI strings are written in English with `T('…')` (`data-i18n` in the HTML); a string kept in a table to be translated
+  later has the comment `// T: …` on the line before the table (`tests/structure.test.ts` collects it there).
+
+### TypeScript
+
+- The script is TypeScript, type-checked with `npm run typecheck` (also part of `npm test`), with every strict check
+  on.
+- Only TypeScript that can simply be erased is allowed: types, interfaces, `as`, optional parameters; no `enum`,
+  `namespace` or parameter properties.
+- Each file is an ES module that imports what it uses from files with lower numbers, so the dependencies of a file can
+  be read at its top and there are no cycles.
+- The build scripts, the unit tests and the browser tests are TypeScript too, run directly by Node.js (its type
+  stripping) and Playwright, and checked with `tsconfig.node.json`.
+
+## Translation
+
+- UI strings are written in English and translated into Japanese through the dictionary in `src/i18n.json` (keys are
+  the English strings). `npm test` reports a missing translation and an entry no longer used.
+- The user manual is written in each language (`docs/manual/manual.<lang>.md`), with the names of the screen of that
+  language and screenshots of the page in it.
+- More languages (as the ten of SigmaOmega and LambdaPhi) are added as entries of `LANGUAGES` with their dictionary and
+  manual.
+
+## Versions and change log
+
+- The version number is the first entry of the `CHANGELOG` array in `src/ts/010-changelog.ts` and is shown at the top
+  right of the page, which opens the change log (`npm run build` also writes it into `<meta name="version">`).
+- Add a new version at the top of the `CHANGELOG` array, with English items in `en` and Japanese items in `ja` (the same
+  number of items, in the same order).
+- `npm run docs` writes [CITATION.cff](CITATION.cff) (version and date of the newest entry) and `MODULES.md`. Do not
+  edit them directly.
+- The README exists in English (this file) and Japanese ([README.ja.md](README.ja.md)). Update both when the content
+  changes.
+- Tags are made by the maintainer by hand.
+
+## Third-party software
+
+`index.html` contains no code written by others. When the page is opened, the browser loads the following from the
+internet. As with any web page, these services (and the server of the page) learn the visitor's IP address and browser;
+the simulator itself sends no settings or results anywhere, and a link made with *Copy link* keeps the settings after
+`#`, which browsers do not send to the server.
+
+| Software | License | How it is used |
+| --- | --- | --- |
+| [Noto Sans JP](https://fonts.google.com/noto) | SIL Open Font License 1.1 | Font of the interface; loaded from Google Fonts |
+| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | SIL Open Font License 1.1 | Font of the numbers and formulas; loaded from Google Fonts |
+
+Used only for development (not part of the page):
+
+| Software | License | Used for |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org/) 22.18 or later | MIT | Build and unit tests (its built-in type stripping runs the scripts and tests) |
+| [TypeScript](https://www.typescriptlang.org/) | Apache-2.0 | Type checking |
+| [esbuild](https://esbuild.github.io/) | MIT | Bundles the modules of `src/ts` into the script of the page |
+| [Playwright](https://playwright.dev/) | Apache-2.0 | Browser tests, screenshots of the manual, time measurements |
+| [Prettier](https://prettier.io/) | MIT | Formatting |
+| [@types/node](https://www.npmjs.com/package/@types/node) | MIT | Types of Node.js |
+| [python-control](https://python-control.org/) and [slycot](https://github.com/python-control/Slycot) (Python) | BSD-3-Clause, GPL-2.0 | The reference values of the tests (`npm run reference`); not needed to build or test |
+
+The versions are those in `package.json` / `package-lock.json`.
+
+## Author and copyright
+
+Masanobu Koga (Kyushu Institute of Technology)
+
+Copyright © 2026 Masanobu Koga. The notice is made by the build from `author` in `package.json` and the years of the
+change log, and is shown at the top of the page source.
 
 ## License
 
-Apache License 2.0 (`LICENSE`). Copyright 2026 Masanobu Koga (Kyushu Institute of Technology).
+Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`). Every source file starts with the lines
+`SPDX-License-Identifier: Apache-2.0` and `Copyright 2026 Masanobu Koga` (in the comment syntax of the file); a new file
+needs them too (`tests/structure.test.ts` checks it). You may use, copy, modify and distribute the software, also in
+modified form, if you keep the copyright notice and the license and state the changes you made. The software is
+provided "as is", without warranties of any kind: check results that matter against other means.
+
+## Developed with AI assistance
+
+GammaDelta was developed with the assistance of [Claude](https://www.anthropic.com/claude), an AI model by Anthropic.
+The author decided the features, the control-engineering content and the design, and reviewed the results; most of the
+code, tests and documentation were written by Claude under his direction (the commits are marked
+`Co-Authored-By: Claude`). The computations are checked by automated tests against analytic solutions, the reference
+values of python-control and SLICOT, and the properties of the designs (ACCURACY.md).

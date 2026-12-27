@@ -1,103 +1,354 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Masanobu Koga -->
+<img src="src/icon.svg" width="96" alt="GammaDelta のアイコン">
+
 # GammaDelta — ロバスト制御シミュレーター
 
-[English](README.md)
+[English](README.md) | 日本語
 
-ブラウザで動くロバスト制御の講義用シミュレーター。1 つの HTML ページ（`index.html`、インストール不要）。[SigmaOmega](https://github.com/m-koga/sigmaomega)（古典制御）と [LambdaPhi](https://github.com/m-koga/lambdaphi)（現代制御）に続く 3 つ目のアプリで、教科書『動かしてわかるロバスト制御』のアプリ。名前は H∞ ノルムの上限 γ と不確かさ Δ から。
+GammaDelta は、ブラウザで動くロバスト制御のシミュレーターです。ロバスト制御の講義と、その教科書『動かしてわかるロバスト制御』のために作りました。名前は H∞ ノルムの上限 γ と不確かさ Δ に由来します。古典制御の [SigmaOmega](https://github.com/m-koga/sigmaomega)、現代制御の [LambdaPhi](https://github.com/m-koga/lambdaphi) に続く 3 つ目のアプリで、同じ作り方・同じ画面です。公開するページは `index.html` 1 ファイルで完結しており、すべての計算をこの中で行います（ライブラリは読み込みません）。このファイルは `src/` のソースからビルドします。
 
-## 機能（版 0.5）
+## 主な機能
 
-- **制御対象**：2 慣性系（ねじり共振。モーター側または負荷側の速度を測る）、1 次遅れ系、ばね・質量・ダンパ系、不安定な零点をもつ 1 次遅れ系、不安定な 1 次系、2 × 2 の蒸留塔、2 × 2 の 4 タンク系。パラメータを変えられる。自分の制御対象を状態空間表現（A・B・C・D を MATLAB と同じように）や s の式の伝達関数（多入出力はその行列）で入力することもできる。
-- **ノルムと特異値**（パネル）：$G$・$L$・$S$・$T$・$KS$ の特異値の周波数応答、H∞・H2 ノルム、指定した周波数での特異値分解と主方向・条件数、入力の方向のゲイン。
-- **制御器**：PID 制御器、または重み $W_S$・$W_u$・$W_T$ からの H∞ 混合感度の制御器（γ_opt を二分法で求め、少し上の γ で作る）。
-- **時間応答**（パネル）：目標値・外乱・ノイズへの出力 y（時間応答）と入力 u（入力の時間応答。設計仕様の |u| の上限も）。
-- **パネル**：上限 $1/|W_S|$・$1/|W_T|$ と $S$・$T$ のゲイン、開ループのボード線図（$G$・$K$・$L = GK$ のゲイン、$L$ の位相）、ベクトル余裕の円をつけた $L$ のナイキスト線図、ステップ応答、性能評価（安定性、γ_opt と γ、$S$・$T$ と重み付きの関数の H∞ ノルム、ゲイン余裕・位相余裕・ベクトル余裕、制御器の次数）。
-- **制御対象の不確かさ**（カード。パネル「制御対象の集合と重み」）：パラメータ 2 つまでの範囲とむだ時間から作った制御対象の集合，その相対誤差または加法的誤差と，それを覆う 1 次の重み $W_I$（ボタンで当てはめる）。
-- **ロバスト安定**（パネル）：$1/|W_I|$ と $|T|$，$|W_I T|$ と $\|W_I T\|_\infty$，スモールゲイン定理による判定と安定余裕，集合の制御対象を 1 つずつ調べた結果。ナイキスト線図の不確かさの円 $|W_I L|$。
-- **ロバスト性能と性能の限界**（パネル）：$|W_S S|$，$|W T|$ とその和，3 つの判定（公称性能・ロバスト安定・ロバスト性能），線形の軸の $\ln|S|$ とボードの感度積分，$G$ の不安定な零点と極による下限。
-- **区間多項式**（カードとパネル）：ハリトノフの 4 つの多項式とその安定性，原点と値集合の図。
-- **多入出力系のロバスト性**：指定した周波数での相対ゲイン配列，入力側の感度関数 $S_I$ と相補感度関数 $T_I$，非干渉化 $G(0)^{-1}$ と PID，シミュレーションでの制御対象の入力側・出力側のゲインの誤差。
-- **画面**（LambdaPhi と同じ）：メニューバー（ファイル，表示する図，系の設定，解析・設計，演習，表示の設定，使い方）。設定パネルは区画を 1 つずつ表示し，たたむ・広げる・幅を変えられる。パネルは行に並び，⠿ で動かし，端で大きさを変え，× で隠し，⇤ で設定パネルの下に置き，⧉ で別ウィンドウに開く。表示の設定で並べ方を選ぶ。スマートフォンでは下のバーで切り替える。設定のファイル，結果の書き出し（CSV，ブロック線図の PNG・SVG，制御対象・制御器・一般化プラントの MATLAB/Octave・Python），利用者マニュアル（`docs/manual/`）。
-- **ブロック線図**（パネル）：設定が表す系を，使っている部分（前置補償器，制御器，ディジタル実装，制御対象，ゲインの誤差，制御対象の集合の不確かさ）だけで描く。制御器の構造（PID の項，ループ整形の要素，K∞ と W₁，混合感度の重み）とパラメータの値も示す。部分をクリックするとその設定に移る。
-- **目標値・外乱・観測ノイズ・操作量の飽和**（設定の区画）：すべての入力の飽和 |u| ≤ u_max（刻みごとに模擬）、ステップ・ランプ・正弦波の目標値、制御対象の入力か出力に指定した時刻から加わるステップ・正弦波の外乱、指定した標準偏差の観測ノイズ。時間応答とブロック線図がそれに従う。
-- **自己採点の演習**（パネル）：手で解く 15 種類の問題を教科書の順の話題（感度関数と安定余裕，ノルムと特異値，不確かさのモデル，ロバスト安定，ロバスト性能と限界，多入出力系，設計，低次元化とディジタル制御）ごとに。番号ごとの問題，答え合わせ，答え，解き方，問題をシミュレーターに設定。
-- **設計課題**（パネル）：種類と番号で一人ひとりの課題（むだ時間のある 1 次遅れ系，不安定な 1 次系，ばね・質量・ダンパ系，2 慣性系）を作り，集合の最悪での仕様を判定する。参考の設計も示す。
-- **低次元化**（パネル）：制御器の平衡化打ち切り（ハンケル特異値，誤差の上限，安定が保証される誤差）。
-- **ディジタル制御**（パネル）：サンプリング周期（Tustin または 0 次ホールド）とサンプル点のステップ応答・余裕・制御器の更新式（低次元化で次数を指定したときは低次元化した制御器）。
-- **H∞ ループ整形**（制御器とパネル）：ループ整形の補償要素を重み W₁ とし，G W₁ を Glover–McFarlane の方法でロバスト安定化する。整形したループと実現したループ，γ_min，ε_max と ε，制御器の次数と極。
-- **2 自由度**：どの制御器にも使える目標値の前置補償器 F(s) = 1/(s/ω_F + 1)ⁿ。
-- **設計の比較**（パネル）：残した設計を 4 つまで同じ制御対象と集合で比べる（ステップ応答，公称と最悪の指標，|u| の制限も可）。
-- **混合感度設計**（パネル）：重み付きの関数 |W_S S|・|W_u KS|・|W_T T| と γ（γ を決める項），|S|・|T|・|KS| と γ/|W|，S と T の帯域，|S|・|T|・|u| の最大値，K の高い周波数での傾き，G と重みの次数，制御対象の集合でのロバスト安定。
-- **H∞ 設計**（パネル）：γ の二分法で調べた値と失敗の理由，選んだ γ でのリカッチ方程式の解 X∞・Y∞ と結合の条件，制御器の次数と極。γ/γ_opt を 1 より小さくすると制御器がない理由を示す。
-- **古典的なループ整形**：ゲイン・PI・進み／遅れ・ノッチ・ローパスフィルターの補償器と，ボード線図の重みから決まる $|L|$ の境界。
-- **設計仕様**（カード。パネル「設計仕様の判定」）：ステップ応答の行き過ぎ量・整定時間・|u| の最大値の上限を，公称の制御対象と集合のすべての制御対象で判定し，公称性能・ロバスト安定・ロバスト性能の判定も加える。
-- **パラメータを変える**（制御対象の変動（シミュレーション））：1 つのパラメータを数個の倍率で変えた制御対象に，公称の制御対象の制御器をつなぎ，ステップ応答と |S| を公称のものに重ね，各閉ループが安定かを示す。
-- 日本語と英語。設定はブラウザに保存し、リンク（ファイル › リンクをコピー）でも渡せる。
-- **精度と速さ**：計算を python-control・SLICOT、解析解、設計の性質と比べて確かめている（[ACCURACY.ja.md](ACCURACY.ja.md)）。設定の変更は普通のノート PC で 0.07〜0.2 s で計算して描き直す（[PERFORMANCE.ja.md](PERFORMANCE.ja.md)）。
+### 系の設定
 
-計算の層には、まだ画面に出ていない機能もある：複素行列の特異値、リアプノフ・リカッチ方程式、H∞・H2 ノルム、一般の一般化プラントの H∞ 設計、H∞ ループ整形（Glover–McFarlane）、平衡化打ち切り。これからの予定は [PLAN.md](PLAN.md)、仕様は [SPEC.ja.md](SPEC.ja.md)。
+- **制御対象**：物理パラメータとその単位をもつ例の制御対象（ねじり共振のある 2 慣性系とそのモーター側・負荷側の速度、むだ時間のある 1 次遅れ系、ばね・質量・ダンパ系、不安定な零点をもつ遅れ系、不安定な 1 次系、2 × 2 の蒸留塔、2 × 2 の 4 タンク系）。概略図、状態の説明、初期状態 x(0) も示します。自分の制御対象を、状態空間表現（MATLAB と同じ書き方の A, B, C, D）や s の伝達関数（多入出力ではその行列）で入力することもできます。
+- **制御対象の不確かさ**：最大 2 つのパラメータの範囲とむだ時間による制御対象の集合、その相対（乗法的）誤差または加法的誤差、それを覆う 1 次の重み W_I（ボタンで当てはめる）。
+- **制御対象の変動（シミュレーション）**：1 つのパラメータをいくつかの倍率で変えた制御対象（制御器は公称の制御対象のもの）、多入出力系の入力側・出力側のゲインの誤差。
+- **制御器**：PID 制御器、重み W_S, W_u, W_T による H∞ 混合感度の制御器（二分法で γ_opt を求め、それより少し大きい γ で作る）、非干渉化 G(0)⁻¹ と PID、古典的なループ整形の補償器（ゲイン、PI、進み・遅れ、ノッチ、ローパスフィルター）、H∞ ループ整形（Glover–McFarlane）。目標値の前置補償器 F(s) = 1/(s/ω_F + 1)ⁿ で、どの制御器にも 2 つ目の自由度を加えます。区画の伝達関数（K(s)、W₁(s)、W_S(s)、W_T(s)、W_u、F(s) と γ）は、それぞれ式をパラメータの前に示した枠で、タブで選びます。
+- **目標値、外乱、観測ノイズ、操作量の飽和**：ステップ・ランプ・正弦波の目標値、またはなし（x(0) からの零入力応答）。制御対象の入力側・出力側に、指定した時刻から加わるステップ・正弦波の外乱。指定した標準偏差の観測ノイズ。各入力の飽和 |u| ≤ u_max（1 ステップずつシミュレーション）。
+- **設計の仕様**：ステップ応答の行き過ぎ量、整定時間、|u| の最大値の上限を、公称の制御対象と集合のすべての制御対象で判定。
+- **区間多項式**：特性多項式の係数の範囲（ハリトノフの定理）。
+- **系の設定のメニュー**：LambdaPhi と同じく、設定の区画を 1 つずつ表示します。
+- **ブロック線図**：設定が表す系を、使っている部分だけで描きます（前置補償器、構造とパラメータの値を示した制御器、ディジタル実装、制御対象、ゲインの誤差、集合の不確かさ）。H∞ 設計の一般化制御対象も描けます。部分をクリックするとその設定に移ります。
+
+### 応答とモデル
+
+- **時間応答**：目標値・外乱・ノイズ・初期状態に対する出力 y と入力 u（|u| の上限つき）を、公称の制御対象と集合の制御対象で。
+- **モデル**：制御対象、制御器、一般化制御対象の状態空間表現と、制御対象、制御器、S と T、重みの伝達関数。伝達関数の各要素は既約にし、極と零点を示します。
+
+### 解析
+
+- **ボード線図**：感度関数 S と相補感度関数 T（境界 1/|W_S|、1/|W_T| とともに）、開ループ系（G、K、L = GK のゲインと L の位相）。**ナイキスト線図**：L とベクトル余裕の円、不確かさの円 |W_I L|。
+- **ノルムと特異値**：G、L、S、T、KS の周波数ごとの特異値、H∞・H2 ノルム、指定した周波数での特異値分解（主方向、条件数）、入力の方向のゲイン。
+- **性能評価**：安定性、γ_opt と γ、S・T・重み付きの関数の H∞ ノルム、ゲイン余裕・位相余裕・ベクトル余裕、制御器の次数。
+
+### ロバスト性
+
+- **制御対象の集合と重み**：集合の制御対象の相対誤差・加法的誤差と、それを覆う重み W_I。
+- **ロバスト安定**：1/|W_I| の下の |T|、|W_I T| と ‖W_I T‖∞、スモールゲイン定理による判定と安定余裕、集合の制御対象ごとの安定性。
+- **ロバスト性能と性能の限界**：|W_S S|、|W T| とその和、3 つの判定（公称性能、ロバスト安定、ロバスト性能）、ln|S| とボードの感度積分、G の不安定な零点・極による下限。
+- **区間多項式**：ハリトノフの 4 つの多項式とその安定性、値集合と原点。
+- **多入力多出力**：指定した周波数での相対ゲイン配列、入力側の感度関数 S_I と相補感度関数 T_I、入力側・出力側のゲインの誤差。
+
+### 設計
+
+- **H∞ 設計**：γ の二分法の各段階と、満たさない理由、選んだ γ でのリッカチ方程式の解 X∞、Y∞ と結合条件、制御器の次数と極。γ/γ_opt を 1 より小さくすると、制御器がない理由を示します。
+- **混合感度設計**：γ と重み付きの関数 |W_S S|、|W_u KS|、|W_T T|（γ を決める項）、γ/|W| と |S|、|T|、|KS|、S と T の帯域、|S|、|T|、|u| のピーク、K の傾き、G と重みの次数、集合でのロバスト安定。
+- **古典的なループ整形**：補償器と、重みから決まる |L| の境界（ボード線図の上）。
+- **H∞ ループ整形**：補償器を整形の重み W₁ とし、G W₁ をロバスト安定化する（K = W₁ K∞）。整形したループと得られたループ、γ_min、ε_max と ε、制御器の次数と極。多入出力系では G(0)⁻¹ で W₁ の方向をそろえられます。
+- **設計の仕様の判定**：公称の制御対象と集合の最悪のステップ応答の指標と、公称性能・ロバスト安定・ロバスト性能の判定。
+- **設計の比較**：同じ制御対象と集合で、残した最大 4 つの設計のステップ応答、公称と最悪の指標（|u| の制限つきも）。
+- **低次元化**：制御器の平衡化打ち切り、ハンケル特異値、誤差の上限と、ループの安定を保つ誤差。
+- **ディジタル制御**：サンプリング周期（双一次変換または零次ホールド）、サンプル値系のステップ応答と余裕、制御器の更新式（次数を指定すれば低次元化した制御器）。
+
+### 演習
+
+メニュー **演習** には、すべての演習が教科書の順に話題ごとに並んでいます。選ぶと、その演習のパネルと必要なパネルを開き、ほかを閉じます。どの演習も番号から作ります（同じ番号なら同じ問題）。
+
+- **自己採点の演習**（15 種類）：1 次のループの感度、ゲイン交差周波数と位相余裕、1 次系の H∞・H2 ノルム、2 次系の共振ピーク、行列の特異値、むだ時間の相対誤差、不確かなゲインの公称値、スモールゲイン定理、ハリトノフの定理、ボードの感度積分、不安定零点による限界、相対ゲイン配列、感度関数の重み、1 次の制御器のハンケル特異値、タスティン変換による離散化。答えを採点し、答えと途中の計算を示し、「シミュレーターで試す」で問題の系を設定に入れます。
+- **設計課題**：むだ時間のある 1 次遅れ系、不安定な 1 次系、ばね・質量・ダンパ系、2 慣性系。番号ごとに制御対象、集合、集合の最悪に対する仕様が決まり、パネルが変更のたびに採点します。「参考の設計」で課題を満たす設計を入れます。
+
+### ファイルと書き出し
+
+- **リンクとファイル**（メニュー「ファイル」、LambdaPhi と同じ）：「リンクをコピー」で設定をアドレスに入れます（`#lang=…&s=…`）。「ファイルに保存」「ファイルを開く」は JSON のファイルを使います。「初期設定に戻す」。
+- **結果の書き出し**（メニュー「ファイル」）：時間応答と周波数応答の CSV、ブロック線図の PNG・SVG、制御対象・制御器・一般化制御対象の MATLAB/Octave・Python のスクリプト。
+
+### 画面と配置
+
+- **メニューバー**（LambdaPhi と同じ）：ファイル、表示する図、系の設定、解析・設計、演習、表示の設定、ヘルプ。
+- **パネル**：「表示する図」で図とモデルのパネルを（グループ：制御系、制御対象、制御器、感度関数と相補感度関数、開ループ系）、「解析・設計」で解析と設計のパネルを選びます。各パネルの × で閉じます。
+- **配置**（LambdaPhi と同じ）：⠿ でパネルを動かし（1 行に横に並べられる）、パネルの下端で図の高さ、2 つのパネルの境で幅、設定パネルの右端でその幅を変えます。≪ で設定パネルをたたみ、⇔ で広げます。⇤ でパネルを設定パネルの下に置きます。⧉ でパネル、設定の区画、利用者マニュアルをブラウザの別のウィンドウに開き、内容を追従させます（↩ で戻す）。プリセット「1 列」「2 列」「横に並べる」。配置はブラウザに保存します。
+- **スマートフォン**：下端のバーで設定と図を切り替えます。
+- **アイコン**：濃い紫の地に、上限の下にとどまるゲインの曲線と γ・Δ（`src/icon.svg`）。ヘッダーとファビコンに使います。
+
+### 使い方と言語
+
+- **利用者マニュアル**：アプリの中（メニューバーの右端の「ヘルプ」）と、Markdown の [docs/manual](docs/manual/)（[manual.ja.md](docs/manual/manual.ja.md)、[manual.en.md](docs/manual/manual.en.md)）。各言語のページのスクリーンショットつき。
+- **言語**：日本語と英語（右上で切り替え。選んだ言語はブラウザに保存）。
+- **教科書**：教科書『動かしてわかるロバスト制御』（`m-koga/gammadelta-textbook`）のリンクは、例や問題の状態でページを開きます。教科書の Web 版は GammaDelta の計算の層（`gammadelta-core.js`）で計算します。
 
 ## 使い方
 
-`index.html` をブラウザで開く。ソースから作るときは `npm ci` のあと `npm run build`。
+- **ダウンロードまたはビルド**：`index.html` をブラウザで開きます。シミュレーター全体がこの 1 ファイルです。ソースからは `npm ci && npm run build` の後、`index.html` を開きます。
+- **オンライン**：LambdaPhi と同じく、GitHub Pages のサイトと、`index.html` とコアを付けたリリースを用意する予定です。
 
-## 開発
+ページはフォントをインターネット（Google Fonts）から読み込みます。接続がなくても動き、フォントはパソコンのものになります。
 
-| コマンド | 内容 |
+### ほかのツールとの比較
+
+GammaDelta はロバスト制御の学習のためのシミュレーターです。インストールなしにブラウザで動き、すべてのパネルが設定と連動し、設計の理由（γ の二分法、γ を決める項、判定）を示し、演習を自動で採点します。対象は講義で扱う小さな系（状態が 20 程度まで）です。大きな系、μ 解析と D–K 反復、LMI、LPV やモデル予測制御、データからの同定、実機のためのコード生成には、MATLAB（Robust Control Toolbox）、Python（python-control と slycot）、Julia（RobustAndOptimalControl.jl）、GNU Octave（control パッケージ）などの汎用のツールを使ってください。制御対象、制御器、一般化制御対象は MATLAB/Octave か Python のスクリプトとして書き出せます。
+
+### GammaDelta の引用
+
+文献として引用するときは [CITATION.cff](CITATION.cff) を使ってください（GitHub では *Cite this repository* として表示されます）。更新履歴の最新の項目の版番号と日付で生成しています。
+
+仕様（画面、設定、表示、演習、ファイル、計算方法、非機能要件、開発とテスト）は [SPEC.ja.md](SPEC.ja.md)（[English](SPEC.md)）にあります。書かれている動作が変わる変更をしたら、両方の言語で更新してください。計画（章ごとの機能、版の順序と進み具合）は [PLAN.md](PLAN.md) にあります。
+
+数値精度（python-control・SLICOT、解析解、設計の性質と何をどう比べたか、その結果）は [ACCURACY.ja.md](ACCURACY.ja.md)（[English](ACCURACY.md)）にあります。
+
+時間効率（ページを開くまで、変更に応えるまで、言語を切り替えるまでの時間を、Chrome で通常の速さと処理を 4 倍遅くした状態で測ったもの）は [PERFORMANCE.ja.md](PERFORMANCE.ja.md)（[English](PERFORMANCE.md)）にあります。
+
+### 参考文献
+
+シミュレーターの方法は、ロバスト制御と数値線形代数の標準的な文献に従っています（計算ごとの方法は [SPEC.ja.md の 9 章](SPEC.ja.md#9-計算方法案) と `src/ts` の各ファイルの先頭）。主なものを挙げます。教科書『動かしてわかるロバスト制御』も引用しています。
+
+- 教科書：S. Skogestad and I. Postlethwaite, *Multivariable Feedback Control: Analysis and Design*, 2nd ed., Wiley, 2005; K. Zhou, J. C. Doyle and K. Glover, *Robust and Optimal Control*, Prentice Hall, 1996; J. C. Doyle, B. A. Francis and A. R. Tannenbaum, *Feedback Control Theory*, Macmillan, 1992.
+- H∞ 制御：J. C. Doyle, K. Glover, P. P. Khargonekar and B. A. Francis, "State-space solutions to standard H₂ and H∞ control problems," *IEEE Transactions on Automatic Control*, vol. 34, no. 8, pp. 831–847, 1989.
+- H∞ ループ整形：D. McFarlane and K. Glover, "A loop-shaping design procedure using H∞ synthesis," *IEEE Transactions on Automatic Control*, vol. 37, no. 6, pp. 759–769, 1992; G. Vinnicombe, *Uncertainty and Feedback: H∞ Loop-Shaping and the ν-Gap Metric*, Imperial College Press, 2001.
+- パラメータの不確かさ：V. L. Kharitonov, "Asymptotic stability of an equilibrium position of a family of systems of linear differential equations," *Differentsial'nye Uravneniya*, vol. 14, no. 11, pp. 2086–2088, 1978; B. R. Barmish, *New Tools for Robustness of Linear Systems*, Macmillan, 1994.
+- 計算：N. A. Bruinsma and M. Steinbuch, "A fast algorithm to compute the H∞-norm of a transfer function matrix," *Systems & Control Letters*, vol. 14, no. 4, pp. 287–293, 1990.
+
+## 自動テスト
+
+Node.js 22.18 以上が必要です。最初に一度 `npm ci` を実行してください（型チェック用の TypeScript、ビルド用の esbuild、ブラウザのテスト用の Playwright がインストールされます）。
+
+```
+npm test          # index.html をビルドし、src/ts・スクリプト・テストの型チェックをしてから、すべての単体テストを実行
+npm run test:ui   # ブラウザでの操作テスト
+npm run test:all  # 両方
+```
+
+単体テストは `src/ts` の計算の層（400 未満）のファイルを直接 import するので、ビルドもブラウザも要りません。便利な実行のしかた：
+
+```
+node --test tests/hinf.test.ts                   # 1 つのファイル
+node --test --test-name-pattern="Riccati"        # 名前が合うテスト
+```
+
+確かめていること（`tests/` フォルダ）：
+
+| ファイル | 確かめていること |
+|---|---|
+| `core.test.ts` | 計算の層を python-control と SLICOT の参照値（`tests/reference/values.json`）と比べる：H∞・H2 ノルム、ハンケル特異値、周波数応答の特異値、リッカチ方程式 |
+| `accuracy.test.ts` | 数値精度（ACCURACY.md）：安定余裕、ステップ応答、離散化、平衡化打ち切りを python-control と比べ、測った誤差よりずっと大きい上限に収まること |
+| `hinf.test.ts` | H∞ 設計、混合感度、H∞ ループ整形、ハリトノフの定理を、保証すべき性質で確かめる |
+| `margins.test.ts` | 安定余裕を、余裕が式で分かるループと比べる |
+| `norms.test.ts` | ノルム、周波数での特異値分解、方向のゲイン |
+| `signals.test.ts` | 目標値、外乱、ノイズ、初期状態：応答を厳密解と比べ、閉ループの応答を確かめる |
+| `uncertainty.test.ts` | 不確かさのモデル：制御対象の集合、その誤差、それを覆う重み |
+| `robust.test.ts` | スモールゲイン定理によるロバスト安定、集合の制御対象ごとの判定、区間多項式 |
+| `performance.test.ts` | ロバスト性能、ボードの感度積分（式と 10⁻⁷ で一致）、不安定な零点・極による下限 |
+| `mimo.test.ts` | 多入出力のロバスト性：相対ゲイン配列、非干渉化、入力側・出力側のゲインの誤差 |
+| `mimo-robust.test.ts` | 4 タンク系、H∞ ループ整形の方向をそろえた重み、入力のゲインの誤差の組合せでの設計の比較 |
+| `specs.test.ts` | 設計の仕様：ステップ応答の指標と判定（集合でも） |
+| `shape.test.ts` | 古典的なループ整形：補償器と、重みから決まるループの境界 |
+| `mixed.test.ts` | 混合感度設計の評価：重み付きのゲイン、帯域、傾き、次数 |
+| `hls.test.ts` | 制御器としての H∞ ループ整形、前置補償器、入力を制限したステップ応答、設計の比較 |
+| `impl.test.ts` | 制御器の平衡化打ち切りとディジタル実装（離散化、サンプル値系、その余裕） |
+| `genplant.test.ts` | 設定の一般化制御対象（不確かさのチャンネルつきの混合感度、H∞ ループ整形）とその閉ループが重み付きの関数であること |
+| `tf.test.ts` | 状態空間系の伝達関数（各要素が既約） |
+| `entered.test.ts` | 状態空間表現や伝達関数で入力した制御対象：文字列の読み取り、そのエラー、すべての種類の制御器 |
+| `state.test.ts` | 設定、リンク、例の制御対象の結果 |
+| `kinds.test.ts` | 拡張する表：すべての種類の制御器をすべての例の制御対象で（設計、ループ、ブロック線図）、例の制御対象の概略図・状態・単位 |
+| `quiz.test.ts` | 自己採点の演習：すべての種類が 1 つの話題と辞書にあること、同じ番号で同じ問題、答えが「シミュレーターで試す」の設定でのシミュレーターの値と一致すること、答えの採点 |
+| `task.test.ts` | 設計課題：同じ番号で同じ課題、参考の設計が課題を満たすこと、採点が条件を確かめること |
+| `block-diagram.test.ts` | ブロック線図：部分が設定に従い、各部分がその設定に移ること |
+| `layout.test.ts` | パネルの配置、パネルの表、パネルと区画の設定、書き出すファイルの文字列 |
+| `panels.test.ts` | 各パネルに `PANELS` の項目、`src/index.html` の区画、描画があること |
+| `manual.test.ts` | 利用者マニュアル：自動で作る部分が最新、すべてのスクリーンショットがあること、節へのリンクが見出しに届くこと、ページのすべての部分の名前があること |
+| `core-api.test.ts` | コア（`scripts/build-core.ts`）：公開 API がスクリプトと ES モジュールにあり、モジュールが Node で動いてページと同じ計算をすること |
+| `shared.test.ts` | LambdaPhi と共有するファイル（`scripts/shared.ts`）：ここにあり、どちらのアプリの名前も含まず、隣に LambdaPhi があれば同じファイルであること |
+| `structure.test.ts` | モジュールの順序、ライセンスの行、辞書（すべての文字列に訳があり、使わない項目がない）、ビルドしたページ、同じコードの繰り返しがないこと |
+| `modules.test.ts` | モジュール：1 ファイル 1 つの話題、1 ファイル 600 行・1 関数 80 行まで、import 14 ファイル・export 16 個まで、export はすべてファイルの外で使う、同じ名前を 2 度 export しない。`MODULES.md` と `CITATION.cff` が最新 |
+| `timing.test.ts` | 時間効率（PERFORMANCE.md）：測った場合ごとの計算が、操作の時間よりずっと短いこと |
+
+### ブラウザでの操作テスト
+
+ページそのものは、[Playwright](https://playwright.dev/) でブラウザを動かしてテストします（`ui/` フォルダ）。最初に一度インストールが要ります。
+
+```
+npm ci
+npx playwright install chromium    # Chrome（/usr/bin/google-chrome）があれば省略可
+npm run test:ui
+```
+
+テストの前に `src/` から `index.html` をビルドします。テストはネットワークから何も読み込みません。テストは並列に動き、ページでエラーが起きると失敗します（`ui/fixtures.ts`）。便利な実行のしかた：
+
+```
+npx playwright test ui/page.spec.ts              # 1 つのファイル
+npx playwright test -g "controller"              # 名前が合うテスト
+npx playwright test --headed                     # ブラウザを見ながら
+```
+
+| ファイル | 確かめていること |
+|---|---|
+| `page.spec.ts` | 設定とすべてのパネルの結果：制御対象、制御器と「制御器」の区画のタブ、不確かさと集合、ロバスト安定と性能、H∞ 設計、仕様、演習と課題、モデルと伝達関数、ブロック線図 |
+| `settings.spec.ts` | 設定パネルとパネルの入力：範囲内の数は設定に入り範囲外は印が付くこと、集合の範囲と重み、文字列で書くリスト、パネルの入力、キーボードでのブロック線図、入力した制御対象とそのエラー、目標値・外乱・ノイズ、入力の応答、飽和、状態と初期状態 |
+| `export.spec.ts` | メニュー「ファイル」：すべての書き出しの名前と内容、状態でないファイルを受け付けないこと、リンクのコピー |
+| `layout.spec.ts` | パネルの配置：⠿ でのドラッグ、Esc での中止、高さと幅、設定パネルの幅、プリセット、設定パネルの下のパネル、スマートフォンのバー |
+| `windows.spec.ts` | パネル、設定の区画、マニュアルを別のウィンドウに開き、追従させ、戻すこと |
+
+### カバレッジ
+
+```
+npm run coverage            # 単体テストとブラウザでの操作テスト
+npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
+```
+
+テストを実行しながら `src/ts/*.ts` のどこが実行されたかを記録し、ファイルごとに、単体テスト・ブラウザのテスト・両方で実行したコードの行の割合を表にします（`scripts/coverage.ts`、LambdaPhi と同じ）。一度も実行しなかった関数は `coverage/uncovered.txt`、行は `coverage/uncovered-lines.txt` に一覧します。版 0.54.0 では、テスト全体でコードの行の 97.9 %（単体テスト 64.1 %、ブラウザのテスト 91.0 %）、関数 1606 個のうち 1553 個を実行しています。
+
+機能を追加・変更したら、公開する前に `npm test`（ページの変更なら `npm run test:ui` も）を実行し、すべてのテストが通ることを確かめてください。GitHub に push するたびに、GitHub Actions（`.github/workflows/test.yml`）が同じテストを実行します。結果はリポジトリの「Actions」タブで見られます。
+
+## 開発（ソースファイルとビルド）
+
+ページは `src/` で編集し、1 つのファイル `index.html` にビルドします。公開・配布するのはこのファイルです。`index.html` を直接編集しないでください。
+
+| パス | 内容 |
+|---|---|
+| `src/index.html` | ページのひな形（版、著作権、アイコン、スタイルシート、スクリプトを入れる場所）と、設定の区画とパネル |
+| `src/css/NNN-*.css` | スタイルシート。ページの部分ごとに 1 ファイル（基本、配置、メニュー、メニューバー、パネル、ハンドル、設定パネル、パネルの大きさ、マニュアル、最後に狭い画面の規則）。番号の順につなぐ |
+| `src/i18n.json` | 辞書（キーは英語の文字列） |
+| `src/ts/010–399` | 計算の層（ページに触れない）：更新履歴、言語、翻訳、行列、複素行列、特異値、リアプノフ・リカッチ方程式、状態空間と LFT、ノルム、H∞ 設計、H∞ ループ整形、平衡化打ち切り、ハリトノフの定理、構文解析、例の制御対象と入力した制御対象、設定の種類、設定、応答、信号、自己採点の演習、シナリオ、設定の制御器、余裕、仕様、不確かさ、ロバスト安定と性能、結果（`analyze()`）、伝達関数、設計課題、一般化制御対象、ブロック線図、書き出しの文字列 |
+| `src/ts/400–990` | ページ：要素、フック、表、メニュー、ウィンドウ、パネルの表示、図、制御対象の概略図、「制御器」の区画のタブ、設定パネル、各パネルの表示、`update()`、書き出し、ファイル、言語、マニュアル、更新履歴、ハンドル、スマートフォンのバー、配置、別のウィンドウ、起動 |
+| `src/icon.svg` | アイコン（上限の下のゲインの曲線と γ・Δ）。ビルドがヘッダーに入れ、ファビコンにも使う |
+| `docs/manual/` | 利用者マニュアル（言語ごとの `manual.<lang>.md`）とスクリーンショット `img/` |
+| `scripts/build.ts` | `index.html` をビルドする（`npm run build`。`npm run check` で最新かを確かめる） |
+| `scripts/manual*.ts` | マニュアルの自動で作る部分（版、言語、目次）を埋め、スクリーンショットを撮り（`npm run manual`、`-- --shots`）、HTML にする |
+| `scripts/build-core.ts`、`scripts/core-api.ts` | コア（ほかのページやプログラムのための計算の層）を作る（`npm run core`。コミットしない）：`core/gammadelta-core.js`（`GammaDeltaCore` を設定）、`.mjs`（ES モジュール、Node でも）とその型。`scripts/core-api.ts` は公開 API（版が変わっても保つ名前）の一覧。教科書が数値と Web 版に使う（[REUSE.md](REUSE.md)） |
+| `scripts/app.ts`、`scripts/shared.ts`、`REUSE.md` | LambdaPhi と共有するファイル（`SHARED`、両方のアプリで同じファイル）は、GammaDelta に固有のことを `scripts/app.ts` から取る。`npm run shared` は `../lambdaphi` と違うものを一覧し、`-- --copy` でそちらに写す |
+| `MODULES.md`、`scripts/modules.ts` | `src/ts` の層と各ファイル：内容、import と export、使う側（`npm run docs`。編集しない） |
+| `CITATION.cff`、`scripts/gen-docs.ts` | GammaDelta の引用のしかた。`npm run docs` が更新履歴から書く |
+| `scripts/coverage.ts` | 単体テストとブラウザのテストによる `src/ts` のカバレッジ（`npm run coverage`、`-- --unit`。`coverage/` に書く） |
+| `scripts/browser.ts` | 開発のスクリプト（スクリーンショット、時間の測定）のブラウザ：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium |
+| `SPEC.md`、`SPEC.ja.md` | 仕様書 |
+| `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts`、`tests/reference/` | 数値精度（`npm run accuracy` が表を出力）。python-control と slycot の参照値（`npm run reference`。Python はこのときだけ） |
+| `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | Chrome で通常の速さと 4 倍遅くした状態で測った時間効率（`npm run performance`） |
+| `PLAN.md` | アプリの計画：章ごとの機能、計算方法、版の順序と進み具合 |
+| `CLAUDE.md`、`.claude/` | メンテナー専用：メンテナーが使う AI のコーディング支援（Claude Code）のための手順（スキルは日本語）。使うにも貢献するにも不要 |
+| `tests/`、`ui/` | 単体テストとブラウザでの操作テスト（[自動テスト](#自動テスト)） |
+| `.github/` | GitHub Actions（push ごとの `workflows/test.yml`）と Dependabot（`dependabot.yml`） |
+| `LICENSE` | Apache License 2.0 |
+
+```
+npm run build       # src/ から index.html をビルド
+npm run check       # index.html が最新かを確かめる
+npm run typecheck   # src/ts・スクリプト・テストを TypeScript で型チェック
+npm run format      # TypeScript のファイルを Prettier で整形（npm run format:check は確かめるだけ）
+npm test            # ビルド、型チェック、単体テスト
+npm run docs        # MODULES.md と CITATION.cff
+npm run core        # core/gammadelta-core.{js,mjs,d.mts,d.ts}：ほかのページやプログラムのための計算の層
+npm run accuracy    # python-control・SLICOT・解析解と比べ、ACCURACY.md の表を出力
+npm run reference   # python-control と slycot から参照値を作る（control と slycot の入った Python が必要）
+npm run performance # Chrome で時間を測り、PERFORMANCE.md の表を出力（約 1 分）
+npm run manual      # docs/manual/manual.<lang>.md の自動で作る部分を埋める（-- --shots：先にスクリーンショット）
+npm run shared      # LambdaPhi と共有するファイルのうち ../lambdaphi と違うもの（-- --copy で写す）
+npm run coverage    # src/ts のカバレッジ
+```
+
+ビルド（`scripts/build.ts`）は `src/ts` のモジュールを [esbuild](https://esbuild.github.io/) でファイル名の順に 1 つのページのスクリプトにまとめます。型は取り除き、コードは読める形のまま（縮めない）です。export した名前はテストと教科書のために `globalThis` に置きます。ページが元から持つ名前（`performance` など）を隠す名前があるとビルドが失敗します。GitHub Actions は、コミットした `index.html` が `src/` のビルドと一致すること、型チェックが通ることを確かめます。
+
+### スクリプトの構成
+
+```
+入力 ──▶ 422（S を変える）──▶ update()（440）──▶ analyze(S)（090）：制御対象、制御器、ループ、解析、設計
+                                                  │
+                                                  ▼
+                                      表示しているパネル：その表示が結果を描く（408、430–439）
+配置（058、487–494：行、幅、高さ、たたみ、ウィンドウ）──▶ パネルを置き、描き直す
+```
+
+ファイルは層になっていて、それぞれ下の層だけを使います（`tests/structure.test.ts` が確かめます。[MODULES.md](MODULES.md) に層の間の import と各ファイルの内容があります）。
+
+| ファイル | 層 | 内容 |
+| --- | --- | --- |
+| 010–049 | 基本 | 更新履歴、言語、翻訳（`T()`）、行列（`030`、LambdaPhi と共有）、複素行列、特異値、リアプノフ・リカッチ方程式、状態空間、ノルム、H∞ 設計、H∞ ループ整形、平衡化打ち切り、ハリトノフ、構文解析（`040`、共有）と s の伝達関数 |
+| 050–069 | モデル | 例の制御対象と重み（`MODELS`）、入力した制御対象、演習の種類、信号、パネル（`PANELS`）、配置と設定（`CONTROLLERS`、`CARD_NAMES`）、設定 `S` |
+| 070–399 | 計算 | 応答、離散時間、信号、自己採点の演習、シナリオ、設定の制御器、ノルム、混合感度、余裕、仕様、不確かさ、ロバスト安定と性能、結果 `analyze()`、伝達関数、設計課題、一般化制御対象、ブロック線図、書き出しの文字列。ページに触れない |
+| 400–419 | ページの基本 | ページの要素と翻訳、フック、表、メニューとウィンドウ（LambdaPhi と共有）、パネルの表示（`408`）、図、制御対象の概略図、「制御器」の区画のタブ |
+| 420–989 | ページ | 設定パネルとそのイベント、各パネルの表示（`430`–`439`）、`update()`、書き出しとファイル、言語、マニュアル、更新履歴、ハンドル、スマートフォンのバー、パネルの配置とメニュー、別のウィンドウ |
+| 990 | 起動 | ページを作る |
+
+- **計算の層はページに触れない。** 設定を受け取って結果を返すので、単体テストと教科書（`GammaDeltaCore`）が直接使えます。`update()`（`440-update.ts`）は `analyze()` で結果を一度計算し、表示しているパネルを描きます。
+- **パネルは表示の登録。** 各パネルは `addView`（`408-panel-views.ts`）で描き方を登録します。`update()` はパネルの名前を知らずに、表示しているパネルをすべて描きます。
+- **ファイルの上限。** 1 ファイル 600 行、1 関数 80 行、import 14 ファイル、export 16 個まで（`tests/modules.test.ts` に挙げたファイルを除く）。export はすべてファイルの外で使い、同じ名前を 2 度 export しません。
+
+### 拡張
+
+GammaDelta の多くは表でできています。新しい種類は表の 1 項目で、ページのほかの部分はそれに従います。どれを足したときも、名前の訳（`src/i18n.json`）、マニュアルの説明（`docs/manual/manual.<lang>.md`）、`SPEC.md`・`SPEC.ja.md` を更新し、`npm test` と `npm run test:ui` を実行してください。足りないものは型チェックとテストが示します。
+
+| 足すもの | 書くこと |
 | --- | --- |
-| `npm run build` | `src/` から `index.html` を作る |
-| `npm test` | ビルド、型の検査、単体テスト（`tests/*.test.ts`） |
-| `npm run test:ui` | ブラウザのテスト（`ui/*.spec.ts`、Playwright） |
-| `npm run test:all` | その両方 |
-| `npm run docs` | [MODULES.md](MODULES.md)（モジュールの地図）と `CITATION.cff` |
-| `npm run coverage` | 単体テストとブラウザのテストによる `src/ts` のファイルごとの網羅率（LambdaPhi と同じ。`-- --unit` で単体テストだけ）：`coverage/summary.json`、`coverage/uncovered.txt`（一度も動かない関数）、`coverage/uncovered-lines.txt` |
-| `npm run core` | 計算の層を `core/gammadelta-core.js`（グローバル `GammaDeltaCore`）、`.mjs` とその型として書き出す（[REUSE.md](REUSE.md)） |
-| `npm run manual` | 利用者マニュアルの生成ブロック（版、言語、目次）を書く。`-- --shots` でスクリーンショット（`docs/manual/img/`）を撮り直す |
-| `npm run shared` | LambdaPhi と共有するファイルのうち、隣に clone した LambdaPhi と違うものを示す（`-- --copy` でそちらへ写す） |
-| `npm run accuracy` | [ACCURACY.ja.md](ACCURACY.ja.md) の表 |
-| `npm run reference` | python-control と slycot から参照値を作る（Python） |
-| `npm run performance` | [PERFORMANCE.ja.md](PERFORMANCE.ja.md) の表（Chrome，約 1 分） |
+| 例の制御対象 | `MODELS`（`050-models.ts`：名前、単位つきのパラメータ、状態、系）の項目、`SKETCHES`（`415-plant-sketch.ts`）の概略図、名前とパラメータ名の訳（`tests/kinds.test.ts` がすべての種類の制御器で動かす） |
+| 制御器の種類 | `CONTROLLERS`（`059-kinds.ts`：名前と使う入力）と `DESIGNS`（`082-controller.ts`：作り方）の項目。「制御器」の区画の新しい枠は `src/index.html` の `data-tab` と `data-label` をもつ `.ctrl-box`（タブは `418-ctrl-tabs.ts` が作る） |
+| パネル | `PANELS`（`057-panels.ts`：名前、「表示する図」のグループか `analysis`）の項目、`src/index.html` の区画 `id="panel-<id>"`（空の `<h3></h3>` つき）、表示のファイル（`430`–`439`）の `addView('<id>', …)`。`tests/panels.test.ts` が 3 つを確かめる |
+| 設定の区画 | `CARD_NAMES`（`059-kinds.ts`、メニュー「系の設定」の順）の項目と、`src/index.html` のカード `<section class="scard" data-card="<key>">`（空の `<h2></h2>` つき）。数の入力は `NUMBERS`（`422-settings-events.ts`） |
+| 目標値・外乱の種類 | `REF_NAMES` か `DIST_NAMES`（`056-signal-kinds.ts`）と、`GENERATORS`（`072-signals.ts`）の作り方 |
+| 自己採点の演習の種類 | `QUIZ_NAMES`（`052-quiz-kinds.ts`）、`074-quiz-loops.ts` か `075-quiz-design.ts` の項目、`EXER_TOPICS`（`059-kinds.ts`）の話題 |
+| 設計課題の種類 | `TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`092-task.ts`）の項目 |
+| 書き出し | `EXPORTS`（`448-export.ts`）の項目。結果から作る文字列は `095-export.ts` |
+| 言語 | `LANGUAGES`（`015-languages.ts`）の項目と、`src/i18n.json` のすべての項目の訳 |
 
-ソース：`src/ts/NNN-*.ts` は番号の順につなぐ ES モジュール。400 未満が計算の層（ページに触れない）、それ以外がページ。[MODULES.md](MODULES.md) がその地図（層、import、export。`npm run docs` で作る）で、`tests/modules.test.ts` がその決まり（1 ファイル 600 行・1 関数 80 行まで、少ない import と export、使われない export がない）を確かめる。詳しくは `.claude/skills/gammadelta-dev/SKILL.md`。
+### コードの書き方
 
-| ファイル | 内容 |
-| --- | --- |
-| `030-matrix.ts` | 行列、固有値、行列指数関数（LambdaPhi と同じファイル） |
-| `031-complex.ts`、`032-svd.ts` | 複素行列、特異値分解（片側ヤコビ法） |
-| `033-riccati.ts` | リアプノフ・リカッチ方程式 |
-| `034-ss.ts` | 状態空間モデル、結合、LFT、S と T |
-| `035-norms.ts` | H∞ ノルム（Bruinsma–Steinbuch）と H2 ノルム |
-| `036-hinf.ts` | H∞ 設計（DGKF）と混合感度の一般化プラント |
-| `037-loopshaping.ts` | H∞ ループ整形 |
-| `038-balred.ts` | ハンケル特異値と平衡化打ち切り |
-| `039-kharitonov.ts` | ハリトノフ多項式、値集合、区間多項式の判定 |
-| `040-parser.ts`、`041-rational.ts` | MATLAB と同じように書いた数と行列（LambdaPhi と同じファイル）。s で書いた伝達関数とその既約な形 |
-| `050-models.ts` 〜 `090-analysis.ts` | 例の制御対象と重み、入力した制御対象と設定の制御対象（`051`）、信号の種類（`056`）と設定の種類（`059`）、設定、ステップ応答、目標値・外乱・ノイズとそれへの閉ループの応答（`072`）、離散時間系とサンプル値の閉ループ（`071`）、設定の制御器（`082`）、ノルムと特異値（`083`）、リンク、安定余裕（`085`）、設計仕様と閉ループの段階応答（`086`）、不確かさのモデルとその重みの系（`087`）、ロバスト安定・制御対象の集合・ゲインの誤差・パラメータの変動（`088`）、ロバスト性能と性能の限界（`089`）、結果 |
-| `052-quiz-kinds.ts`、`073-quiz-base.ts` 〜 `076-quiz.ts` | 自己採点の演習：種類と名前、種類の作りと答えの判定、第 2〜5 章（`074`）と第 5〜14 章（`075`）の種類、その表（`076`）。パネルは `429` |
-| `057-panels.ts`、`058-layout.ts` | パネルの表、行に並ぶパネルの配置（LambdaPhi と同じ） |
-| `091-tf.ts` | 状態空間表現の系の伝達関数（各要素を既約な形で。極と零点） |
-| `093-genplant.ts` | 設定の一般化プラント（不確かさの入出力を含む混合感度，または H∞ ループ整形）と部分の名前 |
-| `094-block-diagram.ts` 〜 `098-diagram.ts` | ブロック線図（SVG）：部分と描画の道具（`094`）、制御器（`096`）、一般化プラント（`097`）、制御系（`098`）。書き出すファイルの文（`095`） |
-| `400-dom.ts` 〜 `990-init.ts` | ページ：設定パネルとそのイベント（`420`、`422`）と例の制御対象の概略図（`415`）と「制御器」の区画のタブ（`418`）、メニュー（`405`、`424`、`450`、`492`）、配置・その取っ手・ドラッグ中のパネルの行き先（`487`〜`490`）、別ウィンドウ（`494`）、マニュアル（`480`）、パネルの描画（`430`〜`439`。共通の道具は `412`。それぞれ描画とパネル内の入力を `408` に登録し、`440` の `update()` が描く。ノルムは `431`） |
+- TypeScript のファイルは [Prettier](https://prettier.io/) で整形します（`.prettierrc.json`：120 桁、シングルクォート）。コミットの前に `npm run format` を実行してください。GitHub Actions が `npm run format:check` で確かめます。
+- どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` で始め、`src/ts` のファイルはその後に題名（`/* ===== 題名 ===== */`）を書きます。1 ファイル 1 つの話題です。
+- UI の文字列は英語で `T('…')`（HTML では `data-i18n`）と書きます。表に置いて後で訳す文字列は、表の前の行に `// T: …` と書きます（`tests/structure.test.ts` がそこから集めます）。
 
-### 拡張のしかた
+### TypeScript
 
-ほとんどは表に 1 項目を足すだけで済む。足りないものは型の検査とテストが見つける。
+- スクリプトは TypeScript で、`npm run typecheck`（`npm test` にも含む）ですべての厳しいチェックをかけて型を確かめます。
+- 取り除くだけで済む TypeScript だけを使います：型、interface、`as`、省略できる引数。`enum`、`namespace`、引数のプロパティは使いません。
+- 各ファイルは ES モジュールで、使うものを番号の小さいファイルから import します。ファイルの先頭で依存が読め、循環はありません。
+- ビルドのスクリプト、単体テスト、ブラウザのテストも TypeScript で、Node.js（型の取り除き）と Playwright が直接実行し、`tsconfig.node.json` で確かめます。
 
-| 足すもの | 書くところ |
-| --- | --- |
-| 例の制御対象 | `MODELS`（`050-models.ts`）の 1 項目。名前とパラメータ名の訳を `src/i18n.json` に（`tests/kinds.test.ts` がすべての種類の制御器で試す） |
-| 制御器の種類 | `CONTROLLERS`（`059-kinds.ts`：名前と使うもの）と `DESIGNS`（`082-controller.ts`：作り方）の 1 項目ずつ |
-| パネル | `PANELS`（`057-panels.ts`：名前，「表示する図」のグループか `analysis`）の 1 項目，`src/index.html` の区画 `id="panel-<id>"`（見出しは空の `<h3></h3>`。名前がそこに入る），ビューのファイル（`430`〜`439`）の描画 `addView('<id>', …)`。`tests/panels.test.ts` が 3 つがそろっているかを確かめる |
-| 設定の区画 | `CARD_NAMES`（`059-kinds.ts`。メニュー「系の設定」の順）の 1 項目と，`src/index.html` のカード `<section class="scard" data-card="<key>">`（見出しは空の `<h2></h2>`）。数の入力は `NUMBERS`（`422-settings-events.ts`）に |
-| 目標値・外乱の種類 | `REF_NAMES` か `DIST_NAMES`（`056-signal-kinds.ts`）と，その信号を作る `GENERATORS`（`072-signals.ts`）の 1 項目 |
-| 自己採点の演習の種類 | `QUIZ_NAMES`（`052-quiz-kinds.ts`），`074-quiz-loops.ts` か `075-quiz-design.ts` の 1 項目，`EXER_TOPICS`（`059-kinds.ts`）の話題 |
-| 設計課題の種類 | `TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`092-task.ts`）の 1 項目 |
-| 言語 | `LANGUAGES`（`015-languages.ts`）の 1 項目と，`src/i18n.json` のすべての項目の訳 |
+## 翻訳
 
-表から `T()` に渡すページの文字列は，表の上に `// T: …` と書く（翻訳のテストがそこから読む）。
+- UI の文字列は英語で書き、`src/i18n.json` の辞書（キーは英語の文字列）で日本語に訳します。訳の欠けと使われなくなった項目は `npm test` が報告します。
+- 利用者マニュアルは言語ごとに書いてあります（`docs/manual/manual.<lang>.md`）。画面の名前はその言語のもの、スクリーンショットもその言語のページです。
+- 言語を増やすとき（SigmaOmega・LambdaPhi の 10 言語など）は、`LANGUAGES` の項目と、その辞書とマニュアルを足します。
 
-テスト：`tests/core.test.ts`（python-control・SLICOT と比べる）、`tests/hinf.test.ts`（H∞ 設計、ループ整形、ハリトノフ）、`tests/state.test.ts`（設定、リンク、結果）、`tests/margins.test.ts`（安定余裕）、`tests/norms.test.ts`（ノルムと特異値）、`tests/uncertainty.test.ts`（不確かさのモデル）、`tests/robust.test.ts`（ロバスト安定、区間多項式）、`tests/performance.test.ts`（ロバスト性能、感度積分、下限）、`tests/mimo.test.ts`（RGA、非干渉化、ゲインの誤差）、`tests/specs.test.ts`（設計仕様）、`tests/shape.test.ts`（ループ整形）、`tests/mixed.test.ts`（混合感度の評価）、`tests/hls.test.ts`（H∞ ループ整形、前置補償器、入力の制限、比較）、`tests/mimo-robust.test.ts`（4 タンク系、方向をそろえた重み、ゲインの誤差の組合せ）、`tests/impl.test.ts`（低次元化、離散化、サンプル値の閉ループ）、`tests/quiz.test.ts`（自己採点の演習をシミュレーターと比べる）、`tests/task.test.ts`（設計課題）、`tests/block-diagram.test.ts`（ブロック線図）、`tests/layout.test.ts`（パネルの配置、書き出すファイル）、`tests/structure.test.ts`（モジュールの順、ライセンスの行、辞書、ビルド、繰り返したコードがないこと）、`tests/modules.test.ts`（モジュールの大きさ・import・export、MODULES.md と CITATION.cff）、`tests/genplant.test.ts`（一般化プラント）、`tests/tf.test.ts`（伝達関数）、`tests/panels.test.ts`（各パネルが表・ページ・描画の登録にあること）、`tests/kinds.test.ts`（各制御器の種類を各例の制御対象で）、`ui/page.spec.ts`（設定とすべてのパネルの結果）、`ui/layout.spec.ts`（パネルの移動と大きさ、並べ方、設定パネルの下、スマートフォンのバー）、`ui/windows.spec.ts`（別ウィンドウ）、`ui/export.spec.ts`（メニュー「ファイル」）、`ui/settings.spec.ts`（設定の入力）。共通の準備は `ui/fixtures.ts`。
+## 版の管理と更新履歴
+
+- 版番号は `src/ts/010-changelog.ts` の配列 `CHANGELOG` の最初の項目で、ページの右上に表示します（クリックで更新履歴を開く。`npm run build` が `<meta name="version">` にも書きます）。
+- 新しい版は `CHANGELOG` の先頭に、英語の項目を `en`、日本語の項目を `ja` に書きます（同じ数・同じ順）。
+- `npm run docs` が [CITATION.cff](CITATION.cff)（最新の項目の版と日付）と `MODULES.md` を作ります。直接編集しないでください。
+- README は英語（[README.md](README.md)）と日本語（このファイル）があります。内容が変わったら両方を更新してください。
+- タグはメンテナーが手で作ります。
+
+## 使っているもの
+
+`index.html` にはほかの人が書いたコードは入っていません。ページを開くと、ブラウザが次のものをインターネットから読み込みます。ほかの Web ページと同じく、これらのサービス（とページのサーバー）は訪問者の IP アドレスとブラウザを知ります。シミュレーター自身は設定も結果もどこにも送りません。「リンクをコピー」で作るリンクは設定を `#` の後に置き、ブラウザはこれをサーバーに送りません。
+
+| ソフトウェア | ライセンス | 使い方 |
+| --- | --- | --- |
+| [Noto Sans JP](https://fonts.google.com/noto) | SIL Open Font License 1.1 | 画面のフォント。Google Fonts から読み込む |
+| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | SIL Open Font License 1.1 | 数字と式のフォント。Google Fonts から読み込む |
+
+開発だけに使うもの（ページには含まない）：
+
+| ソフトウェア | ライセンス | 用途 |
+| --- | --- | --- |
+| [Node.js](https://nodejs.org/) 22.18 以上 | MIT | ビルドと単体テスト（組み込みの型の取り除きでスクリプトとテストを実行） |
+| [TypeScript](https://www.typescriptlang.org/) | Apache-2.0 | 型チェック |
+| [esbuild](https://esbuild.github.io/) | MIT | `src/ts` のモジュールをページのスクリプトにまとめる |
+| [Playwright](https://playwright.dev/) | Apache-2.0 | ブラウザのテスト、マニュアルのスクリーンショット、時間の測定 |
+| [Prettier](https://prettier.io/) | MIT | 整形 |
+| [@types/node](https://www.npmjs.com/package/@types/node) | MIT | Node.js の型 |
+| [python-control](https://python-control.org/) と [slycot](https://github.com/python-control/Slycot)（Python） | BSD-3-Clause、GPL-2.0 | テストの参照値（`npm run reference`）。ビルドとテストには不要 |
+
+版は `package.json` / `package-lock.json` のとおりです。
+
+## 作成者と著作権
+
+古賀 雅伸（九州工業大学）
+
+Copyright © 2026 Masanobu Koga。この表示はビルドが `package.json` の `author` と更新履歴の年から作り、ページのソースの先頭に入れます。
 
 ## ライセンス
 
-Apache License 2.0（`LICENSE`）。Copyright 2026 Masanobu Koga（九州工業大学）。
+[Apache License 2.0](LICENSE)（`Apache-2.0`）で公開しています。どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の行で始まります（そのファイルのコメントの書き方で）。新しいファイルにも必要です（`tests/structure.test.ts` が確かめます）。著作権の表示とライセンスを残し、変更した点を示せば、改変したものも含めて使用・複製・改変・配布できます。ソフトウェアは「現状のまま」提供され、いかなる保証もありません。大事な結果はほかの方法でも確かめてください。
+
+## AI の支援を受けた開発
+
+GammaDelta は、Anthropic の AI モデル [Claude](https://www.anthropic.com/claude) の支援を受けて開発しました。機能、制御工学の内容、設計は作成者が決め、結果を確かめました。コード、テスト、文書の多くは、作成者の指示のもとで Claude が書きました（コミットに `Co-Authored-By: Claude` と記しています）。計算は、解析解、python-control と SLICOT の参照値、設計の性質に対して自動テストで確かめています（ACCURACY.ja.md）。
