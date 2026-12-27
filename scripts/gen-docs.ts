@@ -3,7 +3,8 @@
 // Writes CITATION.cff (Citation File Format 1.2.0: how to cite the software; GitHub shows it as "Cite this
 // repository") from package.json and the newest entry of the change log (its version and date).
 // Usage: npm run docs (with MODULES.md); tests/modules.test.ts checks that the file is up to date.
-//        node scripts/gen-docs.ts --notes [X.Y.Z]   (release notes of a version, default the newest, to stdout)
+//        node scripts/gen-docs.ts --notes [X.Y.Z]   (release notes of a version, default the newest, to stdout;
+//                                                  used by .github/workflows/release.yml)
 import fs from 'node:fs';
 import path from 'node:path';
 import { CHANGELOG } from '../src/ts/010-changelog.ts';
@@ -61,8 +62,9 @@ export function releaseNotes(v?: string): string {
     '',
     '### Files / ファイル',
     '',
-    `- \`index.html\`: the whole simulator in one file; open it in a browser (it loads fonts and MathJax from the internet). / シミュレーター全体の 1 ファイル。ブラウザで開いて使う（フォントと MathJax をインターネットから読み込む）。`,
-    `- \`gammadelta-core.js\`, \`.mjs\`, \`.d.mts\`, \`.d.ts\`: the computing layers for other pages and programs, such as the Web edition of the textbook (\`GammaDeltaCore\`; an ES module and its types; REUSE.md). / ほかのページやプログラム（教科書の Web 版など）で使う計算の層（ES モジュールと型も）。`,
+    `- \`index.html\`: the whole simulator in one file; open it in a browser (it loads its fonts from the internet). / シミュレーター全体の 1 ファイル。ブラウザで開いて使う（フォントをインターネットから読み込む）。`,
+    `- \`gammadelta-core.js\`, \`.mjs\`, \`.d.mts\`, \`.d.ts\`: the computing layers for other pages and programs, such as the Web edition of the textbook (\`GammaDeltaCore\`; an ES module and its types; REUSE.md). / ほかのページやプログラム（教科書の Web 版など）で使う計算の層（ES モジュールと型も。REUSE.md）。`,
+    `- \`gammadelta-site-v${e.v}.zip\`: the web site (the page with its manifest and icons) for your own server. / 自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）。`,
     '',
     `Online: ${SITE} · Change log: the version number at the top right of the page, or ${REPO}/blob/v${e.v}/src/ts/010-changelog.ts`,
     '',

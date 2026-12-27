@@ -70,7 +70,7 @@ GammaDelta は、ブラウザで動くロバスト制御のシミュレーター
 - **パネル**：「表示する図」で図とモデルのパネルを（グループ：制御系、制御対象、制御器、感度関数と相補感度関数、開ループ系）、「解析・設計」で解析と設計のパネルを選びます。各パネルの × で閉じます。
 - **配置**（LambdaPhi と同じ）：⠿ でパネルを動かし（1 行に横に並べられる）、パネルの下端で図の高さ、2 つのパネルの境で幅、設定パネルの右端でその幅を変えます。≪ で設定パネルをたたみ、⇔ で広げます。⇤ でパネルを設定パネルの下に置きます。⧉ でパネル、設定の区画、利用者マニュアルをブラウザの別のウィンドウに開き、内容を追従させます（↩ で戻す）。プリセット「1 列」「2 列」「横に並べる」。配置はブラウザに保存します。
 - **スマートフォン**：下端のバーで設定と図を切り替えます。
-- **アイコン**：濃い紫の地に、上限の下にとどまるゲインの曲線と γ・Δ（`src/icon.svg`）。ヘッダーとファビコンに使います。
+- **アイコン**：濃い紫の地に、上限の下にとどまるゲインの曲線と γ・Δ（`src/icon.svg`）。ヘッダー、ファビコン、ホーム画面のアイコンに使います。
 
 ### 使い方と言語
 
@@ -80,8 +80,11 @@ GammaDelta は、ブラウザで動くロバスト制御のシミュレーター
 
 ## 使い方
 
-- **ダウンロードまたはビルド**：`index.html` をブラウザで開きます。シミュレーター全体がこの 1 ファイルです。ソースからは `npm ci && npm run build` の後、`index.html` を開きます。
-- **オンライン**：LambdaPhi と同じく、GitHub Pages のサイトと、`index.html` とコアを付けたリリースを用意する予定です。
+GammaDelta は次の 3 つの方法で使えます。
+
+- **オンライン**：<https://m-koga.github.io/gammadelta/>（GitHub Pages。Pages の公開元を GitHub Actions にすると、リリースごとに更新）。スマートフォンやパソコンでは、アプリとしてインストールできます（ホーム画面に追加、またはブラウザのメニューの「インストール」）。
+- **ダウンロード**：各[リリース](https://github.com/m-koga/gammadelta/releases)に、シミュレーター全体を 1 ファイルにした `index.html` があります。保存してブラウザで開きます。`gammadelta-site-vX.Y.Z.zip` は自分のサーバーに置くためのサイト一式（ページ、マニフェスト、アイコン）、`gammadelta-core.js`・`.mjs`（とその型 `.d.ts`・`.d.mts`）はほかのページやプログラムで使う計算の層です（[REUSE.md](REUSE.md)）。
+- **ソースから**：`npm ci && npm run build` の後、`index.html` を開きます。
 
 ページはフォントをインターネット（Google Fonts）から読み込みます。接続がなくても動き、フォントはパソコンのものになります。
 
@@ -161,6 +164,7 @@ node --test --test-name-pattern="Riccati"        # 名前が合うテスト
 | `shared.test.ts` | LambdaPhi と共有するファイル（`scripts/shared.ts`）：ここにあり、どちらのアプリの名前も含まず、隣に LambdaPhi があれば同じファイルであること |
 | `structure.test.ts` | モジュールの順序、ライセンスの行、辞書（すべての文字列に訳があり、使わない項目がない）、ビルドしたページ、同じコードの繰り返しがないこと |
 | `modules.test.ts` | モジュール：1 ファイル 1 つの話題、1 ファイル 600 行・1 関数 80 行まで、import 14 ファイル・export 16 個まで、export はすべてファイルの外で使う、同じ名前を 2 度 export しない。`MODULES.md` と `CITATION.cff` が最新 |
+| `pages.test.ts` | GitHub Pages のファイル（`scripts/pages.ts`）：ページは `index.html` にマニフェストへのリンクとテーマの色を足しただけ、マニフェストがアプリと正しい大きさのアイコンを指すこと。更新履歴から作るリリースの説明 |
 | `timing.test.ts` | 時間効率（PERFORMANCE.md）：測った場合ごとの計算が、操作の時間よりずっと短いこと |
 
 ### ブラウザでの操作テスト
@@ -198,9 +202,11 @@ npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 
 テストを実行しながら `src/ts/*.ts` のどこが実行されたかを記録し、ファイルごとに、単体テスト・ブラウザのテスト・両方で実行したコードの行の割合を表にします（`scripts/coverage.ts`、LambdaPhi と同じ）。一度も実行しなかった関数は `coverage/uncovered.txt`、行は `coverage/uncovered-lines.txt` に一覧します。版 0.54.0 では、テスト全体でコードの行の 97.9 %（単体テスト 64.1 %、ブラウザのテスト 91.0 %）、関数 1606 個のうち 1553 個を実行しています。
 
-機能を追加・変更したら、公開する前に `npm test`（ページの変更なら `npm run test:ui` も）を実行し、すべてのテストが通ることを確かめてください。GitHub に push するたびに、GitHub Actions（`.github/workflows/test.yml`）が同じテストを実行します。結果はリポジトリの「Actions」タブで見られます。
+機能を追加・変更したら、公開する前に `npm test`（ページの変更なら `npm run test:ui` も）を実行し、すべてのテストが通ることを確かめてください。GitHub に push するたびに、GitHub Actions（`.github/workflows/test.yml`）が同じテストを実行します（版のタグを push するとリリースも始まります。`.github/workflows/release.yml`、[版の管理と更新履歴](#版の管理と更新履歴)）。結果はリポジトリの「Actions」タブで見られます。
 
 ## 開発（ソースファイルとビルド）
+
+貢献するときは、準備と変更の決まりを [CONTRIBUTING.ja.md](CONTRIBUTING.ja.md) で見てください。
 
 ページは `src/` で編集し、1 つのファイル `index.html` にビルドします。公開・配布するのはこのファイルです。`index.html` を直接編集しないでください。
 
@@ -212,23 +218,27 @@ npm run coverage -- --unit  # 単体テストだけ（ブラウザ不要）
 | `src/ts/010–399` | 計算の層（ページに触れない）：更新履歴、言語、翻訳、行列、複素行列、特異値、リアプノフ・リカッチ方程式、状態空間と LFT、ノルム、H∞ 設計、H∞ ループ整形、平衡化打ち切り、ハリトノフの定理、構文解析、例の制御対象と入力した制御対象、設定の種類、設定、応答、信号、自己採点の演習、シナリオ、設定の制御器、余裕、仕様、不確かさ、ロバスト安定と性能、結果（`analyze()`）、伝達関数、設計課題、一般化制御対象、ブロック線図、書き出しの文字列 |
 | `src/ts/400–990` | ページ：要素、フック、表、メニュー、ウィンドウ、パネルの表示、図、制御対象の概略図、「制御器」の区画のタブ、設定パネル、各パネルの表示、`update()`、書き出し、ファイル、言語、マニュアル、更新履歴、ハンドル、スマートフォンのバー、配置、別のウィンドウ、起動 |
 | `src/icon.svg` | アイコン（上限の下のゲインの曲線と γ・Δ）。ビルドがヘッダーに入れ、ファビコンにも使う |
+| `src/icon-180.png` | ホーム画面のアイコン（apple-touch-icon、180×180、角を丸めない）。`npm run icon`（`scripts/icon-png.ts`）が `src/icon.svg` から作る |
+| `src/icon-192.png`、`src/icon-512.png`、`src/icon-maskable-512.png` | Web アプリのマニフェストのアイコン（角を丸める。maskable は Android 向けに全面を塗り、絵を 80 % にする）。これも `npm run icon` が作る |
+| `src/manifest.webmanifest`、`scripts/pages.ts` | GitHub Pages のサイトの Web アプリのマニフェストと、`npm run pages` が `site/` に書くサイト（マニフェストへのリンクを足したページ、マニフェスト、アイコン） |
 | `docs/manual/` | 利用者マニュアル（言語ごとの `manual.<lang>.md`）とスクリーンショット `img/` |
 | `scripts/build.ts` | `index.html` をビルドする（`npm run build`。`npm run check` で最新かを確かめる） |
 | `scripts/manual*.ts` | マニュアルの自動で作る部分（版、言語、目次）を埋め、スクリーンショットを撮り（`npm run manual`、`-- --shots`）、HTML にする |
 | `scripts/build-core.ts`、`scripts/core-api.ts` | コア（ほかのページやプログラムのための計算の層）を作る（`npm run core`。コミットしない）：`core/gammadelta-core.js`（`GammaDeltaCore` を設定）、`.mjs`（ES モジュール、Node でも）とその型。`scripts/core-api.ts` は公開 API（版が変わっても保つ名前）の一覧。教科書が数値と Web 版に使う（[REUSE.md](REUSE.md)） |
 | `scripts/app.ts`、`scripts/shared.ts`、`REUSE.md` | LambdaPhi と共有するファイル（`SHARED`、両方のアプリで同じファイル）は、GammaDelta に固有のことを `scripts/app.ts` から取る。`npm run shared` は `../lambdaphi` と違うものを一覧し、`-- --copy` でそちらに写す |
 | `MODULES.md`、`scripts/modules.ts` | `src/ts` の層と各ファイル：内容、import と export、使う側（`npm run docs`。編集しない） |
-| `CITATION.cff`、`scripts/gen-docs.ts` | GammaDelta の引用のしかた。`npm run docs` が更新履歴から書く |
+| `CITATION.cff`、`scripts/gen-docs.ts` | GammaDelta の引用のしかた。`npm run docs` が更新履歴から書く。`node scripts/gen-docs.ts --notes` はリリースの説明を書く |
 | `scripts/coverage.ts` | 単体テストとブラウザのテストによる `src/ts` のカバレッジ（`npm run coverage`、`-- --unit`。`coverage/` に書く） |
-| `scripts/browser.ts` | 開発のスクリプト（スクリーンショット、時間の測定）のブラウザ：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium |
+| `scripts/browser.ts` | 開発のスクリプト（スクリーンショット、アイコン、時間の測定）のブラウザ：`CHROME_PATH`、あれば `/usr/bin/google-chrome`、なければ Playwright の Chromium |
 | `SPEC.md`、`SPEC.ja.md` | 仕様書 |
 | `ACCURACY.md`、`ACCURACY.ja.md`、`scripts/accuracy.ts`、`tests/reference/` | 数値精度（`npm run accuracy` が表を出力）。python-control と slycot の参照値（`npm run reference`。Python はこのときだけ） |
 | `PERFORMANCE.md`、`PERFORMANCE.ja.md`、`scripts/performance.ts` | Chrome で通常の速さと 4 倍遅くした状態で測った時間効率（`npm run performance`） |
 | `PLAN.md` | アプリの計画：章ごとの機能、計算方法、版の順序と進み具合 |
 | `CLAUDE.md`、`.claude/` | メンテナー専用：メンテナーが使う AI のコーディング支援（Claude Code）のための手順（スキルは日本語）。使うにも貢献するにも不要 |
 | `tests/`、`ui/` | 単体テストとブラウザでの操作テスト（[自動テスト](#自動テスト)） |
-| `.github/` | GitHub Actions（push ごとの `workflows/test.yml`）と Dependabot（`dependabot.yml`） |
-| `LICENSE` | Apache License 2.0 |
+| `CONTRIBUTING.md`、`CONTRIBUTING.ja.md` | 準備、ビルド、テスト、貢献のしかたと、変更の決まり |
+| `.github/` | GitHub Actions（push ごとの `workflows/test.yml`、版のタグの `workflows/release.yml`）と Dependabot（`dependabot.yml`） |
+| `LICENSE`、`NOTICE` | Apache License 2.0 と、複製に添える著作権と帰属の表示 |
 
 ```
 npm run build       # src/ から index.html をビルド
@@ -244,6 +254,8 @@ npm run performance # Chrome で時間を測り、PERFORMANCE.md の表を出力
 npm run manual      # docs/manual/manual.<lang>.md の自動で作る部分を埋める（-- --shots：先にスクリーンショット）
 npm run shared      # LambdaPhi と共有するファイルのうち ../lambdaphi と違うもの（-- --copy で写す）
 npm run coverage    # src/ts のカバレッジ
+npm run icon        # src/icon.svg から PNG のアイコンを作り直す（その後 npm run build）
+npm run pages       # GitHub Pages のサイトを site/ に書く
 ```
 
 ビルド（`scripts/build.ts`）は `src/ts` のモジュールを [esbuild](https://esbuild.github.io/) でファイル名の順に 1 つのページのスクリプトにまとめます。型は取り除き、コードは読める形のまま（縮めない）です。export した名前はテストと教科書のために `globalThis` に置きます。ページが元から持つ名前（`performance` など）を隠す名前があるとビルドが失敗します。GitHub Actions は、コミットした `index.html` が `src/` のビルドと一致すること、型チェックが通ることを確かめます。
@@ -314,7 +326,8 @@ GammaDelta の多くは表でできています。新しい種類は表の 1 項
 - 新しい版は `CHANGELOG` の先頭に、英語の項目を `en`、日本語の項目を `ja` に書きます（同じ数・同じ順）。
 - `npm run docs` が [CITATION.cff](CITATION.cff)（最新の項目の版と日付）と `MODULES.md` を作ります。直接編集しないでください。
 - README は英語（[README.md](README.md)）と日本語（このファイル）があります。内容が変わったら両方を更新してください。
-- タグはメンテナーが手で作ります。
+- **リリース。** メンテナーが最新の版のタグを手で push してリリースします：`git tag v0.55.0 && git push origin v0.55.0`。するとワークフロー `.github/workflows/release.yml` が、タグが更新履歴の最新の版であることを確かめ、単体テストを実行し、`index.html`、コア `gammadelta-core.js`・`.mjs`・`.d.mts`・`.d.ts`（`npm run core`）、サイトの zip を付けた GitHub のリリースを作ります。説明は更新履歴の英語と日本語から作ります（`node scripts/gen-docs.ts --notes`）。GitHub Pages の公開元が GitHub Actions のとき（Settings › Pages › Source: GitHub Actions）は、続けて `main` で自分をもう一度動かし、タグのサイト（`npm run pages`）を <https://m-koga.github.io/gammadelta/> に置きます（環境 `github-pages` はタグからでなく `main` からだけ配置を許すため）。ワークフローを手で動かすと（Actions › Release › Run workflow）、今の `main`、または *tag* に指定した版のタグを、リリースなしで Pages に置きます。
+- **DOI。** リポジトリを [Zenodo](https://zenodo.org/) に結び付けると（GitHub でサインインし、リポジトリをオンにする）、リリースごとに DOI が付きます。Zenodo は `CITATION.cff` を読みます。
 
 ## 使っているもの
 
@@ -332,9 +345,10 @@ GammaDelta の多くは表でできています。新しい種類は表の 1 項
 | [Node.js](https://nodejs.org/) 22.18 以上 | MIT | ビルドと単体テスト（組み込みの型の取り除きでスクリプトとテストを実行） |
 | [TypeScript](https://www.typescriptlang.org/) | Apache-2.0 | 型チェック |
 | [esbuild](https://esbuild.github.io/) | MIT | `src/ts` のモジュールをページのスクリプトにまとめる |
-| [Playwright](https://playwright.dev/) | Apache-2.0 | ブラウザのテスト、マニュアルのスクリーンショット、時間の測定 |
+| [Playwright](https://playwright.dev/) | Apache-2.0 | ブラウザのテスト、マニュアルのスクリーンショット、PNG のアイコン、時間の測定 |
 | [Prettier](https://prettier.io/) | MIT | 整形 |
 | [@types/node](https://www.npmjs.com/package/@types/node) | MIT | Node.js の型 |
+| [Pillow](https://python-pillow.org/)（Python） | MIT-CMU | PNG のアイコンを小さくする |
 | [python-control](https://python-control.org/) と [slycot](https://github.com/python-control/Slycot)（Python） | BSD-3-Clause、GPL-2.0 | テストの参照値（`npm run reference`）。ビルドとテストには不要 |
 
 版は `package.json` / `package-lock.json` のとおりです。
@@ -347,7 +361,7 @@ Copyright © 2026 Masanobu Koga。この表示はビルドが `package.json` の
 
 ## ライセンス
 
-[Apache License 2.0](LICENSE)（`Apache-2.0`）で公開しています。どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の行で始まります（そのファイルのコメントの書き方で）。新しいファイルにも必要です（`tests/structure.test.ts` が確かめます）。著作権の表示とライセンスを残し、変更した点を示せば、改変したものも含めて使用・複製・改変・配布できます。ソフトウェアは「現状のまま」提供され、いかなる保証もありません。大事な結果はほかの方法でも確かめてください。
+[Apache License 2.0](LICENSE)（`Apache-2.0`）で公開しています。[NOTICE](NOTICE) も見てください。どのソースファイルも `SPDX-License-Identifier: Apache-2.0` と `Copyright 2026 Masanobu Koga` の行で始まります（そのファイルのコメントの書き方で）。新しいファイルにも必要です（`tests/structure.test.ts` が確かめます）。著作権の表示とライセンスを残し、変更した点を示し、NOTICE のファイルを渡せば、改変したものも含めて使用・複製・改変・配布できます。ソフトウェアは「現状のまま」提供され、いかなる保証もありません。大事な結果はほかの方法でも確かめてください。
 
 ## AI の支援を受けた開発
 

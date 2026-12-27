@@ -21,7 +21,9 @@
     "reference": "python3 tests/reference/make.py",
     "accuracy": "node scripts/accuracy.ts",
     "performance": "node scripts/performance.ts",
-    "coverage": "node scripts/coverage.ts"
+    "coverage": "node scripts/coverage.ts",
+    "pages": "node scripts/pages.ts",
+    "icon": "node scripts/icon-png.ts"
   },
   "engines": {
     "node": ">=22.18"

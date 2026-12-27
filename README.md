@@ -132,8 +132,8 @@ gives the same problem).
   settings or the user manual in a separate window of the browser, kept up to date (↩ brings it back); the presets 1
   column, 2 columns and Side by side; the layout is kept in the browser.
 - **Smartphones**: a bar at the bottom shows the settings or the views.
-- **Icon**: γ and Δ over a gain curve that stays under its bound, on deep purple (`src/icon.svg`), in the header and as
-  the favicon.
+- **Icon**: γ and Δ over a gain curve that stays under its bound, on deep purple (`src/icon.svg`), in the header, as
+  the favicon and as the home-screen icon.
 
 ### Help and languages
 
@@ -147,9 +147,16 @@ gives the same problem).
 
 ## Usage
 
-- **Download or build**: open `index.html` in a browser; it is the whole simulator in one file. From the source:
-  `npm ci && npm run build`, then open `index.html`.
-- **Online**: a GitHub Pages site and releases with `index.html` and the core are planned, as for LambdaPhi.
+There are three ways to use GammaDelta:
+
+- **Online**: <https://m-koga.github.io/gammadelta/> (GitHub Pages; updated with each release, once Pages is set to
+  deploy from GitHub Actions). On a phone or a computer the page can be installed as an app (Add to Home Screen, or
+  Install in the browser's menu).
+- **Download**: each [release](https://github.com/m-koga/gammadelta/releases) has `index.html`, the whole simulator in
+  one file: save it and open it in a browser. `gammadelta-site-vX.Y.Z.zip` holds the web site (page, manifest and
+  icons) for your own server, and `gammadelta-core.js` / `.mjs` (with their types `.d.ts` / `.d.mts`) the computing
+  layers for other pages and programs ([REUSE.md](REUSE.md)).
+- **From the source**: `npm ci && npm run build`, then open `index.html`.
 
 The page loads its fonts from the internet (Google Fonts); without a connection it still works, with the fonts of the
 system.
@@ -255,6 +262,7 @@ They check the following (`tests/` folder).
 | `shared.test.ts` | The files shared with LambdaPhi (`scripts/shared.ts`): each is here, names neither app, and is the same as LambdaPhi's when it is cloned next to this one |
 | `structure.test.ts` | The order of the modules, the license lines, the dictionary (every text translated, no entry unused), the built page, no code repeated |
 | `modules.test.ts` | The modules: one topic each, at most 600 lines a file and 80 a function, at most 14 imports and 16 exports, every export used outside its file, no name exported twice; `MODULES.md` and `CITATION.cff` up to date |
+| `pages.test.ts` | The GitHub Pages files (`scripts/pages.ts`): the page differs from `index.html` only by the manifest link and the theme colour, the manifest names the app and icons that exist with the right sizes; the release notes from the change log |
 | `timing.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case measured there stays far below the time of an interaction |
 
 ### Browser tests
@@ -300,9 +308,12 @@ LambdaPhi). The functions that never ran are listed in `coverage/uncovered.txt`,
 
 After adding or changing features, run `npm test` (and `npm run test:ui` for changes to the page) and make sure all
 tests pass before publishing. On every push to GitHub, GitHub Actions (`.github/workflows/test.yml`) runs the same
-tests; see the "Actions" tab of the repository for results.
+tests (a pushed version tag also starts the release, `.github/workflows/release.yml`; see
+[Versions and change log](#versions-and-change-log)); see the "Actions" tab of the repository for results.
 
 ## Development (source files and build)
+
+To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the rules for changes.
 
 The page is edited in `src/` and built into the single file `index.html`, which is what is published and distributed.
 Do not edit `index.html` directly.
@@ -315,23 +326,27 @@ Do not edit `index.html` directly.
 | `src/ts/010–399` | The computing layers (no page): change log, languages, translation, matrices, complex matrices, singular values, Lyapunov and Riccati equations, state-space models and LFT, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov's theorem, the parser, the models and the entered plant, the kinds of the settings, settings, responses, signals, self-check exercises, scenarios, the controller of the settings, margins, specifications, uncertainty, robust stability and performance, the results (`analyze()`), transfer functions, design tasks, the generalized plant, the block diagram and the texts of the exports |
 | `src/ts/400–990` | The page: elements, hooks, tables, menus, windows, the views of the panels, plots, the sketches of the plants, the tabs of the card Controller, the settings panel, the views of each panel, `update()`, export, files, language, the manual, the change log, the handles, the phone bar, the layout, separate windows, start-up |
 | `src/icon.svg` | The icon (γ and Δ over a gain curve under its bound); the build puts it into the header and uses it as the favicon |
+| `src/icon-180.png` | The home-screen icon (apple-touch-icon, 180×180, without rounded corners), made from `src/icon.svg` by `npm run icon` (`scripts/icon-png.ts`) |
+| `src/icon-192.png`, `src/icon-512.png`, `src/icon-maskable-512.png` | Icons of the web app manifest (with rounded corners; the maskable one full-bleed with the drawing at 80 % for Android), also made by `npm run icon` |
+| `src/manifest.webmanifest`, `scripts/pages.ts` | The web app manifest of the GitHub Pages site, and the site written by `npm run pages` to `site/` (the page with a link to the manifest, the manifest and its icons) |
 | `docs/manual/` | The user manual (`manual.<lang>.md`, one per language) and its screenshots `img/` |
 | `scripts/build.ts` | Builds `index.html` (`npm run build`; `npm run check` checks that it is up to date) |
 | `scripts/manual*.ts` | Fills the generated blocks of the manual (version, languages, contents) and takes its screenshots (`npm run manual`, `-- --shots`), and turns it into HTML |
 | `scripts/build-core.ts`, `scripts/core-api.ts` | Builds the core, the computing layers for other pages and programs (`npm run core`; not committed): `core/gammadelta-core.js` (sets `GammaDeltaCore`), `.mjs` (an ES module, also for Node), and their types. `scripts/core-api.ts` lists its public API, the names kept from one version to the next. The textbook uses it for its numbers and its Web edition ([REUSE.md](REUSE.md)) |
 | `scripts/app.ts`, `scripts/shared.ts`, `REUSE.md` | The files shared with LambdaPhi (`SHARED`, the same file in both apps) take what is particular to GammaDelta from `scripts/app.ts`; `npm run shared` lists those that differ from `../lambdaphi`, `-- --copy` copies them there |
 | `MODULES.md`, `scripts/modules.ts` | The layers of `src/ts` and each file: what it holds, imports and exports, and who uses it (`npm run docs`; do not edit) |
-| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite GammaDelta, written by `npm run docs` from the change log |
+| `CITATION.cff`, `scripts/gen-docs.ts` | How to cite GammaDelta, written by `npm run docs` from the change log; `node scripts/gen-docs.ts --notes` writes the notes of a release |
 | `scripts/coverage.ts` | Test coverage of `src/ts` by the unit and browser tests (`npm run coverage`, `-- --unit`; written to `coverage/`) |
-| `scripts/browser.ts` | The browser of the development scripts (screenshots, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
+| `scripts/browser.ts` | The browser of the development scripts (screenshots, icons, timing): `CHROME_PATH`, or `/usr/bin/google-chrome` when it exists, or Playwright's own Chromium |
 | `SPEC.md`, `SPEC.ja.md` | The specification |
 | `ACCURACY.md`, `ACCURACY.ja.md`, `scripts/accuracy.ts`, `tests/reference/` | The numerical accuracy (`npm run accuracy` prints the tables); the reference values of python-control and slycot (`npm run reference`, Python only for that) |
 | `PERFORMANCE.md`, `PERFORMANCE.ja.md`, `scripts/performance.ts` | The time efficiency measured in Chrome, at normal speed and 4× slower (`npm run performance`) |
 | `PLAN.md` | The plan of the app (in Japanese): functions by chapter, numerical methods, the order of the versions and the progress |
 | `CLAUDE.md`, `.claude/` | For the maintainer only: the procedure for the AI coding assistant he works with (Claude Code; the skill is in Japanese). Not needed to use or contribute |
 | `tests/`, `ui/` | Unit tests and browser tests (see [Automated tests](#automated-tests)) |
-| `.github/` | GitHub Actions (`workflows/test.yml` on every push) and Dependabot (`dependabot.yml`) |
-| `LICENSE` | The Apache License 2.0 |
+| `CONTRIBUTING.md`, `CONTRIBUTING.ja.md` | How to set up, build, test and contribute, and the rules for changes |
+| `.github/` | GitHub Actions (`workflows/test.yml` on every push, `workflows/release.yml` for a version tag) and Dependabot (`dependabot.yml`) |
+| `LICENSE`, `NOTICE` | The Apache License 2.0, and the copyright and attribution notice to be passed on with copies |
 
 ```
 npm run build       # build index.html from src/
@@ -347,6 +362,8 @@ npm run performance # measure the times in Chrome and print the tables of PERFOR
 npm run manual      # fill the generated blocks of docs/manual/manual.<lang>.md (-- --shots: screenshots first)
 npm run shared      # the files shared with LambdaPhi that differ from ../lambdaphi (-- --copy copies them)
 npm run coverage    # test coverage of src/ts
+npm run icon        # make the PNG icons from src/icon.svg again (then npm run build)
+npm run pages       # write the GitHub Pages site to site/
 ```
 
 The build (`scripts/build.ts`) bundles the modules of `src/ts` with [esbuild](https://esbuild.github.io/) into one
@@ -443,7 +460,17 @@ checker and the tests name what is missing.
   edit them directly.
 - The README exists in English (this file) and Japanese ([README.ja.md](README.ja.md)). Update both when the content
   changes.
-- Tags are made by the maintainer by hand.
+- **Releases.** The maintainer makes a release by hand by pushing a tag of the newest version:
+  `git tag v0.55.0 && git push origin v0.55.0`. The workflow `.github/workflows/release.yml` then checks that the tag
+  is the newest version of the change log, runs the unit tests, and publishes a GitHub release with `index.html`, the
+  core `gammadelta-core.js`, `.mjs`, `.d.mts` and `.d.ts` (`npm run core`) and the site as a zip file, its notes taken
+  from the change log in English and Japanese (`node scripts/gen-docs.ts --notes`). When GitHub Pages is set to deploy
+  from GitHub Actions (Settings › Pages › Source: GitHub Actions), it then starts itself again on `main` for that tag
+  and deploys the site of the tag (`npm run pages`) to <https://m-koga.github.io/gammadelta/> (the `github-pages`
+  environment lets only `main` deploy, not tags). Running the workflow by hand (Actions › Release › Run workflow)
+  deploys the current `main`, or the version tag given as *tag*, to Pages without a release.
+- **DOI.** Linking the repository to [Zenodo](https://zenodo.org/) (sign in with GitHub, then switch the repository on)
+  gives each release a DOI; Zenodo reads `CITATION.cff`.
 
 ## Third-party software
 
@@ -464,9 +491,10 @@ Used only for development (not part of the page):
 | [Node.js](https://nodejs.org/) 22.18 or later | MIT | Build and unit tests (its built-in type stripping runs the scripts and tests) |
 | [TypeScript](https://www.typescriptlang.org/) | Apache-2.0 | Type checking |
 | [esbuild](https://esbuild.github.io/) | MIT | Bundles the modules of `src/ts` into the script of the page |
-| [Playwright](https://playwright.dev/) | Apache-2.0 | Browser tests, screenshots of the manual, time measurements |
+| [Playwright](https://playwright.dev/) | Apache-2.0 | Browser tests, screenshots of the manual, PNG icons, time measurements |
 | [Prettier](https://prettier.io/) | MIT | Formatting |
 | [@types/node](https://www.npmjs.com/package/@types/node) | MIT | Types of Node.js |
+| [Pillow](https://python-pillow.org/) (Python) | MIT-CMU | Shrinks the PNG icons |
 | [python-control](https://python-control.org/) and [slycot](https://github.com/python-control/Slycot) (Python) | BSD-3-Clause, GPL-2.0 | The reference values of the tests (`npm run reference`); not needed to build or test |
 
 The versions are those in `package.json` / `package-lock.json`.
@@ -480,10 +508,10 @@ change log, and is shown at the top of the page source.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`). Every source file starts with the lines
+Licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`); see also [NOTICE](NOTICE). Every source file starts with the lines
 `SPDX-License-Identifier: Apache-2.0` and `Copyright 2026 Masanobu Koga` (in the comment syntax of the file); a new file
 needs them too (`tests/structure.test.ts` checks it). You may use, copy, modify and distribute the software, also in
-modified form, if you keep the copyright notice and the license and state the changes you made. The software is
+modified form, if you keep the copyright notice and the license, state the changes you made, and pass on the NOTICE file. The software is
 provided "as is", without warranties of any kind: check results that matter against other means.
 
 ## Developed with AI assistance

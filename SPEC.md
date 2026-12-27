@@ -18,7 +18,7 @@ GammaDelta (Robust Control Simulator) is educational software for robust control
 | Purpose | Let students try the analysis and design of robust control systems in lectures and exercises. Used by two textbooks: the first, "Hands-On Robust Control" (`m-koga/gammadelta-textbook`), and a second, an introduction for graduate students |
 | Users | Students of robust control (after classical and modern control); teachers showing examples in lectures |
 | Use | Open one HTML file (`index.html`) in a browser. No computation on a server, no sign-in |
-| Publication | A claude.ai artifact (made by the account that keeps working on it, shared in the organization), later GitHub Pages. Source on GitHub (`m-koga/gammadelta`) |
+| Publication | A claude.ai artifact (made by the account that keeps working on it, shared in the organization), and GitHub Pages (<https://m-koga.github.io/gammadelta/>, deployed with each release by `.github/workflows/release.yml`, with a web app manifest so that it can be installed as an app). Source on GitHub (`m-koga/gammadelta`); each release has `index.html`, the core and the site |
 | Systems | Continuous-time linear time-invariant systems (transfer functions and transfer-function matrices, state space, generalized plants). Single- and multi-input multi-output (2 × 2 first). Up to 20 states (the order of the generalized plant with its weights) |
 
 Terms and symbols (as in the textbook): plant $G$, controller $K$, generalized plant $P$ (inputs $w, u$, outputs $z, y$), loop transfer function $L=GK$, sensitivity $S=(I+L)^{-1}$, complementary sensitivity $T=L(I+L)^{-1}$, uncertainty $\Delta$, weights $W_S, W_T, W_u, W_A, W_I, W_O$, bound $\gamma$ on the H∞ norm.

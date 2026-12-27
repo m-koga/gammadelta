@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.55.0',
+    d: '2026-12-27',
+    en: [
+      'The page has a home-screen icon (made from the icon by npm run icon), and can be installed as an app from the GitHub Pages site (its web app manifest and icons).',
+      'Development: as LambdaPhi, the release workflow (.github/workflows/release.yml: a pushed version tag publishes a GitHub release with index.html, the core and the site, and deploys the site to GitHub Pages when Pages is set to deploy from GitHub Actions), the site written by npm run pages, NOTICE, and CONTRIBUTING.md (with a Japanese version).',
+    ],
+    ja: [
+      'ホーム画面のアイコンを付けた（npm run icon でアイコンから作る）。GitHub Pages のサイトからアプリとしてインストールできる（Web アプリのマニフェストとアイコン）。',
+      '開発：LambdaPhi と同じく，リリースのワークフロー（.github/workflows/release.yml：版のタグを push すると index.html・コア・サイトを付けた GitHub のリリースを作り，Pages の公開元が GitHub Actions なら GitHub Pages にサイトを置く），npm run pages が書くサイト，NOTICE，CONTRIBUTING.md（日本語版も）を用意した。',
+    ],
+  },
+  {
     v: '0.54.0',
     d: '2026-12-27',
     en: [

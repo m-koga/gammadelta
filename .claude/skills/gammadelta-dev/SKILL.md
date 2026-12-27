@@ -56,6 +56,8 @@ git -c push.negotiate=true push origin main
 
 - コミットの帰属行は `Co-Authored-By: Claude …` の 1 行だけ。`Claude-Session:` 行は入れない。
 - その後、アーティファクトを更新する：`publish_files`（slug `9b3075d0-84ca-44ed-bfc8-39d36c05968b`、files `[{as:'index.html', path:'/home/claude/gammadelta/index.html'}]`、base_version は `get_artifact` で得た公開中の版、共有中なら shared_live、label `vX.Y.Z`）。
+- タグは開発者が手で作る。`vX.Y.Z` のタグが push されると `.github/workflows/release.yml` が GitHub のリリース（`index.html`、コア、サイトの zip、説明は更新履歴から）を作り、Pages の公開元が GitHub Actions なら GitHub Pages にも置く。タグの版が更新履歴の最新でないと失敗する。リリースの後は `gh api "repos/m-koga/gammadelta/actions/runs?per_page=3"` で結果を確かめる。
+- アイコン（`src/icon.svg`）を変えたら `npm run icon` で PNG を作り直してから `npm run build`。
 
 ## 4. 報告
 

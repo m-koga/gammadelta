@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Build the single-file index.html from the sources in src/ (as LambdaPhi):
-//   src/index.html   page template (@@VERSION@@, @@COPYRIGHT@@, @@ICON@@, @@ICON_URI@@, /*@@CSS@@*/, //@@JS@@)
+//   src/index.html   page template (@@VERSION@@, @@COPYRIGHT@@, @@ICON@@, @@ICON_URI@@, @@TOUCH_ICON@@, /*@@CSS@@*/,
+//                    //@@JS@@); src/icon-180.png (npm run icon, from src/icon.svg) is the home-screen icon
 //   src/icon.svg     the icon (header and favicon)
 //   src/css/*.css    the style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    the dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
@@ -165,15 +166,17 @@ export function build(): { html: string; version: string; files: number } {
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/>\s+</g, '><')
       .trim(),
-    uri = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' ');
+    uri = 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/%20/g, ' '),
+    touch = 'data:image/png;base64,' + fs.readFileSync(path.join(SRC, 'icon-180.png')).toString('base64');
   const { js } = pageScript();
   let html = read('index.html');
-  for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@'])
+  for (const ph of ['@@VERSION@@', '/*@@CSS@@*/\n', '//@@JS@@\n', '@@ICON@@', '@@ICON_URI@@', '@@TOUCH_ICON@@'])
     if (html.split(ph).length !== 2) throw new Error(`the placeholder ${ph.trim()} must appear exactly once`);
   html = html
     .replaceAll('@@COPYRIGHT@@', copyright())
     .replace('@@VERSION@@', v)
     .replace('@@ICON_URI@@', () => uri)
+    .replace('@@TOUCH_ICON@@', () => touch)
     .replace('@@ICON@@', () => svg)
     .replace('/*@@CSS@@*/\n', () => styleSheet())
     .replace('//@@JS@@\n', () => js);
