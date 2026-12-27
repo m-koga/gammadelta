@@ -14,11 +14,21 @@ export interface Param {
   min: number;
   max: number;
 }
+/** A state of a physical model: its symbol, what it is (English; translated when shown) and its unit */
+interface StateInfo {
+  sym: string;
+  name: string;
+  unit: string;
+  /** the values of {name} in the name */
+  vars?: Record<string, number>;
+}
 interface Model {
   /** the name of the plant (English; translated when shown) */
   name: string;
   params: Param[];
   sys: (p: Record<string, number>) => SS;
+  /** the states of a physical model, in the order of its state-space model (an initial state can be set for them) */
+  states?: StateInfo[];
 }
 
 // the two-inertia system: motor torque u, states (ω_M, ω_L, θ_M − θ_L), output the motor or load speed
@@ -35,6 +45,14 @@ function twoInertia(p: Record<string, number>, out: 'motor' | 'load'): SS {
     [[0]],
   );
 }
+// T: Angular velocity of the motor
+// T: Angular velocity of the load
+// T: Twist of the shaft
+const TWO_INERTIA_STATES: StateInfo[] = [
+  { sym: 'ω_M', name: 'Angular velocity of the motor', unit: 'rad/s' },
+  { sym: 'ω_L', name: 'Angular velocity of the load', unit: 'rad/s' },
+  { sym: 'θ_M − θ_L', name: 'Twist of the shaft', unit: 'rad' },
+];
 const TWO_INERTIA: Param[] = [
   // T: Motor inertia
   { key: 'JM', sym: 'J_M', name: 'Motor inertia', def: 0.01, min: 1e-6, max: 1e3 },
@@ -57,12 +75,14 @@ export const MODELS = {
     name: 'Two-inertia system (motor speed)',
     params: TWO_INERTIA,
     sys: p => twoInertia(p, 'motor'),
+    states: TWO_INERTIA_STATES,
   },
   twoLoad: {
     // T: Two-inertia system (load speed)
     name: 'Two-inertia system (load speed)',
     params: TWO_INERTIA,
     sys: p => twoInertia(p, 'load'),
+    states: TWO_INERTIA_STATES,
   },
   lag: {
     // T: First-order lag
@@ -86,7 +106,23 @@ export const MODELS = {
       // T: Stiffness
       { key: 'k', sym: 'k', name: 'Stiffness', def: 4, min: 0, max: 1e6 },
     ],
-    sys: p => tf([1], [p.m, p.c, p.k]),
+    // states: the position and the velocity of the mass; input: the force; output: the position
+    sys: p =>
+      ss(
+        [
+          [0, 1],
+          [-p.k / p.m, -p.c / p.m],
+        ],
+        [[0], [1 / p.m]],
+        [[1, 0]],
+        [[0]],
+      ),
+    // T: Position of the mass
+    // T: Velocity of the mass
+    states: [
+      { sym: 'y', name: 'Position of the mass', unit: 'm' },
+      { sym: 'ẏ', name: 'Velocity of the mass', unit: 'm/s' },
+    ],
   },
   nmp: {
     // T: Lag with an unstable zero
@@ -144,6 +180,12 @@ export const MODELS = {
           [0, 0],
         ],
       ),
+    // T: Top composition (deviation)
+    // T: Bottom composition (deviation)
+    states: [
+      { sym: 'y_D', name: 'Top composition (deviation)', unit: '' },
+      { sym: 'x_B', name: 'Bottom composition (deviation)', unit: '' },
+    ],
   },
   fourtank: {
     // T: Four-tank system (2 × 2)
@@ -195,8 +237,18 @@ export const MODELS = {
         ],
       );
     },
+    // T: Level of tank {n} (deviation)
+    states: [1, 2, 3, 4].map(n => ({
+      sym: `h${'₀₁₂₃₄'[n]}`,
+      name: 'Level of tank {n} (deviation)',
+      unit: 'cm',
+      vars: { n },
+    })),
   },
 } satisfies Record<string, Model>;
+/** The states of a plant (none for a model without physical states or a plant entered by the user) */
+export const statesOf = (plant: string): StateInfo[] =>
+  (Object.prototype.hasOwnProperty.call(MODELS, plant) ? (MODELS[plant as ModelKey] as Model).states : undefined) ?? [];
 export type ModelKey = keyof typeof MODELS;
 export const isModel = (x: unknown): x is ModelKey =>
   typeof x === 'string' && Object.prototype.hasOwnProperty.call(MODELS, x);

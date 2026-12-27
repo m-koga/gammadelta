@@ -10,7 +10,7 @@ import { eig } from './030-matrix.ts';
 import { csigmaMax } from './032-svd.ts';
 import { freq, loopFunctions, series, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
-import { weightS, weightT, weightU } from './050-models.ts';
+import { statesOf, weightS, weightT, weightU } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { S as SETTINGS, type Design, type State } from './060-state.ts';
@@ -247,6 +247,14 @@ function setOfState(st: State, G: SS) {
 // the time responses to the signals of the settings: of the nominal loop (null when it is unstable), of the plants
 // with the varied parameter and of the plant with the gain errors; the other loops first: the samples of the responses
 // follow the fastest oscillation of every closed loop (and the frequency of a sine reference or disturbance)
+// the initial state of a physical model (its values x1, x2, … in the settings, 0 for the others), when it is the
+// state of G; none for a plant without physical states
+function initialState(st: State, G: SS): number[] | undefined {
+  const states = statesOf(st.plant),
+    x = st.x0[st.plant];
+  if (!x || states.length !== G.n) return undefined;
+  return states.map((_, i) => x[`x${i + 1}`] ?? 0);
+}
 function timeResponses(
   st: State,
   G: SS,
@@ -262,7 +270,7 @@ function timeResponses(
       im: f,
     })),
     N = samples(st.tEnd, [poles, ...other.loops.map(l => l.poles), ...(other.gerrLoop?.poles ?? []), sines].flat()),
-    sig = { ref: st.ref, dist: st.dist, noise: st.noise, sat: st.sat.on ? st.sat.max : 0 },
+    sig = { ref: st.ref, dist: st.dist, noise: st.noise, sat: st.sat.on ? st.sat.max : 0, x0: initialState(st, G) },
     resp = isStable(lf.T) ? loopResponse(G, K, lf, Fr, sig, st.tEnd, N) : null;
   return {
     N,

@@ -186,3 +186,10 @@ body.popwin {
 .plant-sketch-svg .wall { stroke: var(--ink); stroke-width: 3; }
 .plant-sketch-svg .tray { stroke: var(--muted); stroke-width: 1; }
 .plant-sketch-svg .water { fill: #bcd5f5; }
+/* the states of a physical model and its initial state in the card Plant (420-settings.ts: buildStates) */
+.plant-states h4 { margin: 10px 0 4px; font-size: 13px; color: var(--accent); }
+.plant-states[hidden] { display: none; }
+.plant-states table.states { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+.plant-states table.states td { padding: 2px 6px 2px 0; vertical-align: top; }
+.plant-states table.states td.sym { white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.plant-states table.states td.unit { color: var(--muted); white-space: nowrap; }

@@ -1879,5 +1879,32 @@
  },
  "level": {
   "ja": "水位"
+ },
+ "Initial state": {
+  "ja": "初期状態"
+ },
+ "Angular velocity of the motor": {
+  "ja": "モーターの角速度"
+ },
+ "Angular velocity of the load": {
+  "ja": "負荷の角速度"
+ },
+ "Twist of the shaft": {
+  "ja": "軸のねじれ角"
+ },
+ "Position of the mass": {
+  "ja": "質量の位置"
+ },
+ "Velocity of the mass": {
+  "ja": "質量の速度"
+ },
+ "Top composition (deviation)": {
+  "ja": "塔頂の組成（偏差）"
+ },
+ "Bottom composition (deviation)": {
+  "ja": "塔底の組成（偏差）"
+ },
+ "Level of tank {n} (deviation)": {
+  "ja": "タンク {n} の水位（偏差）"
  }
 }

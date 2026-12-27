@@ -163,7 +163,7 @@ function saturatedLoop(G: SS, K: SS, F: SS | null, sig: Signals, tEnd: number, N
     ys = Array.from({ length: G.p }, () => new Array<number>(N + 1).fill(NaN)),
     us = Array.from({ length: G.m }, () => new Array<number>(N + 1).fill(NaN)),
     r = t.map(x => signalAt(rs.kind, rs.amp, rs.freq, x));
-  let xg = new Array<number>(G.n).fill(0),
+  let xg = Array.from({ length: G.n }, (_, i) => sig.x0?.[i] ?? 0),
     xk = new Array<number>(K.n).fill(0),
     xf = new Array<number>(F ? F.n : 0).fill(0),
     w = new Array<number>(G.m).fill(0);
@@ -220,5 +220,43 @@ export function loopResponse(
     addInto(ys, heldResponse(lf.T, v, tEnd, N), -1);
     addInto(us, heldResponse(lf.KS, v, tEnd, N), -1);
   }
+  if (sig.x0?.some(x => x !== 0)) {
+    const free = freeResponse(G, K, sig.x0, tEnd, N);
+    addInto(ys, free.ys);
+    addInto(us, free.us);
+  }
   return { t, ys, us, r: t.map(x => signalAt(rs.kind, rs.amp, rs.freq, x)) };
+}
+
+/** The response of the loop of G and K (u = K e, e = −y) with no signal from the initial state x0 of the plant (the
+ *  controller at 0), at N + 1 times from 0 to tEnd: every output and every input. The closed loop is
+ *  [x; x_K]' = [A − B D_K C, B C_K; −B_K C, A_K] [x; x_K], y = C x, u = C_K x_K − D_K C x (a plant with no direct
+ *  term: the physical models) */
+function freeResponse(G: SS, K: SS, x0: number[], tEnd: number, N: number): { ys: number[][]; us: number[][] } {
+  const h = tEnd / N,
+    n = G.n,
+    nk = K.n,
+    // D_K C
+    DKC = K.D.map(r => Array.from({ length: n }, (_, l) => r.reduce((s, d, i) => s + d * G.C[i][l], 0))),
+    A: Mat = Array.from({ length: n + nk }, (_, r) =>
+      Array.from({ length: n + nk }, (_, c) => {
+        if (r < n && c < n) return G.A[r][c] - G.B[r].reduce((s, b, j) => s + b * DKC[j][c], 0);
+        if (r < n) return G.B[r].reduce((s, b, j) => s + b * K.C[j][c - n], 0);
+        if (c < n) return -K.B[r - n].reduce((s, b, i) => s + b * G.C[i][c], 0);
+        return K.A[r - n][c - n];
+      }),
+    ),
+    E = expm(A.map(r => r.map(a => a * h)));
+  let x = [...x0.slice(0, n), ...new Array<number>(n - Math.min(n, x0.length) + nk).fill(0)];
+  const ys = Array.from({ length: G.p }, () => new Array<number>(N + 1).fill(0)),
+    us = Array.from({ length: G.m }, () => new Array<number>(N + 1).fill(0));
+  for (let k = 0; k <= N; k++) {
+    const xg = x.slice(0, n),
+      xk = x.slice(n);
+    for (let i = 0; i < G.p; i++) ys[i][k] = G.C[i].reduce((s, c, l) => s + c * xg[l], 0);
+    for (let j = 0; j < G.m; j++)
+      us[j][k] = K.C[j].reduce((s, c, l) => s + c * xk[l], 0) - DKC[j].reduce((s, d, l) => s + d * xg[l], 0);
+    x = mv(E, x);
+  }
+  return { ys, us };
 }

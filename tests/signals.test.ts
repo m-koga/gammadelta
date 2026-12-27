@@ -156,3 +156,21 @@ test('the saturation of the input: |u| limited, the linear response when the lim
   assert.deepEqual(readState({ sat: { on: true, max: 2 } }).sat, { on: true, max: 2 });
   assert.deepEqual(readState({ sat: { on: 'yes', max: -1 } }).sat, defaultState().sat);
 });
+
+test('the initial state of a physical model: the free response of the loop is added to the response to the signals', () => {
+  // the mass-spring-damper 1/(s² + 0.4 s + 4) with K = 1: y'' + 0.4 y' + 5 y = 0 from y(0) = 1, y'(0) = 0
+  const base = { ...defaultState(), plant: 'msd' as const, ctrl: 'pid' as const, tEnd: 10 };
+  base.pid = { kp: 1, ki: 0, kd: 0, tau: 0.001 };
+  const a = analyze(readState(JSON.parse(JSON.stringify(base)))),
+    b = analyze(readState(JSON.parse(JSON.stringify({ ...base, x0: { msd: { x1: 1, x2: 0 } } })))),
+    wd = Math.sqrt(5 - 0.04);
+  b.step!.t.forEach((t, k) => {
+    const free = Math.exp(-0.2 * t) * (Math.cos(wd * t) + (0.2 / wd) * Math.sin(wd * t));
+    assert.ok(Math.abs(b.step!.y[k] - a.step!.y[k] - free) < 1e-6, `t = ${t}`);
+    // u = −K y for the free part
+    assert.ok(Math.abs(b.step!.u[k] - a.step!.u[k] + free) < 1e-6);
+  });
+  // a state that does not fit the plant is ignored; an entered plant has none
+  const c = analyze(readState(JSON.parse(JSON.stringify({ ...base, x0: { twoMotor: { x1: 1 } } }))));
+  assert.deepEqual(c.step!.y, a.step!.y);
+});

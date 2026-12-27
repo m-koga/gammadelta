@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.46.0** (2026-12-27)
+**Version 0.47.0** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -147,7 +147,7 @@ Each panel has buttons at its top: **⠿** (top left) moves it (drag it to anoth
 
 ### 4.1 The example plants
 
-**Plant › Model** chooses one of these. Under the choice, a sketch shows the plant with the symbols of its parameters, its input $u$ (red) and its output $y$ (blue); its parameters follow:
+**Plant › Model** chooses one of these. Under the choice, a sketch shows the plant with the symbols of its parameters, its input $u$ (red) and its output $y$ (blue); its parameters follow. For a physical model (the two-inertia systems, the mass-spring-damper, the distillation column and the four-tank system) the card then lists its **States** (symbol, meaning, unit, in the order of its state-space model) and its **Initial state** $x(0)$, one input for each state: the time responses add the free response of the loop from $x(0)$ (the controller starting at 0) to the responses to the signals; the measures of the design specifications stay those of the step from rest.
 
 | Plant | What it shows |
 |---|---|

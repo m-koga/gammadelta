@@ -306,3 +306,24 @@ test('the actuator saturation: its section, the inputs limited, and its block in
   await page.uncheck('#satOn');
   await expect.poll(peak).toBeGreaterThan(0.02);
 });
+
+test('the states of a physical model and its initial state: listed, written into the settings, seen in the response', async ({
+  page,
+}) => {
+  await open(page);
+  await pid(page);
+  await card(page, 'plant');
+  await expect(page.locator('#plantStates table.states tr')).toHaveCount(3);
+  const x1 = page.locator('#plantStates input[data-key="x1"]');
+  await x1.fill('2');
+  await x1.dispatchEvent('change');
+  await expect.poll(async () => (await S(page)).x0.twoMotor.x1).toBe(2);
+  await expect
+    .poll(() =>
+      page.evaluate(() => (globalThis as unknown as { lastResult: { step: { y: number[] } } }).lastResult.step.y[0]),
+    )
+    .toBeCloseTo(2, 6);
+  // an entered plant has no states
+  await page.selectOption('#plantSel', 'tf');
+  await expect(page.locator('#plantStates')).toBeHidden();
+});

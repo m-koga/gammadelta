@@ -43,6 +43,8 @@ export interface State {
   /** a parameter of the plant varied by factors, with the controller of the nominal plant: on, the key of the
    *  parameter, the factors */
   vary: { on: boolean; key: string; factors: number[] };
+  /** the initial state of each physical model (x1, x2, … in the order of its states, 050-models.ts; none: 0) */
+  x0: Record<string, Record<string, number>>;
   /** the panel Norms and singular values: the system, the frequency of the SVD (rad/s), the input direction (deg) */
   norm: { sys: NormSys; w0: number; theta: number };
   /** the set of plants (087-uncertainty.ts): on, relative or additive errors, up to two parameters with their ranges of
@@ -125,6 +127,7 @@ export function defaultState(): State {
     gammaFactor: 1.1,
     tEnd: 1,
     vary: { on: false, key: 'JL', factors: [0.5, 2] },
+    x0: {},
     norm: { sys: 'G', w0: 1, theta: 0 },
     unc: {
       on: false,
@@ -191,6 +194,15 @@ function readVary(v: Record<string, unknown>, st: State) {
   if (Array.isArray(v.factors)) {
     const f = v.factors.filter(x => positive(x)).slice(0, MAX_FACTORS);
     if (f.length) st.vary.factors = f as number[];
+  }
+}
+// the initial states of the physical models: x1, x2, … of each, finite numbers
+function readX0(v: Record<string, unknown>, st: State) {
+  for (const [plant, x] of Object.entries(v)) {
+    const o = objectOf(x);
+    if (!/^\w{1,20}$/.test(plant) || !o) continue;
+    const kept = Object.fromEntries(Object.entries(o).filter(([k, y]) => /^x\d$/.test(k) && within(y, -1e6, 1e6)));
+    if (Object.keys(kept).length) st.x0[plant] = kept as Record<string, number>;
   }
 }
 // the system of the panel Norms and singular values
@@ -299,6 +311,7 @@ function readView(o: Record<string, unknown>, st: State) {
 // the sections of a state read by their readers
 const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => void][] = [
   ['vary', readVary],
+  ['x0', readX0],
   ['norm', readNorm],
   ['unc', readUnc],
   ['spec', readSpec],

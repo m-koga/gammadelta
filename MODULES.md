@@ -58,7 +58,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `050-models.ts` | Example plants, controllers and weights | 034 | 13 | 051 060 082 090 092 093 420 432 |
+| `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 051 060 082 090 092 093 420 432 |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
 | `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 074 075 076 429 492 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |

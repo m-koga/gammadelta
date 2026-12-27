@@ -5,7 +5,7 @@
    change of which writes into S and calls update(), and the values of the other inputs, whose events are in
    422-settings-events.ts (the inputs of the panels are written by their views: 408-panel-views.ts). */
 import { T } from './020-i18n.ts';
-import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
+import { MODELS, PID_PARAMS, SHAPE_PARAMS, statesOf, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plant.ts';
 import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
@@ -40,6 +40,41 @@ function paramRows(box: HTMLElement, ps: Param[], obj: () => Record<string, numb
   );
 }
 
+// T: States
+// T: Initial state
+// what the states of a physical model are (symbol, meaning, unit) and its initial state, one input for each state
+// (none for a model without physical states or an entered plant)
+function buildStates() {
+  const box = $('plantStates'),
+    states = statesOf(S.plant);
+  box.hidden = !states.length;
+  if (!states.length) return box.replaceChildren();
+  const table = el('table', 'states');
+  states.forEach((s, i) => {
+    const tr = el('tr');
+    tr.append(
+      el('td', 'sym', `x${'₁₂₃₄₅₆₇₈₉'[i]} = ${s.sym}`),
+      el('td', '', T(s.name, s.vars)),
+      el('td', 'unit', s.unit),
+    );
+    table.append(tr);
+  });
+  const rows = el('div', 'params');
+  paramRows(
+    rows,
+    states.map((s, i) => ({
+      key: `x${i + 1}`,
+      sym: `x${'₁₂₃₄₅₆₇₈₉'[i]}(0)`,
+      name: T(s.name, s.vars),
+      def: 0,
+      min: -1e6,
+      max: 1e6,
+    })),
+    () => (S.x0[S.plant] ??= Object.fromEntries(states.map((_, i) => [`x${i + 1}`, 0]))),
+  );
+  box.replaceChildren(el('h4', '', T('States')), table, el('h4', '', T('Initial state')), rows);
+}
+
 /** The options of a select (value, text) and its value (also for the selects of the panels) */
 export function options(id: string, items: [string, string][], value: string) {
   const sel = $<HTMLSelectElement>(id);
@@ -68,6 +103,7 @@ function buildPlantAndController() {
   sketch.hidden = !sketch.innerHTML;
   if (S.plant in MODELS) sketch.setAttribute('aria-label', T(MODELS[S.plant as keyof typeof MODELS].name));
   paramRows($('plantParams'), plantParams(S.plant), () => S.p[S.plant]);
+  buildStates();
   buildEntered();
   options(
     'ctrlSel',

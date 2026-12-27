@@ -27,4 +27,6 @@ export interface Signals {
   noise: number;
   /** the largest |u| of every input of the plant (the saturation of the actuators; 0: none) */
   sat: number;
+  /** the initial state of the plant (none: 0; the controller and the prefilter start at 0) */
+  x0?: number[];
 }

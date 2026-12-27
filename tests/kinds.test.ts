@@ -4,7 +4,7 @@
    controller (CONTROLLERS of 059-kinds.ts) on each example plant, with its design, its loop and its block diagram. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MODELS } from '../src/ts/050-models.ts';
+import { MODELS, statesOf } from '../src/ts/050-models.ts';
 import { CTRL_KINDS, ctrlDef } from '../src/ts/059-kinds.ts';
 import { defaultState } from '../src/ts/060-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
@@ -40,4 +40,17 @@ test('every example plant has a sketch in the card Plant, and an entered plant n
   for (const k of Object.keys(MODELS)) assert.match(plantSketch(k), /^<svg[\s\S]*<\/svg>$/, k);
   assert.equal(plantSketch('tf'), '');
   assert.equal(plantSketch('ss'), '');
+});
+
+// the default parameters of an example plant
+const defaultsOf = (k: string) => Object.fromEntries(MODELS[k as keyof typeof MODELS].params.map(p => [p.key, p.def]));
+
+test('the states of every physical model: one for each state of its state-space model, with a name and a unit', () => {
+  for (const k of Object.keys(MODELS)) {
+    const states = statesOf(k);
+    if (!states.length) continue;
+    assert.equal(states.length, MODELS[k as keyof typeof MODELS].sys(defaultsOf(k)).n, k);
+    for (const s of states) assert.ok(s.sym && s.name && typeof s.unit === 'string', k);
+  }
+  assert.deepEqual(statesOf('tf'), []);
 });

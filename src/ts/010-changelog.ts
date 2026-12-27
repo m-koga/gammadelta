@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.47.0',
+    d: '2026-12-27',
+    en: [
+      'As LambdaPhi, the card Plant of a physical model (the two-inertia systems, the mass-spring-damper, the distillation column and the four-tank system) lists its states (symbol, meaning, unit) and has an input for each of its initial state x(0): the time responses add the free response of the loop from x(0) (the controller starting at 0), also with saturation and for the varied parameter; the verdicts of the design specifications stay those of the step from rest. The initial states are kept in files and links.',
+      'The mass-spring-damper is a state-space model with the position and the velocity of the mass as its states (the same transfer function).',
+    ],
+    ja: [
+      'LambdaPhi と同様に，物理モデル（2 慣性系，ばね・質量・ダンパ系，蒸留塔，4 タンク系）の「制御対象」の区画に，状態の説明（記号，意味，単位）と，状態ごとの初期状態 x(0) の欄を加えた。時間応答には，x(0) からの閉ループの自由応答（制御器は 0 から）が加わる（飽和やパラメータの変化のときも）。設計仕様の判定は静止状態からのステップ応答のまま。初期状態はファイルとリンクに残る。',
+      'ばね・質量・ダンパ系を，質量の位置と速度を状態とする状態空間表現にした（伝達関数は同じ）。',
+    ],
+  },
+  {
     v: '0.46.0',
     d: '2026-12-27',
     en: [
