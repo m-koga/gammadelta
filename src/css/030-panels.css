@@ -153,3 +153,8 @@
 .ctrl-box > .note.formula > .tex > mjx-container {
   font-size: 118%;
 }
+/* a formula displayed on a line of its own under its sentence (the panel Transfer functions of the weights) */
+.results .note.formula.display {
+  margin: 2px 0 8px 24px;
+  color: var(--ink);
+}

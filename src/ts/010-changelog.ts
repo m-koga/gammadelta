@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.56.3',
+    d: '2026-12-27',
+    en: [
+      'The panel Transfer functions of the weights shows its formulas as displayed formulas under their sentences: ‖[W_S S; W_u KS; W_T T]‖∞ < γ after "W_S, W_T and W_u design the H∞ controller of mixed sensitivity", and ‖W_I T‖∞ < 1 after "robust stability".',
+    ],
+    ja: [
+      'パネル「重み関数の伝達関数」で，式を説明文の下に別行立てで示すようにした：「W_S，W_T，W_u で混合感度の H∞ 制御器を設計する」の後に ‖[W_S S; W_u KS; W_T T]‖∞ < γ，「ロバスト安定」の後に ‖W_I T‖∞ < 1。',
+    ],
+  },
+  {
     v: '0.56.2',
     d: '2026-12-27',
     en: [

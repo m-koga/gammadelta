@@ -86,6 +86,12 @@ const line = (html: string) => {
   return p;
 };
 const size = (r: number, c: number) => `${r}×${c}`;
+// a formula displayed on a line of its own (TeX, and its HTML until it is typeset)
+const display = (tex: string, html: string) => {
+  const p = el('p', 'note formula display');
+  p.innerHTML = texSpan(tex, html.replace(/_([A-Za-z]+)/g, '<sub>$1</sub>'));
+  return [p];
+};
 
 /** The panel State-space model of the plant */
 function drawSsPlant(r: Result) {
@@ -272,19 +278,33 @@ function drawTfWeights(r: Result, st: State) {
       ...(kind.w1 ? [one('W<sub>1</sub>', shapeCompensator(st.shape))] : []),
     ],
     notes = [
-      // T: W_S, W_T and W_u design the H∞ controller of mixed sensitivity (‖[W_S S; W_u KS; W_T T]‖∞ < γ).
+      // T: W_S, W_T and W_u design the H∞ controller of mixed sensitivity:
       // T: W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.
       kind.weights
-        ? 'W_S, W_T and W_u design the H∞ controller of mixed sensitivity (‖[W_S S; W_u KS; W_T T]‖∞ < γ).'
+        ? 'W_S, W_T and W_u design the H∞ controller of mixed sensitivity:'
         : 'W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.',
-      // T: W_I covers the relative error of the plants of the set (robust stability: ‖W_I T‖∞ < 1).
-      ...(set ? ['W_I covers the relative error of the plants of the set (robust stability: ‖W_I T‖∞ < 1).'] : []),
+      // T: W_I covers the relative error of the plants of the set; robust stability:
+      ...(set ? ['W_I covers the relative error of the plants of the set; robust stability:'] : []),
       // T: W₁ is the shaping weight of the H∞ loop shaping (the shaped plant G W₁).
       ...(kind.w1 ? ['W₁ is the shaping weight of the H∞ loop shaping (the shaped plant G W₁).'] : []),
       // T: With several loops, each weight acts on every channel (diag(W, …, W)).
       ...(r.G.m > 1 || r.G.p > 1 ? ['With several loops, each weight acts on every channel (diag(W, …, W)).'] : []),
     ];
-  $('tfWeightsBox').replaceChildren(tfTable(rows), ...notes.map(n => line(named(T(n)))), line(T(LOWEST)));
+  // the formula of a sentence ending with a colon, displayed on the line under it
+  const shown = (n: string) =>
+    n.startsWith('W_S, W_T and W_u design')
+      ? display(
+          '\\left\\|\\begin{bmatrix} W_S S \\\\ W_u K S \\\\ W_T T \\end{bmatrix}\\right\\|_\\infty < \\gamma',
+          '‖[W_S S; W_u KS; W_T T]‖∞ < γ',
+        )
+      : n.startsWith('W_I covers')
+        ? display('\\|W_I T\\|_\\infty < 1', '‖W_I T‖∞ < 1')
+        : [];
+  $('tfWeightsBox').replaceChildren(
+    tfTable(rows),
+    ...notes.flatMap(n => [line(named(T(n))), ...shown(n)]),
+    line(T(LOWEST)),
+  );
 }
 
 addView('ssplant', { draw: drawSsPlant });
