@@ -77,7 +77,7 @@ flowchart TD
 | `073-quiz-base.ts` | Self-check exercises: what a kind is made of, and the checking of an entry | 057 060 | 14 | 074 075 076 429 |
 | `074-quiz-loops.ts` | Self-check exercises: sensitivity, margins, norms, uncertainty and robust stability | 020 052 073 | 1 | 076 |
 | `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 076 |
-| `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 3 | 429 |
+| `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 4 | 429 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |

@@ -9,7 +9,7 @@ import { LANG, T } from './020-i18n.ts';
 import { QUIZ_NAMES } from './052-quiz-kinds.ts';
 import { S, setState, type State } from './060-state.ts';
 import { n4, parseEntry, type QuizAnswer, type QuizLine, quizOk } from './073-quiz-base.ts';
-import { QUIZZES, quizProblem, quizSettings } from './076-quiz.ts';
+import { QUIZZES, quizAnswers, quizProblem, quizSettings } from './076-quiz.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { buildSettings } from './420-settings.ts';
@@ -22,7 +22,7 @@ let shownKey = '',
   shown: { kind: QuizType; n: number } = { kind: 'sens1', n: 1 };
 const def = () => QUIZZES[shown.kind],
   problem = () => quizProblem(shown.kind, shown.n),
-  answers = () => def().answers(problem());
+  answers = () => quizAnswers(shown.kind, problem());
 // an answer as text
 const answerText = (a: QuizAnswer) => [a.v].flat().map(n4).join(', ');
 // a line of the statement or of the steps, in the language of the page

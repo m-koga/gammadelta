@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.44.0** (2026-12-26)
+**Version 0.44.1** (2026-12-27)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

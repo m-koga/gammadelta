@@ -9,7 +9,7 @@ import type { QuizType } from './052-quiz-kinds.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
 import { defaultState, type State } from './060-state.ts';
 import { uniformOf } from './072-signals.ts';
-import type { QuizDef, QuizProblem } from './073-quiz-base.ts';
+import type { QuizAnswer, QuizDef, QuizProblem } from './073-quiz-base.ts';
 import { LOOP_QUIZZES } from './074-quiz-loops.ts';
 import { DESIGN_QUIZZES } from './075-quiz-design.ts';
 
@@ -20,6 +20,8 @@ export const QUIZZES = { ...LOOP_QUIZZES, ...DESIGN_QUIZZES } as Record<QuizType
 export function quizProblem(kind: QuizType, n: number): QuizProblem {
   return QUIZZES[kind].make(uniformOf(Math.floor(Math.abs(n)) * QUIZZES[kind].seed + 7));
 }
+/** The true answers of a problem of a kind */
+export const quizAnswers = (kind: QuizType, p: QuizProblem): QuizAnswer[] => QUIZZES[kind].answers(p);
 /** The settings that put the problem in the simulator (the other settings at their defaults; the panels, the section
  *  of the settings and the exercise kept, the panel with the answer added to those shown), and that panel */
 export function quizSettings(kind: QuizType, n: number, st: State): { st: State; panel: PanelId } {

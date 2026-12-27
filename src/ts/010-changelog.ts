@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.44.1',
+    d: '2026-12-27',
+    en: [
+      'Development: the self-check exercises are part of the public API of the core (QUIZ_NAMES, quizProblem, quizAnswers, quizOk), for the problems and the questions of the Web edition of the textbook.',
+    ],
+    ja: [
+      '開発：自己採点の演習を計算の層の公開 API に入れた（QUIZ_NAMES，quizProblem，quizAnswers，quizOk）。教科書の章末問題と Web 版の問いで使う。',
+    ],
+  },
+  {
     v: '0.44.0',
     d: '2026-12-26',
     en: [

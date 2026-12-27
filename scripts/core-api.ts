@@ -15,6 +15,8 @@ export const CORE_API = {
   norms: ['hinfnorm', 'balred', 'hankelSV'],
   uncertainty: ['fitWeightI', 'weightIGain', 'kharitonov', 'valueSet', 'intervalPolynomial'],
   design: ['genPlantOf'],
+  // the self-check exercises: a problem of a kind and a number, its answers, and the check of an entry
+  exercises: ['QUIZ_NAMES', 'quizProblem', 'quizAnswers', 'quizOk'],
 } as const;
 
 /** The globals of the page only (the textbook's numbers and links): the results of the last update and the opening
