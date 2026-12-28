@@ -132,11 +132,11 @@ As in LambdaPhi: the whole setting saved to and opened from a JSON file, and put
 
 ## 7. Languages
 
-Japanese and English first; after the textbook is finished, the ten languages of SigmaOmega and LambdaPhi. The list of languages in `src/ts/015-languages.ts`, the translations in `src/i18n.json`.
+The ten languages of SigmaOmega and LambdaPhi: 日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский (version 0.57.0; Japanese and English before). The page follows the language of the browser and keeps the choice; the fonts of Chinese, Korean and Thai are their Noto fonts (`src/css/015-languages.css`, and the plots by `font` of each entry). The list of languages in `src/ts/015-languages.ts`, the translations in `src/i18n.json`.
 
 ## 8. User manual
 
-`docs/manual/manual.ja.md` and `manual.en.md` (made as LambdaPhi's). Version 0.42: in LambdaPhi's form — numbered chapters (introduction, quick start, the screen, setting up the system, reading the panels, analysing robustness, designing robust control, writing the inputs, exercises (version 0.43: self-check exercises and design tasks), saving and exporting, the textbook) with a table of contents, the version and the links to the other languages as generated blocks (`npm run manual`), and screenshots in `docs/manual/img/` (`npm run manual -- --shots`; left out of the page). `tests/manual.test.ts` checks that the blocks are up to date, that both languages have the same sections and screenshots, that every link reaches a heading, and that the manual names every plant, panel, group, section, controller, self-check exercise, design task, export and menu of the page.
+`docs/manual/manual.<lang>.md`, one for each language (made as LambdaPhi's; version 0.57.0: the ten languages, each with the names of its page and its own screenshots). Version 0.42: in LambdaPhi's form — numbered chapters (introduction, quick start, the screen, setting up the system, reading the panels, analysing robustness, designing robust control, writing the inputs, exercises (version 0.43: self-check exercises and design tasks), saving and exporting, the textbook) with a table of contents, the version and the links to the other languages as generated blocks (`npm run manual`), and screenshots in `docs/manual/img/` (`npm run manual -- --shots`; left out of the page). `tests/manual.test.ts` checks that the blocks are up to date, that every language has the same sections and screenshots, that every link reaches a heading, and that the manual names every plant, panel, group, section, controller, self-check exercise, design task, export and menu of the page.
 
 ## 9. Numerical methods (proposal)
 

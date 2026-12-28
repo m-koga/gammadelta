@@ -75,8 +75,8 @@ GammaDelta は、ブラウザで動くロバスト制御のシミュレーター
 
 ### 使い方と言語
 
-- **利用者マニュアル**：アプリの中（メニューバーの右端の「ヘルプ」）と、Markdown の [docs/manual](docs/manual/)（[manual.ja.md](docs/manual/manual.ja.md)、[manual.en.md](docs/manual/manual.en.md)）。各言語のページのスクリーンショットつき。
-- **言語**：日本語と英語（右上で切り替え。選んだ言語はブラウザに保存）。
+- **利用者マニュアル**：アプリの中（メニューバーの右端の「ヘルプ」）と、Markdown の [docs/manual](docs/manual/)（言語ごとの `manual.<lang>.md`。[manual.ja.md](docs/manual/manual.ja.md) など）。各言語のページのスクリーンショットつき。
+- **言語**：SigmaOmega・LambdaPhi と同じ 10 言語——日本語、English、中文（简体）、한국어、ไทย、Français、Deutsch、Español、Português、Русский（右上で切り替え。最初はブラウザの言語で開き、選んだ言語はブラウザに保存）。
 - **教科書**：教科書『動かしてわかるロバスト制御』（`m-koga/gammadelta-textbook`）のリンクは、例や問題の状態でページを開きます。教科書の Web 版は GammaDelta の計算の層（`gammadelta-core.js`）で計算します。
 
 ## 使い方
@@ -319,9 +319,9 @@ GammaDelta の多くは表でできています。新しい種類は表の 1 項
 
 ## 翻訳
 
-- UI の文字列は英語で書き、`src/i18n.json` の辞書（キーは英語の文字列）で日本語に訳します。訳の欠けと使われなくなった項目は `npm test` が報告します。
+- UI の文字列は英語で書き、`src/i18n.json` の辞書（キーは英語の文字列）でほかの 9 言語に訳します。訳の欠けと使われなくなった項目は `npm test` が報告します。
 - 利用者マニュアルは言語ごとに書いてあります（`docs/manual/manual.<lang>.md`）。画面の名前はその言語のもの、スクリーンショットもその言語のページです。
-- 言語を増やすとき（SigmaOmega・LambdaPhi の 10 言語など）は、`LANGUAGES` の項目と、その辞書とマニュアルを足します。
+- 言語を足すときは、`LANGUAGES` の項目、辞書のすべての項目の訳、マニュアルとそのスクリーンショット（`npm run manual -- --shots`）を足します。欠けているものは `npm test` が報告します。
 
 ## 版の管理と更新履歴
 

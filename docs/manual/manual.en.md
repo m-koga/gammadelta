@@ -5,13 +5,13 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.56.5** (2026-12-27)
+**Version 0.57.0** (2026-12-28)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
 
 <!-- BEGIN:langs -->
-[日本語](manual.ja.md) | English
+[日本語](manual.ja.md) | English | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | [Português](manual.pt.md) | [Русский](manual.ru.md)
 <!-- END:langs -->
 
 > This manual is the one the button **Help** of the simulator opens. The names of the screen are those of the English page. The screenshots are only in the version shown on GitHub.
@@ -104,7 +104,7 @@ The names the screen shows are written in **bold**. An item of a section of the 
 
 ### 3.1 The header and the menu bar
 
-The header has the name, the language (Japanese or English; the settings stay as they are) and the version, which opens the change log. The menu bar has these menus:
+The header has the name, the language (日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский; the settings stay as they are, and this manual is written in each of them) and the version, which opens the change log. The menu bar has these menus:
 
 | Menu | What it does |
 |---|---|

@@ -140,9 +140,10 @@ gives the same problem).
 ### Help and languages
 
 - **User manual** in the app ("Help" at the right end of the menu bar) and as Markdown in [docs/manual](docs/manual/):
-  [manual.en.md](docs/manual/manual.en.md), [manual.ja.md](docs/manual/manual.ja.md), with screenshots of the page in
-  each language.
-- **Languages**: Japanese and English (switched at the top right; the choice is saved in the browser).
+  one file for each language (`manual.<lang>.md`, starting from [manual.en.md](docs/manual/manual.en.md)), with
+  screenshots of the page in each language.
+- **Languages**: the ten languages of SigmaOmega and LambdaPhi — 日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский (switched at the top right; the
+  page starts in the language of the browser, and the choice is saved in it).
 - **The textbook**: the links of the textbook *Hands-On Robust Control* (`m-koga/gammadelta-textbook`) open the page
   with the state of an example or a problem, and its Web edition computes with the computing layers of GammaDelta
   (`gammadelta-core.js`).
@@ -448,12 +449,12 @@ checker and the tests name what is missing.
 
 ## Translation
 
-- UI strings are written in English and translated into Japanese through the dictionary in `src/i18n.json` (keys are
+- UI strings are written in English and translated into the other nine languages through the dictionary in `src/i18n.json` (keys are
   the English strings). `npm test` reports a missing translation and an entry no longer used.
 - The user manual is written in each language (`docs/manual/manual.<lang>.md`), with the names of the screen of that
   language and screenshots of the page in it.
-- More languages (as the ten of SigmaOmega and LambdaPhi) are added as entries of `LANGUAGES` with their dictionary and
-  manual.
+- A language is added as an entry of `LANGUAGES` with its text in every entry of the dictionary, its manual and its
+  screenshots (`npm run manual -- --shots`); `npm test` reports what it lacks.
 
 ## Versions and change log
 

@@ -1,0 +1,12 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 Masanobu Koga */
+/* The fonts of the languages whose script Noto Sans JP lacks (or draws in its Japanese forms): their own Noto font first */
+html[lang='zh-Hans'] body {
+  font-family: 'Noto Sans SC', 'Noto Sans JP', system-ui, sans-serif;
+}
+html[lang='ko'] body {
+  font-family: 'Noto Sans KR', 'Noto Sans JP', system-ui, sans-serif;
+}
+html[lang='th'] body {
+  font-family: 'Noto Sans Thai', 'Noto Sans JP', system-ui, sans-serif;
+}

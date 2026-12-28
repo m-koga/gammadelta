@@ -1,0 +1,403 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Masanobu Koga -->
+# Manual do usuário do GammaDelta
+
+Simulador de controle robusto
+
+<!-- BEGIN:version -->
+**Versão 0.57.0** (2026-12-28)
+<!-- END:version -->
+
+Masanobu Koga, Kyushu Institute of Technology
+
+<!-- BEGIN:langs -->
+[日本語](manual.ja.md) | [English](manual.en.md) | [中文（简体）](manual.zh.md) | [한국어](manual.ko.md) | [ไทย](manual.th.md) | [Français](manual.fr.md) | [Deutsch](manual.de.md) | [Español](manual.es.md) | Português | [Русский](manual.ru.md)
+<!-- END:langs -->
+
+> Este manual é o que o botão **Ajuda** do simulador abre. Os nomes da tela são os que a página em português mostra. As capturas de tela estão apenas na versão exibida no GitHub.
+
+## Índice
+
+<!-- BEGIN:toc -->
+- [1. Introdução](#1-introdução)
+  - [1.1 O que é o GammaDelta](#11-o-que-é-o-gammadelta)
+  - [1.2 Requisitos](#12-requisitos)
+  - [1.3 Como os nomes são escritos](#13-como-os-nomes-são-escritos)
+- [2. Início rápido](#2-início-rápido)
+- [3. A tela](#3-a-tela)
+  - [3.1 O cabeçalho e a barra de menus](#31-o-cabeçalho-e-a-barra-de-menus)
+  - [3.2 As configurações](#32-as-configurações)
+  - [3.3 Os painéis](#33-os-painéis)
+  - [3.4 Mover os painéis e mudar seu tamanho](#34-mover-os-painéis-e-mudar-seu-tamanho)
+- [4. Configurar o sistema](#4-configurar-o-sistema)
+  - [4.1 As plantas de exemplo](#41-as-plantas-de-exemplo)
+  - [4.2 Inserir uma planta própria](#42-inserir-uma-planta-própria)
+  - [4.3 O controlador](#43-o-controlador)
+  - [4.4 Referência, perturbação, ruído, saturação e tempo final](#44-referência-perturbação-ruído-saturação-e-tempo-final)
+  - [4.5 Incerteza da planta](#45-incerteza-da-planta)
+  - [4.6 Variações da planta (simulação)](#46-variações-da-planta-simulação)
+  - [4.7 Especificações de projeto](#47-especificações-de-projeto)
+  - [4.8 Polinômio intervalar](#48-polinômio-intervalar)
+- [5. Ler os painéis](#5-ler-os-painéis)
+  - [5.1 Diagrama de blocos](#51-diagrama-de-blocos)
+  - [5.2 Respostas temporais](#52-respostas-temporais)
+  - [5.3 Sensibilidade e sensibilidade complementar](#53-sensibilidade-e-sensibilidade-complementar)
+  - [5.4 Malha aberta: diagrama de Bode e diagrama de Nyquist](#54-malha-aberta-diagrama-de-bode-e-diagrama-de-nyquist)
+  - [5.5 Modelos: espaço de estados e funções de transferência](#55-modelos-espaço-de-estados-e-funções-de-transferência)
+  - [5.6 Avaliação de desempenho](#56-avaliação-de-desempenho)
+  - [5.7 Normas e valores singulares](#57-normas-e-valores-singulares)
+- [6. Analisar a robustez](#6-analisar-a-robustez)
+  - [6.1 Estabilidade robusta](#61-estabilidade-robusta)
+  - [6.2 Desempenho robusto e limites](#62-desempenho-robusto-e-limites)
+  - [6.3 Várias entradas e saídas](#63-várias-entradas-e-saídas)
+  - [6.4 Polinômio intervalar e teorema de Kharitonov](#64-polinômio-intervalar-e-teorema-de-kharitonov)
+- [7. Projetar controle robusto](#7-projetar-controle-robusto)
+  - [7.1 Conformação de malha clássica](#71-conformação-de-malha-clássica)
+  - [7.2 Projeto H∞](#72-projeto-h)
+  - [7.3 Sensibilidade mista](#73-sensibilidade-mista)
+  - [7.4 Conformação de malha H∞](#74-conformação-de-malha-h)
+  - [7.5 Dois graus de liberdade](#75-dois-graus-de-liberdade)
+  - [7.6 Vereditos das especificações de projeto](#76-vereditos-das-especificações-de-projeto)
+  - [7.7 Comparação de projetos](#77-comparação-de-projetos)
+  - [7.8 Redução de modelos](#78-redução-de-modelos)
+  - [7.9 Controle digital](#79-controle-digital)
+- [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
+- [9. Exercícios](#9-exercícios)
+  - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
+  - [9.2 Tarefas de projeto](#92-tarefas-de-projeto)
+- [10. Salvar, compartilhar e exportar](#10-salvar-compartilhar-e-exportar)
+- [11. O livro-texto](#11-o-livro-texto)
+<!-- END:toc -->
+
+## 1. Introdução
+
+### 1.1 O que é o GammaDelta
+
+O GammaDelta (γΔ: o limitante γ da norma H∞ e a incerteza Δ) é um simulador de controle robusto que funciona no navegador. Uma malha de realimentação formada por uma planta G e um controlador K é analisada frente a todo um conjunto de plantas, e não a um único modelo:
+
+L = GK,　S = (I + L)⁻¹,　T = L(I + L)⁻¹
+
+Você escolhe uma planta (um exemplo, ou suas próprias matrizes ou funções de transferência), descreve a sua incerteza (faixas dos parâmetros e um tempo morto, cobertas por uma ponderação W_I) e projeta um controlador: PID, conformação de malha clássica, sensibilidade mista H∞, conformação de malha H∞ ou um desacoplador para várias malhas. Os painéis mostram as funções de sensibilidade frente às suas ponderações, a estabilidade robusta pelo teorema do pequeno ganho, o desempenho robusto e seus limites, normas e valores singulares, o teorema de Kharitonov para polinômios intervalares, a comparação de projetos, a redução de modelos e o controle digital. As tarefas de projeto dão a cada estudante uma tarefa própria e avaliam o projeto.
+
+Foi feito para aulas de controle robusto e para o livro-texto *Hands-On Robust Control*. É o terceiro aplicativo de uma mesma família, depois do SigmaOmega (controle clássico) e do LambdaPhi (controle moderno), e funciona da mesma forma.
+
+### 1.2 Requisitos
+
+Um único arquivo HTML, num Chrome, Edge, Firefox ou Safari recente; nada a instalar. Todo o cálculo é feito no navegador, e as configurações não são enviadas a lugar nenhum. As fórmulas (as equações de estado e funções de transferência dos painéis, as fórmulas do cartão “Controlador”) são compostas pelo MathJax, carregado da internet; sem conexão, aparecem como texto simples. Um link da edição web do livro abre o GammaDelta com as configurações do seu exemplo ou problema.
+
+### 1.3 Como os nomes são escritos
+
+Os nomes que a tela mostra são escritos em **negrito**. Um item de uma seção das configurações é escrito “seção › item” (por exemplo **Incerteza da planta › Criar um conjunto de plantas**), e um item de um menu “menu › item” (por exemplo **Arquivo › Copiar link**).
+
+## 2. Início rápido
+
+1. Abra o GammaDelta. A planta é o **Sistema de duas inércias (velocidade do motor)**: um motor e uma carga unidos por um eixo elástico, com uma ressonância. O controlador é a **Sensibilidade mista H∞** com as ponderações padrão; os painéis mostram o **Diagrama de blocos**, a **Resposta temporal da saída**, o **Diagrama de Bode da sensibilidade e da sensibilidade complementar**, o **Diagrama de Bode da malha aberta** e a **Avaliação de desempenho**.
+2. Em **Sistema**, escolha **Incerteza da planta**, marque **Criar um conjunto de plantas** e pressione **Ajustar a ponderação ao conjunto**. A inércia da carga agora varia da metade ao dobro do seu valor, e a ponderação W_I cobre os erros relativos do conjunto.
+3. Em **Análise e projeto**, escolha **Estabilidade robusta**: mostra ‖W_I T‖∞, o veredito do teorema do pequeno ganho e se cada planta do conjunto dá uma malha estável.
+4. Em **Sistema › Controlador**, altere a largura de banda ω_B de W_S e veja |S|, |T| e as respostas mudarem; ou escolha outro tipo de controlador e compare os projetos (7.7).
+5. **Arquivo › Copiar link** dá um link que abre essas configurações.
+
+<!-- shot: overview -->
+![A primeira tela](img/overview.pt.png)
+
+## 3. A tela
+
+### 3.1 O cabeçalho e a barra de menus
+
+O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한국어, ไทย, Français, Deutsch, Español, Português, Русский; as configurações permanecem como estão, e este manual está escrito em cada um deles) e a versão, que abre o histórico de alterações. A barra de menus tem estes menus:
+
+| Menu | O que faz |
+|---|---|
+| **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
+| **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
+| **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov** |
+| **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
+| **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
+| **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
+
+Num celular, a página mostra as configurações ou os painéis, escolhidos pelos dois botões de uma barra na parte inferior da tela.
+
+### 3.2 As configurações
+
+O painel de configurações, à esquerda, mostra uma seção por vez, escolhida em **Sistema**; um clique numa parte do diagrama de blocos mostra a seção da sua configuração. **≪** acima dele o recolhe num botão estreito (**≫** o mostra de novo), **⇔** o alarga até metade da janela, e sua borda direita pode ser arrastada. **⧉** no canto superior direito de uma seção a abre numa janela separada.
+
+Cada alteração é recalculada na hora e redesenha todos os painéis. Um número é usado um instante após a última tecla; um valor fora da sua faixa é marcado ao sair do campo e não é usado. Uma matriz ou expressão que não pode ser lida é marcada com sua mensagem, e a última sem erro é mantida.
+
+### 3.3 Os painéis
+
+Os painéis à direita são escolhidos em **Gráficos** e **Análise e projeto**:
+
+| Grupo | Painéis |
+|---|---|
+| **Sistema de controle** | **Diagrama de blocos** (5.1), **Resposta temporal da saída**, **Resposta temporal da entrada** (5.2) |
+| **Planta** | **Modelo em espaço de estados da planta**, **Função de transferência da planta** (5.5), **Conjunto de plantas e ponderação** (4.5), **Modelo em espaço de estados da planta generalizada** (5.5) |
+| **Controlador** | **Modelo em espaço de estados do controlador**, **Função de transferência do controlador** (5.5) |
+| **Sensibilidade e sensibilidade complementar** | **Diagrama de Bode da sensibilidade e da sensibilidade complementar** (5.3), **Funções de transferência de S e T**, **Funções de transferência das ponderações** (5.5) |
+| **Malha aberta** | **Diagrama de Bode da malha aberta**, **Diagrama de Nyquist** (5.4) |
+| Análise e projeto | os painéis dos capítulos 5 a 7 |
+
+Um painel que as configurações não usam (por exemplo **Conformação de malha H∞** com um controlador PID) informa isso. Os painéis **Exercício de autoavaliação** e **Tarefa de projeto** vêm do menu **Exercícios**.
+
+### 3.4 Mover os painéis e mudar seu tamanho
+
+Cada painel tem botões no topo: **⠿** (canto superior esquerdo) o move (arraste-o para outra linha, ao lado de outro painel ou entre duas linhas; ou use as setas), **⧉** o abre numa janela separada, **⇤** o coloca sob o painel de configurações (**⇥** o traz de volta), e **×** o oculta (mostre-o de novo pelo seu menu). A borda inferior de um painel define sua altura, e a divisa entre dois painéis lado a lado reparte suas larguras; um clique duplo volta ao primeiro tamanho. O layout é mantido no navegador; **Exibição › Redefinir o layout** traz de volta o primeiro.
+
+## 4. Configurar o sistema
+
+### 4.1 As plantas de exemplo
+
+**Planta › Modelo** escolhe uma destas plantas. Sob a escolha, um esboço mostra a planta com os símbolos dos seus parâmetros, sua entrada $u$ (em vermelho) e sua saída $y$ (em azul); seguem seus parâmetros, com as unidades num modelo físico. Num modelo físico (os sistemas de duas inércias, o sistema massa-mola-amortecedor, a coluna de destilação e o sistema de quatro tanques), o cartão lista em seguida seus **Estados** (símbolo, significado, unidade, na ordem do seu modelo em espaço de estados) e seu **Estado inicial** $x(0)$, uma entrada por estado: as respostas temporais somam a resposta livre da malha a partir de $x(0)$ (o controlador começando em 0) às respostas aos sinais; as medidas das especificações de projeto continuam sendo as do degrau a partir do repouso. Nas demais plantas (a primeira ordem, a primeira ordem com um zero instável, o sistema de primeira ordem instável e as plantas inseridas), o cartão tem um **Estado inicial** para cada estado do modelo em espaço de estados da planta: os estados das matrizes inseridas, ou da realização da função de transferência que o painel **Modelo em espaço de estados da planta** mostra.
+
+| Planta | O que mostra |
+|---|---|
+| **Sistema de duas inércias (velocidade do motor)** | Um motor e uma carga unidos por um eixo elástico (inércias, rigidez e amortecimento do eixo, atrito); mede-se a velocidade do motor. A ressonância do eixo é o exemplo que percorre todo o livro |
+| **Sistema de duas inércias (velocidade da carga)** | O mesmo sistema medindo a velocidade da carga: mais difícil de controlar, pois o eixo fica entre a entrada e a saída |
+| **Primeira ordem** | K/(Ts + 1): a planta mais simples, com um tempo morto dado em **Incerteza da planta** |
+| **Massa-mola-amortecedor** | Uma ressonância pouco amortecida (massa, amortecimento, rigidez) |
+| **Primeira ordem com um zero instável** | Um zero no semiplano direito, que limita a largura de banda (6.2) |
+| **Sistema de primeira ordem instável** | Um polo instável com um atraso do atuador, que exige uma largura de banda acima dele (6.2) |
+| **Coluna de destilação (2 × 2)** | Uma planta cujo ganho muda muito com a direção da entrada (6.3) |
+| **Sistema de quatro tanques (2 × 2)** | O sistema de quatro tanques linearizado (seções, constantes das bombas, repartições das válvulas) |
+
+### 4.2 Inserir uma planta própria
+
+**Planta › Modelo** também oferece **Modelo em espaço de estados (inserido)** e **Função de transferência (inserida)**:
+
+- **Modelo em espaço de estados (inserido)**: as matrizes A, B, C, D escritas como no MATLAB, com as linhas separadas por ; ou uma quebra de linha: `[0 1; -10 -2]`. `D = 0` é a matriz nula.
+- **Função de transferência (inserida)**: cada elemento é uma expressão em s, como `10/(s^2 + 2 s + 10)` ou `1/(s + 1)(0.5 s + 1)` (um produto pode ser escrito sem * e tem prioridade sobre /). Vários elementos formam uma matriz, com os elementos separados por vírgulas e as linhas por ;: `[12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]`. Cada elemento é levado à forma irredutível.
+
+A planta tem tantas entradas quanto saídas (no máximo 4) e no máximo 20 estados, e cada elemento é próprio. Um texto é lido ao sair do campo. Uma planta inserida não tem parâmetros: seu conjunto de plantas consiste apenas do seu tempo morto, e nenhum parâmetro pode ser variado.
+
+### 4.3 O controlador
+
+**Controlador › Tipo** escolhe o controlador K (u = K e, e = r − y):
+
+| Tipo | Configurações |
+|---|---|
+| **Controlador PID** | **Ganho proporcional** K_P, **Ganho integral** K_I, **Ganho derivativo** K_D e **Filtro da derivada** τ. Com várias malhas, um PID em cada malha, com o sinal tirado de G(0) |
+| **Sensibilidade mista H∞** | As ponderações W_S (**Largura de banda de S** ω_B, **Fator de inclinação de W_S** M, **Limitante de \|S\| em baixas frequências** A), W_T (**Largura de banda de T** ω_T, os limitantes M_T e A_T de \|T\|) e W_u (**Ponderação de u**), e **γ / γ_opt**: o controlador é construído para um γ um pouco acima do menor γ_opt (7.2, 7.3) |
+| **Desacoplador G(0)⁻¹ com PID** | Para várias malhas: G(0)⁻¹ seguido do mesmo PID em cada malha (6.3) |
+| **Conformação de malha (ganho, PI, avanço, notch, filtro)** | K(s) = k · (s + ω_I)/s · avanço ou atraso · notch · filtro passa-baixas; uma frequência 0 omite o elemento (7.1) |
+| **Conformação de malha H∞ (Glover–McFarlane)** | O compensador da conformação de malha é a ponderação de conformação W₁, e o controlador K∞ que estabiliza G W₁ de forma robusta é colocado depois dele, K = W₁ K∞; **γ / γ_min**. Com várias malhas, **Várias malhas: W₁ inclui G(0)⁻¹** alinha as malhas em baixas frequências (7.4) |
+
+Cada função de transferência do cartão, K(s) (ou a ponderação de conformação W₁(s), ou o PID C(s) de cada malha com o desacoplador), W_S(s), W_T(s), W_u e F(s), fica no seu próprio quadro, com a fórmula logo antes dos parâmetros, e as abas sob **Tipo** (K(s), W₁(s) ou C(s), γ, W_S(s), W_T(s), W_u, F(s)) escolhem o quadro mostrado (as setas passam de uma a outra); um novo tipo de controlador mostra sua primeira aba, o próprio controlador. O quadro **Projeto H∞** (aba γ) contém γ / γ_opt ou γ / γ_min. Exceto no projeto H∞, as ponderações são usadas apenas para avaliar o desempenho (os painéis de S e T, o desempenho robusto). O **Pré-filtro da referência F(s)** = 1/(s/ω_F + 1)ⁿ (sua **Largura de banda do pré-filtro** e sua **Ordem do pré-filtro**; ω_F = 0: nenhum) dá a todo controlador um segundo grau de liberdade (7.5).
+
+### 4.4 Referência, perturbação, ruído, saturação e tempo final
+
+- **Referência**: a referência r₁ das respostas temporais, um **Degrau**, uma **Rampa** ou uma **Onda senoidal**, com sua **Amplitude** (e a **Frequência angular ω (rad/s)** de uma senoide), ou **Nenhuma (resposta livre)**: r = 0, de modo que as respostas temporais mostram apenas a resposta a partir do **Estado inicial** da planta (4.1), com a perturbação e o ruído, se houver. r no diagrama de blocos abre esta seção.
+- **Perturbação**: nenhuma, um degrau ou uma senoide, somada **Na entrada da planta (u + d)** ou **Na saída da planta (y + d)**, num canal de uma planta multivariável, a partir do **Tempo de início t₀ (s)**. O diagrama de blocos a desenha quando sua amplitude não é 0.
+- **Ruído de medição**: seu **Desvio padrão σ (0: nenhum)**, somado a cada saída medida (e = r − (y + n)); números pseudoaleatórios normais, iguais a cada vez.
+- **Saturação do atuador**: **Limitar cada entrada a |u| ≤ u_max** com a **Maior entrada u_max**. Cada entrada calculada pelo controlador é limitada antes de entrar na planta, e as respostas temporais são simuladas passo a passo. Não há anti-windup: um integrador continua integrando enquanto a entrada está limitada. O diagrama de blocos desenha seu bloco, e o painel Resposta temporal da entrada os limites ±u_max.
+
+O **Tempo final (s)** das respostas temporais é definido no topo do painel **Resposta temporal da saída** (e de **Resposta temporal da entrada**; um valor para ambos). As especificações de projeto e a comparação de projetos são medidas na resposta ao degrau sem saturação, quaisquer que sejam esses sinais.
+
+### 4.5 Incerteza da planta
+
+**Incerteza da planta › Criar um conjunto de plantas** cria um conjunto de plantas em torno da nominal: até dois parâmetros variados em faixas dadas como fatores dos seus valores nominais (por exemplo 0,5 a 2), com os **Pontos de cada faixa**, e um **Maior tempo morto (s)**. **Erro** escolhe o erro relativo (multiplicativo) ou aditivo. A ponderação
+
+W_I(s) = (τ s + r₀)/((τ/r∞) s + 1)
+
+deve cobrir os erros relativos |G_k − G|/|G| de cada planta do conjunto em cada frequência; seus r₀, r∞ e τ podem ser digitados, ou **Ajustar a ponderação ao conjunto** os encontra (r₀ a partir do erro em baixas frequências, r∞ a partir do seu maior valor, e o menor τ que cobre). O conjunto passa então a representar G(I + W_I Δ) com ‖Δ‖∞ ≤ 1.
+
+O painel **Conjunto de plantas e ponderação** desenha os ganhos das plantas do conjunto sobre o |G| nominal, e seus erros relativos sob |W_I|, com o número de plantas, se a ponderação cobre o conjunto, a maior razão entre o erro e a ponderação, e W_I(s).
+
+<!-- shot: set -->
+![O conjunto de plantas (inércia da carga de 0,5 a 2 vezes) e a ponderação ajustada](img/set.pt.png)
+
+### 4.6 Variações da planta (simulação)
+
+Esta seção altera a planta da simulação enquanto o controlador continua sendo o da planta nominal:
+
+- **Erros de ganho da planta**: G(I + E) (na entrada) ou (I + E)G (na saída) com E = diag(e₁, e₂, …), com os **Erros relativos** escritos como lista. Suas respostas são desenhadas tracejadas, e o painel Avaliação de desempenho diz se essa malha é estável. Numa planta multivariável, pequenos erros na entrada podem desarranjar um controlador baseado na inversa (6.3).
+- **Variar um parâmetro da planta**: um **Parâmetro** multiplicado por cada um dos **Fatores**; as respostas e |S| dessas plantas são desenhadas sobre as nominais, com a estabilidade de cada malha.
+
+### 4.7 Especificações de projeto
+
+**Especificações de projeto** define os limites da resposta ao degrau de r₁ para y₁ (0: não exigido): **Sobressinal ≤ (%)**, **Tempo de acomodação ≤ (s)** e **Maior |u| ≤**, e com **Também para cada planta do conjunto** também para a pior planta do conjunto. Os vereditos de desempenho nominal, estabilidade robusta e desempenho robusto também podem ser exigidos. O painel **Vereditos das especificações de projeto** mostra se o controlador os atende (7.6). O sobressinal é medido a partir do valor final.
+
+### 4.8 Polinômio intervalar
+
+**Polinômio intervalar** dá p(s) = a₀ + a₁s + … + aₙsⁿ com cada aᵢ entre seus **Limitantes inferiores** e **Limitantes superiores** (a partir de a₀, separados por vírgulas ou espaços), e a **Maior ω dos conjuntos de valores**. O painel **Polinômio intervalar e teorema de Kharitonov** o testa (6.4).
+
+## 5. Ler os painéis
+
+### 5.1 Diagrama de blocos
+
+O diagrama de blocos mostra o sistema que as configurações descrevem, desenhado a partir das partes que elas usam: o pré-filtro, o controlador com sua estrutura (os termos do PID, os elementos da conformação de malha, K∞ e W₁, as ponderações W_S, W_u, W_T da sensibilidade mista com z₁, z₂, z₃) e os valores dos seus parâmetros, o controlador digital com seu amostrador e segurador, a planta, os erros de ganho, a incerteza W_I Δ do conjunto, a perturbação, o ruído e a saturação. Um clique numa parte abre sua configuração.
+
+**Mostrar** escolhe **Sistema de controle** ou **Planta generalizada**. A planta generalizada P (entradas w, u; saídas z, y) é desenhada com o controlador embaixo: a planta da sensibilidade mista (com a incerteza Δ do conjunto de plantas, w_Δ e z_Δ), ou, na conformação de malha H∞, a planta do seu problema de fatores coprimos. **Arquivo › Exportar resultados** salva o diagrama como PNG ou SVG.
+
+<!-- shot: genplant -->
+![A planta generalizada da sensibilidade mista com a incerteza do conjunto](img/genplant.pt.png)
+
+### 5.2 Respostas temporais
+
+**Resposta temporal da saída** desenha as saídas y com a referência r; **Resposta temporal da entrada** desenha as entradas u (com o limite de |u| das especificações de projeto, e ±u_max com saturação). As plantas com um parâmetro variado ou com erros de ganho são desenhadas sobre a resposta nominal. São as respostas à referência, à perturbação e ao ruído de 4.4; com os padrões, a resposta ao degrau.
+
+### 5.3 Sensibilidade e sensibilidade complementar
+
+**Diagrama de Bode da sensibilidade e da sensibilidade complementar** desenha |S| e |T| (seus valores singulares com várias malhas) sob os limitantes 1/|W_S| e 1/|W_T|: onde uma curva fica abaixo do seu limitante, a função ponderada é menor que 1. |S| pequeno em baixas frequências significa bom seguimento e boa rejeição de perturbações; |T| pequeno em altas frequências significa robustez aos erros do modelo e ao ruído; S + T = I impede que ambos sejam pequenos na mesma frequência.
+
+### 5.4 Malha aberta: diagrama de Bode e diagrama de Nyquist
+
+**Diagrama de Bode da malha aberta** desenha os ganhos de G, K e L = GK e a fase de L, com o cruzamento de ganho; com a **Conformação de malha** acrescenta os limitantes |W_S| + 1 (|L| acima em baixas frequências) e 1/(|W_T| + 1) (|L| abaixo em altas frequências). **Diagrama de Nyquist** desenha L(jω) com o ponto −1 e o círculo da margem vetorial; com um conjunto de plantas, os discos |W_I L| em torno de L(jω), em vermelho onde um disco contém −1. A fase, as margens e o diagrama de Nyquist são para uma única malha (uma entrada e uma saída).
+
+### 5.5 Modelos: espaço de estados e funções de transferência
+
+- **Modelo em espaço de estados da planta**: a matriz [A B; C D] de G, com linhas e colunas rotuladas por x, u e y.
+- **Função de transferência da planta**, **Função de transferência do controlador**: cada elemento como razão de polinômios na forma irredutível (sem os polos e zeros que se cancelam, com denominador mônico), com seus polos e zeros. G_ij vai da entrada u_j para a saída y_i; K_ij do erro e_j para a entrada u_i.
+- **Modelo em espaço de estados do controlador**: [A_K B_K; C_K D_K] de K.
+- **Modelo em espaço de estados da planta generalizada**: [A B₁ B₂; C₁ D₁₁ D₁₂; C₂ D₂₁ D₂₂] da planta generalizada do diagrama de blocos, com linhas e colunas rotuladas pelos estados de G e das ponderações (x_S (W_S), …), pelas entradas w, u e pelas saídas z, y, com os tamanhos dos blocos.
+- **Funções de transferência de S e T**: cada elemento de S = (I + GK)⁻¹ e T = GK(I + GK)⁻¹ (S_ij e T_ij de r_j para e_i e y_i).
+- **Funções de transferência das ponderações**: W_S, W_T e W_u, W_I quando o conjunto de plantas está ativado, e a ponderação de conformação W₁ da conformação de malha H∞, com o uso de cada uma.
+
+### 5.6 Avaliação de desempenho
+
+**Avaliação de desempenho** lista os resultados das configurações: se a malha fechada é estável, γ_opt e o γ do controlador (controladores H∞), as normas H∞ ‖S‖∞, ‖T‖∞, ‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞ e ‖[W_S S; W_u KS; W_T T]‖∞, as margens de ganho, de fase e vetorial (1/‖S‖∞), a ordem do controlador, o pico de |u| na resposta ao degrau, a maior parte real dos polos de malha fechada e os próprios polos, e a estabilidade das malhas com erros de ganho ou com um parâmetro variado.
+
+### 5.7 Normas e valores singulares
+
+**Normas e valores singulares** desenha os valores singulares em frequência do **Sistema** escolhido: G, L, S, T, KS, ou, com várias malhas, S_I e T_I na entrada. Dá a norma H∞ com sua frequência e a norma H2, a decomposição em valores singulares em **SVD em ω₀ (rad/s)** com as direções principais de entrada e saída e o número de condição σ₁/σ₂, a matriz de ganhos relativos Λ(ω₀) e, com duas entradas, o ganho na **Direção da entrada θ (°)**.
+
+## 6. Analisar a robustez
+
+### 6.1 Estabilidade robusta
+
+**Estabilidade robusta** verifica a malha frente à ponderação W_I do conjunto (4.5): desenha |T| sob 1/|W_I| e |W_I T|, e dá ‖W_I T‖∞ com sua frequência, o veredito do teorema do pequeno ganho (robustamente estável quando ‖W_I T‖∞ < 1), a margem de estabilidade 1/‖W_I T‖∞ e as plantas do conjunto verificadas uma a uma (um tempo morto pela sua aproximação de Padé de ordem 2).
+
+O teste do pequeno ganho é suficiente, não necessário: na captura, a ponderação de primeira ordem que cobre a ressonância do conjunto é grande, então o teste diz não, embora cada planta do conjunto dê uma malha estável. Uma ponderação de ordem mais alta, ou um conjunto descrito com mais precisão, seria menos conservador.
+
+<!-- shot: robust -->
+![Estabilidade robusta da conformação de malha H∞ sobre o conjunto](img/robust.pt.png)
+
+### 6.2 Desempenho robusto e limites
+
+**Desempenho robusto e limites** desenha |W_S S|, |W T| e sua soma, sendo W o W_I do conjunto ou, caso contrário, W_T, com os três vereditos: desempenho nominal (‖W_S S‖∞ < 1), estabilidade robusta (‖W T‖∞ < 1) e desempenho robusto (‖|W_S S| + |W T|‖∞ < 1, para uma entrada e uma saída). Desenha ln|S| num eixo de frequência linear com a integral de sensibilidade de Bode (calculada, e pela sua fórmula a partir dos polos instáveis), e dá os zeros e polos instáveis de G com os limitantes inferiores |W_S(z)| e |W(p)| que eles impõem: um zero instável lento limita a largura de banda por cima, um polo instável rápido por baixo. Experimente **Primeira ordem com um zero instável** e **Sistema de primeira ordem instável**.
+
+### 6.3 Várias entradas e saídas
+
+Com uma planta 2 × 2, **Normas e valores singulares** mostra o quanto o ganho depende da direção da entrada (o número de condição e a matriz de ganhos relativos). O **Desacoplador G(0)⁻¹ com PID** inverte a planta em baixas frequências; **Variações da planta (simulação) › Erros de ganho da planta** mostra então como pequenos erros na entrada podem estragá-lo, e **Comparação de projetos** o compara com a sensibilidade mista e a conformação de malha H∞ em todas as combinações dos sinais dos erros, com a interação (o maior |y₂| após um degrau de r₁).
+
+### 6.4 Polinômio intervalar e teorema de Kharitonov
+
+**Polinômio intervalar e teorema de Kharitonov** testa o polinômio intervalar de 4.8: os quatro polinômios de Kharitonov, sua estabilidade e suas raízes, e o veredito (todos os polinômios da família são estáveis quando os quatro o são); e os conjuntos de valores p(jω) — retângulos — em 31 frequências até a maior ω, indicando se algum, numa grade fina, contém a origem (a condição de exclusão do zero).
+
+## 7. Projetar controle robusto
+
+### 7.1 Conformação de malha clássica
+
+Com **Conformação de malha (ganho, PI, avanço, notch, filtro)**, o compensador é construído a partir de um ganho, uma ação integral (frequência de canto ω_I), um avanço ou atraso (centro ω_m e razão α), um notch (frequência ω_n e o amortecimento dos seus zeros e polos) e um filtro passa-baixas (frequência de canto ω_f). O diagrama de Bode da malha aberta mostra |L| entre os limitantes |W_S| + 1 e 1/(|W_T| + 1); um notch na ressonância do sistema de duas inércias elimina o pico.
+
+### 7.2 Projeto H∞
+
+**Projeto H∞** mostra como o controlador H∞ da planta generalizada é encontrado: os níveis da bissecção em γ com o motivo pelo qual cada um falha (uma equação de Riccati sem solução estabilizante, ou ρ(X∞Y∞) ≥ γ²), as soluções X∞ e Y∞ com ρ(X∞Y∞) e γ² no γ escolhido, e a ordem e os polos do controlador. Um **γ / γ_opt** abaixo de 1 mostra por que não existe controlador nesse nível.
+
+### 7.3 Sensibilidade mista
+
+**Projeto de sensibilidade mista** mostra as funções ponderadas |W_S S|, |W_u KS| e |W_T T| frente a γ, e |S|, |T| e |KS| frente a γ/|W|, com o pico de cada termo e o maior (o termo que define γ), as larguras de banda de S e T, ‖S‖∞, ‖T‖∞, o maior |u|, a inclinação de |K| em altas frequências, as ordens de G e das ponderações e, com o conjunto de plantas, ‖W_I T‖∞ e as malhas estáveis do conjunto. Aumente ω_B para uma malha mais rápida, diminua ω_T para robustez em altas frequências, aumente w_u para uma entrada menor.
+
+<!-- shot: mix -->
+![Projeto de sensibilidade mista](img/mix.pt.png)
+
+### 7.4 Conformação de malha H∞
+
+Com **Conformação de malha H∞ (Glover–McFarlane)**, a malha é primeiro conformada por W₁ (o compensador da conformação de malha), e K∞ então estabiliza G W₁ de forma robusta frente à incerteza dos fatores coprimos. O painel **Conformação de malha H∞** desenha a malha conformada |G W₁| e a malha obtida |G K|, com γ_min, a maior margem de estabilidade ε_max = 1/γ_min, o γ e o ε do controlador, sua ordem e seus polos, e as margens de ganho e de fase. Um ε_max acima de cerca de 0,25 significa que a forma pode ser mantida de forma robusta; um ε_max pequeno pede uma nova forma.
+
+<!-- shot: hls -->
+![Conformação de malha H∞ do sistema de duas inércias](img/hls.pt.png)
+
+### 7.5 Dois graus de liberdade
+
+O **Pré-filtro da referência F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma a resposta à referência sem alterar a malha: a robustez é definida por K, o seguimento por F. É desenhado no diagrama de blocos e usado por todo controlador.
+
+### 7.6 Vereditos das especificações de projeto
+
+**Vereditos das especificações de projeto** mede a resposta ao degrau da planta nominal e, com **Também para cada planta do conjunto**, a da pior planta do conjunto: sobressinal, tempo de acomodação e maior |u| frente aos seus limites (4.7), e os vereditos de desempenho nominal, estabilidade robusta e desempenho robusto quando são exigidos.
+
+### 7.7 Comparação de projetos
+
+**Comparação de projetos** guarda até quatro projetos (**Guardar este projeto**: o controlador e o pré-filtro das configurações atuais) e os executa na planta e no conjunto das configurações: as respostas ao degrau de y e u (a planta nominal em traço grosso, as plantas do conjunto em traço fino), e uma tabela com o sobressinal, o tempo de acomodação e o maior |u| nominais e piores, as malhas estáveis do conjunto, ‖S‖∞ e ε. **Limite de |u| (0: nenhum)** simula os projetos com a entrada limitada. **Apagar os projetos guardados** os descarta.
+
+<!-- shot: compare -->
+![PI, sensibilidade mista e conformação de malha H∞ no mesmo conjunto](img/compare.pt.png)
+
+### 7.8 Redução de modelos
+
+**Redução de modelos** baixa a ordem do controlador (K, ou K∞ da conformação de malha H∞) por truncamento balanceado: **Ordem do controlador (0: completa)**. Desenha os valores singulares de Hankel (azul: mantidos, vermelho: removidos) e dá o limitante 2 Σ σᵢ dos removidos, o erro real ‖K − K_r‖∞ e o erro que garante a estabilidade da malha. O controlador reduzido é usado por todos os painéis.
+
+### 7.9 Controle digital
+
+**Controle digital** amostra o controlador (o reduzido, quando uma ordem é definida) com o **Período de amostragem Ts (0: nenhum)** e a **Discretização** (**Tustin (transformação bilinear)** ou **Segurador de ordem zero**). Desenha a resposta ao degrau nos instantes de amostragem frente à contínua, e dá o raio espectral da malha amostrada, suas margens de ganho, de fase e vetorial, as plantas do conjunto com malha amostrada estável e as equações de atualização do controlador discreto, x[k+1] = A x[k] + B e[k] e u[k] = C x[k] + D e[k], com os valores de A, B, C, D.
+
+## 8. Como escrever as entradas: resumo
+
+| Campo | Como se escreve | Exemplo |
+|---|---|---|
+| Matrizes A, B, C, D | elementos separados por espaços ou vírgulas, linhas por ; ou uma quebra de linha | `[0 1; -10 -2]` |
+| Função de transferência | uma expressão em s; um produto sem * tem prioridade sobre / | `10/(s^2 + 2 s + 10)`, `1/(s + 1)(0.5 s + 1)` |
+| Matriz de funções de transferência | elementos separados por vírgulas, linhas por ; | `[1/(s + 1), 0; 0, 2/(s + 3)]` |
+| Erros relativos, fatores | uma lista separada por vírgulas ou espaços | `0.2, -0.2`, `0.5, 2` |
+| Limitantes de um polinômio intervalar | a partir de a₀ | `1, 3, 2, 1` |
+
+## 9. Exercícios
+
+O menu **Exercícios** lista, sob os temas dos capítulos do livro (numerados), os tipos de exercício de autoavaliação e, por último, as tarefas de projeto. Escolhe-se um exercício por vez; **Nenhum (sem exercício)** o encerra.
+
+### 9.1 Exercícios de autoavaliação
+
+Um exercício de autoavaliação é um problema pequeno resolvido à mão. Escolher um tipo mostra apenas o painel **Exercício de autoavaliação** (os demais painéis são fechados); isso não altera as configurações. Cada **Número** (1 a 9999) dá um problema próprio, sempre o mesmo; **Novo problema** sorteia um número. Digite cada resposta (um número; uma lista separada por vírgulas quando o rótulo pedir) e pressione **Verificar**: cada entrada é marcada como certa ou errada, com tolerância de cerca de 1 %. **Mostrar a resposta** dá os valores verdadeiros, e **Mostrar os passos** mostra a solução passo a passo (**Próximo passo**). **Experimentar no simulador** coloca o problema nas configurações (a planta, o controlador, o conjunto de plantas, a ponderação ou o período de amostragem do problema; as demais configurações nos padrões) e mostra apenas os painéis onde se pode ler a resposta, com o exercício.
+
+| Tema | Tipos |
+|---|---|
+| Sensibilidade e margens | **Sensibilidade de uma malha de primeira ordem**, **Frequência de cruzamento de ganho e margem de fase** |
+| Normas e valores singulares | **Normas H∞ e H2 de um sistema de primeira ordem**, **Pico de ressonância de um sistema de segunda ordem**, **Valores singulares de uma matriz** |
+| Modelos de incerteza | **Erro relativo de um tempo morto**, **Ganho nominal de um ganho incerto** |
+| Estabilidade robusta | **Teorema do pequeno ganho**, **Teorema de Kharitonov** |
+| Desempenho robusto e limites | **Integral de sensibilidade de Bode**, **Limite devido a um zero instável** |
+| Várias entradas e saídas | **Matriz de ganhos relativos** |
+| Projeto | **Ponderação da sensibilidade** |
+| Redução de modelos e controle digital | **Valor singular de Hankel de um controlador de primeira ordem**, **Discretização pelo método de Tustin** |
+
+<!-- shot: quiz -->
+![Um exercício de autoavaliação sobre o teorema do pequeno ganho, com seus primeiros passos](img/quiz.pt.png)
+
+### 9.2 Tarefas de projeto
+
+**Exercícios** lista os tipos de tarefa de projeto sob **Tarefas de projeto**: **Controle robusto de um sistema de primeira ordem com tempo morto** (seu ganho numa faixa e um tempo morto), **Estabilização robusta de um sistema de primeira ordem instável** (seu ganho numa faixa, um atraso do atuador), **Controle robusto de posição de um sistema massa-mola-amortecedor** (sua massa e seu amortecimento em faixas) e **Controle robusto de velocidade de um sistema de duas inércias** (a inércia da carga numa faixa). Escolher um mostra o painel **Tarefa de projeto** no topo, com apenas os painéis de que a tarefa precisa (**Resposta temporal da saída**, **Resposta temporal da entrada**, **Vereditos das especificações de projeto** e **Estabilidade robusta**; os demais são fechados); escolha um **Número** (cada número dá outros valores) e pressione **Iniciar a tarefa**. A planta, o conjunto de plantas, as especificações e o tempo final da tarefa são definidos, e o controlador passa a ser zero. Projete qualquer controlador; cada alteração é avaliada na pior planta do conjunto (sobressinal, tempo de acomodação, maior |u| e as malhas estáveis do conjunto), e o painel diz se a planta, o conjunto, as especificações e o tempo final ainda são os da tarefa. **Projeto de referência** mostra um projeto que cumpre a tarefa (um controlador PI; um controlador PID para o sistema massa-mola-amortecedor). Numa turma, cada estudante pode receber um número e mostrar o link do seu projeto (**Arquivo › Copiar link**).
+
+<!-- shot: task -->
+![Uma tarefa de projeto cumprida pelo projeto de referência](img/task.pt.png)
+
+## 10. Salvar, compartilhar e exportar
+
+- **Arquivo › Copiar link**: um link com o idioma e as configurações no endereço, na forma `#lang=…&s=…`; ao abri-lo, começa-se com as mesmas configurações. Os links da edição web do livro têm a mesma forma.
+- **Arquivo › Salvar em arquivo**, **Arquivo › Abrir arquivo**: as configurações num arquivo JSON. As configurações também ficam guardadas no navegador.
+- **Arquivo › Restaurar padrões**: todas as configurações voltam ao primeiro valor.
+- **Arquivo › Exportar resultados**:
+  - **Resposta temporal (CSV)**: o tempo t, a referência r, cada saída y e cada entrada u.
+  - **Respostas em frequência (CSV)**: a frequência angular ω e os ganhos (dB) de G, K, L, S e T (o maior valor singular com várias malhas), e a fase de L para uma única malha.
+  - **Diagrama de blocos (PNG)**, **Diagrama de blocos (SVG)**: o diagrama de blocos das configurações como imagem.
+  - **Planta, controlador e planta generalizada (MATLAB/Octave)**, **Planta, controlador e planta generalizada (Python)**: suas matrizes como script.
+- No artefato, o visualizador pergunta antes de salvar um arquivo.
+
+## 11. O livro-texto
+
+Cada capítulo de *Hands-On Robust Control* tem quadros “Experimentar no GammaDelta”; na edição web, eles têm links que abrem o GammaDelta com suas configurações.
+
+| Livro | Recursos do GammaDelta |
+|---|---|
+| Capítulo 1 | o sistema de duas inércias, variar um parâmetro |
+| Capítulo 2 | S e T, as margens, o diagrama de Nyquist |
+| Capítulo 3 | normas e valores singulares |
+| Capítulo 4 | o conjunto de plantas e a ponderação W_I |
+| Capítulo 5 | estabilidade robusta, teorema de Kharitonov |
+| Capítulo 6 | desempenho robusto, os limites do desempenho |
+| Capítulo 7 | várias entradas e saídas, erros de ganho |
+| Capítulo 8 | especificações de projeto, tarefas de projeto |
+| Capítulo 9 | conformação de malha clássica |
+| Capítulo 10 | projeto H∞, a planta generalizada |
+| Capítulo 11 | sensibilidade mista |
+| Capítulo 12 | conformação de malha H∞, dois graus de liberdade, comparação de projetos |
+| Capítulo 13 | controle robusto de várias malhas |
+| Capítulo 14 | redução de modelos, controle digital |

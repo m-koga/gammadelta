@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.57.0',
+    d: '2026-12-28',
+    en: [
+      'Eight more languages, as SigmaOmega and LambdaPhi: Chinese (Simplified), Korean, Thai, French, German, Spanish, Portuguese and Russian. Every string of the page is translated, and the page starts in the language of the browser.',
+      'The user manual in each of the ten languages, with the names of its page and screenshots of the page in it.',
+      'Chinese, Korean and Thai are shown in their Noto fonts.',
+    ],
+    ja: [
+      'SigmaOmega・LambdaPhi と同じく 8 つの言語を加えた：中国語（簡体字），韓国語，タイ語，フランス語，ドイツ語，スペイン語，ポルトガル語，ロシア語。ページのすべての文字列を訳し，最初はブラウザの言語で開く。',
+      '利用者マニュアルを 10 の言語それぞれで書いた（その言語のページの名前とスクリーンショット）。',
+      '中国語・韓国語・タイ語はそれぞれの Noto フォントで表示する。',
+    ],
+  },
+  {
     v: '0.56.5',
     d: '2026-12-27',
     en: [

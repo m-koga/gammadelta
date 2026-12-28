@@ -24,9 +24,17 @@ const NAMES = (l: MLang): string => LANGUAGES[l].name;
 const VERSION: Record<MLang, (v: string, d: string) => string> = {
   ja: (v, d) => `**版 ${v}**（${d}）`,
   en: (v, d) => `**Version ${v}** (${d})`,
+  zh: (v, d) => `**版本 ${v}**（${d}）`,
+  ko: (v, d) => `**버전 ${v}** (${d})`,
+  th: (v, d) => `**รุ่น ${v}** (${d})`,
+  fr: (v, d) => `**Version ${v}** (${d})`,
+  de: (v, d) => `**Version ${v}** (${d})`,
+  es: (v, d) => `**Versión ${v}** (${d})`,
+  pt: (v, d) => `**Versão ${v}** (${d})`,
+  ru: (v, d) => `**Версия ${v}** (${d})`,
 };
 /** The heading of the table of contents in each language (left out of the table itself) */
-const CONTENTS = /^(目次|Contents)$/;
+const CONTENTS = /^(目次|Contents|目录|목차|สารบัญ|Sommaire|Inhalt|Índice|Содержание)$/;
 
 function latest(): { v: string; d: string } {
   const src = fs.readFileSync(path.join(ROOT, 'src', 'ts', '010-changelog.ts'), 'utf8'),
