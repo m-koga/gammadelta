@@ -8,15 +8,17 @@
    meanwhile), only when the panel is shown, and kept while its inputs stay the same. */
 import { T } from './020-i18n.ts';
 import { logspace } from './082-controller.ts';
-import type { State } from './060-state.ts';
+import { weightS } from './050-models.ts';
+import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { muAnalysis, type MuAnalysis, paramsAt, type UStructure, vertexSteps } from './099-structured.ts';
+import { muAnalysis, type MuAnalysis, paramsAt, rpAnalysis, type UStructure, vertexSteps } from './099-structured.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, num } from './412-view-kit.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
+import { onChange } from './422-settings-events.ts';
 
 /** The number of frequencies of μ */
 const MU_POINTS = 40;
@@ -25,6 +27,8 @@ interface Done {
   us: UStructure;
   mu: MuAnalysis;
   steps: ReturnType<typeof vertexSteps>;
+  /** μ of robust performance (when asked for) */
+  rp: ReturnType<typeof rpAnalysis> | null;
 }
 // the last result of μ, and the key of the one being computed
 let done: Done | null = null,
@@ -32,7 +36,16 @@ let done: Done | null = null,
 
 /** The inputs μ depends on */
 const keyOf = (r: Result, st: State) =>
-  JSON.stringify([st.plant, st.p[st.plant], st.upar.pct[st.plant], r.K, r.w[0], r.w[r.w.length - 1], st.tEnd]);
+  JSON.stringify([
+    st.plant,
+    st.p[st.plant],
+    st.upar.pct[st.plant],
+    r.K,
+    r.w[0],
+    r.w[r.w.length - 1],
+    st.tEnd,
+    st.upar.rp && st.w,
+  ]);
 
 // T: Computing μ…
 // T: The nominal closed loop is unstable: μ needs a stable loop
@@ -62,7 +75,13 @@ function drawMu(r: Result, st: State) {
     const w = logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), MU_POINTS),
       mu = muAnalysis(us, w),
       worst = Number.isFinite(mu.margin.margin) ? mu.margin.values : null;
-    done = { key, us, mu, steps: vertexSteps(st, us, r.K, worst, 600) };
+    done = {
+      key,
+      us,
+      mu,
+      steps: vertexSteps(st, us, r.K, worst, 600),
+      rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, r.K, mu.w) : null,
+    };
     pending = '';
     show(r, st, done);
   }, 20);
@@ -97,6 +116,7 @@ function show(r: Result, st: State, d: Done) {
       { x: m.w, y: m.sigma, color: '#b0368f', label: 'σ̄(M)', dash: [2, 3] },
       { x: m.w, y: m.upper, color: '#1f1a2b', label: T('upper bound of μ'), width: 2.2 },
       { x: m.w, y: m.lower, color: '#2a6fdb', label: T('lower bound of μ'), dash: [6, 4] },
+      ...(d.rp ? [{ x: m.w, y: d.rp.upper, color: '#e08a1e', label: T('μ of robust performance'), width: 2 }] : []),
       { x: m.w, y: m.w.map(() => 1), color: '#b9b0c9', label: '1', width: 1 },
     ],
   });
@@ -129,6 +149,13 @@ function show(r: Result, st: State, d: Done) {
         `${d.steps.unstable} / ${d.steps.steps.length}`,
         d.steps.unstable ? 'err' : 'ok',
       ],
+      ...(d.rp
+        ? [
+            [T('Nominal performance ‖[W_S S; W_u KS]‖∞'), num(d.rp.nominal), d.rp.nominal < 1 ? 'ok' : 'err'] as Row,
+            [T('Peak of μ of robust performance'), at(d.rp.peak.value, d.rp.peak.freq)] as Row,
+            [T('Robust performance (μ < 1)'), ...yesNo(d.rp.peak.value < 1)] as Row,
+          ]
+        : []),
     ];
   $('muInfo').replaceChildren(table(rows));
 }
@@ -156,4 +183,12 @@ function drawSteps(st: State, d: Done) {
   });
 }
 
-addView('mu', { draw: drawMu });
+// T: μ of robust performance
+// T: Nominal performance ‖[W_S S; W_u KS]‖∞
+// T: Peak of μ of robust performance
+// T: Robust performance (μ < 1)
+addView('mu', {
+  draw: drawMu,
+  build: () => ($<HTMLInputElement>('muRp').checked = S.upar.rp),
+  init: () => onChange<HTMLInputElement>('muRp', c => (S.upar.rp = c.checked)),
+});

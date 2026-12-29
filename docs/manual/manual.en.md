@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.60.1** (2026-12-29)
+**Version 0.61.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -63,6 +63,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.7 Comparison of designs](#77-comparison-of-designs)
   - [7.8 Model reduction](#78-model-reduction)
   - [7.9 Digital control](#79-digital-control)
+  - [7.10 D–K iteration](#710-dk-iteration)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -113,7 +114,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -299,6 +300,8 @@ The uncertain parameters of 4.9, pulled out of the plant and closed by the contr
 
 **Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown.
 
+With **Robust performance (W_S S and W_u KS of the card Controller)** ticked, the panel also computes μ of robust performance by the main loop theorem: a full block of performance from [W_S e; W_u u] (the weights of the card Controller) to the reference is added to Δ, and μ < 1 means that every plant of the box meets the performance.
+
 ## 7. Designing robust control
 
 ### 7.1 Classical loop shaping
@@ -345,6 +348,12 @@ The **Prefilter of the reference** F(s) = 1/(s/ω_F + 1)ⁿ (4.3) shapes the res
 ### 7.9 Digital control
 
 **Digital control** samples the controller (the reduced one when an order is set) with the **Sampling period Ts (0: none)** and the **Discretization** (**Tustin** or **Zero-order hold**). It draws the step response at the samples against the continuous one, and gives the spectral radius of the sampled loop, its gain, phase and vector margins, the plants of the set with a stable sampled loop, and the update equations of the discrete controller, x[k+1] = A x[k] + B e[k] and u[k] = C x[k] + D e[k], with the numbers of A, B, C, D.
+
+### 7.10 D–K iteration
+
+**D–K iteration** designs a controller for robust performance with the uncertain parameters of 4.9 and the weights W_S and W_u of the card Controller (μ synthesis). Each iteration designs the H∞ controller of the plant scaled by D(s) (the K step; the first with D = I), computes μ of its loop, and fits the scalings d_i(ω) of the upper bound of μ by stable minimum-phase D_i(s) of the **Order of the fits of D** (the D step). The real parameters are taken as complex in the D step, so the design is conservative for them.
+
+**Next iteration** runs one iteration, **Run D–K iteration** the rest up to the **Most iterations**; each iteration takes some seconds, and the iteration also stops when the peak of μ falls by less than 1 % or a controller does not stabilize the loop. The panel shows the upper bound of μ of each iteration, the scalings of the last D step with their fits, the record of the iterations (γ reached, the peak of μ with the real parameters real and all complex, the order of the controller, the method), and the step responses of the best controller at the vertices of the box with the nominal response of the controller of the settings.
 
 ## 8. Writing the inputs: a summary
 

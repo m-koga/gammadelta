@@ -11,7 +11,7 @@
    μ takes a few seconds: the panels compute it only when shown (and keep it while the inputs stay the same). */
 import { add, eig, eye, type Mat, mul, solve, sub } from './030-matrix.ts';
 import { csigmaMax } from './032-svd.ts';
-import { freq, lft, scaled, type SS } from './034-ss.ts';
+import { freq, lft, type Plant, scaled, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import type { UBlock } from './043-ulft.ts';
 import { muFreq } from './045-mu.ts';
@@ -182,4 +182,65 @@ export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<stri
     nominal: step({}),
     unstable: abs.filter(a => !(a < 0)).length,
   };
+}
+
+/** The block of performance: a full complex block from the two outputs of performance (W_S e, W_u u) to the reference */
+const PERF: UBlock = { name: 'perf', kind: 'full', rows: 1, cols: 2 };
+
+/** The generalized plant of robust performance: inputs [w; r; u], outputs [z; W_S e; W_u u; e] with e = r − y (the
+ *  controller u = K e), for the uncertain plant (inputs [w; u], outputs [z; y]), the weight W_S and the constant W_u;
+ *  and the structure of Δ with the block of performance last (the main loop theorem). Single loops only. */
+export function rpPlant(us: UStructure, WS: SS, wu: number): { P: Plant; blocks: UBlock[] } {
+  const P = us.P,
+    q = us.blocks.reduce((t, b) => t + b.rows, 0),
+    n = P.n,
+    ns = WS.n,
+    N = n + ns,
+    Bs = WS.B.map(r => r[0]),
+    Ds = WS.D[0][0],
+    Cy = P.C[q],
+    Dy = P.D[q],
+    A = Array.from({ length: N }, () => new Array<number>(N).fill(0)),
+    B = Array.from({ length: N }, () => new Array<number>(q + 2).fill(0)),
+    C = Array.from({ length: q + 3 }, () => new Array<number>(N).fill(0)),
+    D = Array.from({ length: q + 3 }, () => new Array<number>(q + 2).fill(0));
+  // the input columns of P: w (0…q−1) and u (q); of the generalized plant: w, r (q) and u (q + 1)
+  const col = (j: number) => (j < q ? j : q + 1);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) A[i][j] = P.A[i][j];
+    for (let j = 0; j <= q; j++) B[i][col(j)] = P.B[i][j];
+  }
+  // x_s' = A_s x_s + B_s e, e = r − C_y x − D_y [w; u]
+  for (let i = 0; i < ns; i++) {
+    for (let j = 0; j < ns; j++) A[n + i][n + j] = WS.A[i][j];
+    for (let j = 0; j < n; j++) A[n + i][j] = -Bs[i] * Cy[j];
+    for (let j = 0; j <= q; j++) B[n + i][col(j)] = -Bs[i] * Dy[j];
+    B[n + i][q] = Bs[i];
+  }
+  for (let i = 0; i < q; i++) {
+    for (let j = 0; j < n; j++) C[i][j] = P.C[i][j];
+    for (let j = 0; j <= q; j++) D[i][col(j)] = P.D[i][j];
+  }
+  // W_S e = C_s x_s + D_s e; W_u u; e
+  const rowE = (r: number, k: number) => {
+    for (let j = 0; j < n; j++) C[r][j] = -k * Cy[j];
+    for (let j = 0; j <= q; j++) D[r][col(j)] = -k * Dy[j];
+    D[r][q] = k;
+  };
+  rowE(q, Ds);
+  for (let j = 0; j < ns; j++) C[q][n + j] = WS.C[0][j];
+  D[q + 1][q + 1] = wu;
+  rowE(q + 2, 1);
+  return { P: { sys: { A, B, C, D, n: N, m: q + 2, p: q + 3 }, nu: 1, ny: 1 }, blocks: [...us.blocks, PERF] };
+}
+
+/** μ of robust performance of the controller K (u = K e) over the frequencies w: its bounds and peak, and the
+ *  nominal performance ‖[W_S S; W_u KS]‖∞ */
+export function rpAnalysis(us: UStructure, WS: SS, wu: number, K: SS, w: number[]) {
+  const rp = rpPlant(us, WS, wu),
+    M = lft(rp.P, K),
+    q = M.p - 2,
+    Mp: SS = { ...M, B: M.B.map(r => r.slice(q)), C: M.C.slice(q), D: M.D.slice(q).map(r => r.slice(q)), m: 1, p: 2 },
+    mu = muFreq(M, rp.blocks, w);
+  return { upper: mu.upper, lower: mu.lower, peak: mu.peakUpper, nominal: hinfnorm(Mp).norm };
 }

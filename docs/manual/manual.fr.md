@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.60.1** (2026-12-29)
+**Version 0.61.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -63,6 +63,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.7 Comparaison des conceptions](#77-comparaison-des-conceptions)
   - [7.8 Réduction de modèle](#78-réduction-de-modèle)
   - [7.9 Commande numérique](#79-commande-numérique)
+  - [7.10 Itération D–K](#710-itération-dk)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -113,7 +114,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -299,6 +300,8 @@ Les paramètres incertains de 4.9, extraits de l’installation et bouclés par 
 
 **Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché.
 
+Avec **Performance robuste (W_S S et W_u KS de la carte Correcteur)** coché, le panneau calcule aussi μ de performance robuste par le théorème de la boucle principale : un bloc plein de performance de [W_S e; W_u u] (les pondérations de la carte Correcteur) vers la consigne est ajouté à Δ, et μ < 1 signifie que toute installation de la boîte satisfait la performance.
+
 ## 7. Concevoir une commande robuste
 
 ### 7.1 Façonnage de boucle classique
@@ -345,6 +348,12 @@ Le **Préfiltre de la consigne F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) façonne la rép
 ### 7.9 Commande numérique
 
 **Commande numérique** échantillonne le correcteur (le correcteur réduit quand un ordre est fixé) avec la **Période d’échantillonnage Ts (0 : aucune)** et la **Discrétisation** (**Tustin (transformation bilinéaire)** ou **Bloqueur d’ordre zéro**). Elle trace la réponse indicielle aux instants d’échantillonnage face à la réponse continue, et donne le rayon spectral de la boucle échantillonnée, ses marges de gain, de phase et de module, les procédés de l’ensemble avec une boucle échantillonnée stable, et les équations de mise à jour du correcteur discret, x[k+1] = A x[k] + B e[k] et u[k] = C x[k] + D e[k], avec les valeurs de A, B, C, D.
+
+### 7.10 Itération D–K
+
+**Itération D–K** conçoit un correcteur de performance robuste avec les paramètres incertains de 4.9 et les pondérations W_S et W_u de la carte Correcteur (synthèse μ). Chaque itération calcule le correcteur H∞ de l’installation mise à l’échelle par D(s) (l’étape K ; la première avec D = I), calcule μ de sa boucle, et ajuste les mises à l’échelle d_i(ω) de la borne supérieure de μ par des D_i(s) stables à minimum de phase de l’**Ordre des ajustements de D** (l’étape D). Les paramètres réels sont pris comme complexes à l’étape D : la synthèse est conservatrice pour eux.
+
+**Itération suivante** lance une itération, **Lancer l’itération D–K** les suivantes jusqu’aux **Itérations au plus** ; chaque itération prend quelques secondes, et l’itération s’arrête aussi quand le pic de μ baisse de moins de 1 % ou qu’un correcteur ne stabilise pas la boucle. Le panneau montre la borne supérieure de μ de chaque itération, les mises à l’échelle de la dernière étape D et leurs ajustements, le relevé des itérations (γ atteint, pic de μ avec les paramètres réels réels et tout complexe, ordre du correcteur, méthode), et les réponses indicielles du meilleur correcteur aux sommets de la boîte avec la réponse nominale du correcteur des réglages.
 
 ## 8. Écrire les entrées : résumé
 

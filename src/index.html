@@ -377,9 +377,23 @@ window.MathJax = {
     </section>
     <section class="panel card" id="panel-mu">
       <h3></h3>
+      <div class="panel-controls"><label><input type="checkbox" id="muRp"> <span data-i18n>Robust performance (W_S S and W_u KS of the card Controller)</span></label></div>
       <canvas id="muPlot"></canvas>
       <canvas id="muStepPlot" class="short"></canvas>
       <div id="muInfo" class="results"></div>
+    </section>
+    <section class="panel card" id="panel-dk">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Order of the fits of D</span> <select id="dkOrder"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <label><span data-i18n>Most iterations</span> <input type="number" id="dkIter" step="1" min="1" max="8"></label>
+        <button type="button" id="dkNext" class="btn" data-i18n>Next iteration</button>
+        <button type="button" id="dkAll" class="btn" data-i18n>Run D–K iteration</button>
+      </div>
+      <canvas id="dkPlot"></canvas>
+      <canvas id="dkDPlot" class="short"></canvas>
+      <canvas id="dkStepPlot" class="short"></canvas>
+      <div id="dkInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>

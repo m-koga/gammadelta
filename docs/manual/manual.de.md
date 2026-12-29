@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.60.1** (2026-12-29)
+**Version 0.61.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -63,6 +63,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.7 Vergleich der Entwürfe](#77-vergleich-der-entwürfe)
   - [7.8 Modellreduktion](#78-modellreduktion)
   - [7.9 Digitale Regelung](#79-digitale-regelung)
+  - [7.10 D–K-Iteration](#710-dk-iteration)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -113,7 +114,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -299,6 +300,8 @@ Die unsicheren Parameter aus 4.9, aus der Strecke herausgezogen und mit dem Regl
 
 **Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird.
 
+Mit **Robuste Güte (W_S S und W_u KS der Karte Regler)** berechnet das Feld auch μ der robusten Güte nach dem Hauptschleifensatz: Ein voller Block der Güte von [W_S e; W_u u] (die Gewichte der Karte Regler) zur Führungsgröße wird zu Δ hinzugefügt, und μ < 1 bedeutet, dass jede Strecke des Quaders die Güte erfüllt.
+
 ## 7. Robuste Regelung entwerfen
 
 ### 7.1 Klassisches Loop-Shaping
@@ -345,6 +348,12 @@ Das **Vorfilter der Führungsgröße F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) formt die 
 ### 7.9 Digitale Regelung
 
 **Digitale Regelung** tastet den Regler (den reduzierten, wenn eine Ordnung gesetzt ist) mit der **Abtastzeit Ts (0: keine)** und der **Diskretisierung** (**Tustin (bilineare Transformation)** oder **Halteglied nullter Ordnung**) ab. Sie zeichnet die Sprungantwort zu den Abtastzeitpunkten gegenüber der kontinuierlichen und gibt den Spektralradius des Abtastkreises, seine Amplituden-, Phasen- und Vektorreserve, die Strecken der Menge mit stabilem Abtastkreis und die Aktualisierungsgleichungen des diskreten Reglers, x[k+1] = A x[k] + B e[k] und u[k] = C x[k] + D e[k], mit den Zahlen von A, B, C, D an.
+
+### 7.10 D–K-Iteration
+
+**D–K-Iteration** entwirft einen Regler für robuste Güte mit den unsicheren Parametern aus 4.9 und den Gewichten W_S und W_u der Karte Regler (μ-Synthese). Jede Iteration entwirft den H∞-Regler der mit D(s) skalierten Strecke (der K-Schritt; der erste mit D = I), berechnet μ seines Kreises und passt die Skalierungen d_i(ω) der oberen Schranke von μ durch stabile minimalphasige D_i(s) der **Ordnung der Anpassung von D** an (der D-Schritt). Die reellen Parameter werden im D-Schritt als komplex behandelt; für sie ist der Entwurf daher konservativ.
+
+**Nächste Iteration** führt eine Iteration aus, **D–K-Iteration ausführen** die restlichen bis zu **Höchstens Iterationen**; jede Iteration dauert einige Sekunden, und die Iteration hält auch an, wenn die Spitze von μ um weniger als 1 % sinkt oder ein Regler den Kreis nicht stabilisiert. Das Feld zeigt die obere Schranke von μ jeder Iteration, die Skalierungen des letzten D-Schritts mit ihren Anpassungen, das Protokoll der Iterationen (erreichtes γ, Spitze von μ mit reellen Parametern reell und alle komplex, Ordnung des Reglers, Verfahren) sowie die Sprungantworten des besten Reglers an den Ecken des Quaders mit der nominalen Antwort des Reglers der Einstellungen.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

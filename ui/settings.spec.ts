@@ -370,3 +370,23 @@ test('the uncertain parameters: the structure of Δ, the parameter plane and μ 
   await expect(page.locator('#uparRows .note')).toHaveCount(1);
   await expect(page.locator('#ulftInfo .note')).toHaveCount(1);
 });
+
+test('robust performance with μ, and D–K iteration one step at a time and to the end', async ({ page }) => {
+  await open(page);
+  await card(page, 'plant');
+  await page.selectOption('#plantSel', 'lag');
+  for (const id of ['mu', 'dk']) await panel(page, id);
+  await page.check('#muRp');
+  await expect.poll(async () => (await S(page)).upar.rp).toBe(true);
+  await expect(page.locator('#muInfo tr')).toHaveCount(13, { timeout: 20000 });
+  // D–K: its settings, one iteration, then the rest
+  await page.selectOption('#dkOrder', '1');
+  await page.fill('#dkIter', '2');
+  await page.press('#dkIter', 'Enter');
+  await expect.poll(async () => (await S(page)).upar.dk.iter).toBe(2);
+  await page.click('#dkNext');
+  await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 30000 });
+  await page.click('#dkAll');
+  await expect(page.locator('#dkInfo table tr')).toHaveCount(3, { timeout: 30000 });
+  await expect(page.locator('#dkInfo td', { hasText: '★' })).toHaveCount(1);
+});

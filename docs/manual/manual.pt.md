@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.60.1** (2026-12-29)
+**Versão 0.61.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -63,6 +63,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.7 Comparação de projetos](#77-comparação-de-projetos)
   - [7.8 Redução de modelos](#78-redução-de-modelos)
   - [7.9 Controle digital](#79-controle-digital)
+  - [7.10 Iteração D–K](#710-iteração-dk)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -113,7 +114,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -299,6 +300,8 @@ Os parâmetros incertos de 4.9, extraídos da planta e fechados pelo controlador
 
 **Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível.
 
+Com **Desempenho robusto (W_S S e W_u KS do cartão Controlador)** marcado, o painel calcula também μ de desempenho robusto pelo teorema da malha principal: um bloco cheio de desempenho de [W_S e; W_u u] (as ponderações do cartão Controlador) para a referência é acrescentado a Δ, e μ < 1 significa que toda planta da caixa atende o desempenho.
+
 ## 7. Projetar controle robusto
 
 ### 7.1 Conformação de malha clássica
@@ -345,6 +348,12 @@ O **Pré-filtro da referência F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma a respo
 ### 7.9 Controle digital
 
 **Controle digital** amostra o controlador (o reduzido, quando uma ordem é definida) com o **Período de amostragem Ts (0: nenhum)** e a **Discretização** (**Tustin (transformação bilinear)** ou **Segurador de ordem zero**). Desenha a resposta ao degrau nos instantes de amostragem frente à contínua, e dá o raio espectral da malha amostrada, suas margens de ganho, de fase e vetorial, as plantas do conjunto com malha amostrada estável e as equações de atualização do controlador discreto, x[k+1] = A x[k] + B e[k] e u[k] = C x[k] + D e[k], com os valores de A, B, C, D.
+
+### 7.10 Iteração D–K
+
+**Iteração D–K** projeta um controlador de desempenho robusto com os parâmetros incertos de 4.9 e as ponderações W_S e W_u do cartão Controlador (síntese μ). Cada iteração projeta o controlador H∞ da planta escalonada por D(s) (o passo K; o primeiro com D = I), calcula μ da sua malha e ajusta os escalonamentos d_i(ω) da limitante superior de μ por D_i(s) estáveis de fase mínima da **Ordem dos ajustes de D** (o passo D). Os parâmetros reais são tomados como complexos no passo D, de modo que o projeto é conservador para eles.
+
+**Próxima iteração** executa uma iteração e **Executar a iteração D–K** as restantes até o **Máximo de iterações**; cada iteração leva alguns segundos, e a iteração também para quando o pico de μ cai menos de 1 % ou um controlador não estabiliza a malha. O painel mostra a limitante superior de μ de cada iteração, os escalonamentos do último passo D com seus ajustes, o registro das iterações (γ alcançado, pico de μ com os parâmetros reais reais e tudo complexo, ordem do controlador, método) e as respostas ao degrau do melhor controlador nos vértices da caixa com a resposta nominal do controlador das configurações.
 
 ## 8. Como escrever as entradas: resumo
 

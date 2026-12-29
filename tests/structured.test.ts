@@ -3,7 +3,10 @@
 // The example plants with uncertain parameters (054-umodels.ts) and the loop M–Δ of the settings (099-structured.ts)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tf } from '../src/ts/034-ss.ts';
+import { freq, lft, series, stack, tf } from '../src/ts/034-ss.ts';
+import { hinfnorm } from '../src/ts/035-norms.ts';
+import { dkSteps } from '../src/ts/049-dk.ts';
+import { weightS, weightU } from '../src/ts/050-models.ts';
 import { hasUModel, uplant } from '../src/ts/054-umodels.ts';
 import { defaultState, readState, type State } from '../src/ts/060-state.ts';
 import { logspace } from '../src/ts/082-controller.ts';
@@ -14,6 +17,8 @@ import {
   muAnalysis,
   paramPlane,
   paramsAt,
+  rpAnalysis,
+  rpPlant,
   ustructure,
   vertexSteps,
   type UStructure,
@@ -115,4 +120,42 @@ test('the default ranges: every example plant with uncertain parameters is robus
   }
   // the two-inertia system (motor speed) with the H∞ mixed-sensitivity controller: robust, but not by much
   assert.ok(boxBounds(loopOf(stateOf('twoMotor', 'mixsyn')).us).km < 1.2);
+});
+
+test('the plant of robust performance: its block of Δ is the loop M–Δ, its block of performance [W_S S; W_u KS]', () => {
+  const st = stateOf('msd', 'pid'),
+    { r, us } = loopOf(st),
+    WS = weightS(st.w),
+    rp = rpPlant(us, WS, st.w.wu),
+    M = lft(rp.P, r.K),
+    q = us.blocks.length;
+  assert.deepEqual(
+    rp.blocks.map(b => `${b.name}:${b.kind}`),
+    ['m:real', 'k:real', 'perf:full'],
+  );
+  for (const om of [0.3, 2, 20]) {
+    const a = freq(M, om),
+      b = freq(us.M, om);
+    for (let i = 0; i < q; i++)
+      for (let j = 0; j < q; j++)
+        assert.ok(Math.abs(a.re[i][j] - b.re[i][j]) + Math.abs(a.im[i][j] - b.im[i][j]) < 1e-9);
+  }
+  const perf = hinfnorm(stack(series(r.S, WS), series(r.KS, weightU(st.w)))).norm,
+    a = rpAnalysis(us, WS, st.w.wu, r.K, logspace(-2, 3, 25));
+  assert.ok(Math.abs(a.nominal - perf) < 1e-6 * perf, `${a.nominal} vs ${perf}`);
+  // μ of robust performance is at least that of each part: nominal performance and robust stability
+  const rs = muAnalysis(us, logspace(-2, 3, 25));
+  assert.ok(a.peak.value >= a.nominal * (1 - 2e-3) && a.peak.value >= rs.peakUpper.value * (1 - 2e-3));
+});
+
+test('D–K iteration on the lag with uncertain gain and time constant: one step at a time, the peak of μ falls', () => {
+  const st = stateOf('lag', 'pid'),
+    { us } = loopOf(st),
+    rp = rpPlant(us, weightS(st.w), st.w.wu),
+    gen = dkSteps(rp.P, rp.blocks, { w: logspace(-2, 3, 20), order: 1, maxIter: 2 }),
+    a = gen.next(),
+    b = gen.next();
+  assert.ok(!a.done && !b.done && a.value.iteration === 1 && b.value.iteration === 2);
+  assert.ok(b.value.muPeak < 0.5 * a.value.muPeak, `${b.value.muPeak} vs ${a.value.muPeak}`);
+  assert.ok(gen.next().done);
 });

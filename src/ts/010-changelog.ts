@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.61.0',
+    d: '2026-12-29',
+    en: [
+      'New: robust performance in the panel Structured singular value μ (main loop theorem): with its box ticked, a full block of performance from [W_S e; W_u u] (the weights of the card Controller) to the reference is added to Δ; the panel draws μ of robust performance and gives its peak, its verdict and the nominal performance.',
+      'New: the panel D–K iteration: μ synthesis for robust performance with the uncertain parameters, one iteration at a time or to the end, with the order of the fits of D and the most iterations; the upper bound of μ of each iteration, the scalings of the last D step with their fits, the record of the iterations, and the step responses of the best controller at the vertices of the box.',
+      'Fix: H∞ control by LMIs takes the controller of the X, Y of the largest margin when the least trace stops short and gives a worse controller; D–K iteration tries γ further from γ_opt when the controller of the LMIs does not stabilize the loop (before, the iteration often stopped after its first step).',
+      'Development: the iterations of D–K one at a time (dkSteps), the generalized plant and μ of robust performance (rpPlant, rpAnalysis) in the core, and the manual (6.5, 7.10).',
+    ],
+    ja: [
+      '新規：パネル「構造化特異値 μ」のロバスト性能（主ループ定理）。チェックを入れると，[W_S e; W_u u]（カード「制御器」の重み）から目標値への性能の全ブロックを Δ に加え，ロバスト性能の μ を描き，その山，判定，公称性能を示す。',
+      '新規：パネル「D–K 反復」。不確かなパラメータでのロバスト性能のための μ 設計を，1 回ずつ，または最後まで実行する（D の当てはめの次数，反復の最大回数）。各反復の μ の上界，最後の D の段階のスケーリングとその当てはめ，反復の記録，最良の制御器での箱の頂点のステップ応答を示す。',
+      '修正：LMI による H∞ 制御で，最小のトレースの計算が途中で止まって制御器が悪くなるときは，最小の余裕を最大にした X，Y の制御器を使う。D–K 反復は，LMI の制御器でループが安定にならないとき γ_opt から離れた γ で解き直す（以前は最初の反復で止まることが多かった）。',
+      '開発：D–K の反復を 1 回ずつ進める関数（dkSteps），ロバスト性能の一般化制御対象と μ（rpPlant，rpAnalysis）をコアに入れ，マニュアル（6.5，7.10）を書いた。',
+    ],
+  },
+  {
     v: '0.60.1',
     d: '2026-12-29',
     en: [

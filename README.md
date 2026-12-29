@@ -78,7 +78,9 @@ the sources in `src/`.
 - **Structured uncertainty and μ**: the structure of Δ of the uncertain parameters and the check of its LFT; the
   stability on the plane of two parameters with the boxes guaranteed by the margin k_m and by the small-gain theorem;
   the upper and lower bounds of μ over frequency, robust stability with μ, the margin and the worst combination of
-  the parameters, and the step responses at the vertices of the box.
+  the parameters, and the step responses at the vertices of the box; robust performance with μ (main loop theorem).
+- **D–K iteration**: μ synthesis for robust performance with the uncertain parameters, one iteration at a time or to
+  the end: μ of each iteration, the scalings and their fits, the record, and the best controller at the vertices.
 - **Several inputs and outputs**: the relative gain array at a chosen frequency, the input sensitivity S_I and
   complementary sensitivity T_I, and the gain errors at the input or the output.
 

@@ -135,7 +135,7 @@ function projectedLmis(b: ReturnType<typeof blocks>) {
 }
 
 /** The H∞ controller by LMIs (see the head of the file) */
-export function hinfLmi(P0: Plant, opts: { factor?: number } = {}) {
+export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } = {}) {
   const P = balanced(P0),
     b = blocks(P),
     { D22, n } = b;
@@ -148,17 +148,20 @@ export function hinfLmi(P0: Plant, opts: { factor?: number } = {}) {
         [eye(n), Y],
       ]),
     bound = 1e4 * (n + 1);
-  // 1. γ_opt: minimize γ (variables X, Y, γ)
+  // 1. γ_opt: minimize γ (variables X, Y, γ), unless it is given (a second try at another γ)
   const c1 = [...new Array<number>(2 * q).fill(0), 1],
-    r1 = sdp(
-      lmi(c1, [
-        x => neg(M1(symVar(x, 0, n), x[2 * q])),
-        x => neg(M2(symVar(x, q, n), x[2 * q])),
-        x => XY(symVar(x, 0, n), symVar(x, q, n)),
-        x => [[bound - trace(symVar(x, 0, n)) - trace(symVar(x, q, n))]],
-      ]),
-    ),
-    gammaOpt = r1.x[2 * q],
+    r1 =
+      opts.gammaOpt === undefined
+        ? sdp(
+            lmi(c1, [
+              x => neg(M1(symVar(x, 0, n), x[2 * q])),
+              x => neg(M2(symVar(x, q, n), x[2 * q])),
+              x => XY(symVar(x, 0, n), symVar(x, q, n)),
+              x => [[bound - trace(symVar(x, 0, n)) - trace(symVar(x, q, n))]],
+            ]),
+          )
+        : null,
+    gammaOpt = r1 ? r1.x[2 * q] : opts.gammaOpt!,
     gamma = (opts.factor ?? 1.1) * gammaOpt;
   // 2. X, Y well inside the LMIs at γ: maximize s (variables X, Y, s)
   const r2 = sdp(
@@ -185,12 +188,17 @@ export function hinfLmi(P0: Plant, opts: { factor?: number } = {}) {
         ],
       ),
     ),
-    X = symVar(r3.x, 0, n),
-    Y = symVar(r3.x, q, n),
-    K = controllerOf(b, X, Y, gamma),
-    CL = lft(P, K),
-    achieved = isStable(CL) ? hinfnorm(CL).norm : Infinity;
-  return { gammaOpt, gamma, K, achieved, status: [r1.status, r2.status, r3.status] };
+    // the controller of X, Y of step 3, or of step 2 (also inside the LMIs) when that is better: the least trace
+    // can stop short, and its X, Y then give a worse controller or none
+    best = [r3.x, r2.x]
+      .map(xy => {
+        const K = controllerOf(b, symVar(xy, 0, n), symVar(xy, q, n), gamma),
+          CL = lft(P, K);
+        return { K, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity };
+      })
+      .reduce((u, v) => (v.achieved < u.achieved ? v : u)),
+    { K, achieved } = best;
+  return { gammaOpt, gamma, K, achieved, status: [r1?.status ?? 'given', r2.status, r3.status] };
   // whether the k-th variable of a symmetric matrix (symVar's order) is on its diagonal
   function isDiag(k: number) {
     for (let i = 0, o = 0; i < n; o += n - i, i++) if (k === o) return true;

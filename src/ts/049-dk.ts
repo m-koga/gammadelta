@@ -64,26 +64,30 @@ function hinfController(P: Plant, factor: number) {
     } catch {
       // the rank conditions fail: LMIs
     }
-  const r = hinfLmi(P, { factor });
+  // near γ_opt the controller of the LMIs can be badly conditioned (its loop unstable): γ further from it then
+  let r = hinfLmi(P, { factor });
+  for (const f of [1.3, 2])
+    if (!Number.isFinite(r.achieved) && f > factor) r = hinfLmi(P, { factor: f, gammaOpt: r.gammaOpt });
   return { K: r.K, gamma: r.gamma, achieved: r.achieved, method: 'lmi' as const };
 }
 
-/** D–K iteration (see the head of the file) */
-export function dkIteration(
+/** The iterations of D–K one at a time (see the head of the file): each yields its step; the generator ends after
+ *  maxIter iterations, when the peak of μ falls by less than 1 %, or when a controller does not stabilize the loop */
+export function* dkSteps(
   P: Plant,
   blocks: UBlock[],
   opts: { w: number[]; order?: number; maxIter?: number; factor?: number },
-): { best: DKStep; steps: DKStep[] } {
+): Generator<DKStep, void> {
   const order = opts.order ?? 1,
     maxIter = opts.maxIter ?? 5,
     factor = opts.factor ?? 1.05,
-    cblocks = blocks.map(b => ({ ...b, kind: b.kind === 'real' ? ('complex' as const) : b.kind })),
-    steps: DKStep[] = [];
-  let fits: DFit[] | null = null;
+    cblocks = blocks.map(b => ({ ...b, kind: b.kind === 'real' ? ('complex' as const) : b.kind }));
+  let fits: DFit[] | null = null,
+    prev = Infinity;
   for (let it = 1; it <= maxIter; it++) {
     const c = hinfController(scaledPlant(P, blocks, fits), factor),
       M = lft(P, c.K);
-    if (!isStable(M)) break;
+    if (!isStable(M)) return;
     const real = muFreq(M, blocks, opts.w),
       complexPeak = blocks.some(b => b.kind === 'real')
         ? muFreq(M, cblocks, opts.w).peakUpper.value
@@ -100,7 +104,7 @@ export function dkIteration(
     }
     // each fit weighted by μ at the frequency: the scalings matter where μ is large
     fits = d.map(di => dfit(opts.w, di, order, level));
-    steps.push({
+    yield {
       iteration: it,
       K: c.K,
       gamma: c.gamma,
@@ -112,10 +116,20 @@ export function dkIteration(
       mu: { w: real.w, lower: real.lower, upper: real.upper },
       d,
       fits,
-    });
-    const prev = steps.length > 1 ? steps[steps.length - 2].muPeak : Infinity;
-    if (real.peakUpper.value > 0.99 * prev) break;
+    };
+    if (real.peakUpper.value > 0.99 * prev) return;
+    prev = real.peakUpper.value;
   }
+}
+export type { DKStep };
+
+/** D–K iteration (see the head of the file): every step and the best (least peak of μ) */
+export function dkIteration(
+  P: Plant,
+  blocks: UBlock[],
+  opts: { w: number[]; order?: number; maxIter?: number; factor?: number },
+): { best: DKStep; steps: DKStep[] } {
+  const steps = [...dkSteps(P, blocks, opts)];
   if (!steps.length) throw new Error('D–K iteration: the first controller does not stabilize the loop');
   const best = steps.reduce((a, b) => (b.muPeak < a.muPeak ? b : a));
   return { best, steps };

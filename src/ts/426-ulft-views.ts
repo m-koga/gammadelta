@@ -64,9 +64,9 @@ function drawUlft(r: Result, st: State) {
       hi = b.nominal! + b.weight!;
     tr.append(
       el('td', '', paramLabel(st, b.name)),
-      el('td', '', T('real scalar')),
-      el('td', '', `${b.rows}`),
-      el('td', '', `${num(b.nominal!)} ± ${num(b.weight!)} (${num(lo)} – ${num(hi)})`),
+      el('td', 'v', T('real scalar')),
+      el('td', 'v', `${b.rows}`),
+      el('td', 'v', `${num(b.nominal!)} ± ${num(b.weight!)} (${num(lo)} – ${num(hi)})`),
     );
     t.append(tr);
   }

@@ -243,5 +243,6 @@ test('the menu Analysis and design ends with the verdicts, the evaluation, the c
     'ulft',
     'uplane',
     'mu',
+    'dk',
   ]);
 });

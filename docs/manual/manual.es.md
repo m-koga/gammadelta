@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.60.1** (2026-12-29)
+**Versión 0.61.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -63,6 +63,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.7 Comparación de diseños](#77-comparación-de-diseños)
   - [7.8 Reducción de modelos](#78-reducción-de-modelos)
   - [7.9 Control digital](#79-control-digital)
+  - [7.10 Iteración D–K](#710-iteración-dk)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -113,7 +114,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -299,6 +300,8 @@ Los parámetros inciertos de 4.9, extraídos de la planta y cerrados por el cont
 
 **Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible.
 
+Con **Desempeño robusto (W_S S y W_u KS de la tarjeta Controlador)** marcado, el panel calcula también μ de desempeño robusto por el teorema del lazo principal: se añade a Δ un bloque completo de desempeño de [W_S e; W_u u] (las ponderaciones de la tarjeta Controlador) a la referencia, y μ < 1 significa que toda planta de la caja cumple el desempeño.
+
 ## 7. Diseñar control robusto
 
 ### 7.1 Conformación de lazo clásica
@@ -345,6 +348,12 @@ El **Prefiltro de la referencia F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma la res
 ### 7.9 Control digital
 
 **Control digital** muestrea el controlador (el reducido cuando se fija un orden) con el **Periodo de muestreo Ts (0: ninguno)** y la **Discretización** (**Tustin (transformación bilineal)** o **Retenedor de orden cero**). Dibuja la respuesta al escalón en los instantes de muestreo frente a la continua, y da el radio espectral del lazo muestreado, sus márgenes de ganancia, de fase y vectorial, las plantas del conjunto con un lazo muestreado estable y las ecuaciones de actualización del controlador discreto, x[k+1] = A x[k] + B e[k] y u[k] = C x[k] + D e[k], con los valores de A, B, C, D.
+
+### 7.10 Iteración D–K
+
+**Iteración D–K** diseña un controlador de desempeño robusto con los parámetros inciertos de 4.9 y las ponderaciones W_S y W_u de la tarjeta Controlador (síntesis μ). Cada iteración diseña el controlador H∞ de la planta escalada por D(s) (el paso K; el primero con D = I), calcula μ de su lazo y ajusta los escalados d_i(ω) de la cota superior de μ con D_i(s) estables de fase mínima del **Orden de los ajustes de D** (el paso D). Los parámetros reales se toman como complejos en el paso D, así que el diseño es conservador para ellos.
+
+**Siguiente iteración** ejecuta una iteración y **Ejecutar la iteración D–K** las restantes hasta el **Máximo de iteraciones**; cada iteración tarda unos segundos, y la iteración se detiene también cuando el pico de μ baja menos del 1 % o un controlador no estabiliza el lazo. El panel muestra la cota superior de μ de cada iteración, los escalados del último paso D con sus ajustes, el registro de las iteraciones (γ alcanzado, pico de μ con los parámetros reales reales y todo complejo, orden del controlador, método) y las respuestas al escalón del mejor controlador en los vértices de la caja con la respuesta nominal del controlador de la configuración.
 
 ## 8. Cómo escribir las entradas: resumen
 
