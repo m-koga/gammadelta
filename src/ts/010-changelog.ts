@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.59.0',
+    d: '2026-12-29',
+    en: [
+      'Development: the computing layer of the second textbook, part 2 (not yet on the screen): μ synthesis by D–K iteration (049-dk.ts). The K step by the Riccati equations when they apply, otherwise by LMIs; the D step by the scalings of the upper bound of μ, each fitted by a stable minimum-phase D(s) (047-dfit.ts); the record of each iteration and the best one.',
+      'Development: H∞ control by LMIs (Gahinet and Apkarian), which needs neither D₁₁ = 0 nor the rank conditions (048-hinflmi.ts).',
+      'Development: semidefinite programs start as SDPT3 does, may start from a feasible point, and take variables on which no block depends; μ takes D = diag(d_i I) when asked.',
+      'Development: their accuracy in ACCURACY.md, and the test dk.',
+    ],
+    ja: [
+      '開発：2 冊目の教科書のための計算の層，その 2（画面にはまだ出さない）：D–K 反復による μ 設計（049-dk.ts）。K の段階はリカッチ方程式が使えるときはそれで，それ以外は LMI で。D の段階は μ の上界のスケーリングを，安定で最小位相の D(s) に当てはめる（047-dfit.ts）。各反復の記録と最良の反復を返す。',
+      '開発：LMI による H∞ 制御（Gahinet と Apkarian）。D₁₁ = 0 もランクの条件も要らない（048-hinflmi.ts）。',
+      '開発：半正定値計画は SDPT3 と同じ初期点から始め，実行可能な点からも始められ，どのブロックにも関わらない変数も扱う。μ は求めに応じて D = diag(d_i I) とする。',
+      '開発：その精度を ACCURACY.md に書き，テスト dk を加えた。',
+    ],
+  },
+  {
     v: '0.58.0',
     d: '2026-12-29',
     en: [

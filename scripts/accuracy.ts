@@ -26,6 +26,8 @@ import { ureal, ugrid, uss } from '../src/ts/043-ulft.ts';
 import { mu, muFreq, specRadius } from '../src/ts/045-mu.ts';
 import { paramMargin } from '../src/ts/046-param-margin.ts';
 import { scaled } from '../src/ts/034-ss.ts';
+import { dfit } from '../src/ts/047-dfit.ts';
+import { hinfLmi } from '../src/ts/048-hinflmi.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 
 const ja = process.argv.includes('--lang=ja');
@@ -466,6 +468,61 @@ table(
         mf.peakUpper.value,
         0.5,
       ),
+    ],
+  );
+}
+// 10. the fit of the scalings and H∞ control by LMIs (the parts of D–K iteration), against known answers and the Riccati design
+{
+  const D = tf([2, 2], [1, 10]),
+    ws = Array.from({ length: 40 }, (_, i) => 10 ** (-1 + (3 * i) / 39)),
+    mag = ws.map(om => Math.hypot(freq(D, om).re[0][0], freq(D, om).im[0][0])),
+    f = dfit(ws, mag, 1),
+    fitErr = Math.max(rel(f.k, 2), rel(f.zeros[0], 1), rel(f.poles[0], 10)),
+    Gp = tf([2], [0.2, 1.2, 1]),
+    P0 = mixsynPlant(Gp, tf([0.5], [1, 0.005]), tf([0.1], [1]), null),
+    P1 = mixsynPlant(Gp, tf([0.5, 1], [1, 0.01]), tf([0.1], [1]), null),
+    ric = hinfsyn(P0),
+    l0 = hinfLmi(P0),
+    l1 = hinfLmi(P1);
+  table(
+    tr(
+      'The parts of D–K iteration: the fit of a scaling and H∞ control by LMIs',
+      'D–K 反復の部品：スケーリングの当てはめと LMI による H∞ 制御',
+    ),
+    [
+      tr('Computation', '計算'),
+      tr('Result', '結果'),
+      tr('Reference', '参照'),
+      tr('Relative error or check', '相対誤差または確認'),
+    ],
+    [
+      [
+        tr(
+          'fit of ∣D(jω)∣ of D(s) = 2(s + 1)/(s + 10), order 1',
+          'D(s) = 2(s + 1)/(s + 10) の ∣D(jω)∣ の当てはめ（1 次）',
+        ),
+        `k = ${f.k.toPrecision(8)}, z = ${f.zeros[0].toPrecision(8)}, p = ${f.poles[0].toPrecision(8)}`,
+        'k = 2, z = 1, p = 10',
+        e(fitErr),
+      ],
+      [
+        tr('γ_opt by LMIs (D₁₁ = 0)', 'LMI による γ_opt（D₁₁ = 0）'),
+        l0.gammaOpt.toPrecision(6),
+        `${ric.gammaOpt.toPrecision(6)} ${tr('(Riccati, bisection to 10⁻³)', '（リカッチ、二分法 10⁻³）')}`,
+        e(rel(l0.gammaOpt, ric.gammaOpt)),
+      ],
+      [
+        tr('controller by LMIs (D₁₁ = 0): ‖F_l(P, K)‖∞ < γ', 'LMI による制御器（D₁₁ = 0）：‖F_l(P, K)‖∞ < γ'),
+        l0.achieved.toPrecision(6),
+        `γ = ${l0.gamma.toPrecision(6)}`,
+        pass(l0.achieved < l0.gamma),
+      ],
+      [
+        tr('controller by LMIs (D₁₁ ≠ 0): ‖F_l(P, K)‖∞ < γ', 'LMI による制御器（D₁₁ ≠ 0）：‖F_l(P, K)‖∞ < γ'),
+        l1.achieved.toPrecision(6),
+        `γ = ${l1.gamma.toPrecision(6)}`,
+        pass(l1.achieved < l1.gamma),
+      ],
     ],
   );
 }

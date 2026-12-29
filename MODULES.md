@@ -41,23 +41,26 @@ flowchart TD
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 32 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 28 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 31 files |
 | `031-complex.ts` | Complex matrices | 030 | 6 | 032 034 035 045 071 083 089 |
-| `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 082 083 084 090 431 |
+| `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 048 082 083 084 090 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 |
-| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 26 files |
-| `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 036 038 082 083 086 088 089 090 |
-| `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 082 |
+| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 29 files |
+| `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 036 038 048 049 082 083 086 088 089 090 |
+| `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 048 049 082 |
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
 | `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 2 | 082 |
 | `039-kharitonov.ts` | Parametric uncertainty: Kharitonov's theorem | 030 | 7 | 089 090 091 |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 041 051 |
 | `041-rational.ts` | Transfer functions written as expressions in s | 030 040 | 4 | 051 |
 | `042-tex.ts` | The format and the TeX of numbers and polynomials |  | 4 | 407 412 |
-| `043-ulft.ts` | Uncertain matrices and systems as LFTs | 030 032 034 | 14 | 045 046 |
-| `044-sdp.ts` | Semidefinite programs (LMIs) | 030 | 6 | 045 |
-| `045-mu.ts` | The structured singular value μ | 030 031 034 043 044 | 3 |  |
+| `043-ulft.ts` | Uncertain matrices and systems as LFTs | 030 032 034 | 14 | 045 046 049 |
+| `044-sdp.ts` | Semidefinite programs (LMIs) | 030 | 6 | 045 048 |
+| `045-mu.ts` | The structured singular value μ | 030 031 034 043 044 | 4 | 049 |
 | `046-param-margin.ts` | The stability margin of real parameters | 030 034 043 | 1 |  |
+| `047-dfit.ts` | Fitting a magnitude with a rational function | 030 034 | 2 | 049 |
+| `048-hinflmi.ts` | H∞ control by LMIs | 030 032 034 035 036 044 | 1 | 049 |
+| `049-dk.ts` | μ synthesis by D–K iteration | 030 034 035 036 043 045 047 048 | 1 |  |
 
 ## model (050–069)
 

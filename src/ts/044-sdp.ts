@@ -174,7 +174,13 @@ function combine(S: Mat, F: Mat[], used: number[], x: number[]): Mat {
 
 /** x with H x = b for the Schur complement H (symmetric positive definite; LU when its Cholesky factor fails) */
 function solvePD(H: Mat, b: number[]): number[] {
-  const L = cholPD(H);
+  // a variable on which no block depends (or a set of them) makes H singular: a small shift of the diagonal then
+  // leaves those directions at the least step
+  let L = cholPD(H);
+  if (!L) {
+    const t = H.reduce((s, r, i) => s + Math.abs(r[i]), 0) / Math.max(1, H.length);
+    L = cholPD(H.map((r, i) => r.map((v, j) => v + (i === j ? 1e-10 * (t || 1) : 0))));
+  }
   if (!L)
     return solve(
       H,
@@ -251,6 +257,13 @@ export function sdp(P: SDP, opts: { tol?: number; maxIter?: number } = {}): SDPR
   return { ...r, x, Z: r.Z.map((Zb, j) => scale(Zb, 1 / bs[j])), cost: P.c.reduce((s, ci, i) => s + ci * x[i], 0) };
 }
 
+/** The start of SDPT3 (Toh, Todd and Tütüncü): X₀ = ξI, Z₀ = ηI, sized to the data */
+function startScales(P: SDP, size: number, scaleData: number): [number, number] {
+  const sq = Math.sqrt(size),
+    ratio = P.c.map((ci, i) => (1 + Math.abs(ci)) / (1 + Math.max(...P.blocks.map(b => norm(b.F[i])))));
+  return [Math.max(10, sq, sq * Math.max(...ratio)), Math.max(10, sq, scaleData)];
+}
+
 // the interior-point steps on a scaled problem
 function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResult {
   const tol = opts.tol ?? 1e-8,
@@ -260,10 +273,11 @@ function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResul
     // the variables of each block whose matrices are not zero
     nonzero = P.blocks.map(b => b.F.flatMap((Fi, i) => (Fi.some(r => r.some(v => v !== 0)) ? [i] : []))),
     scaleData = 1 + Math.max(...P.blocks.map(b => norm(b.F0)), ...P.blocks.flatMap(b => b.F.map(norm))),
-    cnorm = 1 + Math.sqrt(P.c.reduce((s, v) => s + v * v, 0));
+    cnorm = 1 + Math.sqrt(P.c.reduce((s, v) => s + v * v, 0)),
+    [xi0, eta0] = startScales(P, size, scaleData);
   let x = new Array<number>(k).fill(0),
-    X = P.blocks.map(b => scale(eye(rows(b.F0)), scaleData)),
-    Z = P.blocks.map(b => scale(eye(rows(b.F0)), scaleData)),
+    X = P.blocks.map(b => scale(eye(rows(b.F0)), xi0)),
+    Z = P.blocks.map(b => scale(eye(rows(b.F0)), eta0)),
     it = 0,
     gap = Infinity,
     residual = Infinity,

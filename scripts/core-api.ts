@@ -32,7 +32,7 @@ export const CORE_API = {
     'lft',
   ],
   lmi: ['sdp', 'lmi', 'symVar'],
-  mu: ['mu', 'muFreq', 'specRadius', 'paramMargin'],
+  mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the self-check exercises: a problem of a kind and a number, its answers, and the check of an entry
   exercises: ['QUIZ_NAMES', 'quizProblem', 'quizAnswers', 'quizOk'],
 } as const;

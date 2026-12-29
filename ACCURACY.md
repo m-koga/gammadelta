@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document describes the numerical methods (algorithms) of those computations, and shows how accurate they are and what they were compared with and how. It describes version 0.58.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
+GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document describes the numerical methods (algorithms) of those computations, and shows how accurate they are and what they were compared with and how. It describes version 0.59.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
 
 ## Summary
 
@@ -19,6 +19,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | H∞ controllers (mixed sensitivity), H∞ loop shaping | the properties the controller must have | all hold |
 | Semidefinite programs (LMIs) | Lyapunov equation, eigenvalues, H∞ norm | 7 × 10⁻⁹ or less (the accuracy asked for, 10⁻⁸) |
 | Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
+| D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ (the Riccati bisection stops at 10⁻³); every controller reaches its γ |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -148,12 +149,18 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 - **Lower bound of μ**: the power iteration of Packard and Doyle for the complex blocks, the vertices and sweeps of the real parameters; the worst Δ found is returned with I − MΔ singular.
 - **Stability margin of real parameters**: for each direction of the parameters the least scaling at which a pole of the closed loop reaches the axis (or the loop stops being well posed) is found by a scan and bisection.
 
+### D–K iteration (`047-dfit.ts`, `048-hinflmi.ts`, `049-dk.ts`)
+
+- **Fitting the scalings**: D(s) = k ∏(s + z_i)/∏(s + p_i) with real z_i, p_i > 0 (stable and minimum phase, so D(s)⁻¹ is stable), its log-magnitude fitted to log d(ω) by Levenberg–Marquardt with the exact Jacobian, weighted by μ at each frequency, from several starts; the zeros and poles stay within the range of the frequencies.
+- **H∞ control by LMIs** (Gahinet and Apkarian): γ_opt from the two projected LMIs in X and Y; X, Y well inside the LMIs at γ = 1.1 γ_opt (the least margin maximized, then the least tr X + tr Y with half that margin); the closed-loop Lyapunov matrix from X and Y, and the controller from the bounded real lemma as an LMI in Ω = [[A_K, B_K], [C_K, D_K]], written in coordinates where that Lyapunov matrix is I. The plant's states are first balanced by a diagonal similarity. It needs only D₂₂ = 0.
+- **The iteration**: the K step by the Riccati equations when D₁₁ = 0 and their rank conditions hold, otherwise by LMIs; the D step by the upper bound of μ with every block complex and D = diag(d_i I); it stops when the peak of μ falls by less than 1 %.
+
 ### Why these methods, and their limits
 
 - **Stopping rules**: every iterative computation (the H∞ norm, the Riccati equations, the bisection on γ, the sensitivity integral) stops on a relative accuracy, so the accuracy does not depend on the units of the system.
 - **Agreement with the textbook**: the numbers of the textbook (`data/numbers.tex` of `m-koga/gammadelta-textbook`) are computed by this same computing layer, so the app and the book always agree.
 - **Accuracy may fall for large systems**: the methods are meant for small systems. Systems of more than 20 states (the cost of the Kronecker product), or nearly uncontrollable or unobservable ones (ill-conditioned Gramians), may lose accuracy.
-- **μ is computed between bounds**: the upper bound is found by a search over levels of LMIs, to a relative accuracy of 10⁻³ at each frequency of a plot and 10⁻⁴ at the peak. For real parameters, μ is not zero only at the frequencies where a pole crosses the axis, so the lower bound on a grid of frequencies misses the peak; the stability margin of the parameters (`046-param-margin.ts`) is found in the time domain instead. Design by μ (D–K iteration) and by LMI is not yet handled (planned for the second textbook).
+- **μ is computed between bounds**: the upper bound is found by a search over levels of LMIs, to a relative accuracy of 10⁻³ at each frequency of a plot and 10⁻⁴ at the peak. For real parameters, μ is not zero only at the frequencies where a pole crosses the axis, so the lower bound on a grid of frequencies misses the peak; the stability margin of the parameters (`046-param-margin.ts`) is found in the time domain instead. D–K iteration takes the real parameters as complex in its D step (the usual D–K iteration), so it is conservative for them; their real μ is still computed. The controllers made by LMIs reach their γ but are not as accurate as those of the Riccati equations, which D–K iteration uses whenever they apply.
 
 ## Results
 
@@ -222,9 +229,9 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 
 | Problem | LMI | Reference | Relative error |
 |---|---|---|---|
-| least tr X with AᵀX + XA + Q ⪯ 0 | 2.000000012 | 2.000000000 | 6.2e-9 |
-| largest eigenvalue | 4.732050811 | 4.732050808 | 6.6e-10 |
-| H∞ norm by the bounded real lemma | 2.551551819 | 2.551551815 | 1.4e-9 |
+| least tr X with AᵀX + XA + Q ⪯ 0 | 2.000000002 | 2.000000000 | 8.1e-10 |
+| largest eigenvalue | 4.732050818 | 4.732050808 | 2.2e-9 |
+| H∞ norm by the bounded real lemma | 2.551551827 | 2.551551815 | 4.4e-9 |
 
 ### Structured singular value μ, against the cases where it is known
 
@@ -232,9 +239,18 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 |---|---|---|---|---|
 | rank one, three real scalars: Σ∣u_i v_i∣ | 3.90000 | 3.90000 | 3.90000 | 0 |
 | rank one, three complex scalars: Σ∣u_i v_i∣ | 3.90000 | 3.90000 | 3.90000 | 0 |
-| one repeated complex scalar: ρ(M) | 2.48533 | 2.48533 | 2.48533 | 3.5e-13 |
-| three complex scalars (upper bound = μ) | 3.69728 | 3.69728 | 3.69728 | 1.2e-16 |
+| one repeated complex scalar: ρ(M) | 2.48533 | 2.48533 | 2.48533 | 3.1e-14 |
+| three complex scalars (upper bound = μ) | 3.69728 | 3.69728 | 3.69728 | 1.2e-11 |
 | k/(s + 1)³, k = 1 ± 0.5, gain 4: peak at √3 | 0.500000 | 0.500000 | 0.500000 | 1.1e-15 |
+
+### The parts of D–K iteration: the fit of a scaling and H∞ control by LMIs
+
+| Computation | Result | Reference | Relative error or check |
+|---|---|---|---|
+| fit of ∣D(jω)∣ of D(s) = 2(s + 1)/(s + 10), order 1 | k = 2.0000000, z = 1.0000000, p = 10.000000 | k = 2, z = 1, p = 10 | 1.8e-16 |
+| γ_opt by LMIs (D₁₁ = 0) | 0.209989 | 0.209976 (Riccati, bisection to 10⁻³) | 5.9e-5 |
+| controller by LMIs (D₁₁ = 0): ‖F_l(P, K)‖∞ < γ | 0.217951 | γ = 0.230988 | passes |
+| controller by LMIs (D₁₁ ≠ 0): ‖F_l(P, K)‖∞ < γ | 0.604224 | γ = 0.633211 | passes |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

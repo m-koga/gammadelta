@@ -86,13 +86,15 @@ function hermOf(x: number[], o: number, k: number): CMat {
 }
 
 /** The layout of the variables of D and G for a structure, and the scalings D_z, D_w, G (w side × z side) for them */
-function scalings(blocks: UBlock[]) {
+function scalings(blocks: UBlock[], scalarD = false) {
   const { nz, nw } = sizes(blocks),
     layout = blocks.map(b => {
+      // a repeated scalar has a full Hermitian D, unless D is asked to be d_i I for every block (D–K iteration)
       const k = b.rows,
-        nd = isScalar(b) ? hermCount(k) : 1,
+        herm = isScalar(b) && !scalarD,
+        nd = herm ? hermCount(k) : 1,
         ng = b.kind === 'real' ? hermCount(k) : 0;
-      return { b, k, nd, ng };
+      return { b, k, nd, ng, herm };
     }),
     count = layout.reduce((s, l) => s + l.nd + l.ng, 0);
   const build = (x: number[]) => {
@@ -110,7 +112,7 @@ function scalings(blocks: UBlock[]) {
             T.im[r0 + i][c0 + j] = H.im[i][j];
           }
       };
-      if (isScalar(l.b)) {
+      if (l.herm) {
         const H = hermOf(x, o, l.k);
         put(Dz, H, zi, zi);
         put(Dw, H, wi, wi);
@@ -178,17 +180,17 @@ function osborne(M: CMat, blocks: UBlock[]): number[] {
 function muUpper(
   M: CMat,
   blocks: UBlock[],
-  opts: { lower?: number; tol?: number; start?: { Dz: CMat; Dw: CMat; G: CMat } } = {},
+  opts: { lower?: number; tol?: number; start?: { Dz: CMat; Dw: CMat; G: CMat }; scalarD?: boolean } = {},
 ) {
   const tol = opts.tol ?? 1e-4,
-    sc = scalings(blocks),
+    sc = scalings(blocks, opts.scalarD),
     // the start: Osborne's diagonal scalings, G = 0
     d0 = osborne(M, blocks),
     x0 = new Array<number>(sc.count).fill(0);
   let o = 0;
   sc.layout.forEach((l, i) => {
     // the diagonal entries of a Hermitian variable: row k starts after 2(k − r) − 1 variables of each row r before it
-    if (isScalar(l.b)) for (let k = 0, p = o; k < l.k; k++) ((x0[p] = d0[i]), (p += 2 * (l.k - k) - 1));
+    if (l.herm) for (let k = 0, p = o; k < l.k; k++) ((x0[p] = d0[i]), (p += 2 * (l.k - k) - 1));
     else x0[o] = d0[i];
     o += l.nd + l.ng;
   });
@@ -302,7 +304,7 @@ function feasible(M: CMat, sc: ReturnType<typeof scalings>, beta: number) {
   for (const l of sc.layout) {
     const od = o,
       og = o + l.nd,
-      k = isScalar(l.b) ? l.k : 1;
+      k = l.herm ? l.k : 1;
     perBlock.push(x => shifted(herm(x, od, k), 1, -x[n]));
     perBlock.push(x => shifted(herm(x, od, k), -1, 1));
     if (l.ng) {
@@ -527,6 +529,21 @@ export function muFreq(M: SS, blocks: UBlock[], w: number[]) {
   if (atInf.upper > peakU.value) peakU = { value: atInf.upper, freq: Infinity, scal: atInf.scalings };
   if (atInf.lower > peakL.value) peakL = { value: atInf.lower, freq: Infinity, delta: atInf.delta };
   return { w, lower, upper, peakLower: peakL, peakUpper: { value: peakU.value, freq: peakU.freq } };
+}
+
+/** The scalings of the D step of D–K iteration at one frequency: the upper bound of μ with every block taken as
+ *  complex and D = diag(d_i I) (one positive number for each block), and those numbers divided by the last one (the
+ *  block of performance), with the scalings to start the next frequency from */
+export function muDScales(M: CMat, blocks: UBlock[], start?: { Dz: CMat; Dw: CMat; G: CMat }) {
+  const cblocks = blocks.map(b => ({ ...b, kind: b.kind === 'real' ? ('complex' as const) : b.kind })),
+    r = muUpper(M, cblocks, { tol: 1e-3, start, scalarD: true });
+  let o = 0;
+  const d = cblocks.map(b => {
+    const v = r.scal.Dz.re[o][o];
+    o += b.cols;
+    return v;
+  });
+  return { value: r.value, d: d.map(v => Math.sqrt(v / d[d.length - 1])), scal: r.scal };
 }
 
 /** The spectral radius of a complex square matrix (μ for one repeated complex scalar) */
