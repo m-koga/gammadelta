@@ -5,7 +5,7 @@
 鲁棒控制仿真器
 
 <!-- BEGIN:version -->
-**版本 0.62.0**（2026-12-29）
+**版本 0.62.1**（2026-12-29）
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

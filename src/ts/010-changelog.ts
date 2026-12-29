@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.62.1',
+    d: '2026-12-29',
+    en: [
+      'Fix: the Japanese notes of the uncertain parameters and the manual name the mass-spring-damper as the menu Model does.',
+    ],
+    ja: [
+      '修正：不確かなパラメータの注記とマニュアルの日本語で，ばね・質量・ダンパ系をメニュー「モデル」と同じ名前で書く。',
+    ],
+  },
+  {
     v: '0.62.0',
     d: '2026-12-29',
     en: [
