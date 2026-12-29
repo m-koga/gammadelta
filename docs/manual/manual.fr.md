@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.64.0** (2026-12-30)
+**Version 0.65.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -66,6 +66,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.10 Itération D–K](#710-itération-dk)
   - [7.11 Inégalités matricielles linéaires (LMI)](#711-inégalités-matricielles-linéaires-lmi)
   - [7.12 Analyse par LMI](#712-analyse-par-lmi)
+  - [7.13 Conception par LMI](#713-conception-par-lmi)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -116,7 +117,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -370,6 +371,12 @@ Le plan montre les points d’une grille où chaque bloc est défini positif, le
 **Analyse par LMI** résout des LMI sur la boucle fermée des réglages. Pour le **Système des normes** choisi (**sensibilité complémentaire T**, **sensibilité S** ou **KS (de r à u)**), il donne la norme H∞ par le lemme réel borné et la norme H2 par sa LMI, chacune à côté de la valeur obtenue par la dichotomie hamiltonienne ou le grammien. Pour les paramètres incertains de la carte **Paramètres incertains**, il examine la boucle fermée aux sommets de leur boîte : stabilité quadratique (une seule matrice de Lyapunov X pour tous les sommets) sur la boîte des réglages et plus grand facteur k_Q de la boîte qui la garde, à côté de la marge de stabilité exacte k_m des paramètres réels. Le bouton **X dépendant des paramètres** fait de même avec une matrice de Lyapunov par sommet (un X dépendant des paramètres, avec des matrices auxiliaires communes), une LMI à la fois : il donne le verdict sur la boîte et le plus grand facteur k_P. Un graphique compare k_Q, k_P et k_m à la boîte des réglages (facteur 1).
 
 La matrice de la boucle fermée est multi-affine en les paramètres (en les inverses des inerties, masses et constantes de temps) : une LMI vraie aux sommets est vraie sur toute la boîte. Les modes très rapides que peuvent avoir les correcteurs H∞ (plus de 1000 fois le pôle le plus rapide du procédé) sont remplacés par leurs gains statiques pour les LMI, comme l’indique le tableau ; une valeur que le solveur n’a pas atteinte à sa tolérance est marquée comme meilleur itéré.
+
+### 7.13 Conception par LMI
+
+**Conception par LMI** conçoit par LMI un retour d’état u = Kx pour le procédé des réglages, avec la perturbation d’entrée w qui entre avec u et la sortie z = [y; ρu]. L’**Objectif** est la norme H2 ou la norme H∞ de w à z, avec le **Poids de u ρ** ; le **Taux de décroissance α** demande aux pôles en boucle fermée une partie réelle inférieure à −α, et l’**Amortissement ζ** un amortissement d’au moins ζ (0 supprime l’une ou l’autre). Avec **Tous les sommets de la boîte**, le même K doit satisfaire les LMI à tous les sommets de la boîte de la carte **Paramètres incertains** (un K qui stabilise quadratiquement). Les LMI sont écrites en X ≻ 0 et Y = KX, d’où K = YX⁻¹ ; la plus petite borne est d’abord trouvée, puis K est pris bien à l’intérieur des LMI à 1,05 fois celle-ci.
+
+Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la boîte) avec la frontière de la région, et en dessous la réponse de y à un échelon unité de w. Le tableau donne K, la borne des LMI (γ ou √tr W), la norme avec K pour le procédé nominal et la plus grande aux sommets, la plus grande partie réelle et le plus petit amortissement des pôles, le pôle le plus rapide, et si les pôles sont dans la région. Avec la région et l’objectif dans un seul X, la borne dépasse la norme atteinte : c’est le prix d’une matrice de Lyapunov commune. Avec l’objectif H∞ et un petit ρ, la borne est proche de ρ : une perturbation constante doit être compensée par u.
 
 ## 8. Écrire les entrées : résumé
 

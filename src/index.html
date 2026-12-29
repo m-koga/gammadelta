@@ -421,6 +421,19 @@ window.MathJax = {
       <canvas id="lmianPlot" class="short"></canvas>
       <div id="lmianInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-lmides">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Objective</span> <select id="ldObj"><option value="h2">H2</option><option value="hinf">H∞</option></select></label>
+        <label><span data-i18n>Weight of u ρ</span> <input type="number" id="ldRho" step="any" min="0"></label>
+        <label><span data-i18n>Decay rate α</span> <input type="number" id="ldAlpha" step="any" min="0"></label>
+        <label><span data-i18n>Damping ζ</span> <input type="number" id="ldZeta" step="0.05" min="0" max="0.99"></label>
+        <label><input type="checkbox" id="ldRobust"> <span data-i18n>Every vertex of the box</span></label>
+      </div>
+      <canvas id="ldPoles"></canvas>
+      <canvas id="ldStep" class="short"></canvas>
+      <div id="ldInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

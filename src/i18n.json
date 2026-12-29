@@ -8567,5 +8567,181 @@
   "es": "KS (de r a u)",
   "pt": "KS (de r a u)",
   "ru": "KS (от r к u)"
+ },
+ "Design with LMIs": {
+  "ja": "LMI による設計",
+  "zh": "用 LMI 设计",
+  "ko": "LMI에 의한 설계",
+  "th": "การออกแบบด้วย LMI",
+  "fr": "Conception par LMI",
+  "de": "Entwurf mit LMIs",
+  "es": "Diseño con LMI",
+  "pt": "Projeto com LMI",
+  "ru": "Синтез с помощью LMI"
+ },
+ "Objective": {
+  "ja": "評価",
+  "zh": "目标",
+  "ko": "목표",
+  "th": "วัตถุประสงค์",
+  "fr": "Objectif",
+  "de": "Ziel",
+  "es": "Objetivo",
+  "pt": "Objetivo",
+  "ru": "Цель"
+ },
+ "Weight of u ρ": {
+  "ja": "u の重み ρ",
+  "zh": "u 的权重 ρ",
+  "ko": "u의 가중치 ρ",
+  "th": "น้ำหนักของ u ρ",
+  "fr": "Poids de u ρ",
+  "de": "Gewicht von u ρ",
+  "es": "Peso de u ρ",
+  "pt": "Peso de u ρ",
+  "ru": "Вес u ρ"
+ },
+ "Decay rate α": {
+  "ja": "減衰率 α",
+  "zh": "衰减率 α",
+  "ko": "감쇠율 α",
+  "th": "อัตราการลดลง α",
+  "fr": "Taux de décroissance α",
+  "de": "Abklingrate α",
+  "es": "Tasa de decaimiento α",
+  "pt": "Taxa de decaimento α",
+  "ru": "Скорость затухания α"
+ },
+ "Damping ζ": {
+  "ja": "減衰係数 ζ",
+  "zh": "阻尼比 ζ",
+  "ko": "감쇠비 ζ",
+  "th": "อัตราส่วนการหน่วง ζ",
+  "fr": "Amortissement ζ",
+  "de": "Dämpfung ζ",
+  "es": "Amortiguamiento ζ",
+  "pt": "Amortecimento ζ",
+  "ru": "Демпфирование ζ"
+ },
+ "Every vertex of the box": {
+  "ja": "箱のすべての頂点",
+  "zh": "箱的所有顶点",
+  "ko": "상자의 모든 꼭짓점",
+  "th": "ทุกจุดยอดของกล่อง",
+  "fr": "Tous les sommets de la boîte",
+  "de": "Alle Ecken des Quaders",
+  "es": "Todos los vértices de la caja",
+  "pt": "Todos os vértices da caixa",
+  "ru": "Все вершины параллелепипеда"
+ },
+ "The LMIs could not be solved (no K meets them, or the solver failed)": {
+  "ja": "LMI が解けなかった（満たす K がないか，ソルバーが失敗した）",
+  "zh": "无法求解 LMI（没有满足的 K，或求解器失败）",
+  "ko": "LMI를 풀 수 없었다 (만족하는 K가 없거나 솔버가 실패했다)",
+  "th": "แก้ LMI ไม่ได้ (ไม่มี K ที่สอดคล้อง หรือตัวแก้ล้มเหลว)",
+  "fr": "Les LMI n’ont pu être résolues (aucun K ne les satisfait, ou le solveur a échoué)",
+  "de": "Die LMIs konnten nicht gelöst werden (kein K erfüllt sie, oder der Löser scheiterte)",
+  "es": "No se pudieron resolver las LMI (ningún K las cumple, o el solver falló)",
+  "pt": "Não foi possível resolver as LMI (nenhum K as satisfaz, ou o solver falhou)",
+  "ru": "LMI не удалось решить (нет удовлетворяющего K или решатель не справился)"
+ },
+ "boundary of the region": {
+  "ja": "領域の境界",
+  "zh": "区域边界",
+  "ko": "영역의 경계",
+  "th": "ขอบของบริเวณ",
+  "fr": "frontière de la région",
+  "de": "Rand des Gebiets",
+  "es": "frontera de la región",
+  "pt": "fronteira da região",
+  "ru": "граница области"
+ },
+ "Output y for a unit step of the input disturbance": {
+  "ja": "入力外乱の単位ステップへの出力 y",
+  "zh": "对输入扰动单位阶跃的输出 y",
+  "ko": "입력 외란의 단위 계단에 대한 출력 y",
+  "th": "เอาต์พุต y ต่อขั้นหนึ่งหน่วยของสัญญาณรบกวนขาเข้า",
+  "fr": "Sortie y pour un échelon unité de la perturbation d’entrée",
+  "de": "Ausgang y für einen Einheitssprung der Eingangsstörung",
+  "es": "Salida y ante un escalón unitario de la perturbación de entrada",
+  "pt": "Saída y para um degrau unitário da perturbação de entrada",
+  "ru": "Выход y при единичном скачке входного возмущения"
+ },
+ "State feedback K": {
+  "ja": "状態フィードバック K",
+  "zh": "状态反馈 K",
+  "ko": "상태 피드백 K",
+  "th": "การป้อนกลับสถานะ K",
+  "fr": "Retour d’état K",
+  "de": "Zustandsrückführung K",
+  "es": "Realimentación de estado K",
+  "pt": "Realimentação de estado K",
+  "ru": "Обратная связь по состоянию K"
+ },
+ "Bound of the LMIs (γ or √tr W)": {
+  "ja": "LMI の上界（γ または √tr W）",
+  "zh": "LMI 的上界（γ 或 √tr W）",
+  "ko": "LMI의 상계 (γ 또는 √tr W)",
+  "th": "ขอบเขตของ LMI (γ หรือ √tr W)",
+  "fr": "Borne des LMI (γ ou √tr W)",
+  "de": "Schranke der LMIs (γ oder √tr W)",
+  "es": "Cota de las LMI (γ o √tr W)",
+  "pt": "Limite das LMI (γ ou √tr W)",
+  "ru": "Граница LMI (γ или √tr W)"
+ },
+ "Norm with K (nominal)": {
+  "ja": "K でのノルム（公称）",
+  "zh": "用 K 的范数（名义）",
+  "ko": "K에서의 노름 (공칭)",
+  "th": "นอร์มด้วย K (ปกติ)",
+  "fr": "Norme avec K (nominal)",
+  "de": "Norm mit K (nominell)",
+  "es": "Norma con K (nominal)",
+  "pt": "Norma com K (nominal)",
+  "ru": "Норма с K (номинальная)"
+ },
+ "Largest norm at the vertices of the box": {
+  "ja": "箱の頂点での最大のノルム",
+  "zh": "箱顶点处的最大范数",
+  "ko": "상자 꼭짓점에서의 최대 노름",
+  "th": "นอร์มมากที่สุดที่จุดยอดของกล่อง",
+  "fr": "Plus grande norme aux sommets de la boîte",
+  "de": "Größte Norm an den Ecken des Quaders",
+  "es": "Mayor norma en los vértices de la caja",
+  "pt": "Maior norma nos vértices da caixa",
+  "ru": "Наибольшая норма в вершинах параллелепипеда"
+ },
+ "Least damping of the poles": {
+  "ja": "極の減衰係数の最小",
+  "zh": "极点阻尼比的最小值",
+  "ko": "극의 감쇠비의 최소",
+  "th": "อัตราส่วนการหน่วงน้อยที่สุดของขั้ว",
+  "fr": "Plus petit amortissement des pôles",
+  "de": "Kleinste Dämpfung der Pole",
+  "es": "Menor amortiguamiento de los polos",
+  "pt": "Menor amortecimento dos polos",
+  "ru": "Наименьшее демпфирование полюсов"
+ },
+ "Real part of the fastest pole": {
+  "ja": "最も速い極の実部",
+  "zh": "最快极点的实部",
+  "ko": "가장 빠른 극의 실수부",
+  "th": "ส่วนจริงของขั้วที่เร็วที่สุด",
+  "fr": "Partie réelle du pôle le plus rapide",
+  "de": "Realteil des schnellsten Pols",
+  "es": "Parte real del polo más rápido",
+  "pt": "Parte real do polo mais rápido",
+  "ru": "Вещественная часть самого быстрого полюса"
+ },
+ "Poles in the region (nominal and vertices)": {
+  "ja": "極が領域内（公称と頂点）",
+  "zh": "极点在区域内（名义与顶点）",
+  "ko": "극이 영역 안 (공칭과 꼭짓점)",
+  "th": "ขั้วอยู่ในบริเวณ (ปกติและจุดยอด)",
+  "fr": "Pôles dans la région (nominal et sommets)",
+  "de": "Pole im Gebiet (nominell und Ecken)",
+  "es": "Polos en la región (nominal y vértices)",
+  "pt": "Polos na região (nominal e vértices)",
+  "ru": "Полюсы в области (номинал и вершины)"
  }
 }

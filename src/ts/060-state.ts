@@ -76,6 +76,9 @@ export interface State {
   lmi: LmiSettings;
   /** the panel Analysis with LMIs (100-lmi-analysis.ts): the loop function of the norms */
   lmian: { sys: 'T' | 'S' | 'KS' };
+  /** the panel Design with LMIs (101-lmi-design.ts): the objective, the weight ρ of u, the decay rate α and the
+   *  damping ζ of the poles (0: none), and whether K must serve every vertex of the box */
+  lmides: { obj: 'hinf' | 'h2'; rho: number; alpha: number; zeta: number; robust: boolean };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -177,6 +180,7 @@ export function defaultState(): State {
       range: LMI_RANGES.schur.slice(),
     },
     lmian: { sys: 'T' },
+    lmides: { obj: 'h2', rho: 0.1, alpha: 0, zeta: 0, robust: false },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -302,6 +306,15 @@ function readLmi(o: Record<string, unknown>, st: State) {
   if (nums(o.c, 2)) st.lmi.c = o.c.slice();
   if (nums(o.range, 4) && o.range[0] < o.range[1] && o.range[2] < o.range[3]) st.lmi.range = o.range.slice();
 }
+// the design with LMIs: the objective, ρ, the region of the poles, and the robust design
+function readLmides(o: Record<string, unknown>, st: State) {
+  const d = st.lmides;
+  if (o.obj === 'hinf' || o.obj === 'h2') d.obj = o.obj;
+  if (within(o.rho, 1e-6, 1e6)) d.rho = o.rho;
+  if (within(o.alpha, 0, 1e6)) d.alpha = o.alpha;
+  if (within(o.zeta, 0, 0.99)) d.zeta = o.zeta;
+  if (typeof o.robust === 'boolean') d.robust = o.robust;
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -385,6 +398,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['unc', readUnc],
   ['upar', readUpar],
   ['lmi', readLmi],
+  ['lmides', readLmides],
   [
     'lmian',
     (o, st) => {

@@ -246,5 +246,6 @@ test('the menu Analysis and design ends with the verdicts, the evaluation, the c
     'dk',
     'lmi',
     'lmian',
+    'lmides',
   ]);
 });

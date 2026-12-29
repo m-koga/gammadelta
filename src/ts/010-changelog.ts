@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.65.0',
+    d: '2026-12-30',
+    en: [
+      'New: the panel Design with LMIs, for chapter 8 of the second textbook: a state feedback u = Kx designed by LMIs in X and Y = KX (K = YX⁻¹) for the H2 or H∞ norm from an input disturbance to z = [y; ρu], with an LMI region of the closed-loop poles (decay rate α and damping ζ) in the same X, on the plant or on every vertex of the box of the uncertain parameters; the poles with the region, the responses to a step of the disturbance, and a table of K, the bound of the LMIs, the actual norms and the poles.',
+      'Development: lmiDesign, sfDesign, sfClosedLoop and sfPlants are in the public API of the core.',
+    ],
+    ja: [
+      '新規：パネル「LMI による設計」（2 冊目の教科書の第 8 章のため）。状態フィードバック u = Kx を X と Y = KX（K = YX⁻¹）の LMI で設計する。入力外乱から z = [y; ρu] への H2 または H∞ ノルムを評価とし，同じ X で閉ループの極の LMI 領域（減衰率 α と減衰係数 ζ）を求め，制御対象または不確かなパラメータの箱のすべての頂点で設計する。極と領域，外乱のステップへの応答，K・LMI の上界・実際のノルム・極の表を示す。',
+      '開発：lmiDesign，sfDesign，sfClosedLoop，sfPlants をコアの公開 API に加えた。',
+    ],
+  },
+  {
     v: '0.64.0',
     d: '2026-12-30',
     en: [

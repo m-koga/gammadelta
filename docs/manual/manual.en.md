@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.64.0** (2026-12-30)
+**Version 0.65.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -66,6 +66,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.10 D–K iteration](#710-dk-iteration)
   - [7.11 Linear matrix inequalities (LMI)](#711-linear-matrix-inequalities-lmi)
   - [7.12 Analysis with LMIs](#712-analysis-with-lmis)
+  - [7.13 Design with LMIs](#713-design-with-lmis)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -116,7 +117,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -370,6 +371,12 @@ The plane shows the points of a grid where every block is positive definite, the
 **Analysis with LMIs** solves LMIs about the closed loop of the settings. For the **System of the norms** chosen (**complementary sensitivity T**, **sensitivity S** or **KS (from r to u)**) it gives the H∞ norm by the bounded real lemma and the H2 norm by its LMI, each beside the value by the Hamiltonian bisection or the Gramian. For the uncertain parameters of the card **Uncertain parameters**, it checks the closed loop at the vertices of their box: quadratic stability (one Lyapunov matrix X for every vertex) at the box of the settings and the largest scaling k_Q of the box with it, beside the exact stability margin k_m of the real parameters. The button **Parameter-dependent X** does the same with a Lyapunov matrix for each vertex (a parameter-dependent X, with common slack matrices), one LMI at a time: it gives the verdict at the box and the largest scaling k_P. A chart compares k_Q, k_P and k_m with the box of the settings (scaling 1).
 
 The closed-loop matrix is multi-affine in the parameters (in the reciprocals of the inertias, masses and time constants), so an LMI that holds at the vertices holds over the whole box. The very fast modes that H∞ controllers can have (faster than 1000 times the plant's fastest pole) are replaced by their static gains for the LMIs, as the table says; a value the solver did not reach to its tolerance is marked as the best iterate.
+
+### 7.13 Design with LMIs
+
+**Design with LMIs** designs a state feedback u = Kx by LMIs, for the plant of the settings with the input disturbance w entering with u and the output z = [y; ρu]. The **Objective** is the H2 norm or the H∞ norm from w to z, with the **Weight of u ρ**; the **Decay rate α** asks the closed-loop poles to have real parts below −α, and the **Damping ζ** asks their damping to be at least ζ (0 turns either off). With **Every vertex of the box**, the same K must meet the LMIs at every vertex of the box of the card **Uncertain parameters** (a quadratically stabilizing K). The LMIs are written in X ≻ 0 and Y = KX, so that K = YX⁻¹; the least bound is found first, and K is then taken well inside the LMIs at 1.05 times it.
+
+The plot shows the closed-loop poles (nominal, and at the vertices of the box) with the boundary of the region, and below the response of y to a unit step of w. The table gives K, the bound of the LMIs (γ or √tr W), the norm with K at the nominal plant and the largest at the vertices, the largest real part and the least damping of the poles, the fastest pole, and whether the poles lie in the region. With the region and the objective in one X the bound is above the norm actually reached: the price of a common Lyapunov matrix. With the H∞ objective and a small ρ the bound is close to ρ: a constant disturbance must be cancelled by u.
 
 ## 8. Writing the inputs: a summary
 

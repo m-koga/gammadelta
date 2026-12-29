@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.64.0** (2026-12-30)
+**Versão 0.65.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -66,6 +66,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.10 Iteração D–K](#710-iteração-dk)
   - [7.11 Desigualdades matriciais lineares (LMI)](#711-desigualdades-matriciais-lineares-lmi)
   - [7.12 Análise com LMI](#712-análise-com-lmi)
+  - [7.13 Projeto com LMI](#713-projeto-com-lmi)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -116,7 +117,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -370,6 +371,12 @@ O plano mostra os pontos de uma grade onde cada bloco é definido positivo, os i
 **Análise com LMI** resolve LMI sobre a malha fechada das configurações. Para o **Sistema das normas** escolhido (**sensibilidade complementar T**, **sensibilidade S** ou **KS (de r a u)**) dá a norma H∞ pelo lema real limitado e a norma H2 por sua LMI, cada uma ao lado do valor da bisseção hamiltoniana ou do gramiano. Para os parâmetros incertos do cartão **Parâmetros incertos**, examina a malha fechada nos vértices de sua caixa: estabilidade quadrática (uma só matriz de Lyapunov X para todos os vértices) na caixa das configurações e o maior fator k_Q da caixa que a mantém, ao lado da margem de estabilidade exata k_m dos parâmetros reais. O botão **X dependente dos parâmetros** faz o mesmo com uma matriz de Lyapunov por vértice (um X dependente dos parâmetros, com matrizes auxiliares comuns), uma LMI de cada vez: dá o veredito na caixa e o maior fator k_P. Um gráfico compara k_Q, k_P e k_m com a caixa das configurações (fator 1).
 
 A matriz da malha fechada é multiafim nos parâmetros (nos inversos das inércias, massas e constantes de tempo), de modo que uma LMI que vale nos vértices vale em toda a caixa. Os modos muito rápidos que os controladores H∞ podem ter (mais de 1000 vezes o polo mais rápido da planta) são substituídos por seus ganhos estáticos para as LMI, como indica a tabela; um valor que o solver não atingiu dentro de sua tolerância é marcado como o melhor iterado.
+
+### 7.13 Projeto com LMI
+
+**Projeto com LMI** projeta com LMI uma realimentação de estado u = Kx para a planta das configurações, com a perturbação de entrada w que entra junto com u e a saída z = [y; ρu]. O **Objetivo** é a norma H2 ou a norma H∞ de w a z, com o **Peso de u ρ**; a **Taxa de decaimento α** pede aos polos em malha fechada partes reais menores que −α, e o **Amortecimento ζ** um amortecimento de pelo menos ζ (0 desativa cada um). Com **Todos os vértices da caixa**, o mesmo K deve satisfazer as LMI em todos os vértices da caixa do cartão **Parâmetros incertos** (um K que estabiliza quadraticamente). As LMI são escritas em X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primeiro se acha o menor limite e depois K é tomado bem dentro das LMI a 1,05 vez esse valor.
+
+O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) com a fronteira da região, e abaixo a resposta de y a um degrau unitário de w. A tabela dá K, o limite das LMI (γ ou √tr W), a norma com K para a planta nominal e a maior nos vértices, a maior parte real e o menor amortecimento dos polos, o polo mais rápido, e se os polos estão na região. Com a região e o objetivo em um só X, o limite fica acima da norma alcançada: é o preço de uma matriz de Lyapunov comum. Com o objetivo H∞ e um ρ pequeno, o limite fica próximo de ρ: uma perturbação constante deve ser compensada por u.
 
 ## 8. Como escrever as entradas: resumo
 

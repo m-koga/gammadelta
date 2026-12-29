@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= The panel Design with LMIs =================
+   The second textbook, chapter 8 (101-lmi-design.ts): the state feedback u = Kx of the H2 or H∞ objective with an LMI
+   region of the closed-loop poles (decay rate and damping), on the plant or on every vertex of the box of the uncertain
+   parameters; its poles with the region, the responses of y to a unit step of the input disturbance, and a table of K,
+   the bound of the LMIs, the actual norms and the poles; and the H∞ output feedback of the mixed-sensitivity weights by
+   the Riccati equations and by LMIs. Computed after the page is drawn, and kept while its inputs stay the same. */
+import { T } from './020-i18n.ts';
+import { stepResponse } from './070-response.ts';
+import { S, type State } from './060-state.ts';
+import type { Result } from './090-analysis.ts';
+import { lmiDesign } from './101-lmi-design.ts';
+import { $, hooks } from './400-dom.ts';
+import { table, yesNo, type Row } from './402-tables.ts';
+import { addView } from './408-panel-views.ts';
+import { drawPlot } from './410-plot.ts';
+import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { numberInput, onChange } from './422-settings-events.ts';
+
+type Done = { key: string; d: NonNullable<ReturnType<typeof lmiDesign>> };
+let done: Done | null = null,
+  pending = '';
+const keyOf = (r: Result, st: State) =>
+  JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar.pct[st.plant], st.w, st.lmides]);
+
+// T: Computing the LMIs…
+// T: For a single loop only (one input and one output)
+/** The panel Design with LMIs */
+function drawLmides(r: Result, st: State) {
+  if (!st.panels.includes('lmides')) return;
+  const key = keyOf(r, st);
+  if (done?.key === key) return show(done);
+  clearPlot($<HTMLCanvasElement>('ldPoles'), T('Computing the LMIs…'));
+  clearPlot($<HTMLCanvasElement>('ldStep'), '');
+  $('ldInfo').replaceChildren();
+  if (pending === key) return;
+  pending = key;
+  setTimeout(() => {
+    const r1 = hooks.result();
+    if (pending !== key || !r1 || keyOf(r1, S) !== key) return;
+    pending = '';
+    const d = lmiDesign(S, r1.G);
+    if (!d) {
+      clearPlot($<HTMLCanvasElement>('ldPoles'), T('For a single loop only (one input and one output)'));
+      return;
+    }
+    done = { key, d };
+    show(done);
+  }, 20);
+}
+
+// T: The LMIs could not be solved (no K meets them, or the solver failed)
+// T: nominal
+// T: vertices of the box
+// T: boundary of the region
+// T: Output y for a unit step of the input disturbance
+/** Draws a design */
+function show({ d }: Done) {
+  const cp = $<HTMLCanvasElement>('ldPoles'),
+    cs = $<HTMLCanvasElement>('ldStep');
+  if (!d.design || !d.nominal) {
+    clearPlot(cp, T('The LMIs could not be solved (no K meets them, or the solver failed)'));
+    clearPlot(cs, '');
+    $('ldInfo').replaceChildren();
+    return;
+  }
+  const all = [d.nominal, ...d.vertices],
+    re = all.flatMap(c => c.poles.map(z => z.re)),
+    im = all.flatMap(c => c.poles.map(z => Math.abs(z.im))),
+    top = Math.max(1, ...im) * 1.15,
+    // the plot shows the poles near the axes and the region; a much faster real pole is left out (the table gives
+    // its count)
+    far = Math.max(3 * top, 1.5 * d.spec.alpha, 3 * Math.max(...re.map(Math.abs).filter(v => v < 10 * top), 1)),
+    xr = -Math.min(far, Math.abs(Math.min(...re, -d.spec.alpha)) * 1.15),
+    th = Math.acos(Math.min(1, Math.max(0, d.spec.zeta))),
+    region = [
+      ...(d.spec.alpha > 0 ? [{ x: [-d.spec.alpha, -d.spec.alpha], y: [-top, top] }] : []),
+      ...(d.spec.zeta > 0 ? [1, -1].map(sg => ({ x: [0, xr], y: [0, sg * Math.abs(xr) * Math.tan(th)] })) : []),
+    ];
+  drawPlot(cp, {
+    xlabel: 'Re s',
+    ylabel: 'Im s',
+    xlim: [xr, Math.max(0.05 * Math.abs(xr), 0.1)],
+    ylim: [-top, top],
+    series: [
+      ...region.map((g, i) => ({
+        ...g,
+        color: '#d9452b',
+        label: i ? '' : T('boundary of the region'),
+        dash: [6, 4],
+        width: 1.4,
+      })),
+      ...(d.vertices.length
+        ? [
+            {
+              x: d.vertices.flatMap(c => c.poles.map(z => z.re)),
+              y: d.vertices.flatMap(c => c.poles.map(z => z.im)),
+              color: '#9aa4b5',
+              label: T('vertices of the box'),
+              dots: true,
+            },
+          ]
+        : []),
+      {
+        x: d.nominal.poles.map(z => z.re),
+        y: d.nominal.poles.map(z => z.im),
+        color: '#1f1a2b',
+        label: T('nominal'),
+        dots: true,
+      },
+    ],
+  });
+  // the responses of y to a unit step of w (the first output of the closed loop, from its input)
+  const tEnd = Math.min(50, Math.max(0.5, 8 / Math.max(1e-3, -d.nominal.abscissa))),
+    resp = all.map(c => stepResponse(c.T, tEnd, 400));
+  drawPlot(cs, {
+    xlabel: T('Time t (s)'),
+    ylabel: T('Output y for a unit step of the input disturbance'),
+    series: resp.map((s, i) => ({
+      x: s.t,
+      y: s.y[0],
+      color: i ? VARY_COLORS[(i - 1) % VARY_COLORS.length] : '#1f1a2b',
+      label: i ? (i === 1 ? T('vertices of the box') : '') : T('nominal'),
+      width: i ? 1 : 2.2,
+    })),
+  });
+  $('ldInfo').replaceChildren(table(designRows(d)));
+}
+
+// T: State feedback K
+// T: Bound of the LMIs (γ or √tr W)
+// T: Norm with K (nominal)
+// T: Largest norm at the vertices of the box
+// T: Largest real part of the poles
+// T: Least damping of the poles
+// T: Real part of the fastest pole
+// T: Poles in the region (nominal and vertices)
+/** The rows of the state feedback */
+function designRows(d: Done['d']): Row[] {
+  const s = d.design!,
+    nom = d.nominal!,
+    all = [nom, ...d.vertices],
+    inRegion = all.every(c => c.abscissa < -d.spec.alpha + 1e-9 && c.damping >= d.spec.zeta - 1e-9);
+  return [
+    [T('State feedback K'), `[${s.K[0].map(v => num(v)).join(', ')}]`],
+    [T('Bound of the LMIs (γ or √tr W)'), num(s.bound)],
+    [T('Norm with K (nominal)'), num(nom.norm)],
+    ...(d.vertices.length
+      ? [[T('Largest norm at the vertices of the box'), num(Math.max(...d.vertices.map(c => c.norm)))] as Row]
+      : []),
+    [T('Largest real part of the poles'), num(Math.max(...all.map(c => c.abscissa)))],
+    [T('Least damping of the poles'), num(Math.min(...all.map(c => c.damping)))],
+    [T('Real part of the fastest pole'), num(Math.min(...all.flatMap(c => c.poles.map(z => z.re))))],
+    [T('Poles in the region (nominal and vertices)'), ...yesNo(inRegion)],
+  ];
+}
+
+addView('lmides', {
+  draw: drawLmides,
+  build: () => {
+    const d = S.lmides;
+    $<HTMLSelectElement>('ldObj').value = d.obj;
+    $<HTMLInputElement>('ldRho').value = String(d.rho);
+    $<HTMLInputElement>('ldAlpha').value = String(d.alpha);
+    $<HTMLInputElement>('ldZeta').value = String(d.zeta);
+    $<HTMLInputElement>('ldRobust').checked = d.robust;
+  },
+  init: () => {
+    onChange<HTMLSelectElement>('ldObj', s => (S.lmides.obj = s.value as 'h2' | 'hinf'));
+    numberInput('ldRho', 1e-6, 1e6, v => (S.lmides.rho = v));
+    numberInput('ldAlpha', 0, 1e6, v => (S.lmides.alpha = v));
+    numberInput('ldZeta', 0, 0.99, v => (S.lmides.zeta = v));
+    onChange<HTMLInputElement>('ldRobust', c => (S.lmides.robust = c.checked));
+  },
+});

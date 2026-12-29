@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.64.0** (2026-12-30)
+**Versión 0.65.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -66,6 +66,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.10 Iteración D–K](#710-iteración-dk)
   - [7.11 Desigualdades matriciales lineales (LMI)](#711-desigualdades-matriciales-lineales-lmi)
   - [7.12 Análisis con LMI](#712-análisis-con-lmi)
+  - [7.13 Diseño con LMI](#713-diseño-con-lmi)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -116,7 +117,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -370,6 +371,12 @@ El plano muestra los puntos de una malla donde cada bloque es definido positivo,
 **Análisis con LMI** resuelve LMI sobre el lazo cerrado de los ajustes. Para el **Sistema de las normas** elegido (**sensibilidad complementaria T**, **sensibilidad S** o **KS (de r a u)**) da la norma H∞ por el lema real acotado y la norma H2 por su LMI, cada una junto al valor de la bisección hamiltoniana o del gramiano. Para los parámetros inciertos de la tarjeta **Parámetros inciertos**, examina el lazo cerrado en los vértices de su caja: estabilidad cuadrática (una sola matriz de Lyapunov X para todos los vértices) en la caja de los ajustes y el mayor factor k_Q de la caja que la conserva, junto al margen de estabilidad exacto k_m de los parámetros reales. El botón **X dependiente de los parámetros** hace lo mismo con una matriz de Lyapunov por vértice (un X dependiente de los parámetros, con matrices auxiliares comunes), una LMI cada vez: da el veredicto en la caja y el mayor factor k_P. Un gráfico compara k_Q, k_P y k_m con la caja de los ajustes (factor 1).
 
 La matriz del lazo cerrado es multiafín en los parámetros (en los inversos de las inercias, masas y constantes de tiempo), por lo que una LMI que se cumple en los vértices se cumple en toda la caja. Los modos muy rápidos que pueden tener los controladores H∞ (más de 1000 veces el polo más rápido de la planta) se sustituyen por sus ganancias estáticas para las LMI, como indica la tabla; un valor que el solver no alcanzó con su tolerancia se marca como el mejor iterado.
+
+### 7.13 Diseño con LMI
+
+**Diseño con LMI** diseña con LMI una realimentación de estado u = Kx para la planta de los ajustes, con la perturbación de entrada w que entra junto con u y la salida z = [y; ρu]. El **Objetivo** es la norma H2 o la norma H∞ de w a z, con el **Peso de u ρ**; la **Tasa de decaimiento α** pide a los polos en lazo cerrado partes reales menores que −α, y el **Amortiguamiento ζ** un amortiguamiento de al menos ζ (0 desactiva cada uno). Con **Todos los vértices de la caja**, el mismo K debe cumplir las LMI en todos los vértices de la caja de la tarjeta **Parámetros inciertos** (un K que estabiliza cuadráticamente). Las LMI se escriben en X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primero se halla la menor cota y luego K se toma bien dentro de las LMI a 1,05 veces esta.
+
+El gráfico muestra los polos en lazo cerrado (nominal y en los vértices de la caja) con la frontera de la región, y debajo la respuesta de y a un escalón unitario de w. La tabla da K, la cota de las LMI (γ o √tr W), la norma con K para la planta nominal y la mayor en los vértices, la mayor parte real y el menor amortiguamiento de los polos, el polo más rápido, y si los polos están en la región. Con la región y el objetivo en un solo X, la cota supera la norma alcanzada: es el precio de una matriz de Lyapunov común. Con el objetivo H∞ y un ρ pequeño, la cota es cercana a ρ: una perturbación constante debe ser compensada por u.
 
 ## 8. Cómo escribir las entradas: resumen
 

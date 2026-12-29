@@ -48,6 +48,10 @@ export const CORE_API = {
     'largestScaling',
     'provenAt',
     'residualize',
+    'lmiDesign',
+    'sfDesign',
+    'sfClosedLoop',
+    'sfPlants',
   ],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)

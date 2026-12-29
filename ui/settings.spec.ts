@@ -431,3 +431,17 @@ test('the panel Analysis with LMIs: the norms, the scalings of the box and the p
   await expect.poll(async () => (await S(page)).lmian.sys).toBe('S');
   await expect(rows.nth(5)).toContainText('D ≠ 0', { timeout: 30000 });
 });
+
+test('the panel Design with LMIs: the state feedback, the region of the poles and the robust design', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'twoMotor', panels: ['lmides'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#ldInfo tr');
+  await expect(rows).toHaveCount(8, { timeout: 30000 });
+  await page.fill('#ldZeta', '0.5');
+  await page.press('#ldZeta', 'Enter');
+  await page.check('#ldRobust');
+  await expect.poll(async () => (await S(page)).lmides).toMatchObject({ zeta: 0.5, robust: true });
+  await expect(rows.nth(7).locator('td.ok')).toHaveCount(1, { timeout: 30000 });
+});
