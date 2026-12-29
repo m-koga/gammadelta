@@ -53,6 +53,15 @@ function scaledPlant(P: Plant, blocks: UBlock[], fits: DFit[] | null): Plant {
   return { sys: series(series(Dwi, P.sys), Dz), nu, ny };
 }
 
+/** The most a scaling may differ from its weighted geometric mean (each way) */
+const D_RANGE = 30;
+/** Scalings held within D_RANGE of their geometric mean weighted by v */
+function held(d: number[], v: number[]): number[] {
+  const vs = v.reduce((t, x) => t + x, 0),
+    gm = Math.exp(d.reduce((t, x, i) => t + v[i] * Math.log(x), 0) / vs);
+  return d.map(x => Math.min(gm * D_RANGE, Math.max(gm / D_RANGE, x)));
+}
+
 /** The H∞ controller of a plant: by the Riccati equations when they apply, else by LMIs */
 function hinfController(P: Plant, factor: number) {
   const D11zero = P.sys.D.slice(0, P.sys.p - P.ny).every(r => r.slice(0, P.sys.m - P.nu).every(x => x === 0));
@@ -102,8 +111,10 @@ export function* dkSteps(
       level.push(r.value);
       r.d.slice(0, -1).forEach((v, i) => d[i].push(v));
     }
-    // each fit weighted by μ at the frequency: the scalings matter where μ is large
-    fits = d.map(di => dfit(opts.w, di, order, level));
+    // each fit weighted by μ at the frequency (the scalings matter where μ is large), of the scalings held within a
+    // factor of their weighted geometric mean: where a scaling runs far off, its block hardly changes μ, and a fit
+    // over many decades makes the scaled plant too badly conditioned for the next K step
+    fits = d.map(di => dfit(opts.w, held(di, level), order, level));
     yield {
       iteration: it,
       K: c.K,

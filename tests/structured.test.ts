@@ -159,3 +159,19 @@ test('D–K iteration on the lag with uncertain gain and time constant: one step
   assert.ok(b.value.muPeak < 0.5 * a.value.muPeak, `${b.value.muPeak} vs ${a.value.muPeak}`);
   assert.ok(gen.next().done);
 });
+
+test('D–K iteration on the mass-spring-damper: the scalings held within a range, the peak of μ falls below 1', () => {
+  const st = stateOf('msd', 'mixsyn'),
+    { r, us } = loopOf(st),
+    rp = rpPlant(us, weightS(st.w), st.w.wu),
+    steps = [
+      ...dkSteps(rp.P, rp.blocks, {
+        w: logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), 30),
+        order: 1,
+        maxIter: 3,
+      }),
+    ];
+  assert.equal(steps.length, 3);
+  for (let i = 1; i < steps.length; i++) assert.ok(steps[i].muPeak < steps[i - 1].muPeak);
+  assert.ok(steps[2].muPeak < 1, `${steps[2].muPeak}`);
+});

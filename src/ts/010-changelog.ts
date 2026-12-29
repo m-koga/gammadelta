@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.61.1',
+    d: '2026-12-29',
+    en: [
+      'Fix: D–K iteration holds each scaling d_i(ω) within a factor of 30 of its geometric mean before fitting it. A scaling that ran over many decades (as that of the mass of the mass-spring-damper) made the scaled plant too badly conditioned for the next K step, and the iteration stopped after its first step; now the peak of μ falls on every example (the mass-spring-damper from 3.2 to 0.96 in three iterations).',
+    ],
+    ja: [
+      '修正：D–K 反復は，各スケーリング d_i(ω) を当てはめる前に幾何平均の 30 倍以内に抑える。何桁にもわたるスケーリング（ばね・マス・ダンパ系の質量など）では，スケーリングした制御対象の条件が悪くなりすぎて次の K の段階が解けず，最初の反復で止まっていた。これでどの例でも μ の山が下がる（ばね・マス・ダンパ系は 3 回で 3.2 から 0.96）。',
+    ],
+  },
+  {
     v: '0.61.0',
     d: '2026-12-29',
     en: [
