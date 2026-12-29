@@ -93,7 +93,7 @@ flowchart TD
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
 | `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
 | `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 099 |
-| `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 9 | 088 090 093 422 432 |
+| `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 9 | 088 090 093 099 422 432 |
 | `088-robust.ts` | Robust stability and the plants of the set | 030 034 035 051 056 060 072 087 | 7 | 090 092 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 039 | 5 | 090 091 |
 | `090-analysis.ts` | The results of the settings | 030 032 034 035 039 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 19 files |
@@ -105,7 +105,7 @@ flowchart TD
 | `096-diagram-controller.ts` | The block diagram of the controller | 020 059 094 | 3 | 098 |
 | `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 059 094 | 1 | 098 |
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
-| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 086 | 11 | 426 427 428 |
+| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 086 087 | 11 | 426 427 428 |
 
 ## page basics (400–419, the page)
 

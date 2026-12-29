@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.61.1** (2026-12-29)
+**Version 0.62.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -226,6 +226,8 @@ Dieser Abschnitt ändert die Strecke der Simulation, während der Regler der der
 ### 4.9 Unsichere Parameter
 
 **Unsichere Parameter** gibt den Bereich jedes Parameters der Strecke in Prozent seines Werts an: p = p₀(1 + (pct/100)δ) mit −1 ≤ δ ≤ 1 (0 %: sicher). Das gilt für die Zwei-Massen-Systeme, das Feder-Masse-Dämpfer-System und das PT1-Glied, deren Modelle so geschrieben sind, dass jeder Parameter nur einmal vorkommt (je ein reeller skalarer Block von Δ). Die Felder **Struktur der Unsicherheit**, **Parameterebene** und **Strukturierter Singulärwert μ** verwenden sie (6.5).
+
+Mit **Nicht modellierte Dynamik am Eingang: W_I Δ_I (W_I der Karte Unsicherheit der Strecke)** wird die nicht modellierte Dynamik am Eingang der Strecke, G(I + W_I Δ_I) mit ‖Δ_I‖∞ ≤ 1 und dem Gewicht W_I aus 4.5, als voller komplexer Block nach den reellen Parametern hinzugefügt; die Reserve k_m und die Ebene sind dann die der reellen Parameter mit Δ_I = 0.
 
 ## 5. Die Bereiche lesen
 

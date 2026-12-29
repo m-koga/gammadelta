@@ -157,6 +157,7 @@ function initKinds() {
 }
 // the set of plants: on, its error, its ranges, and its weight fitted to the set
 function initUncertainty() {
+  onChange<HTMLInputElement>('uparUnmod', c => (S.upar.unmod = c.checked));
   onChange<HTMLInputElement>('uncOn', c => {
     S.unc.on = c.checked;
     $('uncBox').hidden = !S.unc.on;

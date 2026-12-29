@@ -129,10 +129,12 @@ function show(r: Result, st: State, d: Done) {
       [T('Robustly stable (μ < 1)'), ...yesNo(m.peakUpper.value < 1)],
       [T('Stability margin k_m of the real parameters'), Number.isFinite(km) ? num(km) : '∞'],
       ...(Number.isFinite(km)
-        ? d.us.blocks.map((b): Row => [
-            `${T('Worst combination of the parameters')}: ${paramLabel(st, b.name)}`,
-            num(worst[b.name]),
-          ])
+        ? d.us.blocks
+            .filter(b => b.kind === 'real')
+            .map((b): Row => [
+              `${T('Worst combination of the parameters')}: ${paramLabel(st, b.name)}`,
+              num(worst[b.name]),
+            ])
         : []),
       ...(Number.isFinite(km)
         ? [

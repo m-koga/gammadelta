@@ -175,3 +175,29 @@ test('D–K iteration on the mass-spring-damper: the scalings held within a rang
   for (let i = 1; i < steps.length; i++) assert.ok(steps[i].muPeak < steps[i - 1].muPeak);
   assert.ok(steps[2].muPeak < 1, `${steps[2].muPeak}`);
 });
+
+test('the dynamics left out at the input W_I Δ_I: a full block after the real parameters, which leaves k_m as it was', () => {
+  const st = stateOf('twoMotor', 'mixsyn'),
+    without = loopOf(st);
+  st.upar.unmod = true;
+  const { us } = loopOf(st);
+  assert.deepEqual(
+    us.blocks.map(b => `${b.name}:${b.kind}`),
+    ['c:real', 'k:real', 'JL:real', 'WI:full'],
+  );
+  assert.equal(us.M.n, without.us.M.n + 1);
+  assert.ok(lftCheck(st, us, [1, 10]) < 1e-9);
+  assert.ok(Math.abs(boxBounds(us).km - boxBounds(without.us).km) < 1e-6);
+  // μ grows with the full block: its upper bound is at least that of the parameters alone
+  const w = logspace(-1, 3, 20),
+    a = muAnalysis(us, w),
+    b = muAnalysis(without.us, w);
+  assert.ok(a.peakUpper.value >= b.peakUpper.value * (1 - 2e-3));
+  // with the full block only (no parameter uncertain), the loop M–Δ is that of ‖W_I T‖∞
+  st.upar.pct.twoMotor = {};
+  const only = loopOf(st).us;
+  assert.equal(only.blocks.length, 1);
+  assert.ok(
+    Math.abs(muAnalysis(only, w).sigmaPeak - analyze({ ...st, unc: { ...st.unc, on: true } }).robust!.peak) < 1e-4,
+  );
+});

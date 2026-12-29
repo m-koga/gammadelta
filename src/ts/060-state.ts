@@ -67,6 +67,8 @@ export interface State {
     y: string;
     rp: boolean;
     dk: { order: number; iter: number };
+    /** the dynamics left out of the model at the input, W_I Δ_I (W_I of the card Uncertainty of the plant) */
+    unmod: boolean;
   };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
@@ -159,6 +161,7 @@ export function defaultState(): State {
       y: '',
       rp: false,
       dk: { order: 1, iter: 3 },
+      unmod: false,
     },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
@@ -269,6 +272,7 @@ function readUpar(u: Record<string, unknown>, st: State) {
     }
   for (const k of ['x', 'y'] as const) if (typeof u[k] === 'string' && /^\w{0,20}$/.test(u[k])) st.upar[k] = u[k];
   if (typeof u.rp === 'boolean') st.upar.rp = u.rp;
+  if (typeof u.unmod === 'boolean') st.upar.unmod = u.unmod;
   const dk = objectOf(u.dk);
   if (dk && integer(dk.order, 0, 4)) st.upar.dk.order = dk.order;
   if (dk && integer(dk.iter, 1, 8)) st.upar.dk.iter = dk.iter;

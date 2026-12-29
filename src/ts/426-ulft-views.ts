@@ -34,11 +34,14 @@ export function structureOrNote(r: Result, st: State): UStructure | string {
 }
 /** The name of a parameter of the plant with its symbol */
 export function paramLabel(st: State, key: string): string {
+  if (key === 'WI') return 'W_I Δ_I';
   const p = plantParams(st.plant).find(q => q.key === key);
   return p ? `${T(p.name)} ${p.sym}` : key;
 }
 
 // T: real scalar
+// T: full complex
+// T: Dynamics left out at the input W_I Δ_I
 // T: Block of Δ
 // T: Kind
 // T: Repeated
@@ -59,8 +62,18 @@ function drawUlft(r: Result, st: State) {
   for (const h of [T('Block of Δ'), T('Kind'), T('Repeated'), T('Range')]) head.append(el('th', '', h));
   t.append(head);
   for (const b of us.blocks) {
-    const tr = el('tr'),
-      lo = b.nominal! - b.weight!,
+    const tr = el('tr');
+    if (b.kind !== 'real') {
+      tr.append(
+        el('td', '', T('Dynamics left out at the input W_I Δ_I')),
+        el('td', 'v', T('full complex')),
+        el('td', 'v', `${b.rows} × ${b.cols}`),
+        el('td', 'v', '‖Δ_I‖∞ ≤ 1'),
+      );
+      t.append(tr);
+      continue;
+    }
+    const lo = b.nominal! - b.weight!,
       hi = b.nominal! + b.weight!;
     tr.append(
       el('td', '', paramLabel(st, b.name)),
@@ -75,8 +88,8 @@ function drawUlft(r: Result, st: State) {
     sym = (k: string) => plantParams(st.plant).find(p => p.key === k)?.sym ?? k,
     tex = (k: string) => sym(k).replace(/_(\w+)/, '_{$1}');
   delta.innerHTML = texSpan(
-    `\\Delta = \\operatorname{diag}(${us.blocks.map(b => `\\delta_{${tex(b.name)}}${b.rows > 1 ? `I_{${b.rows}}` : ''}`).join(', ')})`,
-    `Δ = diag(${us.blocks.map(b => `δ_${sym(b.name)}`).join(', ')})`,
+    `\\Delta = \\operatorname{diag}(${us.blocks.map(b => (b.kind !== 'real' ? '\\Delta_I' : `\\delta_{${tex(b.name)}}${b.rows > 1 ? `I_{${b.rows}}` : ''}`)).join(', ')})`,
+    `Δ = diag(${us.blocks.map(b => (b.kind !== 'real' ? 'Δ_I' : `δ_${sym(b.name)}`)).join(', ')})`,
   );
   const err = lftCheck(st, us, [0.1, 1, 10, 100]);
   box.replaceChildren(

@@ -6,7 +6,7 @@
    where it can, so that each parameter is one channel of Δ (a parameter in a denominator through uinv). A parameter
    whose percentage is 0 is the constant p₀. The structure of Δ follows from ublocks (in the order of the blocks). */
 import type { SS } from './034-ss.ts';
-import { type UMat, uadd, uconst, ugrid, uinv, umul, ureal, uscale, uss } from './043-ulft.ts';
+import { type UBlock, type UMat, uadd, uconst, ugrid, uinv, umul, ureal, uscale, uss } from './043-ulft.ts';
 
 /** The relative ranges of the parameters (%, 0: certain), by key */
 type Pct = Record<string, number>;
@@ -53,11 +53,49 @@ const UMODELS: Record<string, { n: number; U: (p: Record<string, number>, pct: P
 /** Whether an example plant can have uncertain parameters */
 export const hasUModel = (plant: string) => Object.hasOwn(UMODELS, plant);
 
-/** The plant with its uncertain parameters as an LFT: the system with inputs [w; u] and outputs [z; y] (w = Δz) and
- *  the structure of Δ, or null when the plant has no uncertain model or no parameter is uncertain */
-export function uplant(plant: string, p: Record<string, number>, pct: Pct) {
+/** The block of the dynamics left out of the model at the input of the plant, G(I + W_I Δ_I) with ‖Δ_I‖∞ ≤ 1: a full
+ *  complex block, after the real parameters */
+const UNMODELLED: UBlock = { name: 'WI', kind: 'full', rows: 1, cols: 1 };
+
+/** The plant of uncertain parameters (inputs [w; u], outputs [z; y], q channels of Δ) with the uncertainty W_I Δ_I
+ *  at its input: the input of the plant u + w_I, and z_I = W_I u (single loops) */
+function withInputUncertainty(P: SS, q: number, WI: SS): SS {
+  const n = P.n,
+    nw = WI.n,
+    N = n + nw,
+    A = Array.from({ length: N }, () => new Array<number>(N).fill(0)),
+    B = Array.from({ length: N }, () => new Array<number>(q + 2).fill(0)),
+    C = Array.from({ length: q + 2 }, () => new Array<number>(N).fill(0)),
+    D = Array.from({ length: q + 2 }, () => new Array<number>(q + 2).fill(0));
+  // the columns of the new inputs [w; w_I; u] in P's inputs [w; u]: w_I and u both enter through u (column q)
+  const from = (j: number) => (j < q ? j : q),
+    rowOf = (i: number) => (i < q ? i : i + 1);
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) A[i][j] = P.A[i][j];
+    for (let j = 0; j < q + 2; j++) B[i][j] = P.B[i][from(j)];
+  }
+  for (let i = 0; i < nw; i++) {
+    for (let j = 0; j < nw; j++) A[n + i][n + j] = WI.A[i][j];
+    B[n + i][q + 1] = WI.B[i][0];
+  }
+  for (let i = 0; i < q + 1; i++) {
+    for (let j = 0; j < n; j++) C[rowOf(i)][j] = P.C[i][j];
+    for (let j = 0; j < q + 2; j++) D[rowOf(i)][j] = P.D[i][from(j)];
+  }
+  // z_I = W_I u
+  for (let j = 0; j < nw; j++) C[q][n + j] = WI.C[0][j];
+  D[q][q + 1] = WI.D[0][0];
+  return { A, B, C, D, n: N, m: q + 2, p: q + 2 };
+}
+
+/** The plant with its uncertain parameters as an LFT, with the uncertainty W_I Δ_I at its input when WI is given:
+ *  the system with inputs [w; u] and outputs [z; y] (w = Δz) and the structure of Δ (the real parameters, then the
+ *  full block), or null when the plant has no uncertain model or there is no uncertainty */
+export function uplant(plant: string, p: Record<string, number>, pct: Pct, WI: SS | null = null) {
   if (!hasUModel(plant)) return null;
   const m = UMODELS[plant],
-    r = uss(m.U(p, pct), m.n);
-  return r.blocks.length ? (r as { sys: SS; blocks: typeof r.blocks; nw: number; nz: number }) : null;
+    r = uss(m.U(p, pct), m.n),
+    q = r.blocks.reduce((t, b) => t + b.rows, 0);
+  if (WI) return { sys: withInputUncertainty(r.sys, q, WI), blocks: [...r.blocks, UNMODELLED] };
+  return r.blocks.length ? { sys: r.sys, blocks: r.blocks } : null;
 }

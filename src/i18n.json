@@ -7874,5 +7874,38 @@
   "es": "La iteración se detuvo: el pico de μ bajó menos del 1 %, se alcanzó el máximo de iteraciones o un controlador no estabiliza el lazo.",
   "pt": "A iteração parou: o pico de μ caiu menos de 1 %, o máximo de iterações foi atingido ou um controlador não estabiliza a malha.",
   "ru": "Итерация остановлена: пик μ уменьшился менее чем на 1 %, достигнуто наибольшее число итераций или регулятор не стабилизирует контур."
+ },
+ "Dynamics left out of the model at the input: W_I Δ_I (W_I of the card Uncertainty of the plant)": {
+  "ja": "入力側のモデル化されていない動特性：W_I Δ_I（カード「制御対象の不確かさ」の W_I）",
+  "zh": "输入端未建模动态：W_I Δ_I（卡片“被控对象的不确定性”中的 W_I）",
+  "ko": "입력 측의 모델링되지 않은 동특성: W_I Δ_I (카드 ‘플랜트의 불확실성’의 W_I)",
+  "th": "พลวัตที่ไม่ได้อยู่ในแบบจำลองที่อินพุต: W_I Δ_I (W_I ของการ์ด ความไม่แน่นอนของพลานต์)",
+  "fr": "Dynamique non modélisée à l’entrée : W_I Δ_I (W_I de la carte Incertitude de l’installation)",
+  "de": "Nicht modellierte Dynamik am Eingang: W_I Δ_I (W_I der Karte Unsicherheit der Strecke)",
+  "es": "Dinámica no modelada en la entrada: W_I Δ_I (W_I de la tarjeta Incertidumbre de la planta)",
+  "pt": "Dinâmica não modelada na entrada: W_I Δ_I (W_I do cartão Incerteza da planta)",
+  "ru": "Немоделируемая динамика на входе: W_I Δ_I (W_I из карточки «Неопределённость объекта»)"
+ },
+ "full complex": {
+  "ja": "複素の全ブロック",
+  "zh": "复数满块",
+  "ko": "복소 전체 블록",
+  "th": "บล็อกเต็มเชิงซ้อน",
+  "fr": "bloc plein complexe",
+  "de": "voller komplexer Block",
+  "es": "bloque completo complejo",
+  "pt": "bloco cheio complexo",
+  "ru": "полный комплексный блок"
+ },
+ "Dynamics left out at the input W_I Δ_I": {
+  "ja": "入力側のモデル化されていない動特性 W_I Δ_I",
+  "zh": "输入端未建模动态 W_I Δ_I",
+  "ko": "입력 측의 모델링되지 않은 동특성 W_I Δ_I",
+  "th": "พลวัตที่ไม่ได้จำลองที่อินพุต W_I Δ_I",
+  "fr": "Dynamique non modélisée à l’entrée W_I Δ_I",
+  "de": "Nicht modellierte Dynamik am Eingang W_I Δ_I",
+  "es": "Dinámica no modelada en la entrada W_I Δ_I",
+  "pt": "Dinâmica não modelada na entrada W_I Δ_I",
+  "ru": "Немоделируемая динамика на входе W_I Δ_I"
  }
 }

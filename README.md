@@ -40,7 +40,8 @@ the sources in `src/`.
   the nominal plant and every plant of the set.
 - **Interval polynomial**: the ranges of the coefficients of a characteristic polynomial (Kharitonov's theorem).
 - **Uncertain parameters**: the range of each parameter of the two-inertia systems, the mass-spring-damper and the
-  first-order lag (± % of its value), each a real scalar block of Δ.
+  first-order lag (± % of its value), each a real scalar block of Δ, and the dynamics left out at the input W_I Δ_I
+  as a full block.
 - **System setup menu**: as in LambdaPhi, one section of the settings at a time.
 - **Block diagram**: the system the settings describe, drawn from the parts they use (prefilter, controller with its
   structure and the values of its parameters, digital implementation, plant, gain errors, the uncertainty of the set),

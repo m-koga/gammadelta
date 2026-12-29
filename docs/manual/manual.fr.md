@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.61.1** (2026-12-29)
+**Version 0.62.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -226,6 +226,8 @@ Cette section change le procédé de la simulation tandis que le correcteur rest
 ### 4.9 Paramètres incertains
 
 **Paramètres incertains** donne la plage de chaque paramètre de l’installation en pourcentage de sa valeur : p = p₀(1 + (pct/100)δ) avec −1 ≤ δ ≤ 1 (0 % : certain). Elle vaut pour les systèmes à deux inerties, le système masse-ressort-amortisseur et le premier ordre, dont les modèles sont écrits pour que chaque paramètre n’apparaisse qu’une fois (un bloc scalaire réel de Δ chacun). Les panneaux **Structure de l’incertitude**, **Plan des paramètres** et **Valeur singulière structurée μ** l’utilisent (6.5).
+
+Avec **Dynamique non modélisée à l’entrée : W_I Δ_I (W_I de la carte Incertitude de l’installation)**, la dynamique non modélisée à l’entrée de l’installation, G(I + W_I Δ_I) avec ‖Δ_I‖∞ ≤ 1 et la pondération W_I de 4.5, est ajoutée comme bloc plein complexe après les paramètres réels ; la marge k_m et le plan sont alors ceux des paramètres réels avec Δ_I = 0.
 
 ## 5. Lire les panneaux
 

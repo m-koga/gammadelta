@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.61.1** (2026-12-29)
+**Version 0.62.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -226,6 +226,8 @@ This section changes the plant of the simulation while the controller stays the 
 ### 4.9 Uncertain parameters
 
 **Uncertain parameters** gives the range of each parameter of the plant as a percentage of its value: p = p₀(1 + (pct/100)δ) with −1 ≤ δ ≤ 1 (0 %: certain). It is for the two-inertia systems, the mass-spring-damper and the first-order lag, whose models are written so that each parameter appears once (one real scalar block of Δ each). The panels **Structure of the uncertainty**, **Parameter plane** and **Structured singular value μ** use it (6.5).
+
+With **Dynamics left out of the model at the input: W_I Δ_I (W_I of the card Uncertainty of the plant)**, the dynamics left out of the model at the input of the plant, G(I + W_I Δ_I) with ‖Δ_I‖∞ ≤ 1 and the weight W_I of 4.5, are added as a full complex block after the real parameters; the margin k_m and the plane are then those of the real parameters with Δ_I = 0.
 
 ## 5. Reading the panels
 

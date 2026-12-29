@@ -20,6 +20,7 @@ import { MODELS } from './050-models.ts';
 import { hasUModel, uplant } from './054-umodels.ts';
 import type { State } from './060-state.ts';
 import { loopStep } from './086-specs.ts';
+import { weightISS } from './087-uncertainty.ts';
 
 /** The loop M–Δ of the uncertain parameters of a state with the controller K */
 export interface UStructure {
@@ -35,7 +36,7 @@ export interface UStructure {
 /** The loop M–Δ, or why there is none: 'plant' (no uncertain model), 'none' (no parameter uncertain), 'mimo' */
 export function ustructure(st: State, K: SS): UStructure | { why: 'plant' | 'none' } {
   if (!hasUModel(st.plant)) return { why: 'plant' };
-  const u = uplant(st.plant, st.p[st.plant], st.upar.pct[st.plant] ?? {});
+  const u = uplant(st.plant, st.p[st.plant], st.upar.pct[st.plant] ?? {}, st.upar.unmod ? weightISS(st.unc.wI) : null);
   if (!u) return { why: 'none' };
   const M = lft({ sys: u.sys, nu: K.p, ny: K.m }, scaled(K, -1));
   return { P: u.sys, blocks: u.blocks, M, stable: isStable(M) };
@@ -44,15 +45,45 @@ export function ustructure(st: State, K: SS): UStructure | { why: 'plant' | 'non
 /** The values of the parameters for values δ of the blocks (p = p₀ + wδ; the others nominal) */
 export function paramsAt(st: State, blocks: UBlock[], d: Record<string, number>): Record<string, number> {
   const p = { ...st.p[st.plant] };
-  for (const b of blocks) p[b.name] = b.nominal! + b.weight! * (d[b.name] ?? 0);
+  for (const b of blocks) if (b.kind === 'real') p[b.name] = b.nominal! + b.weight! * (d[b.name] ?? 0);
   return p;
 }
 
 // the vertices of the box: every combination of δ_i = ±1
-const vertices = (blocks: UBlock[]): Record<string, number>[] =>
-  Array.from({ length: 1 << blocks.length }, (_, mask) =>
+const vertices = (all: UBlock[]): Record<string, number>[] => {
+  const blocks = all.filter(b => b.kind === 'real');
+  return Array.from({ length: 1 << blocks.length }, (_, mask) =>
     Object.fromEntries(blocks.map((b, i) => [b.name, mask & (1 << i) ? 1 : -1])),
   );
+};
+/** The loop M–Δ of the real parameters only (their channels come first; the full block, if any, is left out), or null
+ *  when there is none */
+function realPart(us: UStructure): { M: SS; blocks: UBlock[] } | null {
+  const blocks = us.blocks.filter(b => b.kind === 'real'),
+    q = blocks.reduce((t, b) => t + b.rows, 0),
+    qa = us.blocks.reduce((t, b) => t + b.rows, 0);
+  if (!blocks.length) return null;
+  if (q === qa) return { M: us.M, blocks };
+  const M = us.M;
+  return {
+    M: {
+      ...M,
+      B: M.B.map(r => r.slice(0, q)),
+      C: M.C.slice(0, q),
+      D: M.D.slice(0, q).map(r => r.slice(0, q)),
+      m: q,
+      p: q,
+    },
+    blocks,
+  };
+}
+/** The margin of the real parameters (the full block nominal), or none */
+function realMargin(us: UStructure) {
+  const rp = realPart(us);
+  return rp
+    ? paramMargin(rp.M, rp.blocks)
+    : { margin: Infinity, muLower: 0, values: {} as Record<string, number>, freq: 0 };
+}
 
 /** The check of the LFT: the largest relative difference of the frequency responses of F_u(P, Δ) and of the model at
  *  the vertices of the box, at a few frequencies */
@@ -125,7 +156,7 @@ function loopAbscissa(us: UStructure, d: Record<string, number>): number {
 export function muAnalysis(us: UStructure, w: number[]) {
   // the frequency where the worst parameters put a pole on the axis is added to the grid: μ of real parameters peaks
   // sharply there, between the points of a grid
-  const margin = paramMargin(us.M, us.blocks),
+  const margin = realMargin(us),
     wc = margin.freq,
     w1 =
       Number.isFinite(margin.margin) && wc > 0 && Number.isFinite(wc)
@@ -161,7 +192,7 @@ export function paramPlane(us: UStructure, x: string, y: string, n: number, r: n
 export function boxBounds(us: UStructure) {
   if (!us.stable) return { km: 0, sg: 0 };
   const hn = hinfnorm(us.M).norm;
-  return { km: paramMargin(us.M, us.blocks).margin, sg: Number.isFinite(hn) && hn > 0 ? 1 / hn : 0 };
+  return { km: realMargin(us).margin, sg: Number.isFinite(hn) && hn > 0 ? 1 / hn : 0 };
 }
 
 /** The step responses of the loop at the vertices of the box (stable loops only) and at the vertex in the direction of
@@ -169,7 +200,10 @@ export function boxBounds(us: UStructure) {
 export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<string, number> | null, N: number) {
   const vs = vertices(us.blocks),
     abs = vs.map(d => loopAbscissa(us, d)),
-    sign = (d: Record<string, number>) => us.blocks.map(b => Math.sign(d[b.name]) || 1).join(),
+    sign = (d: Record<string, number>) =>
+      Object.keys(d)
+        .map(k => Math.sign(d[k]) || 1)
+        .join(),
     k =
       worst && Object.values(worst).some(v => v !== 0)
         ? vs.findIndex(d => sign(d) === sign(worst))

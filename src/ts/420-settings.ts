@@ -352,6 +352,8 @@ const UNC_MODES = { mult: 'Relative (multiplicative)', add: 'Additive' } as cons
 function buildUParams() {
   const box = $('uparRows'),
     ps = plantParams(S.plant);
+  $<HTMLInputElement>('uparUnmod').checked = S.upar.unmod;
+  $('uparUnmod').closest('label')!.hidden = !hasUModel(S.plant);
   if (!hasUModel(S.plant)) {
     box.replaceChildren(
       el(

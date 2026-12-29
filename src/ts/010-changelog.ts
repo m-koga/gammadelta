@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.62.0',
+    d: '2026-12-29',
+    en: [
+      'New: in the card Uncertain parameters, the dynamics left out of the model at the input, G(I + W_I Δ_I) with the weight W_I of the card Uncertainty of the plant, as a full complex block of Δ after the real parameters: the panels Structure of the uncertainty, Structured singular value μ and D–K iteration take it in; the margin k_m, the parameter plane and the vertices of the box are those of the real parameters with Δ_I = 0.',
+    ],
+    ja: [
+      '新規：カード「不確かなパラメータ」で，入力側のモデル化されていない動特性 G(I + W_I Δ_I)（重み W_I はカード「制御対象の不確かさ」のもの）を，実数パラメータのあとに Δ の複素の全ブロックとして加えられる。パネル「不確かさの構造」「構造化特異値 μ」「D–K 反復」がこれを含める。余裕 k_m，パラメータ平面，箱の頂点は Δ_I = 0 とした実数パラメータのもの。',
+    ],
+  },
+  {
     v: '0.61.1',
     d: '2026-12-29',
     en: [

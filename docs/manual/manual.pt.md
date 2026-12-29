@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.61.1** (2026-12-29)
+**Versão 0.62.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -226,6 +226,8 @@ Esta seção altera a planta da simulação enquanto o controlador continua send
 ### 4.9 Parâmetros incertos
 
 **Parâmetros incertos** dá o intervalo de cada parâmetro da planta como porcentagem do seu valor: p = p₀(1 + (pct/100)δ) com −1 ≤ δ ≤ 1 (0 %: certo). Serve para os sistemas de duas inércias, o sistema massa-mola-amortecedor e o atraso de primeira ordem, cujos modelos são escritos de modo que cada parâmetro apareça uma só vez (um bloco escalar real de Δ cada). Os painéis **Estrutura da incerteza**, **Plano dos parâmetros** e **Valor singular estruturado μ** o usam (6.5).
+
+Com **Dinâmica não modelada na entrada: W_I Δ_I (W_I do cartão Incerteza da planta)**, a dinâmica não modelada na entrada da planta, G(I + W_I Δ_I) com ‖Δ_I‖∞ ≤ 1 e a ponderação W_I de 4.5, é acrescentada como bloco cheio complexo depois dos parâmetros reais; a margem k_m e o plano são então os dos parâmetros reais com Δ_I = 0.
 
 ## 5. Ler os painéis
 
