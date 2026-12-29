@@ -396,6 +396,22 @@ window.MathJax = {
       <canvas id="dkStepPlot" class="short"></canvas>
       <div id="dkInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-lmi">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>LMI</span> <select id="lmiEx"></select></label>
+        <label id="lmiARow"><span>A</span> <input type="text" id="lmiA" spellcheck="false"></label>
+        <span id="lmiFRow"><label><span>F₀</span> <input type="text" id="lmiF0" spellcheck="false"></label> <label><span>F₁</span> <input type="text" id="lmiF1" spellcheck="false"></label> <label><span>F₂</span> <input type="text" id="lmiF2" spellcheck="false"></label></span>
+      </div>
+      <div class="panel-controls">
+        <label><span data-i18n>Cost c</span> <input type="number" id="lmiC1" step="any"> <input type="number" id="lmiC2" step="any"></label>
+        <label><span>x₁</span> <input type="number" id="lmiX0" step="any"> – <input type="number" id="lmiX1" step="any"></label>
+        <label><span>x₂</span> <input type="number" id="lmiY0" step="any"> – <input type="number" id="lmiY1" step="any"></label>
+      </div>
+      <canvas id="lmiPlot"></canvas>
+      <canvas id="lmiGapPlot" class="short"></canvas>
+      <div id="lmiInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

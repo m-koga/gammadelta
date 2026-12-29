@@ -390,3 +390,25 @@ test('robust performance with μ, and D–K iteration one step at a time and to 
   await expect(page.locator('#dkInfo table tr')).toHaveCount(3, { timeout: 30000 });
   await expect(page.locator('#dkInfo td', { hasText: '★' })).toHaveCount(1);
 });
+
+test('the panel Linear matrix inequalities: the Schur complement, the Lyapunov inequality and an error', async ({
+  page,
+}) => {
+  await open(page);
+  await panel(page, 'lmi');
+  await expect(page.locator('#lmiInfo td', { hasText: '(1, 1)' })).toHaveCount(1);
+  await page.selectOption('#lmiEx', 'lyap');
+  await expect.poll(async () => (await S(page)).lmi.range).toEqual([0, 5, -0.5, 1.5]);
+  await expect(page.locator('#lmiInfo tr')).toHaveCount(11);
+  await page.fill('#lmiA', '[0 1; 2 -1]');
+  await page.press('#lmiA', 'Enter');
+  await page.locator('#lmiA').blur();
+  await expect.poll(async () => (await S(page)).lmi.A).toBe('[0 1; 2 -1]');
+  await expect(page.locator('#lmiInfo td', { hasText: '0 / ' })).toHaveCount(1);
+  await page.fill('#lmiA', '[1 2 3]');
+  await page.locator('#lmiA').blur();
+  await expect(page.locator('#lmiInfo tr')).toHaveCount(0);
+  await page.fill('#lmiC1', '2');
+  await page.press('#lmiC1', 'Enter');
+  await expect.poll(async () => (await S(page)).lmi.c[0]).toBe(2);
+});

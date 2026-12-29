@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.63.0',
+    d: '2026-12-29',
+    en: [
+      'New: the panel Linear matrix inequalities (LMI), for chapter 6 of the second textbook: the feasible set of an LMI F(x) ⪰ 0 in two variables on the plane (the Schur complement [[x₁, 1], [1, x₂]] ⪰ 0, the Lyapunov inequality of a 2 × 2 matrix A with X₂₂ = 1, or F₀ + x₁F₁ + x₂F₂ ⪰ 0 of entered symmetric matrices), and the semidefinite program minimize cᵀx over it, solved by the primal–dual interior-point method with the path of its iterates, the line cᵀx = the optimal cost, the gap and the residual of each iterate, the primal and dual costs, the duality gap and the smallest eigenvalue of each block at the solution.',
+      'Development: the semidefinite programs keep the path of their iterates on request (opts.path); lmiProblem, lmiPlane and lmiSolve are in the public API of the core.',
+    ],
+    ja: [
+      '新規：パネル「線形行列不等式（LMI）」（2 冊目の教科書の第 6 章のため）。2 変数の LMI F(x) ⪰ 0 の実行可能領域を平面に描き（シュール補元 [[x₁, 1], [1, x₂]] ⪰ 0，X₂₂ = 1 とした 2 × 2 の行列 A のリアプノフ不等式，入力した対称行列の F₀ + x₁F₁ + x₂F₂ ⪰ 0），その上で cᵀx を最小にする半正定値計画を主双対内点法で解く。反復点の道筋，直線 cᵀx = 最適値，各反復のギャップと残差，主問題と双対問題の値，双対ギャップ，解での各ブロックの最小固有値を示す。',
+      '開発：半正定値計画が求めに応じて反復点の道筋を残す（opts.path）。lmiProblem，lmiPlane，lmiSolve をコアの公開 API に加えた。',
+    ],
+  },
+  {
     v: '0.62.1',
     d: '2026-12-29',
     en: [

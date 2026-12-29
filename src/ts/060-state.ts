@@ -20,6 +20,7 @@ import {
 } from './059-kinds.ts';
 import { QUIZ_KINDS, type QuizKind } from './052-quiz-kinds.ts';
 import { DIST_NAMES, REF_NAMES, type DistKind, type RefKind, type Signals } from './056-signal-kinds.ts';
+import { LMI_RANGES, type LmiSettings } from './055-lmi-plane.ts';
 
 export interface State {
   /** the plant: an example (050) or one entered as a state-space model or as transfer functions (051) */
@@ -70,6 +71,9 @@ export interface State {
     /** the dynamics left out of the model at the input, W_I Δ_I (W_I of the card Uncertainty of the plant) */
     unmod: boolean;
   };
+  /** the panel Linear matrix inequalities (055-lmi-plane.ts): the example, A of the Lyapunov inequality, F₀, F₁, F₂
+   *  of the custom LMI, the cost c and the range of the plane */
+  lmi: LmiSettings;
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -162,6 +166,13 @@ export function defaultState(): State {
       rp: false,
       dk: { order: 1, iter: 3 },
       unmod: false,
+    },
+    lmi: {
+      ex: 'schur',
+      A: '[0 1; -2 -1]',
+      F: ['[1 0 0; 0 1 0; 0 0 1]', '[0 1 0; 1 0 0; 0 0 0]', '[0 0 1; 0 0 0; 1 0 0]'],
+      c: [1, 1],
+      range: LMI_RANGES.schur.slice(),
     },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
@@ -277,6 +288,17 @@ function readUpar(u: Record<string, unknown>, st: State) {
   if (dk && integer(dk.order, 0, 4)) st.upar.dk.order = dk.order;
   if (dk && integer(dk.iter, 1, 8)) st.upar.dk.iter = dk.iter;
 }
+// the LMI of two variables: the example, the texts of its matrices, the cost and the range of the plane
+function readLmi(o: Record<string, unknown>, st: State) {
+  if (o.ex === 'schur' || o.ex === 'lyap' || o.ex === 'custom') st.lmi.ex = o.ex;
+  if (typeof o.A === 'string' && o.A.length <= 400) st.lmi.A = o.A;
+  if (Array.isArray(o.F) && o.F.length === 3 && o.F.every(t => typeof t === 'string' && t.length <= 1000))
+    st.lmi.F = (o.F as string[]).slice();
+  const nums = (a: unknown, n: number): a is number[] =>
+    Array.isArray(a) && a.length === n && a.every(x => within(x, -1e6, 1e6));
+  if (nums(o.c, 2)) st.lmi.c = o.c.slice();
+  if (nums(o.range, 4) && o.range[0] < o.range[1] && o.range[2] < o.range[3]) st.lmi.range = o.range.slice();
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -359,6 +381,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['norm', readNorm],
   ['unc', readUnc],
   ['upar', readUpar],
+  ['lmi', readLmi],
   ['spec', readSpec],
   ['gerr', readGerr],
   ['kh', readKh],

@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.62.1** (2026-12-29)
+**Version 0.63.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -64,6 +64,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.8 Réduction de modèle](#78-réduction-de-modèle)
   - [7.9 Commande numérique](#79-commande-numérique)
   - [7.10 Itération D–K](#710-itération-dk)
+  - [7.11 Inégalités matricielles linéaires (LMI)](#711-inégalités-matricielles-linéaires-lmi)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -114,7 +115,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -356,6 +357,12 @@ Le **Préfiltre de la consigne F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) façonne la rép
 **Itération D–K** conçoit un correcteur de performance robuste avec les paramètres incertains de 4.9 et les pondérations W_S et W_u de la carte Correcteur (synthèse μ). Chaque itération calcule le correcteur H∞ de l’installation mise à l’échelle par D(s) (l’étape K ; la première avec D = I), calcule μ de sa boucle, et ajuste les mises à l’échelle d_i(ω) de la borne supérieure de μ par des D_i(s) stables à minimum de phase de l’**Ordre des ajustements de D** (l’étape D). Les paramètres réels sont pris comme complexes à l’étape D : la synthèse est conservatrice pour eux.
 
 **Itération suivante** lance une itération, **Lancer l’itération D–K** les suivantes jusqu’aux **Itérations au plus** ; chaque itération prend quelques secondes, et l’itération s’arrête aussi quand le pic de μ baisse de moins de 1 % ou qu’un correcteur ne stabilise pas la boucle. Le panneau montre la borne supérieure de μ de chaque itération, les mises à l’échelle de la dernière étape D et leurs ajustements, le relevé des itérations (γ atteint, pic de μ avec les paramètres réels réels et tout complexe, ordre du correcteur, méthode), et les réponses indicielles du meilleur correcteur aux sommets de la boîte avec la réponse nominale du correcteur des réglages.
+
+### 7.11 Inégalités matricielles linéaires (LMI)
+
+**Inégalités matricielles linéaires (LMI)** dessine l’ensemble réalisable d’une LMI F(x) ⪰ 0 en deux variables x = (x₁, x₂) et résout le programme semi-défini qui minimise cᵀx sur cet ensemble par une méthode primale–duale de points intérieurs. La **LMI** est l’une des trois : **Complément de Schur [[x₁, 1], [1, x₂]] ⪰ 0** ; **Inégalité de Lyapunov de A (X₂₂ = 1)**, c’est-à-dire X ⪰ 0 et −(AᵀX + XA) ⪰ 0 avec X = [[x₁, x₂], [x₂, 1]] pour une matrice **A** 2 × 2, qui a des points intérieurs exactement quand A est stable ; et **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (saisie)**, avec des matrices symétriques **F₀**, **F₁**, **F₂** de même taille. Le **Coût c** et les plages de x₁ et x₂ se règlent en dessous.
+
+Le plan montre les points d’une grille où chaque bloc est défini positif, les itérés de la méthode de points intérieurs depuis x = 0 (le départ n’a pas besoin d’être réalisable), la solution et la droite cᵀx = coût optimal ; en dessous, l’écart et le plus grand résidu de chaque itéré en log₁₀. Le tableau donne l’état, la solution, le coût primal cᵀx et le coût dual −Σ tr(F₀Z), l’écart de dualité, le nombre d’itérations, la plus petite valeur propre de chaque bloc à la solution (nulle pour un bloc sur la frontière) et, pour l’inégalité de Lyapunov, les valeurs propres de A.
 
 ## 8. Écrire les entrées : résumé
 

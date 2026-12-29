@@ -49,3 +49,5 @@ main { flex: 1; display: grid; grid-template-columns: clamp(220px, var(--side, 3
 .quiz-steps { font-size: 13px; line-height: 1.5; padding-left: 22px; }
 .quiz-steps li { margin: 4px 0; }
 .toolbar-row .row.wide-sel { grid-template-columns: auto minmax(0, 300px); }
+.panel-controls input[type='text'] { width: 160px; font-family: var(--mono, monospace); }
+#panel-lmi .panel-controls input[type='number'] { width: 64px; }

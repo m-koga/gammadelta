@@ -30,6 +30,14 @@ interface SDPResult {
   residual: number;
   iterations: number;
   status: 'optimal' | 'maxiter' | 'failed';
+  /** the iterates from the start (when opts.path): x, the cost cᵀx, the gap and the largest residual of each */
+  path?: { x: number[]; cost: number; gap: number; residual: number }[];
+}
+/** The options of a run: the tolerance, the most steps, and whether to keep the path of the iterates */
+interface SDPOptions {
+  tol?: number;
+  maxIter?: number;
+  path?: boolean;
 }
 
 const trProd = (A: Mat, B: Mat): number => {
@@ -244,7 +252,7 @@ function schur(P: SDP, Xi: Mat[], Z: Mat[], nonzero: number[][]): Mat {
 /** Solves a semidefinite program (see the head of the file). The problem is scaled first: each block divided by the
  *  largest norm of its matrices, each variable by the norm of its matrices, so that the interior-point steps see
  *  matrices of about unit size whatever the units of the data */
-export function sdp(P: SDP, opts: { tol?: number; maxIter?: number } = {}): SDPResult {
+export function sdp(P: SDP, opts: SDPOptions = {}): SDPResult {
   const bs = P.blocks.map(b => Math.max(norm(b.F0), ...b.F.map(norm)) || 1),
     B1 = P.blocks.map((b, j) => ({ F0: scale(b.F0, 1 / bs[j]), F: b.F.map(Fi => scale(Fi, 1 / bs[j])) })),
     vs = P.c.map((_, i) => Math.sqrt(B1.reduce((s, b) => s + norm(b.F[i]) ** 2, 0)) || 1),
@@ -253,8 +261,15 @@ export function sdp(P: SDP, opts: { tol?: number; maxIter?: number } = {}): SDPR
       blocks: B1.map(b => ({ F0: b.F0, F: b.F.map((Fi, i) => scale(Fi, 1 / vs[i])) })),
     },
     r = solveScaled(Q, opts),
-    x = r.x.map((v, i) => v / vs[i]);
-  return { ...r, x, Z: r.Z.map((Zb, j) => scale(Zb, 1 / bs[j])), cost: P.c.reduce((s, ci, i) => s + ci * x[i], 0) };
+    x = r.x.map((v, i) => v / vs[i]),
+    path = r.path?.map(p => ({ ...p, x: p.x.map((v, i) => v / vs[i]) }));
+  return {
+    ...r,
+    x,
+    path,
+    Z: r.Z.map((Zb, j) => scale(Zb, 1 / bs[j])),
+    cost: P.c.reduce((s, ci, i) => s + ci * x[i], 0),
+  };
 }
 
 /** The start of SDPT3 (Toh, Todd and Tütüncü): X₀ = ξI, Z₀ = ηI, sized to the data */
@@ -265,7 +280,7 @@ function startScales(P: SDP, size: number, scaleData: number): [number, number] 
 }
 
 // the interior-point steps on a scaled problem
-function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResult {
+function solveScaled(P: SDP, opts: SDPOptions): SDPResult {
   const tol = opts.tol ?? 1e-8,
     maxIter = opts.maxIter ?? 80,
     k = P.c.length,
@@ -284,6 +299,8 @@ function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResul
     failed = false;
   // the best point seen: near the solution the Schur complement is ill conditioned, and a last step may spoil it
   let best = { x, Z, gap, residual, it, measure: Infinity };
+  // the iterates (the cost and the gap are the same in the scaled and the given problem)
+  const path: SDPResult['path'] = opts.path ? [] : undefined;
   for (; it < maxIter; it++) {
     const F = evalBlocks(P, x, nonzero),
       Rp = F.map((Fb, b) => sub(Fb, X[b])),
@@ -296,6 +313,7 @@ function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResul
     gap = mu * size;
     residual = Math.max(Math.max(0, ...Rp.map(norm)) / scaleData, Math.sqrt(rd.reduce((s, v) => s + v * v, 0)) / cnorm);
     const measure = Math.max(gap / (1 + Math.abs(cost)), residual);
+    path?.push({ x, cost, gap, residual });
     if (measure < best.measure) best = { x, Z, gap, residual, it, measure };
     if (measure < tol) break;
     let Xi: Mat[];
@@ -337,6 +355,7 @@ function solveScaled(P: SDP, opts: { tol?: number; maxIter?: number }): SDPResul
     residual: best.residual,
     iterations: best.it,
     status,
+    path,
   };
 }
 

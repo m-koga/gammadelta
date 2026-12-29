@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.62.1** (2026-12-29)
+**Versão 0.63.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -64,6 +64,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.8 Redução de modelos](#78-redução-de-modelos)
   - [7.9 Controle digital](#79-controle-digital)
   - [7.10 Iteração D–K](#710-iteração-dk)
+  - [7.11 Desigualdades matriciais lineares (LMI)](#711-desigualdades-matriciais-lineares-lmi)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -114,7 +115,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -356,6 +357,12 @@ O **Pré-filtro da referência F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma a respo
 **Iteração D–K** projeta um controlador de desempenho robusto com os parâmetros incertos de 4.9 e as ponderações W_S e W_u do cartão Controlador (síntese μ). Cada iteração projeta o controlador H∞ da planta escalonada por D(s) (o passo K; o primeiro com D = I), calcula μ da sua malha e ajusta os escalonamentos d_i(ω) da limitante superior de μ por D_i(s) estáveis de fase mínima da **Ordem dos ajustes de D** (o passo D). Os parâmetros reais são tomados como complexos no passo D, de modo que o projeto é conservador para eles.
 
 **Próxima iteração** executa uma iteração e **Executar a iteração D–K** as restantes até o **Máximo de iterações**; cada iteração leva alguns segundos, e a iteração também para quando o pico de μ cai menos de 1 % ou um controlador não estabiliza a malha. O painel mostra a limitante superior de μ de cada iteração, os escalonamentos do último passo D com seus ajustes, o registro das iterações (γ alcançado, pico de μ com os parâmetros reais reais e tudo complexo, ordem do controlador, método) e as respostas ao degrau do melhor controlador nos vértices da caixa com a resposta nominal do controlador das configurações.
+
+### 7.11 Desigualdades matriciais lineares (LMI)
+
+**Desigualdades matriciais lineares (LMI)** desenha o conjunto viável de uma LMI F(x) ⪰ 0 em duas variáveis x = (x₁, x₂) e resolve o programa semidefinido que minimiza cᵀx sobre ele por um método primal–dual de pontos interiores. A **LMI** é uma de três: **Complemento de Schur [[x₁, 1], [1, x₂]] ⪰ 0**; **Desigualdade de Lyapunov de A (X₂₂ = 1)**, isto é, X ⪰ 0 e −(AᵀX + XA) ⪰ 0 com X = [[x₁, x₂], [x₂, 1]] para uma matriz **A** 2 × 2, que tem pontos interiores exatamente quando A é estável; e **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (digitada)**, com matrizes simétricas **F₀**, **F₁**, **F₂** do mesmo tamanho. Abaixo se definem o **Custo c** e os intervalos de x₁ e x₂.
+
+O plano mostra os pontos de uma grade onde cada bloco é definido positivo, os iterados do método de pontos interiores a partir de x = 0 (o início não precisa ser viável), a solução e a reta cᵀx = custo ótimo; abaixo, a lacuna e o maior resíduo de cada iterado em log₁₀. A tabela dá o estado, a solução, o custo primal cᵀx e o custo dual −Σ tr(F₀Z), a lacuna de dualidade, o número de iterações, o menor autovalor de cada bloco na solução (zero para um bloco na fronteira) e, para a desigualdade de Lyapunov, os autovalores de A.
 
 ## 8. Como escrever as entradas: resumo
 

@@ -77,6 +77,7 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Parameter plane
 // T: Structured singular value μ
 // T: D–K iteration
+// T: Linear matrix inequalities (LMI)
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   quiz: { name: 'Self-check exercise', min: 300, exercise: true },
@@ -116,6 +117,7 @@ const PANELS = {
   uplane: { name: 'Parameter plane', analysis: true, min: 280 },
   mu: { name: 'Structured singular value μ', analysis: true, min: 300 },
   dk: { name: 'D–K iteration', analysis: true, min: 320 },
+  lmi: { name: 'Linear matrix inequalities (LMI)', analysis: true, min: 320 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];

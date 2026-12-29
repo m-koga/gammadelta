@@ -31,7 +31,7 @@ export const CORE_API = {
     'uss',
     'lft',
   ],
-  lmi: ['sdp', 'lmi', 'symVar'],
+  lmi: ['sdp', 'lmi', 'symVar', 'lmiProblem', 'lmiPlane', 'lmiSolve'],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [

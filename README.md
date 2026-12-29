@@ -82,6 +82,9 @@ the sources in `src/`.
   the parameters, and the step responses at the vertices of the box; robust performance with μ (main loop theorem).
 - **D–K iteration**: μ synthesis for robust performance with the uncertain parameters, one iteration at a time or to
   the end: μ of each iteration, the scalings and their fits, the record, and the best controller at the vertices.
+- **Linear matrix inequalities**: the feasible set of an LMI in two variables (a Schur complement, the Lyapunov
+  inequality of a 2 × 2 matrix, or an entered one) and the semidefinite program min cᵀx over it by the interior-point
+  method: the path of the iterates, the gap and the residual, the primal and dual costs.
 - **Several inputs and outputs**: the relative gain array at a chosen frequency, the input sensitivity S_I and
   complementary sensitivity T_I, and the gain errors at the input or the output.
 
@@ -249,6 +252,7 @@ They check the following (`tests/` folder).
 | `hinf.test.ts` | H∞ synthesis, mixed sensitivity, H∞ loop shaping and Kharitonov's theorem, checked by what they must guarantee |
 | `sdp.test.ts` | Semidefinite programs (LMIs) against solutions known otherwise: a linear program, the largest eigenvalue, the Lyapunov equation, the H∞ norm by the bounded real lemma and the H2 norm |
 | `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies |
+| `lmi-plane.test.ts` | LMIs of two variables: the feasible sets, the solutions of the Schur complement, the Lyapunov inequality and a disk against their closed forms, the dual cost and the path, the errors of the entered matrices, the settings read back |
 | `dk.test.ts` | The fit of the scalings (an exact D(s) found again), H∞ control by LMIs against the Riccati design and with D₁₁ ≠ 0, and D–K iteration lowering the peak of μ of a robust performance problem |
 | `ulft.test.ts` | Uncertain matrices and systems as LFTs (the two-inertia system with its parameters pulled out, entry by entry and as its physics), μ of its loop, and the stability margin of real parameters of a loop whose margin is known |
 | `structured.test.ts` | The example plants with uncertain parameters (each LFT the model at the vertices of the box), the loop M–Δ of the settings: μ, the margin of the parameters and the plane agree, the step responses at the vertices |
