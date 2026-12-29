@@ -33,6 +33,8 @@ export const CORE_API = {
   ],
   lmi: ['sdp', 'lmi', 'symVar'],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
+  // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
+  structured: ['uplant', 'ustructure', 'muAnalysis', 'paramPlane', 'boxBounds', 'lftCheck', 'vertexSteps'],
   // the self-check exercises: a problem of a kind and a number, its answers, and the check of an entry
   exercises: ['QUIZ_NAMES', 'quizProblem', 'quizAnswers', 'quizOk'],
 } as const;

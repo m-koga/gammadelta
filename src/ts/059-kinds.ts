@@ -19,12 +19,14 @@ export const MAX_FACTORS = 8;
 // T: Actuator saturation
 // T: Design specifications
 // T: Interval polynomial
+// T: Uncertain parameters
 /** The sections of the settings (the cards; one shown at a time, chosen in the menu System setup), in the order of
  *  the menu: their names, the headings of their sections in the page (a section of the page has data-card="key") */
 export const CARD_NAMES = {
   plant: 'Plant',
   uncertainty: 'Uncertainty of the plant',
   simulation: 'Variations of the plant (simulation)',
+  params: 'Uncertain parameters',
   controller: 'Controller',
   reference: 'Reference',
   disturbance: 'Disturbance',

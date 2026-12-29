@@ -12,6 +12,24 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.60.0',
+    d: '2026-12-29',
+    en: [
+      'New: the card Uncertain parameters: the range of each parameter of the two-inertia systems, the mass-spring-damper and the first-order lag as a percentage of its value, each model written as its physics so that each parameter is one real scalar block of Δ.',
+      'New: the panel Structure of the uncertainty: the blocks of Δ and their ranges, the size of the loop M–Δ, and the check of the LFT against the model at the vertices of the box.',
+      'New: the panel Parameter plane: the stability of the loop on the plane of two parameters, with the box of the ranges, the largest box in which every loop is stable (the margin k_m) and the box the small-gain theorem guarantees.',
+      'New: the panel Structured singular value μ: the upper and lower bounds of μ over frequency with σ̄(M), robust stability with μ and by the small-gain theorem, the margin k_m with the worst combination of the parameters, and the step responses at the vertices of the box. μ is computed after the page is drawn, only while the panel is shown.',
+      'Development: the computing functions of these panels in the core (uplant, ustructure, muAnalysis, paramPlane, boxBounds, lftCheck, vertexSteps), the test structured, and the manual (4.9, 6.5).',
+    ],
+    ja: [
+      '新規：カード「不確かなパラメータ」。2 慣性系，ばね・マス・ダンパ系，1 次遅れの各パラメータの範囲を値の百分率で与える。各モデルを物理の式で書き，パラメータごとに Δ の実数スカラーのブロックが 1 つになる。',
+      '新規：パネル「不確かさの構造」。Δ のブロックとその範囲，M–Δ ループの大きさ，箱の頂点での LFT とモデルの比較。',
+      '新規：パネル「パラメータ平面」。2 つのパラメータの平面でのループの安定と，範囲の箱，すべてのループが安定な最大の箱（余裕 k_m），スモールゲイン定理が保証する箱。',
+      '新規：パネル「構造化特異値 μ」。周波数ごとの μ の上界と下界と σ̄(M)，μ とスモールゲイン定理によるロバスト安定の判定，最悪のパラメータの組合せを添えた余裕 k_m，箱の頂点でのステップ応答。μ はページを描いたあと，パネルを表示しているときだけ計算する。',
+      '開発：これらのパネルの計算の関数をコアに入れた（uplant，ustructure，muAnalysis，paramPlane，boxBounds，lftCheck，vertexSteps）。テスト structured とマニュアル（4.9，6.5）を加えた。',
+    ],
+  },
+  {
     v: '0.59.0',
     d: '2026-12-29',
     en: [

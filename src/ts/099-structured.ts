@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Masanobu Koga
+/* ================= Structured uncertainty: the loop M–Δ of the uncertain real parameters =================
+   The plant with its uncertain parameters (054-umodels.ts) closed by the controller u = −K y gives M(s), from the
+   inputs w of Δ to its outputs z. From it:
+   - the structure of Δ and a check of the LFT: the plant F_u at the vertices of the box against the model itself;
+   - μ of M(jω) over the frequencies (045-mu.ts), the margin k_m of the real parameters and their worst combination
+     (046-param-margin.ts), and the bound of the small-gain theorem with one full block, 1/‖M‖∞;
+   - the parameter plane: the stability of the loop on a grid of two parameters, the others nominal;
+   - the step responses of the plants at the vertices of the box, with the vertex in the worst direction.
+   μ takes a few seconds: the panels compute it only when shown (and keep it while the inputs stay the same). */
+import { add, eig, eye, type Mat, mul, solve, sub } from './030-matrix.ts';
+import { csigmaMax } from './032-svd.ts';
+import { freq, lft, scaled, type SS } from './034-ss.ts';
+import { hinfnorm, isStable } from './035-norms.ts';
+import type { UBlock } from './043-ulft.ts';
+import { muFreq } from './045-mu.ts';
+import { paramMargin } from './046-param-margin.ts';
+import { MODELS } from './050-models.ts';
+import { hasUModel, uplant } from './054-umodels.ts';
+import type { State } from './060-state.ts';
+import { loopStep } from './086-specs.ts';
+
+/** The loop M–Δ of the uncertain parameters of a state with the controller K */
+export interface UStructure {
+  /** the plant with inputs [w; u] and outputs [z; y] */
+  P: SS;
+  blocks: UBlock[];
+  /** the closed loop from w to z */
+  M: SS;
+  /** the nominal closed loop is stable */
+  stable: boolean;
+}
+
+/** The loop M–Δ, or why there is none: 'plant' (no uncertain model), 'none' (no parameter uncertain), 'mimo' */
+export function ustructure(st: State, K: SS): UStructure | { why: 'plant' | 'none' } {
+  if (!hasUModel(st.plant)) return { why: 'plant' };
+  const u = uplant(st.plant, st.p[st.plant], st.upar.pct[st.plant] ?? {});
+  if (!u) return { why: 'none' };
+  const M = lft({ sys: u.sys, nu: K.p, ny: K.m }, scaled(K, -1));
+  return { P: u.sys, blocks: u.blocks, M, stable: isStable(M) };
+}
+
+/** The values of the parameters for values δ of the blocks (p = p₀ + wδ; the others nominal) */
+export function paramsAt(st: State, blocks: UBlock[], d: Record<string, number>): Record<string, number> {
+  const p = { ...st.p[st.plant] };
+  for (const b of blocks) p[b.name] = b.nominal! + b.weight! * (d[b.name] ?? 0);
+  return p;
+}
+
+// the vertices of the box: every combination of δ_i = ±1
+const vertices = (blocks: UBlock[]): Record<string, number>[] =>
+  Array.from({ length: 1 << blocks.length }, (_, mask) =>
+    Object.fromEntries(blocks.map((b, i) => [b.name, mask & (1 << i) ? 1 : -1])),
+  );
+
+/** The check of the LFT: the largest relative difference of the frequency responses of F_u(P, Δ) and of the model at
+ *  the vertices of the box, at a few frequencies */
+export function lftCheck(st: State, us: UStructure, w: number[]): number {
+  const q = us.blocks.reduce((s, b) => s + b.rows, 0);
+  let worst = 0;
+  for (const d of vertices(us.blocks)) {
+    const G = MODELS[st.plant as keyof typeof MODELS].sys(paramsAt(st, us.blocks, d)),
+      D = deltaMat(us.blocks, d),
+      // F_u(P, Δ) with Δ constant: the plant from u to y with w = Δz
+      Gu = closeDelta(us.P, D, q);
+    if (!Gu) continue;
+    for (const om of w) {
+      const a = freq(G, om),
+        b = freq(Gu, om),
+        diff = Math.hypot(a.re[0][0] - b.re[0][0], a.im[0][0] - b.im[0][0]),
+        size = Math.hypot(a.re[0][0], a.im[0][0]);
+      worst = Math.max(worst, diff / Math.max(size, 1e-300));
+    }
+  }
+  return worst;
+}
+
+// Δ = diag(δ_i I) of the blocks (each repeated as often as its channels)
+function deltaMat(blocks: UBlock[], d: Record<string, number>): Mat {
+  const v = blocks.flatMap(b => new Array<number>(b.rows).fill(d[b.name] ?? 0));
+  return v.map((x, i) => v.map((_, j) => (i === j ? x : 0)));
+}
+// the system with its first q inputs and outputs closed by w = Δz (constant Δ), or null when not well posed
+function closeDelta(P: SS, D: Mat, q: number): SS | null {
+  const cut = (M: Mat, r0: number, r1: number, c0: number, c1: number) => M.slice(r0, r1).map(r => r.slice(c0, c1)),
+    { A, B, C, n, m, p } = P,
+    Bw = cut(B, 0, n, 0, q),
+    Bu = cut(B, 0, n, q, m),
+    Cz = C.slice(0, q),
+    Cy = C.slice(q),
+    Dzw = cut(P.D, 0, q, 0, q),
+    Dzu = cut(P.D, 0, q, q, m),
+    Dyw = cut(P.D, q, p, 0, q),
+    Dyu = cut(P.D, q, p, q, m);
+  let X: Mat;
+  try {
+    // w = Δ (I − D_zw Δ)⁻¹ (C_z x + D_zu u) = X [C_z D_zu] [x; u]
+    X = mul(D, solve(sub(eye(q), mul(Dzw, D)), eye(q)));
+  } catch {
+    return null;
+  }
+  const XC = mul(X, Cz),
+    XD = mul(X, Dzu);
+  return {
+    A: add(A, mul(Bw, XC)),
+    B: add(Bu, mul(Bw, XD)),
+    C: add(Cy, mul(Dyw, XC)),
+    D: add(Dyu, mul(Dyw, XD)),
+    n,
+    m: m - q,
+    p: p - q,
+  };
+}
+
+/** The largest real part of the poles of the loop M–Δ for values δ of the blocks (Infinity when not well posed) */
+function loopAbscissa(us: UStructure, d: Record<string, number>): number {
+  const q = us.blocks.reduce((s, b) => s + b.rows, 0),
+    cl = closeDelta(us.M, deltaMat(us.blocks, d), q);
+  if (!cl) return Infinity;
+  return cl.n ? Math.max(...eig(cl.A).map(z => z.re)) : -Infinity;
+}
+
+/** μ of the loop M–Δ over the frequencies w, the margin of the real parameters, and the small-gain bound */
+export function muAnalysis(us: UStructure, w: number[]) {
+  // the frequency where the worst parameters put a pole on the axis is added to the grid: μ of real parameters peaks
+  // sharply there, between the points of a grid
+  const margin = paramMargin(us.M, us.blocks),
+    wc = margin.freq,
+    w1 =
+      Number.isFinite(margin.margin) && wc > 0 && Number.isFinite(wc)
+        ? [...w, ...[0.9, 0.97, 0.99, 1, 1.01, 1.03, 1.1].map(f => f * wc)].sort((a, b) => a - b)
+        : w,
+    mu = muFreq(us.M, us.blocks, w1),
+    hn = hinfnorm(us.M);
+  return {
+    w: w1,
+    upper: mu.upper,
+    lower: mu.lower,
+    peakUpper: mu.peakUpper,
+    peakLower: mu.peakLower.value,
+    sigma: w1.map(om => csigmaMax(freq(us.M, om))),
+    sigmaPeak: hn.norm,
+    sigmaFreq: hn.freq,
+    /** k_m, 1/k_m, the worst δ (|δ_i| ≤ k_m) and the frequency of the pole on the axis */
+    margin,
+  };
+}
+export type MuAnalysis = ReturnType<typeof muAnalysis>;
+
+/** The stability of the loop on a grid of two parameters (n × n points over δ ∈ [−r, r] each, the others nominal):
+ *  stable[i][j] for δ_x = the i-th value and δ_y = the j-th */
+export function paramPlane(us: UStructure, x: string, y: string, n: number, r: number) {
+  const vals = Array.from({ length: n }, (_, i) => -r + (2 * r * i) / (n - 1)),
+    stable = vals.map(dx => vals.map(dy => loopAbscissa(us, { [x]: dx, [y]: dy }) < 0));
+  return { vals, stable };
+}
+
+/** The scalings of the box that keep every loop stable: the margin k_m of the real parameters (exact for the box), and
+ *  the bound 1/‖M‖∞ of the small-gain theorem with one full block (0 when the nominal loop is unstable) */
+export function boxBounds(us: UStructure) {
+  if (!us.stable) return { km: 0, sg: 0 };
+  const hn = hinfnorm(us.M).norm;
+  return { km: paramMargin(us.M, us.blocks).margin, sg: Number.isFinite(hn) && hn > 0 ? 1 / hn : 0 };
+}
+
+/** The step responses of the loop at the vertices of the box (stable loops only) and at the vertex in the direction of
+ *  the worst combination (signs of the worst δ, or the vertex of the largest real part of the poles) */
+export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<string, number> | null, N: number) {
+  const vs = vertices(us.blocks),
+    abs = vs.map(d => loopAbscissa(us, d)),
+    sign = (d: Record<string, number>) => us.blocks.map(b => Math.sign(d[b.name]) || 1).join(),
+    k =
+      worst && Object.values(worst).some(v => v !== 0)
+        ? vs.findIndex(d => sign(d) === sign(worst))
+        : abs.indexOf(Math.max(...abs)),
+    step = (d: Record<string, number>) =>
+      loopStep(MODELS[st.plant as keyof typeof MODELS].sys(paramsAt(st, us.blocks, d)), K, null, st.tEnd, N);
+  return {
+    steps: vs.map((d, i) => (abs[i] < 0 ? { d, ...step(d) } : { d, t: [], y: [], u: [] })),
+    worst: k,
+    nominal: step({}),
+    unstable: abs.filter(a => !(a < 0)).length,
+  };
+}

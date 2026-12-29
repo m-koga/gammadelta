@@ -10,6 +10,7 @@ import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plan
 import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
 import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
+import { hasUModel } from './054-umodels.ts';
 import { plantSketch } from './415-plant-sketch.ts';
 import { buildCtrlTabs } from './418-ctrl-tabs.ts';
 import { texSpan } from './407-tex.ts';
@@ -323,6 +324,7 @@ export function buildSettings() {
   buildSimulation();
   buildSpecs();
   buildUncertainty();
+  buildUParams();
   buildSignals();
   buildViews();
 }
@@ -345,6 +347,29 @@ const GERR_WHERE = { input: 'At the input G(I + E)', output: 'At the output (I +
 const UNC_MODES = { mult: 'Relative (multiplicative)', add: 'Additive' } as const;
 
 /** The card Uncertainty from S.unc (the parameters of the plant in the selects of the ranges) */
+// T: The uncertain parameters are for the two-inertia systems, the mass-spring-damper and the first-order lag.
+/** The card Uncertain parameters: the range of each parameter of the plant (% of its value) */
+function buildUParams() {
+  const box = $('uparRows'),
+    ps = plantParams(S.plant);
+  if (!hasUModel(S.plant)) {
+    box.replaceChildren(
+      el(
+        'p',
+        'note',
+        T('The uncertain parameters are for the two-inertia systems, the mass-spring-damper and the first-order lag.'),
+      ),
+    );
+    return;
+  }
+  const pct = (S.upar.pct[S.plant] ??= {});
+  paramRows(
+    box,
+    ps.map(p => ({ ...p, name: p.name, def: 0, min: 0, max: 99, unit: '%' })),
+    () => new Proxy(pct, { get: (o, k: string) => o[k] ?? 0 }),
+  );
+  for (const sym of box.querySelectorAll('.sym')) sym.textContent = `${sym.textContent} ±`;
+}
 export function buildUncertainty() {
   const u = S.unc,
     ps = plantParams(S.plant);

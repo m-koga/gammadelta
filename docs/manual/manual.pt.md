@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.59.0** (2026-12-29)
+**Versão 0.60.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -38,6 +38,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.6 Variações da planta (simulação)](#46-variações-da-planta-simulação)
   - [4.7 Especificações de projeto](#47-especificações-de-projeto)
   - [4.8 Polinômio intervalar](#48-polinômio-intervalar)
+  - [4.9 Parâmetros incertos](#49-parâmetros-incertos)
 - [5. Ler os painéis](#5-ler-os-painéis)
   - [5.1 Diagrama de blocos](#51-diagrama-de-blocos)
   - [5.2 Respostas temporais](#52-respostas-temporais)
@@ -51,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.2 Desempenho robusto e limites](#62-desempenho-robusto-e-limites)
   - [6.3 Várias entradas e saídas](#63-várias-entradas-e-saídas)
   - [6.4 Polinômio intervalar e teorema de Kharitonov](#64-polinômio-intervalar-e-teorema-de-kharitonov)
+  - [6.5 Incerteza estruturada e μ](#65-incerteza-estruturada-e-μ)
 - [7. Projetar controle robusto](#7-projetar-controle-robusto)
   - [7.1 Conformação de malha clássica](#71-conformação-de-malha-clássica)
   - [7.2 Projeto H∞](#72-projeto-h)
@@ -110,8 +112,8 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 |---|---|
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
-| **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov** |
+| **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -220,6 +222,10 @@ Esta seção altera a planta da simulação enquanto o controlador continua send
 
 **Polinômio intervalar** dá p(s) = a₀ + a₁s + … + aₙsⁿ com cada aᵢ entre seus **Limitantes inferiores** e **Limitantes superiores** (a partir de a₀, separados por vírgulas ou espaços), e a **Maior ω dos conjuntos de valores**. O painel **Polinômio intervalar e teorema de Kharitonov** o testa (6.4).
 
+### 4.9 Parâmetros incertos
+
+**Parâmetros incertos** dá o intervalo de cada parâmetro da planta como porcentagem do seu valor: p = p₀(1 + (pct/100)δ) com −1 ≤ δ ≤ 1 (0 %: certo). Serve para os sistemas de duas inércias, o sistema massa-mola-amortecedor e o atraso de primeira ordem, cujos modelos são escritos de modo que cada parâmetro apareça uma só vez (um bloco escalar real de Δ cada). Os painéis **Estrutura da incerteza**, **Plano dos parâmetros** e **Valor singular estruturado μ** o usam (6.5).
+
 ## 5. Ler os painéis
 
 ### 5.1 Diagrama de blocos
@@ -282,6 +288,16 @@ Com uma planta 2 × 2, **Normas e valores singulares** mostra o quanto o ganho d
 ### 6.4 Polinômio intervalar e teorema de Kharitonov
 
 **Polinômio intervalar e teorema de Kharitonov** testa o polinômio intervalar de 4.8: os quatro polinômios de Kharitonov, sua estabilidade e suas raízes, e o veredito (todos os polinômios da família são estáveis quando os quatro o são); e os conjuntos de valores p(jω) — retângulos — em 31 frequências até a maior ω, indicando se algum, numa grade fina, contém a origem (a condição de exclusão do zero).
+
+### 6.5 Incerteza estruturada e μ
+
+Os parâmetros incertos de 4.9, extraídos da planta e fechados pelo controlador, dão a malha M–Δ com Δ = diag(δ₁, δ₂, …).
+
+**Estrutura da incerteza** mostra os blocos de Δ com seus intervalos, o tamanho de M(s) e o maior erro de F_u(P, Δ) em relação ao modelo nos vértices da caixa (a verificação da LFT).
+
+**Plano dos parâmetros** mostra a estabilidade da malha numa grade de dois parâmetros (escolhidos acima do gráfico; os demais nominais), com a caixa dos intervalos, a maior caixa em que toda malha é estável (a margem k_m dos parâmetros reais) e a caixa que o teorema do pequeno ganho com um bloco cheio garante (1/‖M‖∞).
+
+**Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível.
 
 ## 7. Projetar controle robusto
 

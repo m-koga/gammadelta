@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.59.0** (2026-12-29)
+**Version 0.60.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -38,6 +38,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.6 Variations of the plant (simulation)](#46-variations-of-the-plant-simulation)
   - [4.7 Design specifications](#47-design-specifications)
   - [4.8 Interval polynomial](#48-interval-polynomial)
+  - [4.9 Uncertain parameters](#49-uncertain-parameters)
 - [5. Reading the panels](#5-reading-the-panels)
   - [5.1 Block diagram](#51-block-diagram)
   - [5.2 Time responses](#52-time-responses)
@@ -51,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.2 Robust performance and the limits](#62-robust-performance-and-the-limits)
   - [6.3 Several inputs and outputs](#63-several-inputs-and-outputs)
   - [6.4 Interval polynomial and Kharitonov's theorem](#64-interval-polynomial-and-kharitonovs-theorem)
+  - [6.5 Structured uncertainty and μ](#65-structured-uncertainty-and-μ)
 - [7. Designing robust control](#7-designing-robust-control)
   - [7.1 Classical loop shaping](#71-classical-loop-shaping)
   - [7.2 H∞ design](#72-h-design)
@@ -110,8 +112,8 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 |---|---|
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
-| **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem** |
+| **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -220,6 +222,10 @@ This section changes the plant of the simulation while the controller stays the 
 
 **Interval polynomial** gives p(s) = a₀ + a₁s + … + aₙsⁿ with each aᵢ between its **Lower bounds** and **Upper bounds** (from a₀ upwards, separated by commas or spaces), and the **Largest ω of the value sets**. The panel **Interval polynomial and Kharitonov's theorem** tests it (6.4).
 
+### 4.9 Uncertain parameters
+
+**Uncertain parameters** gives the range of each parameter of the plant as a percentage of its value: p = p₀(1 + (pct/100)δ) with −1 ≤ δ ≤ 1 (0 %: certain). It is for the two-inertia systems, the mass-spring-damper and the first-order lag, whose models are written so that each parameter appears once (one real scalar block of Δ each). The panels **Structure of the uncertainty**, **Parameter plane** and **Structured singular value μ** use it (6.5).
+
 ## 5. Reading the panels
 
 ### 5.1 Block diagram
@@ -282,6 +288,16 @@ With a 2 × 2 plant, **Norms and singular values** shows how much the gain depen
 ### 6.4 Interval polynomial and Kharitonov's theorem
 
 **Interval polynomial and Kharitonov's theorem** tests the interval polynomial of 4.8: the four Kharitonov polynomials, their stability and roots, and the verdict (every polynomial of the family is stable when the four are); and the value sets p(jω) — rectangles — at 31 frequencies up to the largest ω, with whether one on a fine grid contains the origin (the zero exclusion condition).
+
+### 6.5 Structured uncertainty and μ
+
+The uncertain parameters of 4.9, pulled out of the plant and closed by the controller, give the loop M–Δ with Δ = diag(δ₁, δ₂, …).
+
+**Structure of the uncertainty** shows the blocks of Δ with their ranges, the size of M(s), and the largest error of F_u(P, Δ) against the model at the vertices of the box (the check of the LFT).
+
+**Parameter plane** shows the stability of the loop on a grid of two parameters (chosen above the plot; the others nominal), with the box of the ranges, the largest box in which every loop is stable (the margin k_m of the real parameters) and the box that the small-gain theorem with one full block guarantees (1/‖M‖∞).
+
+**Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown.
 
 ## 7. Designing robust control
 

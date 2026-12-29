@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.59.0** (2026-12-29)
+**Version 0.60.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -38,6 +38,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.6 Variations du procédé (simulation)](#46-variations-du-procédé-simulation)
   - [4.7 Cahier des charges](#47-cahier-des-charges)
   - [4.8 Polynôme intervalle](#48-polynôme-intervalle)
+  - [4.9 Paramètres incertains](#49-paramètres-incertains)
 - [5. Lire les panneaux](#5-lire-les-panneaux)
   - [5.1 Schéma-bloc](#51-schéma-bloc)
   - [5.2 Réponses temporelles](#52-réponses-temporelles)
@@ -51,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.2 Performance robuste et limites](#62-performance-robuste-et-limites)
   - [6.3 Plusieurs entrées et sorties](#63-plusieurs-entrées-et-sorties)
   - [6.4 Polynôme intervalle et théorème de Kharitonov](#64-polynôme-intervalle-et-théorème-de-kharitonov)
+  - [6.5 Incertitude structurée et μ](#65-incertitude-structurée-et-μ)
 - [7. Concevoir une commande robuste](#7-concevoir-une-commande-robuste)
   - [7.1 Façonnage de boucle classique](#71-façonnage-de-boucle-classique)
   - [7.2 Conception H∞](#72-conception-h)
@@ -110,8 +112,8 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 |---|---|
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
-| **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov** |
+| **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -220,6 +222,10 @@ Cette section change le procédé de la simulation tandis que le correcteur rest
 
 **Polynôme intervalle** donne p(s) = a₀ + a₁s + … + aₙsⁿ, chaque aᵢ entre ses **Bornes inférieures** et **Bornes supérieures** (à partir de a₀, séparés par des virgules ou des espaces), et la **Plus grande ω des ensembles des valeurs**. Le panneau **Polynôme intervalle et théorème de Kharitonov** le teste (6.4).
 
+### 4.9 Paramètres incertains
+
+**Paramètres incertains** donne la plage de chaque paramètre de l’installation en pourcentage de sa valeur : p = p₀(1 + (pct/100)δ) avec −1 ≤ δ ≤ 1 (0 % : certain). Elle vaut pour les systèmes à deux inerties, le système masse-ressort-amortisseur et le premier ordre, dont les modèles sont écrits pour que chaque paramètre n’apparaisse qu’une fois (un bloc scalaire réel de Δ chacun). Les panneaux **Structure de l’incertitude**, **Plan des paramètres** et **Valeur singulière structurée μ** l’utilisent (6.5).
+
 ## 5. Lire les panneaux
 
 ### 5.1 Schéma-bloc
@@ -282,6 +288,16 @@ Avec un procédé 2 × 2, **Normes et valeurs singulières** montre à quel poin
 ### 6.4 Polynôme intervalle et théorème de Kharitonov
 
 **Polynôme intervalle et théorème de Kharitonov** teste le polynôme intervalle de 4.8 : les quatre polynômes de Kharitonov, leur stabilité et leurs racines, et le verdict (tous les polynômes de la famille sont stables si les quatre le sont) ; et les ensembles des valeurs p(jω) — des rectangles — en 31 fréquences jusqu’à la plus grande ω, en indiquant si l’un d’eux, sur une grille fine, contient l’origine (la condition d’exclusion du zéro).
+
+### 6.5 Incertitude structurée et μ
+
+Les paramètres incertains de 4.9, extraits de l’installation et bouclés par le correcteur, donnent la boucle M–Δ avec Δ = diag(δ₁, δ₂, …).
+
+**Structure de l’incertitude** montre les blocs de Δ et leurs plages, la taille de M(s), et la plus grande erreur de F_u(P, Δ) par rapport au modèle aux sommets de la boîte (la vérification de la LFT).
+
+**Plan des paramètres** montre la stabilité de la boucle sur une grille de deux paramètres (choisis au-dessus du tracé ; les autres nominaux), avec la boîte des plages, la plus grande boîte où toute boucle est stable (la marge k_m des paramètres réels) et la boîte que garantit le théorème du petit gain avec un bloc plein (1/‖M‖∞).
+
+**Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché.
 
 ## 7. Concevoir une commande robuste
 

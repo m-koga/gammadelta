@@ -197,6 +197,11 @@ window.MathJax = {
         <button type="button" id="uncFit" class="btn" data-i18n>Fit the weight to the set</button>
       </div>
     </section>
+    <section class="scard" id="uparCard" data-card="params">
+      <h2></h2>
+      <p class="note" data-i18n>Each parameter p = p₀(1 + (pct/100)δ) with −1 ≤ δ ≤ 1 (0 %: certain). The panels Structure of the uncertainty, Parameter plane and Structured singular value μ use them.</p>
+      <div id="uparRows"></div>
+    </section>
     <section class="scard" id="specCard" data-card="spec">
       <h2></h2>
       <p class="note" data-i18n>Limits of the step response from r₁ to y₁ (0: not required):</p>
@@ -359,6 +364,22 @@ window.MathJax = {
       <h3></h3>
       <canvas id="valueSetPlot"></canvas>
       <div id="khInfo" class="results"></div>
+    </section>
+    <section class="panel card" id="panel-ulft">
+      <h3></h3>
+      <div id="ulftInfo" class="results"></div>
+    </section>
+    <section class="panel card" id="panel-uplane">
+      <h3></h3>
+      <div class="panel-controls"><label><span data-i18n>Parameter on the x axis</span> <select id="uplaneX"></select></label> <label><span data-i18n>Parameter on the y axis</span> <select id="uplaneY"></select></label></div>
+      <canvas id="uplanePlot"></canvas>
+      <div id="uplaneInfo" class="results"></div>
+    </section>
+    <section class="panel card" id="panel-mu">
+      <h3></h3>
+      <canvas id="muPlot"></canvas>
+      <canvas id="muStepPlot" class="short"></canvas>
+      <div id="muInfo" class="results"></div>
     </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>

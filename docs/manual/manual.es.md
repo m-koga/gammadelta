@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.59.0** (2026-12-29)
+**Versión 0.60.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -38,6 +38,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.6 Variaciones de la planta (simulación)](#46-variaciones-de-la-planta-simulación)
   - [4.7 Especificaciones de diseño](#47-especificaciones-de-diseño)
   - [4.8 Polinomio de intervalo](#48-polinomio-de-intervalo)
+  - [4.9 Parámetros inciertos](#49-parámetros-inciertos)
 - [5. Leer los paneles](#5-leer-los-paneles)
   - [5.1 Diagrama de bloques](#51-diagrama-de-bloques)
   - [5.2 Respuestas temporales](#52-respuestas-temporales)
@@ -51,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.2 Desempeño robusto y límites](#62-desempeño-robusto-y-límites)
   - [6.3 Varias entradas y salidas](#63-varias-entradas-y-salidas)
   - [6.4 Polinomio de intervalo y teorema de Kharitonov](#64-polinomio-de-intervalo-y-teorema-de-kharitonov)
+  - [6.5 Incertidumbre estructurada y μ](#65-incertidumbre-estructurada-y-μ)
 - [7. Diseñar control robusto](#7-diseñar-control-robusto)
   - [7.1 Conformación de lazo clásica](#71-conformación-de-lazo-clásica)
   - [7.2 Diseño H∞](#72-diseño-h)
@@ -110,8 +112,8 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 |---|---|
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
-| **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov** |
+| **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -220,6 +222,10 @@ Esta sección cambia la planta de la simulación mientras el controlador sigue s
 
 **Polinomio de intervalo** da p(s) = a₀ + a₁s + … + aₙsⁿ con cada aᵢ entre sus **Cotas inferiores** y **Cotas superiores** (desde a₀, separados por comas o espacios), y la **Mayor ω de los conjuntos de valores**. El panel **Polinomio de intervalo y teorema de Kharitonov** lo comprueba (6.4).
 
+### 4.9 Parámetros inciertos
+
+**Parámetros inciertos** da el intervalo de cada parámetro de la planta como porcentaje de su valor: p = p₀(1 + (pct/100)δ) con −1 ≤ δ ≤ 1 (0 %: cierto). Sirve para los sistemas de dos inercias, el sistema masa-resorte-amortiguador y el retardo de primer orden, cuyos modelos están escritos de modo que cada parámetro aparezca una sola vez (un bloque escalar real de Δ cada uno). Los paneles **Estructura de la incertidumbre**, **Plano de parámetros** y **Valor singular estructurado μ** lo usan (6.5).
+
 ## 5. Leer los paneles
 
 ### 5.1 Diagrama de bloques
@@ -282,6 +288,16 @@ Con una planta 2 × 2, **Normas y valores singulares** muestra cuánto depende l
 ### 6.4 Polinomio de intervalo y teorema de Kharitonov
 
 **Polinomio de intervalo y teorema de Kharitonov** comprueba el polinomio de intervalo de 4.8: los cuatro polinomios de Kharitonov, su estabilidad y sus raíces, y el veredicto (todos los polinomios de la familia son estables cuando lo son los cuatro); y los conjuntos de valores p(jω) —rectángulos— en 31 frecuencias hasta la mayor ω, indicando si alguno, en una malla fina, contiene el origen (la condición de exclusión del cero).
+
+### 6.5 Incertidumbre estructurada y μ
+
+Los parámetros inciertos de 4.9, extraídos de la planta y cerrados por el controlador, dan el lazo M–Δ con Δ = diag(δ₁, δ₂, …).
+
+**Estructura de la incertidumbre** muestra los bloques de Δ con sus intervalos, el tamaño de M(s) y el mayor error de F_u(P, Δ) frente al modelo en los vértices de la caja (la comprobación de la LFT).
+
+**Plano de parámetros** muestra la estabilidad del lazo en una rejilla de dos parámetros (elegidos encima de la gráfica; los demás nominales), con la caja de los intervalos, la mayor caja en la que todo lazo es estable (el margen k_m de los parámetros reales) y la caja que garantiza el teorema de pequeña ganancia con un bloque completo (1/‖M‖∞).
+
+**Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible.
 
 ## 7. Diseñar control robusto
 

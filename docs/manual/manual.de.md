@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.59.0** (2026-12-29)
+**Version 0.60.0** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -38,6 +38,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [4.6 Streckenänderungen (Simulation)](#46-streckenänderungen-simulation)
   - [4.7 Entwurfsvorgaben](#47-entwurfsvorgaben)
   - [4.8 Intervallpolynom](#48-intervallpolynom)
+  - [4.9 Unsichere Parameter](#49-unsichere-parameter)
 - [5. Die Bereiche lesen](#5-die-bereiche-lesen)
   - [5.1 Blockschaltbild](#51-blockschaltbild)
   - [5.2 Zeitantworten](#52-zeitantworten)
@@ -51,6 +52,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [6.2 Robuste Güte und Grenzen](#62-robuste-güte-und-grenzen)
   - [6.3 Mehrere Ein- und Ausgänge](#63-mehrere-ein--und-ausgänge)
   - [6.4 Intervallpolynom und Satz von Kharitonov](#64-intervallpolynom-und-satz-von-kharitonov)
+  - [6.5 Strukturierte Unsicherheit und μ](#65-strukturierte-unsicherheit-und-μ)
 - [7. Robuste Regelung entwerfen](#7-robuste-regelung-entwerfen)
   - [7.1 Klassisches Loop-Shaping](#71-klassisches-loop-shaping)
   - [7.2 H∞-Entwurf](#72-h-entwurf)
@@ -110,8 +112,8 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 |---|---|
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
-| **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov** |
+| **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -220,6 +222,10 @@ Dieser Abschnitt ändert die Strecke der Simulation, während der Regler der der
 
 **Intervallpolynom** gibt p(s) = a₀ + a₁s + … + aₙsⁿ mit jedem aᵢ zwischen seinen **Untere Schranken** und **Obere Schranken** (ab a₀ aufwärts, durch Kommas oder Leerzeichen getrennt) und das **Größtes ω der Wertemengen** an. Der Bereich **Intervallpolynom und Satz von Kharitonov** prüft es (6.4).
 
+### 4.9 Unsichere Parameter
+
+**Unsichere Parameter** gibt den Bereich jedes Parameters der Strecke in Prozent seines Werts an: p = p₀(1 + (pct/100)δ) mit −1 ≤ δ ≤ 1 (0 %: sicher). Das gilt für die Zwei-Massen-Systeme, das Feder-Masse-Dämpfer-System und das PT1-Glied, deren Modelle so geschrieben sind, dass jeder Parameter nur einmal vorkommt (je ein reeller skalarer Block von Δ). Die Felder **Struktur der Unsicherheit**, **Parameterebene** und **Strukturierter Singulärwert μ** verwenden sie (6.5).
+
 ## 5. Die Bereiche lesen
 
 ### 5.1 Blockschaltbild
@@ -282,6 +288,16 @@ Bei einer 2 × 2-Strecke zeigt **Normen und Singulärwerte**, wie stark die Vers
 ### 6.4 Intervallpolynom und Satz von Kharitonov
 
 **Intervallpolynom und Satz von Kharitonov** prüft das Intervallpolynom aus 4.8: die vier Kharitonov-Polynome, ihre Stabilität und Wurzeln und das Urteil (jedes Polynom der Familie ist stabil, wenn die vier es sind); und die Wertemengen p(jω) – Rechtecke – bei 31 Frequenzen bis zum größten ω, mit der Angabe, ob eine davon auf einem feinen Raster den Ursprung enthält (die Nullausschlussbedingung).
+
+### 6.5 Strukturierte Unsicherheit und μ
+
+Die unsicheren Parameter aus 4.9, aus der Strecke herausgezogen und mit dem Regler geschlossen, ergeben den Kreis M–Δ mit Δ = diag(δ₁, δ₂, …).
+
+**Struktur der Unsicherheit** zeigt die Blöcke von Δ mit ihren Bereichen, die Größe von M(s) und den größten Fehler von F_u(P, Δ) gegenüber dem Modell an den Ecken des Quaders (die Prüfung der LFT).
+
+**Parameterebene** zeigt die Stabilität des Kreises auf einem Gitter zweier Parameter (über dem Diagramm gewählt; die anderen nominal), mit dem Quader der Bereiche, dem größten Quader, in dem jeder Kreis stabil ist (die Reserve k_m der reellen Parameter), und dem Quader, den der Small-Gain-Satz mit einem vollen Block garantiert (1/‖M‖∞).
+
+**Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird.
 
 ## 7. Robuste Regelung entwerfen
 

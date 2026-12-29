@@ -226,7 +226,7 @@ test('the menu System setup begins with the plant, its uncertainty and its varia
   assert.equal(CARD_KEYS.at(-1), 'interval');
 });
 
-test('the menu Analysis and design ends with the verdicts, the evaluation, the comparison, the reduction, digital control and the interval polynomial', () => {
+test('the menu Analysis and design ends with the verdicts, the evaluation, the comparison, the reduction, digital control, the interval polynomial and μ', () => {
   assert.deepEqual(ANALYSIS_PANELS, [
     'norms',
     'robust',
@@ -240,5 +240,8 @@ test('the menu Analysis and design ends with the verdicts, the evaluation, the c
     'red',
     'disc',
     'interval',
+    'ulft',
+    'uplane',
+    'mu',
   ]);
 });

@@ -57,6 +57,10 @@ export interface State {
     delay: number;
     wI: { r0: number; rinf: number; tau: number };
   };
+  /** the uncertain real parameters (054-umodels.ts): the range of each parameter of each example plant as a
+   *  percentage of its value (p = p₀(1 ± pct/100); 0 or none: certain); the two parameters of the panel Parameter
+   *  plane ('' : the first two uncertain ones) */
+  upar: { pct: Record<string, Record<string, number>>; x: string; y: string };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -136,6 +140,16 @@ export function defaultState(): State {
       n: 5,
       delay: 0,
       wI: { r0: 0.1, rinf: 2, tau: 0.05 },
+    },
+    upar: {
+      pct: {
+        twoMotor: { JL: 30, k: 30, c: 50 },
+        twoLoad: { JL: 30, k: 30, c: 50 },
+        msd: { m: 20, k: 30 },
+        lag: { K: 20, T: 20 },
+      },
+      x: '',
+      y: '',
     },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
@@ -233,6 +247,19 @@ function readUnc(u: Record<string, unknown>, st: State) {
   const wi = objectOf(u.wI);
   if (wi) for (const k of ['r0', 'rinf', 'tau'] as const) if (positive(wi[k])) st.unc.wI[k] = wi[k];
 }
+// the uncertain real parameters: the percentages of each plant (0 to 99), the parameters of the plane
+function readUpar(u: Record<string, unknown>, st: State) {
+  const pct = objectOf(u.pct);
+  if (pct)
+    for (const [plant, x] of Object.entries(pct)) {
+      const o = objectOf(x);
+      if (!/^\w{1,20}$/.test(plant) || !o) continue;
+      st.upar.pct[plant] = Object.fromEntries(
+        Object.entries(o).filter(([k, y]) => /^\w{1,20}$/.test(k) && within(y, 0, 99)),
+      ) as Record<string, number>;
+    }
+  for (const k of ['x', 'y'] as const) if (typeof u[k] === 'string' && /^\w{0,20}$/.test(u[k])) st.upar[k] = u[k];
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -314,6 +341,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['x0', readX0],
   ['norm', readNorm],
   ['unc', readUnc],
+  ['upar', readUpar],
   ['spec', readSpec],
   ['gerr', readGerr],
   ['kh', readKh],

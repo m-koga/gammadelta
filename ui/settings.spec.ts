@@ -340,3 +340,33 @@ test('the states of a physical model and its initial state: listed, written into
   await expect(page.locator('#plantStates table.states')).toHaveCount(0);
   await expect(page.locator('#plantStates input')).toHaveCount(2);
 });
+
+test('the uncertain parameters: the structure of Δ, the parameter plane and μ with the worst combination', async ({
+  page,
+}) => {
+  await open(page);
+  await card(page, 'params');
+  const jl = page.locator('#uparRows input[data-key="JL"]');
+  await expect(jl).toHaveValue('30');
+  await jl.fill('20');
+  await jl.press('Enter');
+  await expect.poll(async () => (await S(page)).upar.pct.twoMotor.JL).toBe(20);
+  for (const id of ['ulft', 'uplane', 'mu']) await panel(page, id);
+  await expect(page.locator('#ulftInfo')).toContainText('0.02 ± 0.004');
+  // the plane: its parameters from the uncertain ones, J_L and k first
+  await expect(page.locator('#uplaneX')).toHaveValue('JL');
+  await expect(page.locator('#uplaneY')).toHaveValue('k');
+  await page.selectOption('#uplaneY', 'c');
+  await expect.poll(async () => (await S(page)).upar.y).toBe('c');
+  // μ after the page is drawn, with the margin of the parameters
+  await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 20000 });
+  await expect(page.locator('#muInfo tr')).toHaveCount(11);
+  // a plant with no uncertain model: a note in the card and in the panels
+  await page.click('#sysMenuBtn');
+  await page.click('#sysMenuList [data-card="plant"]');
+  await page.selectOption('#plantSel', 'upole');
+  await card(page, 'params');
+  await expect(page.locator('#uparRows input')).toHaveCount(0);
+  await expect(page.locator('#uparRows .note')).toHaveCount(1);
+  await expect(page.locator('#ulftInfo .note')).toHaveCount(1);
+});

@@ -17,16 +17,16 @@ flowchart TD
   pagebasics["page basics 400–419"]
   page["page 420–989"]
   startup["start-up 990–999"]
-  model -->|5| basics
-  computing -->|56| basics
-  computing -->|31| model
+  model -->|7| basics
+  computing -->|63| basics
+  computing -->|34| model
   pagebasics -->|7| basics
   pagebasics -->|3| computing
   pagebasics -->|2| model
-  page -->|25| basics
-  page -->|40| model
-  page -->|81| pagebasics
-  page -->|28| computing
+  page -->|27| basics
+  page -->|44| model
+  page -->|92| pagebasics
+  page -->|33| computing
   startup -->|1| basics
   startup -->|1| model
   startup -->|1| computing
@@ -40,13 +40,13 @@ flowchart TD
 |---|---|---|---|---|
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
-| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 32 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 31 files |
+| `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 34 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 32 files |
 | `031-complex.ts` | Complex matrices | 030 | 6 | 032 034 035 045 071 083 089 |
-| `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 048 082 083 084 090 431 |
+| `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 048 082 083 084 090 099 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 |
-| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 29 files |
-| `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 036 038 048 049 082 083 086 088 089 090 |
+| `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 31 files |
+| `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 036 038 048 049 082 083 086 088 089 090 099 |
 | `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 048 049 082 |
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
 | `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 2 | 082 |
@@ -54,10 +54,10 @@ flowchart TD
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 041 051 |
 | `041-rational.ts` | Transfer functions written as expressions in s | 030 040 | 4 | 051 |
 | `042-tex.ts` | The format and the TeX of numbers and polynomials |  | 4 | 407 412 |
-| `043-ulft.ts` | Uncertain matrices and systems as LFTs | 030 032 034 | 14 | 045 046 049 |
+| `043-ulft.ts` | Uncertain matrices and systems as LFTs | 030 032 034 | 14 | 045 046 049 054 099 |
 | `044-sdp.ts` | Semidefinite programs (LMIs) | 030 | 6 | 045 048 |
-| `045-mu.ts` | The structured singular value μ | 030 031 034 043 044 | 4 | 049 |
-| `046-param-margin.ts` | The stability margin of real parameters | 030 034 043 | 1 |  |
+| `045-mu.ts` | The structured singular value μ | 030 031 034 043 044 | 4 | 049 099 |
+| `046-param-margin.ts` | The stability margin of real parameters | 030 034 043 | 1 | 099 |
 | `047-dfit.ts` | Fitting a magnitude with a rational function | 030 034 | 2 | 049 |
 | `048-hinflmi.ts` | H∞ control by LMIs | 030 032 034 035 036 044 | 1 | 049 |
 | `049-dk.ts` | μ synthesis by D–K iteration | 030 034 035 036 043 045 047 048 | 1 |  |
@@ -66,14 +66,15 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 051 060 082 090 092 093 420 432 |
-| `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 |
+| `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 051 060 082 090 092 093 099 420 432 |
+| `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 420 422 426 |
 | `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 074 075 076 429 492 |
+| `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
 | `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 073 076 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings | 052 | 15 | 16 files |
-| `060-state.ts` | The settings S | 050 051 052 056 057 059 | 9 | 28 files |
+| `060-state.ts` | The settings S | 050 051 052 056 057 059 | 9 | 31 files |
 
 ## computing (070–399)
 
@@ -87,15 +88,15 @@ flowchart TD
 | `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 076 |
 | `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 4 | 429 |
 | `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
-| `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 |
+| `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 427 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
 | `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 |
-| `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 |
+| `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 099 |
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 9 | 088 090 093 422 432 |
 | `088-robust.ts` | Robust stability and the plants of the set | 030 034 035 051 056 060 072 087 | 7 | 090 092 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 039 | 5 | 090 091 |
-| `090-analysis.ts` | The results of the settings | 030 032 034 035 039 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 16 files |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 039 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 18 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 039 089 | 3 | 432 |
 | `092-task.ts` | Design tasks | 034 050 051 059 060 072 086 088 090 | 6 | 434 492 |
 | `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 087 090 | 3 | 432 448 |
@@ -104,20 +105,21 @@ flowchart TD
 | `096-diagram-controller.ts` | The block diagram of the controller | 020 059 094 | 3 | 098 |
 | `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 059 094 | 1 | 098 |
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
+| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 086 | 9 | 426 427 |
 
 ## page basics (400–419, the page)
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 8 | 29 files |
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 8 | 31 files |
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
-| `402-tables.ts` | The tables of the panels | 020 400 | 4 | 430 431 435 436 437 438 439 |
+| `402-tables.ts` | The tables of the panels | 020 400 | 4 | 426 427 430 431 435 436 437 438 439 |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 487 490 494 |
-| `407-tex.ts` | Formulas typeset in TeX (MathJax), as in LambdaPhi | 042 094 400 | 4 | 420 432 |
-| `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 14 files |
-| `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 412 430 431 435 436 437 438 439 |
-| `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 042 410 | 8 | 430 431 432 434 435 436 437 438 439 |
+| `407-tex.ts` | Formulas typeset in TeX (MathJax), as in LambdaPhi | 042 094 400 | 4 | 420 426 432 |
+| `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 16 files |
+| `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 412 426 427 430 431 435 436 437 438 439 |
+| `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 042 410 | 8 | 426 427 430 431 432 434 435 436 437 438 439 |
 | `415-plant-sketch.ts` | The sketch of the plant in the card Plant | 020 | 1 | 420 |
 | `418-ctrl-tabs.ts` | The tabs of the card Controller | 400 | 2 | 420 422 |
 
@@ -125,9 +127,11 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 056 059 060 400 407 408 415 418 | 7 | 422 429 431 434 439 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 418 420 | 3 | 430 431 433 436 439 990 |
+| `420-settings.ts` | The settings panel | 020 050 051 054 056 059 060 400 407 408 415 418 | 7 | 422 426 429 431 434 439 450 460 990 |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 418 420 | 3 | 426 430 431 433 436 439 990 |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
+| `426-ulft-views.ts` | The panels Structure of the uncertainty and Parameter plane | 020 051 060 090 099 400 402 407 408 410 412 420 422 | 2 | 427 |
+| `427-mu-view.ts` | The panel Structured singular value μ | 020 060 082 090 099 400 402 408 410 412 426 | 0 |  |
 | `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 412 422 | 0 |  |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 402 408 410 412 420 422 | 0 |  |

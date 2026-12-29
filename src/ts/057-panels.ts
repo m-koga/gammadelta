@@ -73,6 +73,9 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Model reduction
 // T: Digital control
 // T: Performance evaluation
+// T: Structure of the uncertainty
+// T: Parameter plane
+// T: Structured singular value μ
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   quiz: { name: 'Self-check exercise', min: 300, exercise: true },
@@ -108,6 +111,9 @@ const PANELS = {
   red: { name: 'Model reduction', analysis: true, min: 300 },
   disc: { name: 'Digital control', analysis: true, min: 300 },
   interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
+  ulft: { name: 'Structure of the uncertainty', analysis: true, min: 300 },
+  uplane: { name: 'Parameter plane', analysis: true, min: 280 },
+  mu: { name: 'Structured singular value μ', analysis: true, min: 300 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];

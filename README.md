@@ -39,6 +39,8 @@ the sources in `src/`.
 - **Design specifications**: limits on the overshoot, the settling time and the largest |u| of the step response, for
   the nominal plant and every plant of the set.
 - **Interval polynomial**: the ranges of the coefficients of a characteristic polynomial (Kharitonov's theorem).
+- **Uncertain parameters**: the range of each parameter of the two-inertia systems, the mass-spring-damper and the
+  first-order lag (± % of its value), each a real scalar block of Δ.
 - **System setup menu**: as in LambdaPhi, one section of the settings at a time.
 - **Block diagram**: the system the settings describe, drawn from the parts they use (prefilter, controller with its
   structure and the values of its parameters, digital implementation, plant, gain errors, the uncertainty of the set),
@@ -73,6 +75,10 @@ the sources in `src/`.
   robust stability, robust performance), ln|S| with Bode's sensitivity integral, and the bounds from the unstable
   zeros and poles of G.
 - **Interval polynomials**: Kharitonov's four polynomials and their stability, and the value sets with the origin.
+- **Structured uncertainty and μ**: the structure of Δ of the uncertain parameters and the check of its LFT; the
+  stability on the plane of two parameters with the boxes guaranteed by the margin k_m and by the small-gain theorem;
+  the upper and lower bounds of μ over frequency, robust stability with μ, the margin and the worst combination of
+  the parameters, and the step responses at the vertices of the box.
 - **Several inputs and outputs**: the relative gain array at a chosen frequency, the input sensitivity S_I and
   complementary sensitivity T_I, and the gain errors at the input or the output.
 
@@ -242,6 +248,7 @@ They check the following (`tests/` folder).
 | `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies |
 | `dk.test.ts` | The fit of the scalings (an exact D(s) found again), H∞ control by LMIs against the Riccati design and with D₁₁ ≠ 0, and D–K iteration lowering the peak of μ of a robust performance problem |
 | `ulft.test.ts` | Uncertain matrices and systems as LFTs (the two-inertia system with its parameters pulled out, entry by entry and as its physics), μ of its loop, and the stability margin of real parameters of a loop whose margin is known |
+| `structured.test.ts` | The example plants with uncertain parameters (each LFT the model at the vertices of the box), the loop M–Δ of the settings: μ, the margin of the parameters and the plane agree, the step responses at the vertices |
 | `margins.test.ts` | The stability margins against loops whose margins are known in closed form |
 | `norms.test.ts` | Norms, the singular value decomposition at a frequency and the gain in a direction |
 | `signals.test.ts` | The reference, the disturbance, the noise and the initial state: the responses against exact solutions, and the responses of a closed loop |
