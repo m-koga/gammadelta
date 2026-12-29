@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.63.0** (2026-12-29)
+**Version 0.64.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -65,6 +65,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.9 Digitale Regelung](#79-digitale-regelung)
   - [7.10 D–K-Iteration](#710-dk-iteration)
   - [7.11 Lineare Matrixungleichungen (LMI)](#711-lineare-matrixungleichungen-lmi)
+  - [7.12 Analyse mit LMIs](#712-analyse-mit-lmis)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -115,7 +116,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -363,6 +364,12 @@ Das **Vorfilter der Führungsgröße F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) formt die 
 **Lineare Matrixungleichungen (LMI)** zeichnet die zulässige Menge einer LMI F(x) ⪰ 0 in zwei Variablen x = (x₁, x₂) und löst das semidefinite Programm, das cᵀx darüber minimiert, mit einem primal-dualen Innere-Punkte-Verfahren. Die **LMI** ist eine von dreien: **Schur-Komplement [[x₁, 1], [1, x₂]] ⪰ 0**; **Lyapunov-Ungleichung von A (X₂₂ = 1)**, also X ⪰ 0 und −(AᵀX + XA) ⪰ 0 mit X = [[x₁, x₂], [x₂, 1]] für eine 2 × 2-Matrix **A**, die genau dann innere Punkte hat, wenn A stabil ist; und **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (eingegeben)** mit symmetrischen Matrizen **F₀**, **F₁**, **F₂** gleicher Größe. Darunter werden die **Kosten c** und die Bereiche von x₁ und x₂ eingestellt.
 
 Die Ebene zeigt die Gitterpunkte, an denen jeder Block positiv definit ist, die Iterierten des Innere-Punkte-Verfahrens ab x = 0 (der Start muss nicht zulässig sein), die Lösung und die Gerade cᵀx = optimale Kosten; darunter die Lücke und das größte Residuum jeder Iterierten in log₁₀. Die Tabelle gibt den Status, die Lösung, die primalen Kosten cᵀx und die dualen Kosten −Σ tr(F₀Z), die Dualitätslücke, die Zahl der Iterationen, den kleinsten Eigenwert jedes Blocks in der Lösung (null für einen Block auf dem Rand) und für die Lyapunov-Ungleichung die Eigenwerte von A.
+
+### 7.12 Analyse mit LMIs
+
+**Analyse mit LMIs** löst LMIs über den Regelkreis der Einstellungen. Für das gewählte **System der Normen** (**komplementäre Sensitivität T**, **Sensitivität S** oder **KS (von r nach u)**) gibt es die H∞-Norm nach dem Bounded-Real-Lemma und die H2-Norm nach ihrer LMI, jeweils neben dem Wert der Hamilton-Bisektion bzw. der Gramschen Matrix. Für die unsicheren Parameter der Karte **Unsichere Parameter** prüft es den Regelkreis an den Ecken ihres Quaders: quadratische Stabilität (eine Lyapunov-Matrix X für alle Ecken) über dem Quader der Einstellungen und die größte Skalierung k_Q des Quaders, die sie behält, neben dem exakten Stabilitätsabstand k_m der reellen Parameter. Der Knopf **Parameterabhängiges X** tut dasselbe mit einer Lyapunov-Matrix je Ecke (ein parameterabhängiges X mit gemeinsamen Hilfsmatrizen), eine LMI nach der anderen: er gibt das Urteil über dem Quader und die größte Skalierung k_P. Ein Diagramm vergleicht k_Q, k_P und k_m mit dem Quader der Einstellungen (Skalierung 1).
+
+Die Matrix des Regelkreises ist multiaffin in den Parametern (in den Kehrwerten der Trägheiten, Massen und Zeitkonstanten), daher gilt eine LMI, die an den Ecken gilt, über dem ganzen Quader. Die sehr schnellen Moden, die H∞-Regler haben können (schneller als das 1000-Fache des schnellsten Pols der Strecke), werden für die LMIs durch ihre statischen Verstärkungen ersetzt, wie die Tabelle angibt; ein Wert, den der Löser nicht bis zu seiner Toleranz erreicht hat, wird als beste Iterierte gekennzeichnet.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

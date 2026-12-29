@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.64.0',
+    d: '2026-12-30',
+    en: [
+      'New: the panel Analysis with LMIs, for chapter 7 of the second textbook: the H∞ norm of T, S or KS by the bounded real lemma and its H2 norm by its LMI, beside the Hamiltonian bisection and the Gramian; and the robust stability of the box of the uncertain parameters by LMIs at its vertices: quadratic stability (one Lyapunov matrix) at the box and the largest scaling k_Q of the box with it, and, on a press of the button Parameter-dependent X, the same with a Lyapunov matrix for each vertex and common slack matrices (the largest scaling k_P), beside the exact margin k_m of the real parameters, with a chart of the three scalings.',
+      'The verdicts of the LMIs are checked on the matrices found (their eigenvalues), not taken from the solver; the very fast modes of a controller (faster than 1000 times the fastest pole of the plant) are replaced by their static gains for the LMIs, as the panel says.',
+      'Development: lmiLoop, brlNorm, h2Lmi, boxLmi, vertexMatrices, quadStab, pdStab, provenAt, largestScaling and residualize are in the public API of the core.',
+    ],
+    ja: [
+      '新規：パネル「LMI による解析」（2 冊目の教科書の第 7 章のため）。T，S，KS の H∞ ノルムを有界実補題で，H2 ノルムを LMI で求め，ハミルトン行列の二分法とグラミアンによる値と並べる。不確かなパラメータの箱のロバスト安定を頂点の LMI で調べる：箱での 2 次安定（1 つのリアプノフ行列）と，2 次安定となる箱の最大の倍率 k_Q。ボタン「パラメータ依存の X」で，頂点ごとのリアプノフ行列と共通のスラック行列による同じ判定（最大の倍率 k_P）。実数パラメータの厳密な余裕 k_m と並べ，3 つの倍率を図で比べる。',
+      'LMI の判定は，ソルバーの状態ではなく，求めた行列（の固有値）で確かめる。制御器の非常に速いモード（制御対象の最も速い極の 1000 倍より速いもの）は，LMI のために静的ゲインで置き換え，パネルにそのことを示す。',
+      '開発：lmiLoop，brlNorm，h2Lmi，boxLmi，vertexMatrices，quadStab，pdStab，provenAt，largestScaling，residualize をコアの公開 API に加えた。',
+    ],
+  },
+  {
     v: '0.63.0',
     d: '2026-12-29',
     en: [

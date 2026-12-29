@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.63.0** (2026-12-29)
+**Version 0.64.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -65,6 +65,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.9 Digital control](#79-digital-control)
   - [7.10 D–K iteration](#710-dk-iteration)
   - [7.11 Linear matrix inequalities (LMI)](#711-linear-matrix-inequalities-lmi)
+  - [7.12 Analysis with LMIs](#712-analysis-with-lmis)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -115,7 +116,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -363,6 +364,12 @@ The **Prefilter of the reference** F(s) = 1/(s/ω_F + 1)ⁿ (4.3) shapes the res
 **Linear matrix inequalities (LMI)** draws the feasible set of an LMI F(x) ⪰ 0 in two variables x = (x₁, x₂) and solves the semidefinite program minimize cᵀx over it by a primal–dual interior-point method. The **LMI** is one of three: **Schur complement [[x₁, 1], [1, x₂]] ⪰ 0**; **Lyapunov inequality of A (X₂₂ = 1)**, that is X ⪰ 0 and −(AᵀX + XA) ⪰ 0 with X = [[x₁, x₂], [x₂, 1]] for a 2 × 2 matrix **A**, which has interior points exactly when A is stable; and **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (entered)**, with symmetric matrices **F₀**, **F₁**, **F₂** of the same size. The **Cost c** and the ranges of x₁ and x₂ are set below them.
 
 The plane shows the points of a grid where every block is positive definite, the iterates of the interior-point method from x = 0 (the start need not be feasible), the solution and the line cᵀx = the optimal cost; below, the gap and the largest residual of each iterate in log₁₀. The table gives the status, the solution, the primal cost cᵀx and the dual cost −Σ tr(F₀Z), the duality gap, the number of iterations, the smallest eigenvalue of each block at the solution (zero for a block on the boundary), and for the Lyapunov inequality the eigenvalues of A.
+
+### 7.12 Analysis with LMIs
+
+**Analysis with LMIs** solves LMIs about the closed loop of the settings. For the **System of the norms** chosen (**complementary sensitivity T**, **sensitivity S** or **KS (from r to u)**) it gives the H∞ norm by the bounded real lemma and the H2 norm by its LMI, each beside the value by the Hamiltonian bisection or the Gramian. For the uncertain parameters of the card **Uncertain parameters**, it checks the closed loop at the vertices of their box: quadratic stability (one Lyapunov matrix X for every vertex) at the box of the settings and the largest scaling k_Q of the box with it, beside the exact stability margin k_m of the real parameters. The button **Parameter-dependent X** does the same with a Lyapunov matrix for each vertex (a parameter-dependent X, with common slack matrices), one LMI at a time: it gives the verdict at the box and the largest scaling k_P. A chart compares k_Q, k_P and k_m with the box of the settings (scaling 1).
+
+The closed-loop matrix is multi-affine in the parameters (in the reciprocals of the inertias, masses and time constants), so an LMI that holds at the vertices holds over the whole box. The very fast modes that H∞ controllers can have (faster than 1000 times the plant's fastest pole) are replaced by their static gains for the LMIs, as the table says; a value the solver did not reach to its tolerance is marked as the best iterate.
 
 ## 8. Writing the inputs: a summary
 

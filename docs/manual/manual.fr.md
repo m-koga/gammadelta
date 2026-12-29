@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.63.0** (2026-12-29)
+**Version 0.64.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -65,6 +65,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.9 Commande numérique](#79-commande-numérique)
   - [7.10 Itération D–K](#710-itération-dk)
   - [7.11 Inégalités matricielles linéaires (LMI)](#711-inégalités-matricielles-linéaires-lmi)
+  - [7.12 Analyse par LMI](#712-analyse-par-lmi)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -115,7 +116,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -363,6 +364,12 @@ Le **Préfiltre de la consigne F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) façonne la rép
 **Inégalités matricielles linéaires (LMI)** dessine l’ensemble réalisable d’une LMI F(x) ⪰ 0 en deux variables x = (x₁, x₂) et résout le programme semi-défini qui minimise cᵀx sur cet ensemble par une méthode primale–duale de points intérieurs. La **LMI** est l’une des trois : **Complément de Schur [[x₁, 1], [1, x₂]] ⪰ 0** ; **Inégalité de Lyapunov de A (X₂₂ = 1)**, c’est-à-dire X ⪰ 0 et −(AᵀX + XA) ⪰ 0 avec X = [[x₁, x₂], [x₂, 1]] pour une matrice **A** 2 × 2, qui a des points intérieurs exactement quand A est stable ; et **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (saisie)**, avec des matrices symétriques **F₀**, **F₁**, **F₂** de même taille. Le **Coût c** et les plages de x₁ et x₂ se règlent en dessous.
 
 Le plan montre les points d’une grille où chaque bloc est défini positif, les itérés de la méthode de points intérieurs depuis x = 0 (le départ n’a pas besoin d’être réalisable), la solution et la droite cᵀx = coût optimal ; en dessous, l’écart et le plus grand résidu de chaque itéré en log₁₀. Le tableau donne l’état, la solution, le coût primal cᵀx et le coût dual −Σ tr(F₀Z), l’écart de dualité, le nombre d’itérations, la plus petite valeur propre de chaque bloc à la solution (nulle pour un bloc sur la frontière) et, pour l’inégalité de Lyapunov, les valeurs propres de A.
+
+### 7.12 Analyse par LMI
+
+**Analyse par LMI** résout des LMI sur la boucle fermée des réglages. Pour le **Système des normes** choisi (**sensibilité complémentaire T**, **sensibilité S** ou **KS (de r à u)**), il donne la norme H∞ par le lemme réel borné et la norme H2 par sa LMI, chacune à côté de la valeur obtenue par la dichotomie hamiltonienne ou le grammien. Pour les paramètres incertains de la carte **Paramètres incertains**, il examine la boucle fermée aux sommets de leur boîte : stabilité quadratique (une seule matrice de Lyapunov X pour tous les sommets) sur la boîte des réglages et plus grand facteur k_Q de la boîte qui la garde, à côté de la marge de stabilité exacte k_m des paramètres réels. Le bouton **X dépendant des paramètres** fait de même avec une matrice de Lyapunov par sommet (un X dépendant des paramètres, avec des matrices auxiliaires communes), une LMI à la fois : il donne le verdict sur la boîte et le plus grand facteur k_P. Un graphique compare k_Q, k_P et k_m à la boîte des réglages (facteur 1).
+
+La matrice de la boucle fermée est multi-affine en les paramètres (en les inverses des inerties, masses et constantes de temps) : une LMI vraie aux sommets est vraie sur toute la boîte. Les modes très rapides que peuvent avoir les correcteurs H∞ (plus de 1000 fois le pôle le plus rapide du procédé) sont remplacés par leurs gains statiques pour les LMI, comme l’indique le tableau ; une valeur que le solveur n’a pas atteinte à sa tolérance est marquée comme meilleur itéré.
 
 ## 8. Écrire les entrées : résumé
 

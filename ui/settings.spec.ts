@@ -412,3 +412,22 @@ test('the panel Linear matrix inequalities: the Schur complement, the Lyapunov i
   await page.press('#lmiC1', 'Enter');
   await expect.poll(async () => (await S(page)).lmi.c[0]).toBe(2);
 });
+
+test('the panel Analysis with LMIs: the norms, the scalings of the box and the parameter-dependent test', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'msd', ctrl: 'pid', pid: { kp: 0.2, ki: 1, kd: 0, tau: 0.001 }, panels: ['lmian'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#lmianInfo tr');
+  await expect(rows).toHaveCount(12, { timeout: 30000 });
+  // the H∞ norm by the bounded real lemma equals that of the Hamiltonian bisection; not quadratically stable
+  await expect(rows.nth(3)).toContainText('1.618');
+  await expect(rows.nth(7).locator('td.err')).toHaveCount(1);
+  await page.click('#lmianPd');
+  // stable with a parameter-dependent X, and the bisection of k_P ends
+  await expect(rows.nth(9).locator('td.ok')).toHaveCount(1, { timeout: 60000 });
+  await expect.poll(async () => (await rows.nth(10).textContent())!.includes('…'), { timeout: 60000 }).toBe(false);
+  await page.selectOption('#lmianSys', 'S');
+  await expect.poll(async () => (await S(page)).lmian.sys).toBe('S');
+  await expect(rows.nth(5)).toContainText('D ≠ 0', { timeout: 30000 });
+});

@@ -26,13 +26,12 @@ function cholPsd(M: Mat): Mat {
   return d.U.map(r => r.map((x, j) => x * Math.sqrt(Math.max(0, d.s[j]))));
 }
 
-/** A diagonal similarity of a realization (x = D x̃) that makes the rows and columns of A of comparable norms
- *  (powers of 2, as the balancing before eigenvalues): the Gramians of a system with poles far apart are then
- *  computed accurately; the transfer function and the Hankel singular values do not change */
-function scaleRealization(G: SS): SS {
-  const n = G.n,
+/** The diagonal d of a similarity x = D x̃ (D = diag d) that makes the rows and columns of D⁻¹AD of comparable norms
+ *  (powers of 2, as the balancing before eigenvalues) */
+export function balanceDiag(A0: Mat): number[] {
+  const n = A0.length,
     d = new Array<number>(n).fill(1),
-    A = G.A.map(r => r.slice());
+    A = A0.map(r => r.slice());
   for (let it = 0; it < 50; it++) {
     let done = true;
     for (let i = 0; i < n; i++) {
@@ -67,6 +66,14 @@ function scaleRealization(G: SS): SS {
     }
     if (done) break;
   }
+  return d;
+}
+
+/** The realization balanced by the diagonal similarity of balanceDiag: the Gramians of a system with poles far apart
+ *  are then computed accurately; the transfer function and the Hankel singular values do not change */
+function scaleRealization(G: SS): SS {
+  const d = balanceDiag(G.A),
+    A = G.A.map((r, i) => r.map((x, j) => (x * d[j]) / d[i]));
   return ss(
     A,
     G.B.map((r, i) => r.map(x => x / d[i])),

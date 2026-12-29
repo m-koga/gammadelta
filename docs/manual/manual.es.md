@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.63.0** (2026-12-29)
+**Versión 0.64.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -65,6 +65,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.9 Control digital](#79-control-digital)
   - [7.10 Iteración D–K](#710-iteración-dk)
   - [7.11 Desigualdades matriciales lineales (LMI)](#711-desigualdades-matriciales-lineales-lmi)
+  - [7.12 Análisis con LMI](#712-análisis-con-lmi)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -115,7 +116,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -363,6 +364,12 @@ El **Prefiltro de la referencia F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma la res
 **Desigualdades matriciales lineales (LMI)** dibuja el conjunto factible de una LMI F(x) ⪰ 0 en dos variables x = (x₁, x₂) y resuelve el programa semidefinido que minimiza cᵀx sobre él con un método primal–dual de punto interior. La **LMI** es una de tres: **Complemento de Schur [[x₁, 1], [1, x₂]] ⪰ 0**; **Desigualdad de Lyapunov de A (X₂₂ = 1)**, es decir X ⪰ 0 y −(AᵀX + XA) ⪰ 0 con X = [[x₁, x₂], [x₂, 1]] para una matriz **A** de 2 × 2, que tiene puntos interiores exactamente cuando A es estable; y **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (introducida)**, con matrices simétricas **F₀**, **F₁**, **F₂** del mismo tamaño. Debajo se fijan el **Costo c** y los intervalos de x₁ y x₂.
 
 El plano muestra los puntos de una malla donde cada bloque es definido positivo, los iterados del método de punto interior desde x = 0 (el inicio no tiene que ser factible), la solución y la recta cᵀx = costo óptimo; debajo, la brecha y el residuo mayor de cada iterado en log₁₀. La tabla da el estado, la solución, el costo primal cᵀx y el costo dual −Σ tr(F₀Z), la brecha de dualidad, el número de iteraciones, el menor valor propio de cada bloque en la solución (cero para un bloque en la frontera) y, para la desigualdad de Lyapunov, los valores propios de A.
+
+### 7.12 Análisis con LMI
+
+**Análisis con LMI** resuelve LMI sobre el lazo cerrado de los ajustes. Para el **Sistema de las normas** elegido (**sensibilidad complementaria T**, **sensibilidad S** o **KS (de r a u)**) da la norma H∞ por el lema real acotado y la norma H2 por su LMI, cada una junto al valor de la bisección hamiltoniana o del gramiano. Para los parámetros inciertos de la tarjeta **Parámetros inciertos**, examina el lazo cerrado en los vértices de su caja: estabilidad cuadrática (una sola matriz de Lyapunov X para todos los vértices) en la caja de los ajustes y el mayor factor k_Q de la caja que la conserva, junto al margen de estabilidad exacto k_m de los parámetros reales. El botón **X dependiente de los parámetros** hace lo mismo con una matriz de Lyapunov por vértice (un X dependiente de los parámetros, con matrices auxiliares comunes), una LMI cada vez: da el veredicto en la caja y el mayor factor k_P. Un gráfico compara k_Q, k_P y k_m con la caja de los ajustes (factor 1).
+
+La matriz del lazo cerrado es multiafín en los parámetros (en los inversos de las inercias, masas y constantes de tiempo), por lo que una LMI que se cumple en los vértices se cumple en toda la caja. Los modos muy rápidos que pueden tener los controladores H∞ (más de 1000 veces el polo más rápido de la planta) se sustituyen por sus ganancias estáticas para las LMI, como indica la tabla; un valor que el solver no alcanzó con su tolerancia se marca como el mejor iterado.
 
 ## 8. Cómo escribir las entradas: resumen
 

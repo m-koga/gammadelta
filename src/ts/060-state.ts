@@ -74,6 +74,8 @@ export interface State {
   /** the panel Linear matrix inequalities (055-lmi-plane.ts): the example, A of the Lyapunov inequality, F₀, F₁, F₂
    *  of the custom LMI, the cost c and the range of the plane */
   lmi: LmiSettings;
+  /** the panel Analysis with LMIs (100-lmi-analysis.ts): the loop function of the norms */
+  lmian: { sys: 'T' | 'S' | 'KS' };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -174,6 +176,7 @@ export function defaultState(): State {
       c: [1, 1],
       range: LMI_RANGES.schur.slice(),
     },
+    lmian: { sys: 'T' },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -382,6 +385,12 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['unc', readUnc],
   ['upar', readUpar],
   ['lmi', readLmi],
+  [
+    'lmian',
+    (o, st) => {
+      if (o.sys === 'T' || o.sys === 'S' || o.sys === 'KS') st.lmian.sys = o.sys;
+    },
+  ],
   ['spec', readSpec],
   ['gerr', readGerr],
   ['kh', readKh],

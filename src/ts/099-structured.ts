@@ -58,7 +58,7 @@ const vertices = (all: UBlock[]): Record<string, number>[] => {
 };
 /** The loop M–Δ of the real parameters only (their channels come first; the full block, if any, is left out), or null
  *  when there is none */
-function realPart(us: UStructure): { M: SS; blocks: UBlock[] } | null {
+export function realPart(us: UStructure): { M: SS; blocks: UBlock[] } | null {
   const blocks = us.blocks.filter(b => b.kind === 'real'),
     q = blocks.reduce((t, b) => t + b.rows, 0),
     qa = us.blocks.reduce((t, b) => t + b.rows, 0);
@@ -107,13 +107,13 @@ export function lftCheck(st: State, us: UStructure, w: number[]): number {
   return worst;
 }
 
-// Δ = diag(δ_i I) of the blocks (each repeated as often as its channels)
-function deltaMat(blocks: UBlock[], d: Record<string, number>): Mat {
+/** Δ = diag(δ_i I) of the blocks (each repeated as often as its channels) */
+export function deltaMat(blocks: UBlock[], d: Record<string, number>): Mat {
   const v = blocks.flatMap(b => new Array<number>(b.rows).fill(d[b.name] ?? 0));
   return v.map((x, i) => v.map((_, j) => (i === j ? x : 0)));
 }
-// the system with its first q inputs and outputs closed by w = Δz (constant Δ), or null when not well posed
-function closeDelta(P: SS, D: Mat, q: number): SS | null {
+/** The system with its first q inputs and outputs closed by w = Δz (constant Δ), or null when not well posed */
+export function closeDelta(P: SS, D: Mat, q: number): SS | null {
   const cut = (M: Mat, r0: number, r1: number, c0: number, c1: number) => M.slice(r0, r1).map(r => r.slice(c0, c1)),
     { A, B, C, n, m, p } = P,
     Bw = cut(B, 0, n, 0, q),

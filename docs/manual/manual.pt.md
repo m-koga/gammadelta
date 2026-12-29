@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.63.0** (2026-12-29)
+**Versão 0.64.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -65,6 +65,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.9 Controle digital](#79-controle-digital)
   - [7.10 Iteração D–K](#710-iteração-dk)
   - [7.11 Desigualdades matriciais lineares (LMI)](#711-desigualdades-matriciais-lineares-lmi)
+  - [7.12 Análise com LMI](#712-análise-com-lmi)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -115,7 +116,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -363,6 +364,12 @@ O **Pré-filtro da referência F(s)** = 1/(s/ω_F + 1)ⁿ (4.3) conforma a respo
 **Desigualdades matriciais lineares (LMI)** desenha o conjunto viável de uma LMI F(x) ⪰ 0 em duas variáveis x = (x₁, x₂) e resolve o programa semidefinido que minimiza cᵀx sobre ele por um método primal–dual de pontos interiores. A **LMI** é uma de três: **Complemento de Schur [[x₁, 1], [1, x₂]] ⪰ 0**; **Desigualdade de Lyapunov de A (X₂₂ = 1)**, isto é, X ⪰ 0 e −(AᵀX + XA) ⪰ 0 com X = [[x₁, x₂], [x₂, 1]] para uma matriz **A** 2 × 2, que tem pontos interiores exatamente quando A é estável; e **F₀ + x₁F₁ + x₂F₂ ⪰ 0 (digitada)**, com matrizes simétricas **F₀**, **F₁**, **F₂** do mesmo tamanho. Abaixo se definem o **Custo c** e os intervalos de x₁ e x₂.
 
 O plano mostra os pontos de uma grade onde cada bloco é definido positivo, os iterados do método de pontos interiores a partir de x = 0 (o início não precisa ser viável), a solução e a reta cᵀx = custo ótimo; abaixo, a lacuna e o maior resíduo de cada iterado em log₁₀. A tabela dá o estado, a solução, o custo primal cᵀx e o custo dual −Σ tr(F₀Z), a lacuna de dualidade, o número de iterações, o menor autovalor de cada bloco na solução (zero para um bloco na fronteira) e, para a desigualdade de Lyapunov, os autovalores de A.
+
+### 7.12 Análise com LMI
+
+**Análise com LMI** resolve LMI sobre a malha fechada das configurações. Para o **Sistema das normas** escolhido (**sensibilidade complementar T**, **sensibilidade S** ou **KS (de r a u)**) dá a norma H∞ pelo lema real limitado e a norma H2 por sua LMI, cada uma ao lado do valor da bisseção hamiltoniana ou do gramiano. Para os parâmetros incertos do cartão **Parâmetros incertos**, examina a malha fechada nos vértices de sua caixa: estabilidade quadrática (uma só matriz de Lyapunov X para todos os vértices) na caixa das configurações e o maior fator k_Q da caixa que a mantém, ao lado da margem de estabilidade exata k_m dos parâmetros reais. O botão **X dependente dos parâmetros** faz o mesmo com uma matriz de Lyapunov por vértice (um X dependente dos parâmetros, com matrizes auxiliares comuns), uma LMI de cada vez: dá o veredito na caixa e o maior fator k_P. Um gráfico compara k_Q, k_P e k_m com a caixa das configurações (fator 1).
+
+A matriz da malha fechada é multiafim nos parâmetros (nos inversos das inércias, massas e constantes de tempo), de modo que uma LMI que vale nos vértices vale em toda a caixa. Os modos muito rápidos que os controladores H∞ podem ter (mais de 1000 vezes o polo mais rápido da planta) são substituídos por seus ganhos estáticos para as LMI, como indica a tabela; um valor que o solver não atingiu dentro de sua tolerância é marcado como o melhor iterado.
 
 ## 8. Como escrever as entradas: resumo
 
