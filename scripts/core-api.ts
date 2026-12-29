@@ -15,6 +15,24 @@ export const CORE_API = {
   norms: ['hinfnorm', 'balred', 'hankelSV'],
   uncertainty: ['fitWeightI', 'weightIGain', 'kharitonov', 'valueSet', 'intervalPolynomial'],
   design: ['genPlantOf'],
+  // the second textbook: uncertain systems as LFTs, LMIs, the structured singular value and the margin of parameters
+  lft: [
+    'ureal',
+    'ucomplex',
+    'ufull',
+    'uconst',
+    'uadd',
+    'umul',
+    'uinv',
+    'uscale',
+    'ugrid',
+    'ublocks',
+    'usample',
+    'uss',
+    'lft',
+  ],
+  lmi: ['sdp', 'lmi', 'symVar'],
+  mu: ['mu', 'muFreq', 'specRadius', 'paramMargin'],
   // the self-check exercises: a problem of a kind and a number, its answers, and the check of an entry
   exercises: ['QUIZ_NAMES', 'quizProblem', 'quizAnswers', 'quizOk'],
 } as const;

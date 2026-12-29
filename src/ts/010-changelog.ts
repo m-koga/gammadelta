@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.58.0',
+    d: '2026-12-29',
+    en: [
+      'Development: the computing layer of the second textbook, part 1 (not yet on the screen). Uncertain matrices and systems as LFTs: real and complex parameters and full blocks, their sums, products, inverses and concatenations, the structure of Δ with the channels of each parameter reduced, and the interconnection with the uncertainty pulled out (043-ulft.ts).',
+      'Development: semidefinite programs (LMIs), by a primal–dual interior-point method (044-sdp.ts).',
+      'Development: the structured singular value μ between its bounds (D and G scalings; power iteration and a search for the worst Δ), over frequencies and at ω = ∞ (045-mu.ts), and the stability margin of real parameters in the time domain, with the worst parameters and the crossing frequency (046-param-margin.ts).',
+      'Development: their accuracy in ACCURACY.md, and the tests sdp, mu and ulft.',
+    ],
+    ja: [
+      '開発：2 冊目の教科書のための計算の層，その 1（画面にはまだ出さない）。不確かな行列と系の LFT：実数・複素数のパラメータとフルブロック，その和・積・逆・連結，各パラメータのチャンネルを減らした Δ の構造，不確かさを取り出した結合系（043-ulft.ts）。',
+      '開発：半正定値計画（LMI）を主双対内点法で解く（044-sdp.ts）。',
+      '開発：構造化特異値 μ を上界と下界で求める（D・G スケーリング，べき乗法と最悪の Δ の探索）。周波数ごとと ω = ∞ で（045-mu.ts）。実数パラメータの安定余裕を時間領域で求め，最悪のパラメータと虚軸を横切る周波数を返す（046-param-margin.ts）。',
+      '開発：その精度を ACCURACY.md に書き，テスト sdp，mu，ulft を加えた。',
+    ],
+  },
+  {
     v: '0.57.0',
     d: '2026-12-28',
     en: [

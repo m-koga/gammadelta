@@ -18,6 +18,14 @@ import { stepResponse } from '../src/ts/070-response.ts';
 import { c2d, dfreq } from '../src/ts/071-discrete.ts';
 import { margins } from '../src/ts/085-margins.ts';
 import { readState } from '../src/ts/060-state.ts';
+import { lyap } from '../src/ts/033-riccati.ts';
+import { add, eig, mul, scale, transpose, eye } from '../src/ts/030-matrix.ts';
+import { cmat } from '../src/ts/031-complex.ts';
+import { lmi, sdp, symVar } from '../src/ts/044-sdp.ts';
+import { ureal, ugrid, uss } from '../src/ts/043-ulft.ts';
+import { mu, muFreq, specRadius } from '../src/ts/045-mu.ts';
+import { paramMargin } from '../src/ts/046-param-margin.ts';
+import { scaled } from '../src/ts/034-ss.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 
 const ja = process.argv.includes('--lang=ja');
@@ -306,6 +314,161 @@ table(
     return [name, m.gammaMin.toPrecision(6), gamma.toPrecision(6), hinfnorm(lft(ncfPlant(Gs), K)).norm.toPrecision(6)];
   }),
 );
+// 8. semidefinite programs (LMIs), against the solutions known in other ways
+{
+  const A = [
+      [0, 1],
+      [-2, -3],
+    ],
+    Q = [
+      [1, 0],
+      [0, 2],
+    ],
+    S = [
+      [2, 1, 0],
+      [1, 3, 1],
+      [0, 1, 4],
+    ],
+    G = ss(
+      [
+        [0, 1],
+        [-4, -0.8],
+      ],
+      [[0], [4]],
+      [[1, 0]],
+      [[0]],
+    ),
+    lyapX = lyap(A, Q),
+    rl = sdp(
+      lmi([1, 0, 1], [x => scale(add(add(mul(transpose(A), symVar(x, 0, 2)), mul(symVar(x, 0, 2), A)), Q), -1)]),
+    ),
+    re = sdp(lmi([1], [x => add(scale(eye(3), x[0]), scale(S, -1))])),
+    rb = sdp(
+      lmi(
+        [0, 0, 0, 1],
+        [
+          x => {
+            const X = symVar(x, 0, 2),
+              g = x[3],
+              AX = add(mul(transpose(G.A), X), mul(X, G.A)),
+              XB = mul(X, G.B);
+            return scale(
+              [
+                [...AX[0], XB[0][0], G.C[0][0]],
+                [...AX[1], XB[1][0], G.C[0][1]],
+                [XB[0][0], XB[1][0], -g, 0],
+                [G.C[0][0], G.C[0][1], 0, -g],
+              ],
+              -1,
+            );
+          },
+          x => symVar(x, 0, 2),
+        ],
+      ),
+    ),
+    lmax = Math.max(...eig(S).map(z => z.re)),
+    hinf = hinfnorm(G).norm;
+  table(
+    tr(
+      'Semidefinite programs (LMIs), against solutions known otherwise',
+      '半正定値計画（LMI）：ほかの方法で求めた解との比較',
+    ),
+    [tr('Problem', '問題'), tr('LMI', 'LMI'), tr('Reference', '参照'), tr('Relative error', '相対誤差')],
+    [
+      [
+        tr('least tr X with AᵀX + XA + Q ⪯ 0', 'AᵀX + XA + Q ⪯ 0 の最小の tr X'),
+        rl.cost.toPrecision(10),
+        (lyapX[0][0] + lyapX[1][1]).toPrecision(10),
+        e(rel(rl.cost, lyapX[0][0] + lyapX[1][1])),
+      ],
+      [tr('largest eigenvalue', '最大固有値'), re.cost.toPrecision(10), lmax.toPrecision(10), e(rel(re.cost, lmax))],
+      [
+        tr('H∞ norm by the bounded real lemma', '有界実補題による H∞ ノルム'),
+        rb.cost.toPrecision(10),
+        hinf.toPrecision(10),
+        e(rel(rb.cost, hinf)),
+      ],
+    ],
+  );
+}
+// 9. the structured singular value, against the cases where μ is known
+{
+  const M3 = cmat(
+      [
+        [1, 2, -1],
+        [0.5, -1, 3],
+        [2, 0, 1],
+      ],
+      [
+        [0.3, -0.2, 0],
+        [1, 0.5, -0.4],
+        [0, 0.7, 0.2],
+      ],
+    ),
+    u = [1, -2, 0.5],
+    v = [0.4, 1, -3],
+    R1 = cmat(u.map(a => v.map(b => a * b))),
+    sum = u.reduce((t, a, i) => t + Math.abs(a * v[i]), 0),
+    sc = (kind: 'real' | 'complex', k: number, name: string) => ({ name, kind, rows: k, cols: k }),
+    three = (kind: 'real' | 'complex') => [sc(kind, 1, 'a'), sc(kind, 1, 'b'), sc(kind, 1, 'c')],
+    rho = specRadius(M3),
+    rr = mu(R1, three('real')),
+    rc = mu(R1, three('complex')),
+    rp = mu(M3, [sc('complex', 3, 'd')]),
+    r3 = mu(M3, three('complex')),
+    U = ugrid([
+      [-1, 0, 0, ureal('k', 1, 0.5)],
+      [1, -1, 0, 0],
+      [0, 1, -1, 0],
+      [0, 0, 1, 0],
+    ]),
+    I = uss(U, 3),
+    Mlag = lft({ sys: I.sys, nu: 1, ny: 1 }, scaled(tf([4], [1]), -1)),
+    pm = paramMargin(Mlag, I.blocks),
+    mf = muFreq(Mlag, I.blocks, [Math.sqrt(3)]);
+  const row = (name: string, lo: number, up: number, exact: number) => [
+    name,
+    lo.toPrecision(6),
+    up.toPrecision(6),
+    exact.toPrecision(6),
+    e(rel(up, exact)),
+  ];
+  table(
+    tr(
+      'Structured singular value μ, against the cases where it is known',
+      '構造化特異値 μ：値のわかっている場合との比較',
+    ),
+    [
+      tr('Case', '場合'),
+      tr('Lower bound', '下界'),
+      tr('Upper bound', '上界'),
+      tr('Exact', '厳密な値'),
+      tr('Relative error of the upper bound', '上界の相対誤差'),
+    ],
+    [
+      row(
+        tr('rank one, three real scalars: Σ∣u_i v_i∣', '階数 1、実スカラー 3 つ：Σ∣u_i v_i∣'),
+        rr.lower,
+        rr.upper,
+        sum,
+      ),
+      row(
+        tr('rank one, three complex scalars: Σ∣u_i v_i∣', '階数 1、複素スカラー 3 つ：Σ∣u_i v_i∣'),
+        rc.lower,
+        rc.upper,
+        sum,
+      ),
+      row(tr('one repeated complex scalar: ρ(M)', '繰り返しのある複素スカラー 1 つ：ρ(M)'), rp.lower, rp.upper, rho),
+      row(tr('three complex scalars (upper bound = μ)', '複素スカラー 3 つ（上界 = μ）'), r3.lower, r3.upper, r3.lower),
+      row(
+        tr('k/(s + 1)³, k = 1 ± 0.5, gain 4: peak at √3', 'k/(s + 1)³、k = 1 ± 0.5、ゲイン 4：√3 での山'),
+        pm.muLower,
+        mf.peakUpper.value,
+        0.5,
+      ),
+    ],
+  );
+}
 out.push(
   tr(
     `Reference: python-control ${ref.versions.control} with slycot (SLICOT).`,

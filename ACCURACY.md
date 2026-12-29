@@ -4,7 +4,7 @@
 
 English | [日本語](ACCURACY.ja.md)
 
-GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document describes the numerical methods (algorithms) of those computations, and shows how accurate they are and what they were compared with and how. It describes version 0.52.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
+GammaDelta does every computation in the browser with its own TypeScript code (the computing layer: the files of `src/ts` numbered below 400). This document describes the numerical methods (algorithms) of those computations, and shows how accurate they are and what they were compared with and how. It describes version 0.58.0. Every table under [Results](#results) is printed by `npm run accuracy` (`scripts/accuracy.ts`), and the unit tests (`tests/core.test.ts`, `tests/hinf.test.ts`, `tests/accuracy.test.ts` and others) check at every change that the accuracy stays the same.
 
 ## Summary
 
@@ -17,6 +17,8 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | Resonance peak, first-order response, pole of a discretization, Kharitonov's theorem | analytic solutions and hand calculation | 6 × 10⁻¹⁵ or less; every verdict the same |
 | Bode's sensitivity integral | the formula π Σ Re p − (π/2) lim sL(s) | 7 × 10⁻⁹ or less |
 | H∞ controllers (mixed sensitivity), H∞ loop shaping | the properties the controller must have | all hold |
+| Semidefinite programs (LMIs) | Lyapunov equation, eigenvalues, H∞ norm | 7 × 10⁻⁹ or less (the accuracy asked for, 10⁻⁸) |
+| Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -138,12 +140,20 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 - **Small-gain test**: ‖W_I T‖∞ < 1 is decided by the H∞ norm, and the closed loop of each plant of the set is also checked by its eigenvalues.
 - **Kharitonov's theorem**: the four polynomials are tested by the Routh–Hurwitz criterion (every element of the first column of the Routh array positive). Their roots are shown as the eigenvalues of the companion matrix, and the value set is the rectangle with the four corners p(jω).
 
+### Uncertain systems, LMIs and μ (`043-ulft.ts`, `044-sdp.ts`, `045-mu.ts`, `046-param-margin.ts`)
+
+- **Uncertain matrices**: an upper LFT F_u(M, Δ) whose channels are tagged with their parameter; sums, products, inverses and concatenations give LFTs again. The channels of each repeated scalar are reduced to its controllable and observable part (orthonormal bases from the SVD), so that a parameter written once in the physics is one channel.
+- **Semidefinite programs**: a primal–dual interior-point method (HKM direction, Mehrotra's predictor–corrector), on the problem scaled block by block and variable by variable; Cholesky factors for the inverses and the Schur complement, and the Jacobi method when the QR iteration does not converge for the step length.
+- **Upper bound of μ**: D and G scalings (Fan, Tits and Doyle). Each LMI is solved on M balanced by the best scalings so far, M̃ = L_z*ML_w⁻* with D = LL*, and every scaling found gives the bound √λmax of a Hermitian pencil, so the bound is always that of an explicit scaling.
+- **Lower bound of μ**: the power iteration of Packard and Doyle for the complex blocks, the vertices and sweeps of the real parameters; the worst Δ found is returned with I − MΔ singular.
+- **Stability margin of real parameters**: for each direction of the parameters the least scaling at which a pole of the closed loop reaches the axis (or the loop stops being well posed) is found by a scan and bisection.
+
 ### Why these methods, and their limits
 
 - **Stopping rules**: every iterative computation (the H∞ norm, the Riccati equations, the bisection on γ, the sensitivity integral) stops on a relative accuracy, so the accuracy does not depend on the units of the system.
 - **Agreement with the textbook**: the numbers of the textbook (`data/numbers.tex` of `m-koga/gammadelta-textbook`) are computed by this same computing layer, so the app and the book always agree.
 - **Accuracy may fall for large systems**: the methods are meant for small systems. Systems of more than 20 states (the cost of the Kronecker product), or nearly uncontrollable or unobservable ones (ill-conditioned Gramians), may lose accuracy.
-- **Methods not handled**: μ analysis and design by LMI are not handled (planned for the second textbook).
+- **μ is computed between bounds**: the upper bound is found by a search over levels of LMIs, to a relative accuracy of 10⁻³ at each frequency of a plot and 10⁻⁴ at the peak. For real parameters, μ is not zero only at the frequencies where a pole crosses the axis, so the lower bound on a grid of frequencies misses the peak; the stability margin of the parameters (`046-param-margin.ts`) is found in the time domain instead. Design by μ (D–K iteration) and by LMI is not yet handled (planned for the second textbook).
 
 ## Results
 
@@ -207,6 +217,24 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 |---|---|---|---|
 | 10/(s² + 0.5s + 4) | 1.93313 | 2.12644 | 2.10254 |
 | 2/(s + 1) | 1.17557 | 1.29313 | 1.27328 |
+
+### Semidefinite programs (LMIs), against solutions known otherwise
+
+| Problem | LMI | Reference | Relative error |
+|---|---|---|---|
+| least tr X with AᵀX + XA + Q ⪯ 0 | 2.000000012 | 2.000000000 | 6.2e-9 |
+| largest eigenvalue | 4.732050811 | 4.732050808 | 6.6e-10 |
+| H∞ norm by the bounded real lemma | 2.551551819 | 2.551551815 | 1.4e-9 |
+
+### Structured singular value μ, against the cases where it is known
+
+| Case | Lower bound | Upper bound | Exact | Relative error of the upper bound |
+|---|---|---|---|---|
+| rank one, three real scalars: Σ∣u_i v_i∣ | 3.90000 | 3.90000 | 3.90000 | 0 |
+| rank one, three complex scalars: Σ∣u_i v_i∣ | 3.90000 | 3.90000 | 3.90000 | 0 |
+| one repeated complex scalar: ρ(M) | 2.48533 | 2.48533 | 2.48533 | 3.5e-13 |
+| three complex scalars (upper bound = μ) | 3.69728 | 3.69728 | 3.69728 | 1.2e-16 |
+| k/(s + 1)³, k = 1 ± 0.5, gain 4: peak at √3 | 0.500000 | 0.500000 | 0.500000 | 1.1e-15 |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

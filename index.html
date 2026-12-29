@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.57.0">
+<meta name="version" content="0.58.0">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1606,6 +1606,22 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.58.0",
+      d: "2026-12-29",
+      en: [
+        "Development: the computing layer of the second textbook, part 1 (not yet on the screen). Uncertain matrices and systems as LFTs: real and complex parameters and full blocks, their sums, products, inverses and concatenations, the structure of Δ with the channels of each parameter reduced, and the interconnection with the uncertainty pulled out (043-ulft.ts).",
+        "Development: semidefinite programs (LMIs), by a primal–dual interior-point method (044-sdp.ts).",
+        "Development: the structured singular value μ between its bounds (D and G scalings; power iteration and a search for the worst Δ), over frequencies and at ω = ∞ (045-mu.ts), and the stability margin of real parameters in the time domain, with the worst parameters and the crossing frequency (046-param-margin.ts).",
+        "Development: their accuracy in ACCURACY.md, and the tests sdp, mu and ulft."
+      ],
+      ja: [
+        "開発：2 冊目の教科書のための計算の層，その 1（画面にはまだ出さない）。不確かな行列と系の LFT：実数・複素数のパラメータとフルブロック，その和・積・逆・連結，各パラメータのチャンネルを減らした Δ の構造，不確かさを取り出した結合系（043-ulft.ts）。",
+        "開発：半正定値計画（LMI）を主双対内点法で解く（044-sdp.ts）。",
+        "開発：構造化特異値 μ を上界と下界で求める（D・G スケーリング，べき乗法と最悪の Δ の探索）。周波数ごとと ω = ∞ で（045-mu.ts）。実数パラメータの安定余裕を時間領域で求め，最悪のパラメータと虚軸を横切る周波数を返す（046-param-margin.ts）。",
+        "開発：その精度を ACCURACY.md に書き，テスト sdp，mu，ulft を加えた。"
+      ]
+    },
     {
       v: "0.57.0",
       d: "2026-12-28",
@@ -10534,21 +10550,21 @@ body.popwin.popwin-manual {
   var scaled = (G, k) => ({ ...G, C: scale(G.C, k), D: scale(G.D, k) });
   var freq = (G, w) => freqFn(G.A, G.B, G.C, G.D)(w);
   function blocks(P) {
-    const { A, B, C, D, n, m, p } = P.sys, nw = m - P.nu, nz = p - P.ny, part2 = (M, r0, r1, c0, c1) => M.slice(r0, r1).map((r) => r.slice(c0, c1));
+    const { A, B, C, D, n, m, p } = P.sys, nw2 = m - P.nu, nz2 = p - P.ny, part2 = (M, r0, r1, c0, c1) => M.slice(r0, r1).map((r) => r.slice(c0, c1));
     return {
       A,
-      B1: part2(B, 0, n, 0, nw),
-      B2: part2(B, 0, n, nw, m),
-      C1: part2(C, 0, nz, 0, n),
-      C2: part2(C, nz, p, 0, n),
-      D11: part2(D, 0, nz, 0, nw),
-      D12: part2(D, 0, nz, nw, m),
-      D21: part2(D, nz, p, 0, nw),
-      D22: part2(D, nz, p, nw, m),
+      B1: part2(B, 0, n, 0, nw2),
+      B2: part2(B, 0, n, nw2, m),
+      C1: part2(C, 0, nz2, 0, n),
+      C2: part2(C, nz2, p, 0, n),
+      D11: part2(D, 0, nz2, 0, nw2),
+      D12: part2(D, 0, nz2, nw2, m),
+      D21: part2(D, nz2, p, 0, nw2),
+      D22: part2(D, nz2, p, nw2, m),
       n,
-      nw,
+      nw: nw2,
       nu: P.nu,
-      nz,
+      nz: nz2,
       ny: P.ny
     };
   }
@@ -11324,6 +11340,922 @@ body.popwin.popwin-manual {
     num3.map((x3) => x3 / den[0]),
     v
   ) : `\\dfrac{${texPoly(num3, v)}}{${texPoly(den, v)}}`;
+
+  // src/ts/043-ulft.ts
+  var ulft_exports = {};
+  __export(ulft_exports, {
+    uadd: () => uadd,
+    ublocks: () => ublocks,
+    ucomplex: () => ucomplex,
+    uconst: () => uconst,
+    ufull: () => ufull,
+    ugrid: () => ugrid,
+    uinv: () => uinv,
+    umul: () => umul,
+    ureal: () => ureal,
+    usample: () => usample,
+    uscale: () => uscale,
+    uss: () => uss
+  });
+  var hcat2 = (...Ms) => Ms[0].map((_, i) => Ms.flatMap((M) => M[i]));
+  var vcat = (...Ms) => Ms.flat();
+  var sized = (M, r, c) => r && c ? M : zeros(r, c);
+  var mulz2 = (A, B, r, c) => r && c && cols(A) ? mul(A, B) : zeros(r, c);
+  var nz = (U) => U.z.length;
+  var nw = (U) => U.w.length;
+  var sizeOf = (U) => [rows(U.M22), cols(U.M22)];
+  function merged(a, b) {
+    const out = { ...a };
+    for (const [k, v] of Object.entries(b)) {
+      if (out[k] && out[k].kind === "full" && a[k] !== b[k]) throw new Error(`the full block ${k} is used twice`);
+      if (out[k] && out[k].kind !== v.kind) throw new Error(`the block ${k} has two kinds`);
+      out[k] = out[k] ?? v;
+    }
+    return out;
+  }
+  var uconst = (A) => {
+    const r = rows(A), c = r ? cols(A) : 0;
+    return { M11: [], M12: zeros(0, c), M21: zeros(r, 0), M22: A, z: [], w: [], blocks: {} };
+  };
+  var ureal = (name, nominal, weight) => ({
+    M11: [[0]],
+    M12: [[1]],
+    M21: [[weight]],
+    M22: [[nominal]],
+    z: [name],
+    w: [name],
+    blocks: { [name]: { name, kind: "real", rows: 1, cols: 1, nominal, weight } }
+  });
+  var ucomplex = (name, nominal, weight) => ({
+    ...ureal(name, nominal, weight),
+    blocks: { [name]: { name, kind: "complex", rows: 1, cols: 1, nominal, weight } }
+  });
+  var ufull = (name, r, c) => ({
+    M11: zeros(c, r),
+    M12: eye(c),
+    M21: eye(r),
+    M22: zeros(r, c),
+    z: new Array(c).fill(name),
+    w: new Array(r).fill(name),
+    blocks: { [name]: { name, kind: "full", rows: r, cols: c } }
+  });
+  function uadd(X, Y) {
+    const [r, c] = sizeOf(X);
+    return {
+      M11: blockDiag(X.M11, Y.M11, [nz(X), nw(X)], [nz(Y), nw(Y)]),
+      M12: vcat(sized(X.M12, nz(X), c), sized(Y.M12, nz(Y), c)),
+      M21: hcat2(sized(X.M21, r, nw(X)), sized(Y.M21, r, nw(Y))),
+      M22: add(X.M22, Y.M22),
+      z: [...X.z, ...Y.z],
+      w: [...X.w, ...Y.w],
+      blocks: merged(X.blocks, Y.blocks)
+    };
+  }
+  function umul(X, Y) {
+    const [r] = sizeOf(X), c = cols(Y.M22), zx = nz(X), zy = nz(Y), wx = nw(X), wy = nw(Y);
+    return {
+      M11: vcat(hcat2(sized(X.M11, zx, wx), mulz2(X.M12, Y.M21, zx, wy)), hcat2(zeros(zy, wx), sized(Y.M11, zy, wy))),
+      M12: vcat(mulz2(X.M12, Y.M22, zx, c), sized(Y.M12, zy, c)),
+      M21: hcat2(sized(X.M21, r, wx), mulz2(X.M22, Y.M21, r, wy)),
+      M22: mulz2(X.M22, Y.M22, r, c),
+      z: [...X.z, ...Y.z],
+      w: [...X.w, ...Y.w],
+      blocks: merged(X.blocks, Y.blocks)
+    };
+  }
+  function uinv(X) {
+    const n = rows(X.M22), Xi = solve(X.M22, eye(n)), zx = nz(X), wx = nw(X);
+    return {
+      M11: sub(sized(X.M11, zx, wx), mulz2(mulz2(X.M12, Xi, zx, n), X.M21, zx, wx)),
+      M12: mulz2(X.M12, Xi, zx, n),
+      M21: scale(mulz2(Xi, X.M21, n, wx), -1),
+      M22: Xi,
+      z: X.z,
+      w: X.w,
+      blocks: X.blocks
+    };
+  }
+  var uscale = (X, k) => umul(uconst(scale(eye(rows(X.M22)), k)), X);
+  function uhcat(X, Y) {
+    const [r] = sizeOf(X), cx = cols(X.M22), cy = cols(Y.M22);
+    return {
+      M11: blockDiag(X.M11, Y.M11, [nz(X), nw(X)], [nz(Y), nw(Y)]),
+      M12: blockDiag(X.M12, Y.M12, [nz(X), cx], [nz(Y), cy]),
+      M21: hcat2(sized(X.M21, r, nw(X)), sized(Y.M21, r, nw(Y))),
+      M22: hcat2(X.M22, Y.M22),
+      z: [...X.z, ...Y.z],
+      w: [...X.w, ...Y.w],
+      blocks: merged(X.blocks, Y.blocks)
+    };
+  }
+  function uvcat(X, Y) {
+    const c = cols(X.M22), rx = rows(X.M22), ry = rows(Y.M22);
+    return {
+      M11: blockDiag(X.M11, Y.M11, [nz(X), nw(X)], [nz(Y), nw(Y)]),
+      M12: vcat(sized(X.M12, nz(X), c), sized(Y.M12, nz(Y), c)),
+      M21: blockDiag(X.M21, Y.M21, [rx, nw(X)], [ry, nw(Y)]),
+      M22: vcat(X.M22, Y.M22),
+      z: [...X.z, ...Y.z],
+      w: [...X.w, ...Y.w],
+      blocks: merged(X.blocks, Y.blocks)
+    };
+  }
+  var ugrid = (G) => G.map((row) => row.map((e) => typeof e === "number" ? uconst([[e]]) : e).reduce(uhcat)).reduce(uvcat);
+  function blockDiag(A, B, [ra, ca], [rb, cb]) {
+    const out = zeros(ra + rb, ca + cb);
+    for (let i = 0; i < ra; i++) for (let j = 0; j < ca; j++) out[i][j] = A[i][j];
+    for (let i = 0; i < rb; i++) for (let j = 0; j < cb; j++) out[ra + i][ca + j] = B[i][j];
+    return out;
+  }
+  function ublocks(U0) {
+    const g = grouped(U0), kept = [];
+    let U = g.U, oz = 0, ow = 0;
+    for (const b of g.blocks) {
+      if (b.kind !== "full") {
+        U = reduceBlock(U, oz, ow, b.rows);
+        const m = U.z.filter((t) => t === b.name).length;
+        if (m) kept.push({ ...b, rows: m, cols: m });
+        oz += m;
+        ow += m;
+      } else {
+        kept.push(b);
+        oz += b.cols;
+        ow += b.rows;
+      }
+    }
+    return { U, blocks: kept };
+  }
+  function reduceBlock(U, oz, ow, k) {
+    const q = U.z.length, [r, c] = sizeOf(U), N = [...hcat2(sized(U.M11, q, q), sized(U.M12, q, c)), ...hcat2(sized(U.M21, r, q), U.M22)].map((row) => row.slice()), rest = (n, o) => Array.from({ length: n }, (_, i) => i).filter((i) => i < o || i >= o + k), R = rest(q + r, oz), Cc = rest(q + c, ow), Iz = Array.from({ length: k }, (_, i) => oz + i), Iw = Array.from({ length: k }, (_, i) => ow + i), A = Iz.map((i) => Iw.map((j) => N[i][j])), B = Iz.map((i) => Cc.map((j) => N[i][j])), C = R.map((i) => Iw.map((j) => N[i][j])), scaleN = 1 + Math.max(...N.flat().map(Math.abs)), basis = (K2, cnt) => {
+      if (!K2.length || !K2[0].length) return zeros(cnt, 0);
+      const d = svd(K2), keep2 = d.s.filter((v) => v > 1e-10 * scaleN).length;
+      return d.U.map((row) => row.slice(0, keep2));
+    };
+    let K = B.map((row) => row.slice()), P = B;
+    for (let i = 1; i < k; i++) {
+      P = mul(A, P.length && P[0].length ? P : zeros(k, 0));
+      K = K.map((row, j) => [...row, ...P[j]]);
+    }
+    const Q = basis(K, k);
+    const A1 = mulz2(mulz2(transposeM(Q), A, cols(Q), k), Q, cols(Q), cols(Q)), C1 = mulz2(C, Q, C.length, cols(Q));
+    let O = transposeM(C1), W = O;
+    for (let i = 1; i < cols(Q); i++) {
+      W = mul(transposeM(A1), W);
+      O = O.map((row, j) => [...row, ...W[j]]);
+    }
+    const Pb = cols(Q) ? basis(O, cols(Q)) : zeros(0, 0), T2 = mulz2(Q, Pb, k, cols(Pb)), m = cols(T2), Tt = transposeM(T2), newA = mulz2(mulz2(Tt, A, m, k), T2, m, m), newB = mulz2(Tt, B, m, Cc.length), newC = mulz2(C, T2, R.length, m);
+    const rowsOut = [...R.slice(0, oz), ...new Array(m).fill(-1), ...R.slice(oz)], colsOut = [...Cc.slice(0, ow), ...new Array(m).fill(-1), ...Cc.slice(ow)], full = rowsOut.map(
+      (ri, a) => colsOut.map((cj2, b) => {
+        if (ri >= 0 && cj2 >= 0) return N[ri][cj2];
+        if (ri < 0 && cj2 < 0) return newA[a - oz][b - ow];
+        if (ri < 0) return newB[a - oz][Cc.indexOf(cj2)];
+        return newC[R.indexOf(ri)][b - ow];
+      })
+    ), q2 = q - k + m, tag = U.z[oz];
+    return {
+      ...U,
+      M11: full.slice(0, q2).map((row) => row.slice(0, q2)),
+      M12: full.slice(0, q2).map((row) => row.slice(q2)),
+      M21: full.slice(q2).map((row) => row.slice(0, q2)),
+      M22: full.slice(q2).map((row) => row.slice(q2)),
+      z: [...U.z.slice(0, oz), ...new Array(m).fill(tag), ...U.z.slice(oz + k)],
+      w: [...U.w.slice(0, ow), ...new Array(m).fill(tag), ...U.w.slice(ow + k)]
+    };
+  }
+  var transposeM = (A) => A.length ? A[0].map((_, j) => A.map((r) => r[j])) : [];
+  function grouped(U) {
+    const names = [.../* @__PURE__ */ new Set([...U.z, ...U.w])], zi = names.flatMap((n) => U.z.flatMap((t, i) => t === n ? [i] : [])), wi = names.flatMap((n) => U.w.flatMap((t, i) => t === n ? [i] : [])), blocks2 = names.map((n) => {
+      const b = U.blocks[n], cz = U.z.filter((t) => t === n).length, rw = U.w.filter((t) => t === n).length;
+      return { ...b, rows: rw, cols: cz };
+    });
+    return {
+      U: {
+        ...U,
+        M11: zi.map((i) => wi.map((j) => U.M11[i][j])),
+        M12: zi.map((i) => U.M12[i]),
+        M21: U.M21.map((r) => wi.map((j) => r[j])),
+        z: zi.map((i) => U.z[i]),
+        w: wi.map((j) => U.w[j])
+      },
+      blocks: blocks2
+    };
+  }
+  function deltaOf(blocks2, values) {
+    const n = blocks2.reduce((s, b) => s + b.rows, 0), m = blocks2.reduce((s, b) => s + b.cols, 0), D = zeros(n, m);
+    let r = 0, c = 0;
+    for (const b of blocks2) {
+      const v = values[b.name] ?? 0;
+      for (let i = 0; i < b.rows; i++)
+        for (let j = 0; j < b.cols; j++) D[r + i][c + j] = typeof v === "number" ? i === j ? v : 0 : v[i][j];
+      r += b.rows;
+      c += b.cols;
+    }
+    return D;
+  }
+  function usample(U0, values) {
+    const { U, blocks: blocks2 } = ublocks(U0), q = nz(U);
+    if (!q) return U.M22;
+    const D = deltaOf(blocks2, values), [r, c] = sizeOf(U), W = solve(sub(eye(q), mul(U.M11, D)), U.M12);
+    return add(U.M22, mulz2(mulz2(U.M21, D, r, q), W, r, c));
+  }
+  function uss(U0, n) {
+    const { U, blocks: blocks2 } = ublocks(U0), q = nz(U), qw = nw(U), [r, c] = sizeOf(U), p = r - n, m = c - n, pick2 = (M, r0, r1, c0, c1) => M.slice(r0, r1).map((row) => row.slice(c0, c1));
+    const M12 = sized(U.M12, q, c), M21 = sized(U.M21, r, qw), M11 = sized(U.M11, q, qw);
+    const sys = {
+      A: pick2(U.M22, 0, n, 0, n),
+      B: hcat2(sized(pick2(M21, 0, n, 0, qw), n, qw), sized(pick2(U.M22, 0, n, n, c), n, m)),
+      C: vcat(sized(pick2(M12, 0, q, 0, n), q, n), sized(pick2(U.M22, n, r, 0, n), p, n)),
+      D: vcat(
+        hcat2(M11, sized(pick2(M12, 0, q, n, c), q, m)),
+        hcat2(sized(pick2(M21, n, r, 0, qw), p, qw), sized(pick2(U.M22, n, r, n, c), p, m))
+      ),
+      n,
+      m: qw + m,
+      p: q + p
+    };
+    return { sys, blocks: blocks2, nw: qw, nz: q };
+  }
+
+  // src/ts/044-sdp.ts
+  var sdp_exports = {};
+  __export(sdp_exports, {
+    diagBlocks: () => diagBlocks,
+    lmi: () => lmi,
+    maxGenEig: () => maxGenEig,
+    sdp: () => sdp,
+    symEigs: () => symEigs,
+    symVar: () => symVar
+  });
+  var trProd = (A, B) => {
+    let s = 0;
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < A.length; j++) s += A[i][j] * B[j][i];
+    return s;
+  };
+  var trSym = (A, B) => {
+    let s = 0;
+    for (let i = 0; i < A.length; i++) {
+      const a = A[i], b = B[i];
+      for (let j = 0; j < a.length; j++) s += a[j] * b[j];
+    }
+    return s;
+  };
+  var symm = (M) => M.map((r, i) => r.map((x3, j) => (x3 + M[j][i]) / 2));
+  var norm = (M) => Math.sqrt(trProd(M, transpose(M)));
+  function cholPD(M) {
+    const n = rows(M), L = zeros(n, n);
+    for (let j = 0; j < n; j++) {
+      let d = M[j][j];
+      for (let k = 0; k < j; k++) d -= L[j][k] * L[j][k];
+      if (!(d > 0)) return null;
+      L[j][j] = Math.sqrt(d);
+      for (let i = j + 1; i < n; i++) {
+        let t = M[i][j];
+        for (let k = 0; k < j; k++) t -= L[i][k] * L[j][k];
+        L[i][j] = t / L[j][j];
+      }
+    }
+    return L;
+  }
+  function invPD(M) {
+    const L = cholPD(M);
+    if (!L) throw new Error("not positive definite");
+    const Li = lowerInv(L);
+    return mul(transpose(Li), Li);
+  }
+  function lowerInv(L) {
+    const n = rows(L), X = zeros(n, n);
+    for (let j = 0; j < n; j++) {
+      X[j][j] = 1 / L[j][j];
+      for (let i = j + 1; i < n; i++) {
+        let t = 0;
+        for (let k = j; k < i; k++) t -= L[i][k] * X[k][j];
+        X[i][j] = t / L[i][i];
+      }
+    }
+    return X;
+  }
+  function symEigs(S2) {
+    const n = rows(S2), A = S2.map((r) => r.slice());
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0, tot = 0;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          tot += A[i][j] * A[i][j];
+          if (i !== j) off += A[i][j] * A[i][j];
+        }
+      if (off <= 1e-30 * tot || off === 0) break;
+      for (let p = 0; p < n - 1; p++)
+        for (let q = p + 1; q < n; q++) {
+          if (A[p][q] === 0) continue;
+          const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), sn = t * c;
+          for (let k = 0; k < n; k++) {
+            const akp = A[k][p], akq = A[k][q];
+            A[k][p] = c * akp - sn * akq;
+            A[k][q] = sn * akp + c * akq;
+          }
+          for (let k = 0; k < n; k++) {
+            const apk = A[p][k], aqk = A[q][k];
+            A[p][k] = c * apk - sn * aqk;
+            A[q][k] = sn * apk + c * aqk;
+          }
+        }
+    }
+    return A.map((r, i) => r[i]);
+  }
+  function maxGenEig(H, D) {
+    const L = cholPD(D);
+    if (!L) return Infinity;
+    const Li = lowerInv(L);
+    return Math.max(...symEigs(symm(mul(mul(Li, H), transpose(Li)))));
+  }
+  function maxStep(X, dX) {
+    const L = cholPD(X);
+    if (!L) return 0;
+    const Li = lowerInv(L), E = symm(mul(mul(Li, dX), transpose(Li)));
+    let lmin;
+    try {
+      lmin = Math.min(...eig(E).map((z) => z.re));
+    } catch {
+      lmin = Math.min(...symEigs(E));
+    }
+    return lmin >= 0 ? Infinity : -1 / lmin;
+  }
+  var evalBlocks = (P, x3, nonzero) => P.blocks.map((b, j) => combine(b.F0, b.F, nonzero[j], x3));
+  function combine(S2, F, used, x3) {
+    const out = S2.map((r) => r.slice()), n = out.length;
+    for (const i of used) {
+      const v = x3[i];
+      if (!v) continue;
+      const Fi = F[i];
+      for (let a = 0; a < n; a++) {
+        const o = out[a], f = Fi[a];
+        for (let c = 0; c < n; c++) o[c] += v * f[c];
+      }
+    }
+    return out;
+  }
+  function solvePD(H, b) {
+    const L = cholPD(H);
+    if (!L)
+      return solve(
+        H,
+        b.map((v) => [v])
+      ).map((r) => r[0]);
+    const n = b.length, y = new Array(n), x3 = new Array(n);
+    for (let i = 0; i < n; i++) {
+      let t = b[i];
+      for (let k = 0; k < i; k++) t -= L[i][k] * y[k];
+      y[i] = t / L[i][i];
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      let t = y[i];
+      for (let k = i + 1; k < n; k++) t -= L[k][i] * x3[k];
+      x3[i] = t / L[i][i];
+    }
+    return x3;
+  }
+  function direction(P, st, target, corr) {
+    const R = P.blocks.map((_, b) => {
+      let M = sub(scale(st.Xi[b], target), st.Z[b]);
+      M = sub(M, mul(mul(st.Xi[b], st.Rp[b]), st.Z[b]));
+      if (corr) M = sub(M, mul(mul(st.Xi[b], corr.dX[b]), corr.dZ[b]));
+      return M;
+    }), rhs = st.rd.map((v) => -v);
+    P.blocks.forEach((blk2, b) => {
+      for (const i of st.nonzero[b]) rhs[i] += trProd(blk2.F[i], R[b]);
+    });
+    const dx = solvePD(st.H, rhs), dX = P.blocks.map((blk2, b) => combine(st.Rp[b], blk2.F, st.nonzero[b], dx)), dZ = P.blocks.map((_, b) => symm(sub(R[b], mul(mul(st.Xi[b], dX[b]), st.Z[b]))));
+    return { dx, dX, dZ };
+  }
+  function schur(P, Xi, Z, nonzero) {
+    const k = P.c.length, H = Array.from({ length: k }, () => new Array(k).fill(0));
+    P.blocks.forEach((blk2, b) => {
+      const used = nonzero[b];
+      for (const j of used) {
+        const Gj = mul(mul(Xi[b], blk2.F[j]), Z[b]);
+        for (const i of used) H[i][j] += trSym(blk2.F[i], Gj);
+      }
+    });
+    return symm(H);
+  }
+  function sdp(P, opts = {}) {
+    const bs = P.blocks.map((b) => Math.max(norm(b.F0), ...b.F.map(norm)) || 1), B1 = P.blocks.map((b, j) => ({ F0: scale(b.F0, 1 / bs[j]), F: b.F.map((Fi) => scale(Fi, 1 / bs[j])) })), vs = P.c.map((_, i) => Math.sqrt(B1.reduce((s, b) => s + norm(b.F[i]) ** 2, 0)) || 1), Q = {
+      c: P.c.map((ci, i) => ci / vs[i]),
+      blocks: B1.map((b) => ({ F0: b.F0, F: b.F.map((Fi, i) => scale(Fi, 1 / vs[i])) }))
+    }, r = solveScaled(Q, opts), x3 = r.x.map((v, i) => v / vs[i]);
+    return { ...r, x: x3, Z: r.Z.map((Zb, j) => scale(Zb, 1 / bs[j])), cost: P.c.reduce((s, ci, i) => s + ci * x3[i], 0) };
+  }
+  function solveScaled(P, opts) {
+    const tol = opts.tol ?? 1e-8, maxIter = opts.maxIter ?? 80, k = P.c.length, size2 = P.blocks.reduce((s, b) => s + rows(b.F0), 0), nonzero = P.blocks.map((b) => b.F.flatMap((Fi, i) => Fi.some((r) => r.some((v) => v !== 0)) ? [i] : [])), scaleData = 1 + Math.max(...P.blocks.map((b) => norm(b.F0)), ...P.blocks.flatMap((b) => b.F.map(norm))), cnorm = 1 + Math.sqrt(P.c.reduce((s, v) => s + v * v, 0));
+    let x3 = new Array(k).fill(0), X = P.blocks.map((b) => scale(eye(rows(b.F0)), scaleData)), Z = P.blocks.map((b) => scale(eye(rows(b.F0)), scaleData)), it = 0, gap = Infinity, residual = Infinity, failed = false;
+    let best = { x: x3, Z, gap, residual, it, measure: Infinity };
+    for (; it < maxIter; it++) {
+      const F = evalBlocks(P, x3, nonzero), Rp = F.map((Fb, b) => sub(Fb, X[b])), rd = P.c.slice(), mu2 = X.reduce((s, Xb, b) => s + trSym(Xb, Z[b]), 0) / size2, cost = P.c.reduce((s, ci, i) => s + ci * x3[i], 0);
+      P.blocks.forEach((blk2, b) => {
+        for (const i of nonzero[b]) rd[i] -= trSym(blk2.F[i], Z[b]);
+      });
+      gap = mu2 * size2;
+      residual = Math.max(Math.max(0, ...Rp.map(norm)) / scaleData, Math.sqrt(rd.reduce((s, v) => s + v * v, 0)) / cnorm);
+      const measure = Math.max(gap / (1 + Math.abs(cost)), residual);
+      if (measure < best.measure) best = { x: x3, Z, gap, residual, it, measure };
+      if (measure < tol) break;
+      let Xi;
+      try {
+        Xi = X.map(invPD);
+      } catch {
+        failed = true;
+        break;
+      }
+      const H = schur(P, Xi, Z, nonzero), st = { X, Z, Xi, Rp, rd, H, nonzero };
+      let pred, dir;
+      try {
+        pred = direction(P, st, 0, null);
+        const ap2 = Math.min(1, Math.min(...X.map((Xb, b) => maxStep(Xb, pred.dX[b])))), ad2 = Math.min(1, Math.min(...Z.map((Zb, b) => maxStep(Zb, pred.dZ[b])))), muAff = X.reduce((s, Xb, b) => s + trProd(add(Xb, scale(pred.dX[b], ap2)), add(Z[b], scale(pred.dZ[b], ad2))), 0) / size2, sigma = Math.min(1, Math.pow(Math.max(muAff, 0) / mu2, 3));
+        dir = direction(P, st, sigma * mu2, { dX: pred.dX, dZ: pred.dZ });
+      } catch {
+        failed = true;
+        break;
+      }
+      const ap = Math.min(1, 0.95 * Math.min(...X.map((Xb, b) => maxStep(Xb, dir.dX[b])))), ad = Math.min(1, 0.95 * Math.min(...Z.map((Zb, b) => maxStep(Zb, dir.dZ[b]))));
+      x3 = x3.map((v, i) => v + ap * dir.dx[i]);
+      X = X.map((Xb, b) => symm(add(Xb, scale(dir.dX[b], ap))));
+      Z = Z.map((Zb, b) => symm(add(Zb, scale(dir.dZ[b], ad))));
+    }
+    const status = best.measure < Math.max(tol, 1e-6) ? "optimal" : failed ? "failed" : "maxiter";
+    return {
+      x: best.x,
+      Z: best.Z,
+      cost: P.c.reduce((s, ci, i) => s + ci * best.x[i], 0),
+      gap: best.gap,
+      residual: best.residual,
+      iterations: best.it,
+      status
+    };
+  }
+  function lmi(c, blockFns) {
+    const k = c.length, zero2 = new Array(k).fill(0);
+    return {
+      c,
+      blocks: blockFns.map((f) => {
+        const F0 = symm(f(zero2));
+        return {
+          F0,
+          F: Array.from({ length: k }, (_, i) => {
+            const e = zero2.slice();
+            e[i] = 1;
+            return sub(symm(f(e)), F0);
+          })
+        };
+      })
+    };
+  }
+  function symVar(x3, offset, n) {
+    const M = zeros(n, n);
+    let k = offset;
+    for (let i = 0; i < n; i++) for (let j = i; j < n; j++) M[i][j] = M[j][i] = x3[k++];
+    return M;
+  }
+  function diagBlocks(...Ms) {
+    const n = Ms.reduce((s, M) => s + rows(M), 0), D = zeros(n, n);
+    let o = 0;
+    for (const M of Ms) {
+      for (let i = 0; i < rows(M); i++) for (let j = 0; j < cols(M); j++) D[o + i][o + j] = M[i][j];
+      o += rows(M);
+    }
+    return D;
+  }
+
+  // src/ts/045-mu.ts
+  var mu_exports = {};
+  __export(mu_exports, {
+    mu: () => mu,
+    muFreq: () => muFreq,
+    specRadius: () => specRadius
+  });
+  var cH = (A) => ({
+    re: A.re[0] ? A.re[0].map((_, j) => A.re.map((r) => r[j])) : [],
+    im: A.im[0] ? A.im[0].map((_, j) => A.im.map((r) => -r[j])) : []
+  });
+  var cadd = (A, B, k = 1) => ({
+    re: A.re.map((r, i) => r.map((x3, j) => x3 + k * B.re[i][j])),
+    im: A.im.map((r, i) => r.map((x3, j) => x3 + k * B.im[i][j]))
+  });
+  var cscale = (A, k) => ({
+    re: A.re.map((r) => r.map((x3) => x3 * k)),
+    im: A.im.map((r) => r.map((x3) => x3 * k))
+  });
+  var cj = (A) => ({ re: A.im.map((r) => r.map((x3) => -x3)), im: A.re });
+  var czeros = (r, c) => cmat(zeros(r, c));
+  var sizes = (blocks2) => ({
+    nz: blocks2.reduce((s, b) => s + b.cols, 0),
+    nw: blocks2.reduce((s, b) => s + b.rows, 0)
+  });
+  var isScalar = (b) => b.kind !== "full";
+  var vecNorm = (v) => Math.hypot(...v.re, ...v.im);
+  var ceigs = (A) => eig(realForm(A));
+  function valueOf(M, D, blocks2) {
+    let L;
+    try {
+      L = ceigs(cmul(M, D));
+    } catch {
+      return 0;
+    }
+    const real = blocks2.some((b) => b.kind === "real");
+    let v = 0;
+    for (const z of L) {
+      const a = Math.hypot(z.re, z.im);
+      if (!real || Math.abs(z.im) <= 1e-9 * (1 + a)) v = Math.max(v, a);
+    }
+    return v;
+  }
+  var hermCount = (k) => k * k;
+  function hermOf(x3, o, k) {
+    const H = czeros(k, k);
+    let p = o;
+    for (let i = 0; i < k; i++)
+      for (let j = i; j < k; j++) {
+        H.re[i][j] = H.re[j][i] = x3[p++];
+        if (j > i) {
+          H.im[i][j] = x3[p];
+          H.im[j][i] = -x3[p++];
+        }
+      }
+    return H;
+  }
+  function scalings(blocks2) {
+    const { nz: nz2, nw: nw2 } = sizes(blocks2), layout2 = blocks2.map((b) => {
+      const k = b.rows, nd = isScalar(b) ? hermCount(k) : 1, ng = b.kind === "real" ? hermCount(k) : 0;
+      return { b, k, nd, ng };
+    }), count = layout2.reduce((s, l) => s + l.nd + l.ng, 0);
+    const build = (x3) => {
+      const Dz = czeros(nz2, nz2), Dw = czeros(nw2, nw2), G = czeros(nw2, nz2);
+      let o = 0, zi = 0, wi = 0;
+      for (const l of layout2) {
+        const put = (T2, H, r0, c0) => {
+          for (let i = 0; i < rows(H.re); i++)
+            for (let j = 0; j < rows(H.re); j++) {
+              T2.re[r0 + i][c0 + j] = H.re[i][j];
+              T2.im[r0 + i][c0 + j] = H.im[i][j];
+            }
+        };
+        if (isScalar(l.b)) {
+          const H = hermOf(x3, o, l.k);
+          put(Dz, H, zi, zi);
+          put(Dw, H, wi, wi);
+        } else {
+          for (let i = 0; i < l.b.cols; i++) Dz.re[zi + i][zi + i] = x3[o];
+          for (let i = 0; i < l.b.rows; i++) Dw.re[wi + i][wi + i] = x3[o];
+        }
+        o += l.nd;
+        if (l.ng) put(G, hermOf(x3, o, l.k), wi, zi);
+        o += l.ng;
+        zi += l.b.cols;
+        wi += l.b.rows;
+      }
+      return { Dz, Dw, G };
+    };
+    return { count, build, layout: layout2 };
+  }
+  function boundOf(M, s) {
+    const H = cadd(cmul(cmul(cH(M), s.Dz), M), cj(cadd(cmul(s.G, M), cmul(cH(M), cH(s.G)), -1))), l = maxGenEig(realForm(H), realForm(s.Dw));
+    return Math.sqrt(Math.max(0, l));
+  }
+  function osborne(M, blocks2) {
+    const nb = blocks2.length, zo = [], wo = [];
+    blocks2.reduce(
+      (o, b) => {
+        zo.push(o[0]);
+        wo.push(o[1]);
+        return [o[0] + b.cols, o[1] + b.rows];
+      },
+      [0, 0]
+    );
+    const N = blocks2.map(
+      (bi, i) => blocks2.map((bj, j) => {
+        let s = 0;
+        for (let r = 0; r < bi.cols; r++)
+          for (let c = 0; c < bj.rows; c++) s += M.re[zo[i] + r][wo[j] + c] ** 2 + M.im[zo[i] + r][wo[j] + c] ** 2;
+        return Math.sqrt(s);
+      })
+    ), d = new Array(nb).fill(1);
+    for (let it = 0; it < 50; it++)
+      for (let i = 0; i < nb; i++) {
+        let rs = 0, cs = 0;
+        for (let j = 0; j < nb; j++)
+          if (j !== i) {
+            rs += N[i][j] * d[i] / d[j];
+            cs += N[j][i] * d[j] / d[i];
+          }
+        if (rs > 0 && cs > 0) d[i] *= Math.sqrt(Math.sqrt(cs / rs));
+      }
+    return d.map((v) => v * v);
+  }
+  function muUpper(M, blocks2, opts = {}) {
+    const tol = opts.tol ?? 1e-4, sc = scalings(blocks2), d0 = osborne(M, blocks2), x0 = new Array(sc.count).fill(0);
+    let o = 0;
+    sc.layout.forEach((l, i) => {
+      if (isScalar(l.b)) for (let k = 0, p = o; k < l.k; k++) x0[p] = d0[i], p += 2 * (l.k - k) - 1;
+      else x0[o] = d0[i];
+      o += l.nd + l.ng;
+    });
+    let best = { value: boundOf(M, sc.build(x0)), scal: sc.build(x0) }, lo = Math.max(0, opts.lower ?? 0);
+    if (opts.start) {
+      const v = boundOf(M, opts.start);
+      if (v < best.value) best = { value: v, scal: opts.start };
+    }
+    if (best.value === 0) return best;
+    for (let it = 0, step = 0.5; it < 30 && best.value - lo > tol * best.value; it++) {
+      const beta = Math.max(lo, best.value * (1 - step)), f = balancedStep(M, sc, beta, best.scal), v = f.scal ? boundOf(M, f.scal) : Infinity;
+      if (v < best.value) best = { value: v, scal: f.scal };
+      if (f.infeasible) lo = Math.max(lo, beta);
+      if (!(v <= beta)) {
+        if (step <= tol / 4) break;
+        step /= 4;
+      }
+    }
+    return best;
+  }
+  function balancedStep(M, sc, beta, R) {
+    const Lz = cchol(R.Dz), Lw = cchol(R.Dw);
+    if (!Lz || !Lw) return feasible(M, sc, beta);
+    const LwiH = cH(clowerInv(Lw)), Mt = cmul(cmul(cH(Lz), M), LwiH), f = feasible(Mt, sc, beta), t = f.scal;
+    return {
+      infeasible: f.infeasible,
+      scal: t && { Dz: cmul(cmul(Lz, t.Dz), cH(Lz)), Dw: cmul(cmul(Lw, t.Dw), cH(Lw)), G: cmul(cmul(Lw, t.G), cH(Lz)) }
+    };
+  }
+  var eyeN = (n) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_2, j) => i === j ? 1 : 0));
+  function cchol(A) {
+    const n = A.re.length, L = czeros(n, n);
+    for (let j = 0; j < n; j++) {
+      let d = A.re[j][j];
+      for (let k = 0; k < j; k++) d -= L.re[j][k] ** 2 + L.im[j][k] ** 2;
+      if (!(d > 0)) return null;
+      const ljj = Math.sqrt(d);
+      L.re[j][j] = ljj;
+      for (let i = j + 1; i < n; i++) {
+        let sr = A.re[i][j], si = A.im[i][j];
+        for (let k = 0; k < j; k++) {
+          sr -= L.re[i][k] * L.re[j][k] + L.im[i][k] * L.im[j][k];
+          si -= L.im[i][k] * L.re[j][k] - L.re[i][k] * L.im[j][k];
+        }
+        L.re[i][j] = sr / ljj;
+        L.im[i][j] = si / ljj;
+      }
+    }
+    return L;
+  }
+  function clowerInv(L) {
+    const n = L.re.length, X = czeros(n, n);
+    for (let j = 0; j < n; j++) {
+      const dr = L.re[j][j], di = L.im[j][j], dd = dr * dr + di * di;
+      X.re[j][j] = dr / dd;
+      X.im[j][j] = -di / dd;
+      for (let i = j + 1; i < n; i++) {
+        let sr = 0, si = 0;
+        for (let k = j; k < i; k++) {
+          sr -= L.re[i][k] * X.re[k][j] - L.im[i][k] * X.im[k][j];
+          si -= L.re[i][k] * X.im[k][j] + L.im[i][k] * X.re[k][j];
+        }
+        const ar = L.re[i][i], ai = L.im[i][i], aa = ar * ar + ai * ai;
+        X.re[i][j] = (sr * ar + si * ai) / aa;
+        X.im[i][j] = (si * ar - sr * ai) / aa;
+      }
+    }
+    return X;
+  }
+  function feasible(M, sc, beta) {
+    const n = sc.count, MH = cH(M), nw2 = M.re[0]?.length ?? 0, I = cmat(eyeN(nw2)), perBlock = [], herm = (x3, o2, k) => k === 1 ? [[x3[o2]]] : realForm(hermOf(x3, o2, k)), shifted = (A, a, b) => A.map((r2, i) => r2.map((v, j) => a * v + (i === j ? b : 0)));
+    let o = 0;
+    for (const l of sc.layout) {
+      const od = o, og = o + l.nd, k = isScalar(l.b) ? l.k : 1;
+      perBlock.push((x3) => shifted(herm(x3, od, k), 1, -x3[n]));
+      perBlock.push((x3) => shifted(herm(x3, od, k), -1, 1));
+      if (l.ng) {
+        perBlock.push((x3) => shifted(herm(x3, og, l.k), -1, beta));
+        perBlock.push((x3) => shifted(herm(x3, og, l.k), 1, beta));
+      }
+      o += l.nd + l.ng;
+    }
+    const P = lmi(
+      [...new Array(n).fill(0), -1],
+      [
+        (x3) => {
+          const s = sc.build(x3), H = cadd(
+            cadd(cscale(s.Dw, beta * beta), cmul(cmul(MH, s.Dz), M), -1),
+            cj(cadd(cmul(s.G, M), cmul(MH, cH(s.G)), -1)),
+            -1
+          );
+          return realForm(cadd(H, I, -x3[n]));
+        },
+        ...perBlock
+      ]
+    ), r = sdp(P, { tol: 1e-7, maxIter: 40 }), scal = sc.build(r.x), posDef = Math.min(...symEigs(realForm(scal.Dw))) > 0;
+    return { scal: posDef ? scal : null, infeasible: r.status === "optimal" && r.x[n] < -1e-7 };
+  }
+  function deltaFrom(blocks2, ps) {
+    const { nz: nz2, nw: nw2 } = sizes(blocks2), D = czeros(nw2, nz2);
+    let zi = 0, wi = 0;
+    blocks2.forEach((b, i) => {
+      const p = ps[i];
+      if (p.kind === "real") for (let k = 0; k < b.rows; k++) D.re[wi + k][zi + k] = p.v;
+      else if (p.kind === "phase")
+        for (let k = 0; k < b.rows; k++) D.re[wi + k][zi + k] = Math.cos(p.v), D.im[wi + k][zi + k] = Math.sin(p.v);
+      else {
+        const na = vecNorm(p.a) || 1, nb = vecNorm(p.b) || 1;
+        for (let r = 0; r < b.rows; r++)
+          for (let c = 0; c < b.cols; c++) {
+            const br = p.b.re[r], bi = p.b.im[r], ar = p.a.re[c], ai = -p.a.im[c];
+            D.re[wi + r][zi + c] = (br * ar - bi * ai) / (na * nb);
+            D.im[wi + r][zi + c] = (br * ai + bi * ar) / (na * nb);
+          }
+      }
+      zi += b.cols;
+      wi += b.rows;
+    });
+    return D;
+  }
+  function powerIteration(M, blocks2) {
+    const { nz: nz2, nw: nw2 } = sizes(blocks2), MH = cH(M), col = (v) => ({ re: v.re.map((r) => r[0]), im: v.im.map((r) => r[0]) }), asCol = (v) => ({ re: v.re.map((x3) => [x3]), im: v.im.map((x3) => [x3]) }), seg = (v, o, n) => ({ re: v.re.slice(o, o + n), im: v.im.slice(o, o + n) }), unit = (v) => {
+      const n = vecNorm(v) || 1;
+      return { re: v.re.map((x3) => x3 / n), im: v.im.map((x3) => x3 / n) };
+    };
+    let b = {
+      re: Array.from({ length: nw2 }, (_, i) => 1 + 0.1 * i),
+      im: Array.from({ length: nw2 }, (_, i) => 0.05 * i)
+    }, a = { re: new Array(nz2).fill(0), im: new Array(nz2).fill(0) }, w = unit(b);
+    for (let it = 0; it < 60; it++) {
+      a = unit(col(cmul(M, asCol(b))));
+      const z = { re: [], im: [] };
+      let zo2 = 0, wo2 = 0;
+      for (const bl of blocks2) {
+        const ai = seg(a, zo2, bl.cols), k = vecNorm(seg(w, wo2, bl.rows)) / (vecNorm(ai) || 1);
+        z.re.push(...ai.re.map((x3) => x3 * k));
+        z.im.push(...ai.im.map((x3) => x3 * k));
+        zo2 += bl.cols;
+        wo2 += bl.rows;
+      }
+      w = unit(col(cmul(MH, asCol(z))));
+      const nb = { re: [], im: [] };
+      zo2 = 0;
+      wo2 = 0;
+      for (const bl of blocks2) {
+        const wi = seg(w, wo2, bl.rows), k = vecNorm(seg(a, zo2, bl.cols)) / (vecNorm(wi) || 1);
+        nb.re.push(...wi.re.map((x3) => x3 * k));
+        nb.im.push(...wi.im.map((x3) => x3 * k));
+        zo2 += bl.cols;
+        wo2 += bl.rows;
+      }
+      b = nb;
+    }
+    let zo = 0, wo = 0;
+    return blocks2.map((bl) => {
+      const ai = seg(a, zo, bl.cols), bi = seg(b, wo, bl.rows);
+      zo += bl.cols;
+      wo += bl.rows;
+      if (bl.kind === "full") return { kind: "full", a: ai, b: bi };
+      const re = bi.re[0] * ai.re[0] + bi.im[0] * ai.im[0], im = bi.im[0] * ai.re[0] - bi.re[0] * ai.im[0];
+      return bl.kind === "real" ? { kind: "real", v: re >= 0 ? 1 : -1 } : { kind: "phase", v: Math.atan2(im, re) };
+    });
+  }
+  function muLower(M, blocks2, start) {
+    let best = { value: -1, params: [] };
+    const tryP = (ps) => {
+      const v = valueOf(M, deltaFrom(blocks2, ps), blocks2);
+      if (v > best.value) best = { value: v, params: ps.map((p) => ({ ...p })) };
+    };
+    const pw = powerIteration(M, blocks2);
+    tryP(pw);
+    if (start && start.length === blocks2.length) tryP(start);
+    const searched = blocks2.flatMap((b, i) => b.kind === "real" || b.kind === "complex" && b.rows > 1 ? [i] : []);
+    const reals = blocks2.flatMap((b, i) => b.kind === "real" ? [i] : []);
+    if (reals.length && reals.length <= 10)
+      for (let mask = 0; mask < 1 << reals.length; mask++) {
+        const ps = best.params.map((p) => ({ ...p }));
+        reals.forEach((i, k) => ps[i] = { kind: "real", v: mask & 1 << k ? 1 : -1 });
+        tryP(ps);
+      }
+    for (let sweep = 0; sweep < 2; sweep++)
+      for (const i of searched) {
+        const base = best.params;
+        for (let g = 0; g <= 20; g++) {
+          const ps = base.map((p) => ({ ...p }));
+          ps[i] = blocks2[i].kind === "real" ? { kind: "real", v: -1 + g / 10 } : { kind: "phase", v: Math.PI * g / 10 };
+          tryP(ps);
+        }
+      }
+    const value2 = Math.max(0, best.value), delta = value2 > 0 ? scaledDelta(M, deltaFrom(blocks2, best.params), blocks2, value2) : czeros(sizes(blocks2).nw, sizes(blocks2).nz);
+    return { value: value2, delta, params: best.params };
+  }
+  function scaledDelta(M, D, blocks2, value2) {
+    const real = blocks2.some((b) => b.kind === "real"), L = ceigs(cmul(M, D)).filter((z) => !real || Math.abs(z.im) <= 1e-9 * (1 + Math.hypot(z.re, z.im))), lam = L.reduce(
+      (p, z) => Math.abs(Math.hypot(z.re, z.im) - value2) < Math.abs(Math.hypot(p.re, p.im) - value2) ? z : p
+    ), a = Math.hypot(lam.re, lam.im), c = lam.re / a / a, s = -lam.im / a / a;
+    return {
+      re: D.re.map((r, i) => r.map((x3, j) => x3 * c - D.im[i][j] * s)),
+      im: D.im.map((r, i) => r.map((x3, j) => x3 * c + D.re[i][j] * s))
+    };
+  }
+  function mu(M, blocks2, opts = {}) {
+    const lower = muLower(M, blocks2, opts.start), upper = muUpper(M, blocks2, { lower: lower.value, start: opts.scalings, tol: opts.tol });
+    return { lower: lower.value, upper: upper.value, delta: lower.delta, params: lower.params, scalings: upper.scal };
+  }
+  function muFreq(M, blocks2, w) {
+    const lower = [], upper = [];
+    let start, scal, peakL = { value: 0, freq: 0, delta: null }, peakU = { value: 0, freq: 0, scal: void 0 };
+    for (const om of w) {
+      const Mj = freq(M, om), r = mu(Mj, blocks2, { start, scalings: scal, tol: 1e-3 });
+      start = r.params;
+      scal = r.scalings;
+      lower.push(r.lower);
+      upper.push(r.upper);
+      if (r.lower > peakL.value) peakL = { value: r.lower, freq: om, delta: r.delta };
+      if (r.upper > peakU.value) peakU = { value: r.upper, freq: om, scal: r.scalings };
+    }
+    if (peakU.scal) peakU.value = muUpper(freq(M, peakU.freq), blocks2, { lower: peakL.value, start: peakU.scal }).value;
+    const atInf = mu(cmat(M.D), blocks2, { start, scalings: scal });
+    if (atInf.upper > peakU.value) peakU = { value: atInf.upper, freq: Infinity, scal: atInf.scalings };
+    if (atInf.lower > peakL.value) peakL = { value: atInf.lower, freq: Infinity, delta: atInf.delta };
+    return { w, lower, upper, peakLower: peakL, peakUpper: { value: peakU.value, freq: peakU.freq } };
+  }
+  var specRadius = (M) => Math.max(0, ...ceigs(M).map((z) => Math.hypot(z.re, z.im)));
+
+  // src/ts/046-param-margin.ts
+  var param_margin_exports = {};
+  __export(param_margin_exports, {
+    paramMargin: () => paramMargin
+  });
+  var deltaOfValues = (blocks2, v) => {
+    const d = blocks2.flatMap((b, i) => new Array(b.rows).fill(v[i]));
+    return d.map((x3, i) => d.map((_, j) => i === j ? x3 : 0));
+  };
+  function closedA(M, D) {
+    const q = D.length, Bw = M.B.map((r) => r.slice(0, q)), Cz = M.C.slice(0, q), Dzw = M.D.slice(0, q).map((r) => r.slice(0, q));
+    try {
+      return add(M.A, mul(Bw, mul(D, solve(sub(eye(q), mul(Dzw, D)), Cz))));
+    } catch {
+      return null;
+    }
+  }
+  function abscissa(M, blocks2, v) {
+    const A = closedA(M, deltaOfValues(blocks2, v));
+    if (!A) return { re: Infinity, im: Infinity };
+    if (!A.length) return { re: -Infinity, im: 0 };
+    try {
+      return eig(A).reduce((p, z) => z.re > p.re ? z : p, { re: -Infinity, im: 0 });
+    } catch {
+      return { re: Infinity, im: 0 };
+    }
+  }
+  function leastT(M, blocks2, d, tMax) {
+    const at = (t) => abscissa(
+      M,
+      blocks2,
+      d.map((x3) => x3 * t)
+    );
+    let lo = 0;
+    for (let k = 0; k <= 60; k++) {
+      const t = 1e-3 * (tMax / 1e-3) ** (k / 60);
+      if (at(t).re >= 0) {
+        let hi = t;
+        for (let i = 0; i < 60 && hi - lo > 1e-12 * hi; i++) {
+          const m = (lo + hi) / 2;
+          if (at(m).re >= 0) hi = m;
+          else lo = m;
+        }
+        const z = at(hi);
+        return { t: hi, freq: Number.isFinite(z.im) ? Math.abs(z.im) : Infinity };
+      }
+      lo = t;
+    }
+    return { t: Infinity, freq: 0 };
+  }
+  function paramMargin(M, blocks2, tMax = 1e3) {
+    if (blocks2.some((b) => b.kind !== "real")) throw new Error("paramMargin: the blocks must be real scalars");
+    const nb = blocks2.length;
+    let best = { t: Infinity, freq: 0, d: new Array(nb).fill(0) };
+    const tryD = (d) => {
+      const r = leastT(M, blocks2, d, Math.min(tMax, best.t));
+      if (r.t < best.t) best = { t: r.t, freq: r.freq, d: d.slice() };
+    };
+    if (nb <= 10) for (let mask = 0; mask < 1 << nb; mask++) tryD(blocks2.map((_, i) => mask & 1 << i ? 1 : -1));
+    else blocks2.forEach((_, i) => [1, -1].forEach((s) => tryD(blocks2.map((__, j) => i === j ? s : 0))));
+    for (let sweep = 0; sweep < 2 && Number.isFinite(best.t); sweep++)
+      for (let i = 0; i < nb; i++) {
+        const base = best.d.slice();
+        for (let g = 0; g <= 20; g++) {
+          const d = base.slice();
+          d[i] = -1 + g / 10;
+          if (d.some((x3) => Math.abs(x3) === 1)) tryD(d);
+        }
+      }
+    return {
+      margin: best.t,
+      muLower: Number.isFinite(best.t) ? 1 / best.t : 0,
+      values: Object.fromEntries(blocks2.map((b, i) => [b.name, best.d[i] * best.t])),
+      freq: best.freq
+    };
+  }
 
   // src/ts/050-models.ts
   var models_exports = {};
@@ -13904,7 +14836,7 @@ body.popwin.popwin-manual {
     return roots(n.slice(0, m));
   }
   function robustPerformance(G, K, WS2, W, w) {
-    const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), [gWS, gS, gW, gT] = [WS2, S2, W, T2].map(gainFn), ws2 = w.map((x3) => gWS(x3) * gS(x3)), wt = w.map((x3) => gW(x3) * gT(x3)), norm2 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm2(series(S2, WS2)), rs = norm2(series(T2, W)), sumAt = (x3) => gWS(x3) * gS(x3) + gW(x3) * gT(x3);
+    const { S: S2, T: T2 } = loopFunctions(G, K), L = series(K, G), stable = isStable(T2), [gWS, gS, gW, gT] = [WS2, S2, W, T2].map(gainFn), ws2 = w.map((x3) => gWS(x3) * gS(x3)), wt = w.map((x3) => gW(x3) * gT(x3)), norm3 = (H) => stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }, np = norm3(series(S2, WS2)), rs = norm3(series(T2, W)), sumAt = (x3) => gWS(x3) * gS(x3) + gW(x3) * gT(x3);
     let rp = Infinity, rpFreq = NaN;
     if (stable) {
       const g = Array.from({ length: 2e3 }, (_, i) => w[0] * (w[w.length - 1] / w[0]) ** (i / 1999)), v = g.map(sumAt);
@@ -14005,8 +14937,8 @@ body.popwin.popwin-manual {
         nominal: nom.m,
         ys: set ? set.map((r) => r.y) : [],
         set: set ? worstOf(set.map((r) => r.m)) : null,
-        normS: stable ? norm(lf.S) : Infinity,
-        normT: stable ? norm(lf.T) : Infinity,
+        normS: stable ? norm2(lf.S) : Infinity,
+        normT: stable ? norm2(lf.T) : Infinity,
         eps: c.hls && !c.error ? c.hls.eps : null,
         cross: nom.cross,
         crossSet: set ? Math.max(...set.map((r) => r.cross)) : null
@@ -14020,9 +14952,9 @@ body.popwin.popwin-manual {
       return { error: e.message };
     }
   }
-  var norm = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
+  var norm2 = (G) => isStable(G) ? hinfnorm(G).norm : Infinity;
   function normsOf(st, G, lf, stable) {
-    const n = (H) => stable ? norm(H) : Infinity;
+    const n = (H) => stable ? norm2(H) : Infinity;
     return {
       S: n(lf.S),
       T: n(lf.T),
@@ -14346,7 +15278,7 @@ body.popwin.popwin-manual {
     mixedPlant: () => mixedPlant
   });
   function mixedPlant(G, WS2, Wu, WT2, WI2) {
-    const p = G.p, m = G.m, nd = WI2 ? p : 0, ws2 = [WS2, Wu, WT2, ...WI2 ? [WI2] : []], sizes = [G.n, ...ws2.map((W) => W.n)], n = sizes.reduce((s, x3) => s + x3, 0), off = sizes.map((_, i) => sizes.slice(0, i).reduce((s, x3) => s + x3, 0)), ni = nd + p + m, put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x3, j) => M[r0 + i][c0 + j] += k * x3)), A = zeros(n, n), B = zeros(n, ni);
+    const p = G.p, m = G.m, nd = WI2 ? p : 0, ws2 = [WS2, Wu, WT2, ...WI2 ? [WI2] : []], sizes2 = [G.n, ...ws2.map((W) => W.n)], n = sizes2.reduce((s, x3) => s + x3, 0), off = sizes2.map((_, i) => sizes2.slice(0, i).reduce((s, x3) => s + x3, 0)), ni = nd + p + m, put = (M, r0, c0, src, k = 1) => src.forEach((row, i) => row.forEach((x3, j) => M[r0 + i][c0 + j] += k * x3)), A = zeros(n, n), B = zeros(n, ni);
     const sig = (rows2) => ({ C: zeros(rows2, n), D: zeros(rows2, ni) });
     const yG = sig(p);
     put(yG.C, 0, off[0], G.C);
@@ -18733,7 +19665,7 @@ u[k]   = C x[k] + D e[k]
 
   // src/ts/entry.js
   var seen = {};
-  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["040-parser.ts", parser_exports], ["041-rational.ts", rational_exports], ["042-tex.ts", tex_exports], ["050-models.ts", models_exports], ["051-entered-plant.ts", entered_plant_exports], ["052-quiz-kinds.ts", quiz_kinds_exports], ["056-signal-kinds.ts", signal_kinds_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["072-signals.ts", signals_exports], ["073-quiz-base.ts", quiz_base_exports], ["074-quiz-loops.ts", quiz_loops_exports], ["075-quiz-design.ts", quiz_design_exports], ["076-quiz.ts", quiz_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["402-tables.ts", tables_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["407-tex.ts", tex_exports2], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["412-view-kit.ts", view_kit_exports], ["415-plant-sketch.ts", plant_sketch_exports], ["418-ctrl-tabs.ts", ctrl_tabs_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["429-quiz-view.ts", quiz_view_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-red-disc-views.ts", red_disc_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
+  for (const [file, m] of [["010-changelog.ts", changelog_exports], ["015-languages.ts", languages_exports], ["020-i18n.ts", i18n_exports], ["030-matrix.ts", matrix_exports], ["031-complex.ts", complex_exports], ["032-svd.ts", svd_exports], ["033-riccati.ts", riccati_exports], ["034-ss.ts", ss_exports], ["035-norms.ts", norms_exports], ["036-hinf.ts", hinf_exports], ["037-loopshaping.ts", loopshaping_exports], ["038-balred.ts", balred_exports], ["039-kharitonov.ts", kharitonov_exports], ["040-parser.ts", parser_exports], ["041-rational.ts", rational_exports], ["042-tex.ts", tex_exports], ["043-ulft.ts", ulft_exports], ["044-sdp.ts", sdp_exports], ["045-mu.ts", mu_exports], ["046-param-margin.ts", param_margin_exports], ["050-models.ts", models_exports], ["051-entered-plant.ts", entered_plant_exports], ["052-quiz-kinds.ts", quiz_kinds_exports], ["056-signal-kinds.ts", signal_kinds_exports], ["057-panels.ts", panels_exports], ["058-layout.ts", layout_exports], ["059-kinds.ts", kinds_exports], ["060-state.ts", state_exports], ["070-response.ts", response_exports], ["071-discrete.ts", discrete_exports], ["072-signals.ts", signals_exports], ["073-quiz-base.ts", quiz_base_exports], ["074-quiz-loops.ts", quiz_loops_exports], ["075-quiz-design.ts", quiz_design_exports], ["076-quiz.ts", quiz_exports], ["080-scenario.ts", scenario_exports], ["082-controller.ts", controller_exports], ["083-norm-info.ts", norm_info_exports], ["084-mixed.ts", mixed_exports], ["085-margins.ts", margins_exports], ["086-specs.ts", specs_exports], ["087-uncertainty.ts", uncertainty_exports], ["088-robust.ts", robust_exports], ["089-performance.ts", performance_exports], ["090-analysis.ts", analysis_exports], ["091-tf.ts", tf_exports], ["092-task.ts", task_exports], ["093-genplant.ts", genplant_exports], ["094-block-diagram.ts", block_diagram_exports], ["095-export.ts", export_exports], ["096-diagram-controller.ts", diagram_controller_exports], ["097-diagram-plant.ts", diagram_plant_exports], ["098-diagram.ts", diagram_exports], ["400-dom.ts", dom_exports], ["401-hooks.ts", hooks_exports], ["402-tables.ts", tables_exports], ["405-menu.ts", menu_exports], ["406-windows.ts", windows_exports], ["407-tex.ts", tex_exports2], ["408-panel-views.ts", panel_views_exports], ["410-plot.ts", plot_exports], ["412-view-kit.ts", view_kit_exports], ["415-plant-sketch.ts", plant_sketch_exports], ["418-ctrl-tabs.ts", ctrl_tabs_exports], ["420-settings.ts", settings_exports], ["422-settings-events.ts", settings_events_exports], ["424-settings-cards.ts", settings_cards_exports], ["429-quiz-view.ts", quiz_view_exports], ["430-views.ts", views_exports], ["431-norm-views.ts", norm_views_exports], ["432-ss-views.ts", ss_views_exports], ["433-block-view.ts", block_view_exports], ["434-task-views.ts", task_views_exports], ["435-robust-views.ts", robust_views_exports], ["436-red-disc-views.ts", red_disc_views_exports], ["437-hinf-views.ts", hinf_views_exports], ["438-mix-views.ts", mix_views_exports], ["439-hls-views.ts", hls_views_exports], ["440-update.ts", update_exports], ["448-export.ts", export_exports2], ["450-files.ts", files_exports], ["460-language.ts", language_exports], ["480-manual.ts", manual_exports], ["482-change-log.ts", change_log_exports], ["487-panel-drop.ts", panel_drop_exports], ["488-panel-handles.ts", panel_handles_exports], ["489-phone-bar.ts", phone_bar_exports], ["490-panel-layout.ts", panel_layout_exports], ["492-panel-menus.ts", panel_menus_exports], ["494-panel-windows.ts", panel_windows_exports], ["990-init.ts", init_exports]])
     for (const name of Object.keys(m)) {
       if (seen[name]) throw new Error(name + " is exported by both " + seen[name] + " and " + file);
       seen[name] = file;
