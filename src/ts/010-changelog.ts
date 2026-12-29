@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.60.1',
+    d: '2026-12-29',
+    en: [
+      'The default ranges of the uncertain parameters are milder: J_L and k ±5 % and c ±20 % for the two-inertia systems (before ±30 %, ±30 % and ±50 %), m ±15 % and k ±20 % for the mass-spring-damper (before ±20 % and ±30 %). With its default controller every example is now robustly stable; the two-inertia system (motor speed) with H∞ mixed sensitivity by a small margin (k_m ≈ 1.1).',
+    ],
+    ja: [
+      '不確かなパラメータの範囲の既定値を緩めた：2 慣性系は J_L と k を ±5 %，c を ±20 %（以前は ±30 %，±30 %，±50 %），ばね・マス・ダンパ系は m を ±15 %，k を ±20 %（以前は ±20 %，±30 %）。既定の制御器でどの例もロバスト安定になる。2 慣性系（モータ速度）と H∞ 混合感度では余裕はわずか（k_m ≈ 1.1）。',
+    ],
+  },
+  {
     v: '0.60.0',
     d: '2026-12-29',
     en: [

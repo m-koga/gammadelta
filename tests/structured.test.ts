@@ -48,8 +48,8 @@ test('the two-inertia system written as its physics: one channel for each uncert
     u.blocks.map(b => `${b.name}${b.rows}`),
     ['c1', 'k1', 'JL1'],
   );
-  // ±30 % of J_L = 0.02
-  assert.ok(Math.abs(u.blocks[2].weight! - 0.006) < 1e-15);
+  // ±5 % of J_L = 0.02
+  assert.ok(Math.abs(u.blocks[2].weight! - 0.001) < 1e-15);
 });
 
 test('no uncertain model, or no parameter uncertain, gives no loop M–Δ', () => {
@@ -82,7 +82,7 @@ test('the mass-spring-damper with a PID controller: μ, the margin of the parame
 });
 
 test('the step responses at the vertices: the unstable ones are counted, the worst vertex follows the worst direction', () => {
-  const st = stateOf('twoMotor', 'mixsyn'),
+  const st = stateOf('twoMotor', 'mixsyn', { JL: 30, k: 30, c: 50 }),
     { r, us } = loopOf(st),
     km = boxBounds(us).km,
     worst = paramMargin(us),
@@ -105,4 +105,14 @@ test('readState keeps valid percentages of the uncertain parameters and the para
   assert.equal(st.upar.pct['bad key'], undefined);
   assert.equal(st.upar.x, 'k');
   assert.equal(st.upar.y, '');
+});
+
+test('the default ranges: every example plant with uncertain parameters is robustly stable with its default controller', () => {
+  for (const plant of ['twoMotor', 'twoLoad', 'msd', 'lag']) {
+    const { us } = loopOf(stateOf(plant, 'mixsyn')),
+      km = boxBounds(us).km;
+    assert.ok(km > 1, `${plant}: k_m = ${km}`);
+  }
+  // the two-inertia system (motor speed) with the H∞ mixed-sensitivity controller: robust, but not by much
+  assert.ok(boxBounds(loopOf(stateOf('twoMotor', 'mixsyn')).us).km < 1.2);
 });

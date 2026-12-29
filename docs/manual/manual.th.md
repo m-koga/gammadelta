@@ -5,7 +5,7 @@
 ซิมูเลเตอร์ระบบควบคุมแบบคงทน
 
 <!-- BEGIN:version -->
-**รุ่น 0.60.0** (2026-12-29)
+**รุ่น 0.60.1** (2026-12-29)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

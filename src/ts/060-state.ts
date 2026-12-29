@@ -143,9 +143,9 @@ export function defaultState(): State {
     },
     upar: {
       pct: {
-        twoMotor: { JL: 30, k: 30, c: 50 },
-        twoLoad: { JL: 30, k: 30, c: 50 },
-        msd: { m: 20, k: 30 },
+        twoMotor: { JL: 5, k: 5, c: 20 },
+        twoLoad: { JL: 5, k: 5, c: 20 },
+        msd: { m: 15, k: 20 },
         lag: { K: 20, T: 20 },
       },
       x: '',

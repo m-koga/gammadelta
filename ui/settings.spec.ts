@@ -347,7 +347,7 @@ test('the uncertain parameters: the structure of Δ, the parameter plane and μ 
   await open(page);
   await card(page, 'params');
   const jl = page.locator('#uparRows input[data-key="JL"]');
-  await expect(jl).toHaveValue('30');
+  await expect(jl).toHaveValue('5');
   await jl.fill('20');
   await jl.press('Enter');
   await expect.poll(async () => (await S(page)).upar.pct.twoMotor.JL).toBe(20);
