@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.68.1',
+    d: '2026-12-30',
+    en: [
+      'Fix: in the panel LQG and loop transfer recovery the legends name the loops shortly (LQR, q = …), so that every loop has its legend; an interval of gains without an upper end is written [a, ∞).',
+    ],
+    ja: [
+      '修正：パネル「LQG とループ伝達回復」の凡例でループを短く書く（LQR，q = …）．どのループにも凡例が付くようにした．上端のないゲインの範囲は [a, ∞) と書く．',
+    ],
+  },
+  {
     v: '0.68.0',
     d: '2026-12-30',
     en: [

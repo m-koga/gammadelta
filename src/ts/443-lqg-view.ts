@@ -30,8 +30,6 @@ const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.p
 const W = logspace(-1, 4, 600);
 
 // T: For a single loop only (one input and one output)
-// T: LQR (state feedback)
-// T: LQG, q = {q}
 /** The panel LQG and loop transfer recovery */
 function drawLqg(r: Result, st: State) {
   if (!st.panels.includes('lqg')) return;
@@ -50,9 +48,10 @@ function drawLqg(r: Result, st: State) {
     return;
   }
   const loops = [
-      { name: T('LQR (state feedback)'), L: d.lqr.L, color: '#1f1a2b', width: 2.2, dash: [6, 3] },
+      // the short names of the legends (the table gives the full ones)
+      { name: 'LQR', L: d.lqr.L, color: '#1f1a2b', width: 2.2, dash: [6, 3] },
       ...d.lqg.map((l, i) => ({
-        name: T('LQG, q = {q}', { q: l.q }),
+        name: `q = ${l.q}`,
         L: l.L,
         color: VARY_COLORS[i % VARY_COLORS.length],
         width: 1.5,
@@ -123,6 +122,8 @@ function showTable(r: Result, st: State, d: Loops) {
   }, 20);
 }
 
+// T: LQR (state feedback)
+// T: LQG, q = {q}
 // T: Loop
 // T: Gains that keep it stable
 // T: Phase margin (°)
@@ -157,7 +158,7 @@ function marginTable(r: Result, d: Loops, km: (number | null)[] | null) {
     const tr = el('tr');
     tr.append(
       el('td', '', name),
-      el('td', 'v', m ? `[${num(m.low)}, ${m.high === Infinity ? '∞' : num(m.high)}]` : '—'),
+      el('td', 'v', m ? `[${num(m.low)}, ${m.high === Infinity ? '∞)' : num(m.high) + ']'}` : '—'),
       el('td', 'v', m ? num(m.pm) : '—'),
       el('td', 'v', m ? num(m.vm) : '—'),
       el('td', 'v', k),
