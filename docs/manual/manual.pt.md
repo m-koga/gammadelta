@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.65.0** (2026-12-30)
+**Versão 0.66.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -376,7 +376,7 @@ A matriz da malha fechada é multiafim nos parâmetros (nos inversos das inérci
 
 **Projeto com LMI** projeta com LMI uma realimentação de estado u = Kx para a planta das configurações, com a perturbação de entrada w que entra junto com u e a saída z = [y; ρu]. O **Objetivo** é a norma H2 ou a norma H∞ de w a z, com o **Peso de u ρ**; a **Taxa de decaimento α** pede aos polos em malha fechada partes reais menores que −α, e o **Amortecimento ζ** um amortecimento de pelo menos ζ (0 desativa cada um). Com **Todos os vértices da caixa**, o mesmo K deve satisfazer as LMI em todos os vértices da caixa do cartão **Parâmetros incertos** (um K que estabiliza quadraticamente). As LMI são escritas em X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primeiro se acha o menor limite e depois K é tomado bem dentro das LMI a 1,05 vez esse valor.
 
-O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) com a fronteira da região, e abaixo a resposta de y a um degrau unitário de w. A tabela dá K, o limite das LMI (γ ou √tr W), a norma com K para a planta nominal e a maior nos vértices, a maior parte real e o menor amortecimento dos polos, o polo mais rápido, e se os polos estão na região. Com a região e o objetivo em um só X, o limite fica acima da norma alcançada: é o preço de uma matriz de Lyapunov comum. Com o objetivo H∞ e um ρ pequeno, o limite fica próximo de ρ: uma perturbação constante deve ser compensada por u.
+O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) com a fronteira da região, e abaixo a resposta de y a um degrau unitário de w. A tabela dá K, o limite das LMI (γ ou √tr W), a norma com K para a planta nominal e a maior nos vértices, a maior parte real e o menor amortecimento dos polos, o polo mais rápido, e se os polos estão na região. Com a região e o objetivo em um só X, o limite fica acima da norma alcançada: é o preço de uma matriz de Lyapunov comum. Com o objetivo H∞ e um ρ pequeno, o limite fica próximo de ρ: uma perturbação constante deve ser compensada por u. Abaixo, para comparação, a tabela dá γ_opt da realimentação de saída H∞ dos pesos de sensibilidade mista do cartão Controlador pelas equações de Riccati e por LMI, e ‖F_l(P, K)‖∞ e a ordem do controlador LMI feito para 1,1 γ_opt.
 
 ## 8. Como escrever as entradas: resumo
 

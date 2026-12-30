@@ -19,7 +19,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | H∞ controllers (mixed sensitivity), H∞ loop shaping | the properties the controller must have | all hold |
 | Semidefinite programs (LMIs) | Lyapunov equation, eigenvalues, H∞ norm | 7 × 10⁻⁹ or less (the accuracy asked for, 10⁻⁸) |
 | Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
-| D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ (the Riccati bisection stops at 10⁻³); every controller reaches its γ |
+| D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ of the Riccati bisection (stopped at 10⁻⁴), also for the mixed-sensitivity plants of the examples; every controller reaches its γ |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -152,7 +152,7 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 ### D–K iteration (`047-dfit.ts`, `048-hinflmi.ts`, `049-dk.ts`)
 
 - **Fitting the scalings**: D(s) = k ∏(s + z_i)/∏(s + p_i) with real z_i, p_i > 0 (stable and minimum phase, so D(s)⁻¹ is stable), its log-magnitude fitted to log d(ω) by Levenberg–Marquardt with the exact Jacobian, weighted by μ at each frequency, from several starts; the zeros and poles stay within the range of the frequencies.
-- **H∞ control by LMIs** (Gahinet and Apkarian): γ_opt from the two projected LMIs in X and Y; X, Y well inside the LMIs at γ = 1.1 γ_opt (the least margin maximized, then the least tr X + tr Y with half that margin); the closed-loop Lyapunov matrix from X and Y, and the controller from the bounded real lemma as an LMI in Ω = [[A_K, B_K], [C_K, D_K]], written in coordinates where that Lyapunov matrix is I; when the least trace stops short, the controller of the X, Y of the largest margin is taken if it is better. The plant's states are first balanced by a diagonal similarity. It needs only D₂₂ = 0.
+- **H∞ control by LMIs** (Gahinet and Apkarian): γ_opt from the two projected LMIs in X and Y, on two realizations of the plant (its states balanced by a diagonal similarity, and, when it is stable and minimal, its balanced realization of equal Gramians) and with growing bounds on tr X + tr Y (10⁴, 10⁶, 10⁸ times n + 1: one of X, Y can grow without bound as γ approaches γ_opt, as for the mixed-sensitivity plants); the least γ that its solution verifies. The controller for 1.1 γ_opt is the best of two: from the closed-loop Lyapunov matrix built from X and Y well inside the LMIs (the bounded real lemma as an LMI in Ω = [[A_K, B_K], [C_K, D_K]], written in coordinates where that matrix is I), and from the linearizing change of variables of Scherer, Gahinet and Chilali (one LMI in X, Y, K̂, L̂, M̂, N̂ with its least margin maximized, then A_K, B_K, C_K, D_K from U = I, V = I − YX), which stays well conditioned when one of X, Y is large. It needs only D₂₂ = 0.
 - **The iteration**: the K step by the Riccati equations when D₁₁ = 0 and their rank conditions hold, otherwise by LMIs (at 1.05 γ_opt, then 1.3 and 2 γ_opt when the controller does not stabilize the loop); the D step by the upper bound of μ with every block complex and D = diag(d_i I), each d_i(ω) held within a factor of 30 of its geometric mean (weighted by μ) before it is fitted (a fit over many decades leaves the next K step too badly conditioned); it stops when the peak of μ falls by less than 1 %.
 
 ### Why these methods, and their limits
@@ -248,9 +248,15 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | Computation | Result | Reference | Relative error or check |
 |---|---|---|---|
 | fit of ∣D(jω)∣ of D(s) = 2(s + 1)/(s + 10), order 1 | k = 2.0000000, z = 1.0000000, p = 10.000000 | k = 2, z = 1, p = 10 | 1.8e-16 |
-| γ_opt by LMIs (D₁₁ = 0) | 0.209989 | 0.209976 (Riccati, bisection to 10⁻³) | 5.9e-5 |
-| controller by LMIs (D₁₁ = 0): ‖F_l(P, K)‖∞ < γ | 0.217951 | γ = 0.230988 | passes |
-| controller by LMIs (D₁₁ ≠ 0): ‖F_l(P, K)‖∞ < γ | 0.604224 | γ = 0.633211 | passes |
+| γ_opt by LMIs (D₁₁ = 0) | 0.209976 | 0.209976 (Riccati, bisection to 10⁻³) | 2.3e-6 |
+| controller by LMIs (D₁₁ = 0): ‖F_l(P, K)‖∞ < γ | 0.214498 | γ = 0.230973 | passes |
+| controller by LMIs (D₁₁ ≠ 0): ‖F_l(P, K)‖∞ < γ | 0.587437 | γ = 0.633194 | passes |
+| γ_opt by LMIs, mixed sensitivity of twoMotor | 0.506279 | 0.506287 (Riccati, bisection to 10⁻⁴) | 1.5e-5 |
+| controller by LMIs, mixed sensitivity of twoMotor: ‖F_l(P, K)‖∞ < γ | 0.516274 | γ = 0.556907 | passes |
+| γ_opt by LMIs, mixed sensitivity of msd | 0.668600 | 0.668640 (Riccati, bisection to 10⁻⁴) | 6.0e-5 |
+| controller by LMIs, mixed sensitivity of msd: ‖F_l(P, K)‖∞ < γ | 0.686663 | γ = 0.735460 | passes |
+| γ_opt by LMIs, mixed sensitivity of lag | 0.508625 | 0.508636 (Riccati, bisection to 10⁻⁴) | 2.3e-5 |
+| controller by LMIs, mixed sensitivity of lag: ‖F_l(P, K)‖∞ < γ | 0.517302 | γ = 0.559487 | passes |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

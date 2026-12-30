@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.65.0** (2026-12-30)
+**Versión 0.66.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -376,7 +376,7 @@ La matriz del lazo cerrado es multiafín en los parámetros (en los inversos de 
 
 **Diseño con LMI** diseña con LMI una realimentación de estado u = Kx para la planta de los ajustes, con la perturbación de entrada w que entra junto con u y la salida z = [y; ρu]. El **Objetivo** es la norma H2 o la norma H∞ de w a z, con el **Peso de u ρ**; la **Tasa de decaimiento α** pide a los polos en lazo cerrado partes reales menores que −α, y el **Amortiguamiento ζ** un amortiguamiento de al menos ζ (0 desactiva cada uno). Con **Todos los vértices de la caja**, el mismo K debe cumplir las LMI en todos los vértices de la caja de la tarjeta **Parámetros inciertos** (un K que estabiliza cuadráticamente). Las LMI se escriben en X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primero se halla la menor cota y luego K se toma bien dentro de las LMI a 1,05 veces esta.
 
-El gráfico muestra los polos en lazo cerrado (nominal y en los vértices de la caja) con la frontera de la región, y debajo la respuesta de y a un escalón unitario de w. La tabla da K, la cota de las LMI (γ o √tr W), la norma con K para la planta nominal y la mayor en los vértices, la mayor parte real y el menor amortiguamiento de los polos, el polo más rápido, y si los polos están en la región. Con la región y el objetivo en un solo X, la cota supera la norma alcanzada: es el precio de una matriz de Lyapunov común. Con el objetivo H∞ y un ρ pequeño, la cota es cercana a ρ: una perturbación constante debe ser compensada por u.
+El gráfico muestra los polos en lazo cerrado (nominal y en los vértices de la caja) con la frontera de la región, y debajo la respuesta de y a un escalón unitario de w. La tabla da K, la cota de las LMI (γ o √tr W), la norma con K para la planta nominal y la mayor en los vértices, la mayor parte real y el menor amortiguamiento de los polos, el polo más rápido, y si los polos están en la región. Con la región y el objetivo en un solo X, la cota supera la norma alcanzada: es el precio de una matriz de Lyapunov común. Con el objetivo H∞ y un ρ pequeño, la cota es cercana a ρ: una perturbación constante debe ser compensada por u. Debajo, para comparar, la tabla da γ_opt de la realimentación de salida H∞ de los pesos de sensibilidad mixta de la tarjeta Controlador por las ecuaciones de Riccati y por LMI, y ‖F_l(P, K)‖∞ y el orden del controlador LMI construido para 1,1 γ_opt.
 
 ## 8. Cómo escribir las entradas: resumen
 

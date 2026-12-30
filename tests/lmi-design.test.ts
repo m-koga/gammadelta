@@ -9,7 +9,7 @@ import { care } from '../src/ts/033-riccati.ts';
 import { MODELS } from '../src/ts/050-models.ts';
 import { readState } from '../src/ts/060-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { lmiDesign, sfClosedLoop, sfDesign, sfPlants } from '../src/ts/101-lmi-design.ts';
+import { lmiDesign, ofbCompare, sfClosedLoop, sfDesign, sfPlants } from '../src/ts/101-lmi-design.ts';
 
 const spec = (o: object) => ({ obj: 'h2' as 'h2' | 'hinf', rho: 0.1, alpha: 0, zeta: 0, robust: false, ...o });
 const msd = () => sfPlants(MODELS.msd.sys, readState({}).p.msd, { m: 15, k: 20 });
@@ -49,4 +49,11 @@ test('the design of a state: the two-inertia system with the damping 0.5 asked f
     d = lmiDesign(st, analyze(st).G)!;
   assert.equal(d.vertices.length, 8);
   for (const c of [d.nominal!, ...d.vertices]) assert.ok(c.stable && c.damping >= 0.5 - 1e-9);
+});
+
+test('the H∞ output feedback by LMIs reaches γ_opt of the Riccati equations for the mixed-sensitivity weights', () => {
+  const st = readState({ plant: 'twoMotor' }),
+    v = ofbCompare(analyze(st).G, st.w)!;
+  assert.ok(Math.abs(v.lmi - v.riccati) < 1e-3 * v.riccati, `${v.lmi} vs ${v.riccati}`);
+  assert.ok(v.achieved < v.gamma);
 });

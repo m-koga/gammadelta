@@ -16,9 +16,11 @@
 import { add, eig, eye, inv, type Mat, mul, rows, scale, sub, transpose, zeros } from './030-matrix.ts';
 import { type SS, ss } from './034-ss.ts';
 import { h2norm, hinfnorm, isStable } from './035-norms.ts';
+import { hinfsyn, mixsynPlant } from './036-hinf.ts';
 import { balanceDiag } from './038-balred.ts';
 import { lmi, sdp, symVar } from './044-sdp.ts';
-import { isModel } from './050-models.ts';
+import { hinfLmi } from './048-hinflmi.ts';
+import { isModel, weightS, weightT, weightU } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
 
@@ -220,4 +222,19 @@ export function lmiDesign(st: State, G: SS) {
     nominal: design ? sfClosedLoop(P.nominal, design.K, spec) : null,
     vertices: design && P.keys.length ? P.vertices.map(v => sfClosedLoop(v, design.K, spec)) : [],
   };
+}
+
+/** The H∞ output feedback of the mixed-sensitivity weights w by the Riccati equations and by LMIs: γ_opt of each,
+ *  and the ‖F_l(P, K)‖∞ and order of the LMI controller made for 1.1 γ_opt; null when the plant is not one input and
+ *  one output or a design fails */
+export function ofbCompare(G: SS, w: Record<string, number>) {
+  if (G.m !== 1 || G.p !== 1) return null;
+  try {
+    const P = mixsynPlant(G, weightS(w), weightU(w), weightT(w)),
+      ric = hinfsyn(P),
+      lm = hinfLmi(P);
+    return { riccati: ric.gammaOpt, lmi: lm.gammaOpt, gamma: lm.gamma, achieved: lm.achieved, order: lm.K.n };
+  } catch {
+    return null;
+  }
 }

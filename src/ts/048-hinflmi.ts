@@ -7,18 +7,25 @@
    - γ_opt: the least γ with X, Y symmetric and
        N_Rᵀ-projected [[AX + XAᵀ, XC₁ᵀ, B₁], [C₁X, −γI, D₁₁], [B₁ᵀ, D₁₁ᵀ, −γI]] ⪯ 0   (N_R: a basis of ker [B₂ᵀ D₁₂ᵀ])
        N_Sᵀ-projected [[AᵀY + YA, YB₁, C₁ᵀ], [B₁ᵀY, −γI, D₁₁ᵀ], [C₁, D₁₁, −γI]] ⪯ 0   (N_S: a basis of ker [C₂ D₂₁])
-       [[X, I], [I, Y]] ⪰ 0  (with tr X + tr Y bounded).
-   - The controller (of the order of the plant) is made for γ = factor·γ_opt (1.1 by default): X, Y are found well
-     inside the LMIs (the least margin s maximized), the Lyapunov matrix of the closed loop is built from them,
+       [[X, I], [I, Y]] ⪰ 0  (with tr X + tr Y bounded),
+     on two realizations of the plant (diagonally balanced states; the balanced realization of equal Gramians when
+     the plant is stable and minimal) and growing bounds on the traces (one of X, Y may grow without bound as γ
+     approaches γ_opt, as for the mixed-sensitivity plants with weights whose poles are far apart); the least γ that
+     its solution verifies.
+   - The controller (of the order of the plant) for γ = factor·γ_opt (1.1 by default) is the best of two: X, Y well
+     inside the LMIs (the least margin s maximized) give the Lyapunov matrix of the closed loop,
        X_cl = [[Y, N], [Nᵀ, −NᵀX]], N = I − YX,
-     and with X_cl fixed the bounded real lemma of the closed loop is an LMI in Ω = [[A_K, B_K], [C_K, D_K]], solved
-     with its margin maximized. The closed loop is checked: it must be stable with ‖F_l(P, K)‖∞ < γ. */
+     and with X_cl fixed the bounded real lemma of the closed loop is an LMI in Ω = [[A_K, B_K], [C_K, D_K]]; and the
+     linearizing change of variables of Scherer, Gahinet and Chilali (IEEE TAC 42, 1997) gives one LMI in X, Y and
+     the transformed controller, solved with its margin maximized. The closed loops are checked: stable, with
+     ‖F_l(P, K)‖∞ < γ. */
 import { cols, eye, type Mat, mul, rows, solve, transpose, zeros } from './030-matrix.ts';
 import { svd } from './032-svd.ts';
 import { blocks, lft, type Plant, type SS } from './034-ss.ts';
 import { hinfnorm, isStable } from './035-norms.ts';
 import { chol } from './036-hinf.ts';
-import { lmi, sdp, symVar } from './044-sdp.ts';
+import { balancedRealization } from './038-balred.ts';
+import { lmi, sdp, symEigs, symVar } from './044-sdp.ts';
 
 /** An orthonormal basis of the null space of M (as columns) */
 function nullBasis(M: Mat, n: number): Mat {
@@ -134,10 +141,17 @@ function projectedLmis(b: ReturnType<typeof blocks>) {
   return { M1, M2 };
 }
 
-/** The H∞ controller by LMIs (see the head of the file) */
-export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } = {}) {
-  const P = balanced(P0),
-    b = blocks(P),
+/** Whether the k-th variable of a symmetric n × n matrix (symVar's order) is on its diagonal */
+function isDiag(k: number, n: number) {
+  for (let i = 0, o = 0; i < n; o += n - i, i++) if (k === o) return true;
+  return false;
+}
+const trace = (M: Mat) => M.reduce((s, r, i) => s + r[i], 0);
+
+/** The H∞ controller by the projected LMIs on a realization P of the plant, with tr X + tr Y bounded by bound (see
+ *  the head of the file) */
+function projectedRun(P: Plant, bound0: number, opts: { factor?: number; gammaOpt?: number }) {
+  const b = blocks(P),
     { D22, n } = b;
   if (D22.some(r => r.some(x => x !== 0))) throw new Error('hinfLmi: D₂₂ must be zero');
   const { M1, M2 } = projectedLmis(b),
@@ -147,7 +161,7 @@ export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } 
         [X, eye(n)],
         [eye(n), Y],
       ]),
-    bound = 1e4 * (n + 1);
+    bound = bound0 * (n + 1);
   // 1. γ_opt: minimize γ (variables X, Y, γ), unless it is given (a second try at another γ)
   const c1 = [...new Array<number>(2 * q).fill(0), 1],
     r1 =
@@ -180,7 +194,7 @@ export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } 
     m2 = Math.max(0, r2.x[2 * q]) / 2,
     r3 = sdp(
       lmi(
-        [...new Array<number>(q).fill(0), ...new Array<number>(q).fill(0)].map((_, i) => (isDiag(i % q) ? 1 : 0)),
+        [...new Array<number>(q).fill(0), ...new Array<number>(q).fill(0)].map((_, i) => (isDiag(i % q, n) ? 1 : 0)),
         [
           x => shiftI(neg(M1(symVar(x, 0, n), gamma)), m2),
           x => shiftI(neg(M2(symVar(x, q, n), gamma)), m2),
@@ -198,15 +212,21 @@ export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } 
       })
       .reduce((u, v) => (v.achieved < u.achieved ? v : u)),
     { K, achieved } = best;
-  return { gammaOpt, gamma, K, achieved, status: [r1?.status ?? 'given', r2.status, r3.status] };
-  // whether the k-th variable of a symmetric matrix (symVar's order) is on its diagonal
-  function isDiag(k: number) {
-    for (let i = 0, o = 0; i < n; o += n - i, i++) if (k === o) return true;
-    return false;
-  }
-  function trace(M: Mat) {
-    return M.reduce((s, r, i) => s + r[i], 0);
-  }
+  return {
+    gammaOpt,
+    // the solution of step 1 satisfies the LMIs (to a relative 10⁻⁶): its γ is a γ that the LMIs allow
+    verified: r1
+      ? holds(
+          M1(symVar(r1.x, 0, n), gammaOpt),
+          M2(symVar(r1.x, q, n), gammaOpt),
+          XY(symVar(r1.x, 0, n), symVar(r1.x, q, n)),
+        )
+      : true,
+    gamma,
+    K,
+    achieved,
+    status: [r1?.status ?? 'given', r2.status, r3.status],
+  };
 }
 
 /** The controller of the order of the plant for X, Y (well inside the LMIs) and γ: Ω from the bounded real lemma of
@@ -271,4 +291,140 @@ function controllerOf(b: ReturnType<typeof blocks>, X: Mat, Y: Mat, gamma: numbe
     m: ny,
     p: nu,
   };
+}
+
+/** Whether symmetric matrices meet M1 ⪯ 0, M2 ⪯ 0 and XY ⪰ 0 to a relative 10⁻⁶ of their sizes */
+function holds(M1: Mat, M2: Mat, XY: Mat): boolean {
+  const size = (M: Mat) => Math.max(1, ...M.map(r => Math.max(...r.map(Math.abs))));
+  return (
+    Math.max(...symEigs(M1)) <= 1e-6 * size(M1) &&
+    Math.max(...symEigs(M2)) <= 1e-6 * size(M2) &&
+    Math.min(...symEigs(XY)) >= -1e-6 * size(XY)
+  );
+}
+
+/** The controller for γ by the linearizing change of variables (Scherer, Gahinet and Chilali, 1997): one LMI in
+ *  X, Y (symmetric) and K̂, L̂, M̂, N̂,
+ *    [[He(A_v), B_v, C_vᵀ], [B_vᵀ, −γI, D_vᵀ], [C_v, D_v, −γI]] ≺ 0,  [[X, I], [I, Y]] ≻ 0,
+ *    A_v = [[AX + B₂M̂, A + B₂N̂C₂], [K̂, YA + L̂C₂]], B_v = [B₁ + B₂N̂D₂₁; YB₁ + L̂D₂₁],
+ *    C_v = [C₁X + D₁₂M̂, C₁ + D₁₂N̂C₂], D_v = D₁₁ + D₁₂N̂D₂₁,
+ *  solved with its least margin maximized (tr X + tr Y bounded), then the controller from U = I, V = I − YX:
+ *    D_K = N̂, C_K = M̂ − D_K C₂X, B_K = V⁻¹(L̂ − YB₂D_K), A_K = V⁻¹(K̂ − VB_KC₂X − YB₂C_K − Y(A + B₂D_KC₂)X).
+ *  Unlike the controller of X_cl fixed, it needs no second LMI, and it stays well conditioned when one of X, Y is
+ *  large (the mixed-sensitivity plants, where Y grows without bound as γ approaches γ_opt). */
+function schererController(b: ReturnType<typeof blocks>, gamma: number, bound: number): SS {
+  const { A, B1, B2, C1, C2, D11, D12, D21, n, nw, nz, nu, ny } = b,
+    q = (n * (n + 1)) / 2,
+    o = { X: 0, Y: q, K: 2 * q, L: 2 * q + n * n, M: 2 * q + n * n + n * ny, N: 2 * q + n * n + n * ny + nu * n },
+    nv = o.N + nu * ny,
+    rect = (x: number[], at: number, r: number, c: number): Mat =>
+      Array.from({ length: r }, (_, i) => x.slice(at + i * c, at + (i + 1) * c)),
+    vars = (x: number[]) => ({
+      X: symVar(x, o.X, n),
+      Y: symVar(x, o.Y, n),
+      K: rect(x, o.K, n, n),
+      L: rect(x, o.L, n, ny),
+      M: rect(x, o.M, nu, n),
+      N: rect(x, o.N, nu, ny),
+    }),
+    I = eye(n),
+    gI = (k: number) => eye(k).map(r => r.map(v => -gamma * v)),
+    brl = (x: number[]) => {
+      const { X, Y, K, L, M, N } = vars(x),
+        Av = grid([
+          [plus(mul(A, X), mul(B2, M)), plus(A, mul(mul(B2, N), C2))],
+          [K, plus(mul(Y, A), mul(L, C2))],
+        ]),
+        Bv = [...plus(B1, mul(mul(B2, N), D21)), ...plus(mul(Y, B1), mul(L, D21))],
+        Cv = grid([[plus(mul(C1, X), mul(D12, M)), plus(C1, mul(mul(D12, N), C2))]]),
+        Dv = plus(D11, mul(mul(D12, N), D21));
+      return grid([
+        [plus(Av, transpose(Av)), Bv, transpose(Cv)],
+        [transpose(Bv), gI(nw), transpose(Dv)],
+        [Cv, Dv, gI(nz)],
+      ]);
+    },
+    c = new Array<number>(nv + 1).fill(0);
+  c[nv] = -1;
+  const r = sdp(
+      lmi(c, [
+        x => shiftI(neg(brl(x)), x[nv]),
+        x => {
+          const { X, Y } = vars(x);
+          return shiftI(
+            grid([
+              [X, I],
+              [I, Y],
+            ]),
+            x[nv],
+          );
+        },
+        x => {
+          const { X, Y } = vars(x);
+          return [[bound - trace(X) - trace(Y)]];
+        },
+      ]),
+    ),
+    { X, Y, K, L, M, N } = vars(r.x),
+    V = plus(I, neg(mul(Y, X))),
+    Vi = solve(V, I),
+    DK = N,
+    CK = plus(M, neg(mul(mul(DK, C2), X))),
+    BK = mul(Vi, plus(L, neg(mul(mul(Y, B2), DK)))),
+    AK = mul(
+      Vi,
+      plus(
+        plus(K, neg(mul(mul(mul(V, BK), C2), X))),
+        neg(plus(mul(mul(Y, B2), CK), mul(mul(Y, plus(A, mul(mul(B2, DK), C2))), X))),
+      ),
+    );
+  return { A: AK, B: BK, C: CK, D: DK, n, m: ny, p: nu };
+}
+
+/** The H∞ controller by LMIs (see the head of the file). γ_opt is the least γ of the projected LMIs that a solution
+ *  verifies, over two realizations of the plant (its states balanced by a diagonal similarity, and, when the plant is
+ *  stable and minimal, its balanced realization of equal Gramians, which conditions the LMIs far better when the
+ *  weights have poles far apart) and growing bounds on tr X + tr Y (one of X, Y can grow without bound as γ approaches
+ *  γ_opt). The controller for factor·γ_opt is the best (the least ‖F_l(P, K)‖∞) of the controller of X_cl fixed and of
+ *  the linearizing change of variables. */
+export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } = {}) {
+  const gb = balancedRealization(P0.sys),
+    real = [balanced(P0), ...(gb ? [{ ...P0, sys: gb }] : [])],
+    runs: (ReturnType<typeof projectedRun> & { P: Plant; bound: number })[] = [];
+  for (const P of real)
+    for (const bound of [1e4, 1e6, 1e8]) {
+      try {
+        runs.push({ ...projectedRun(P, bound, opts), P, bound });
+      } catch {
+        continue;
+      }
+      // a larger bound only when the γ of this one is not yet settled (or not verified)
+      const last = runs[runs.length - 1],
+        prev = runs.length > 1 && runs[runs.length - 2].P === P ? runs[runs.length - 2] : null;
+      if (
+        opts.gammaOpt !== undefined ||
+        (prev && last.verified && prev.verified && last.gammaOpt > 0.999 * prev.gammaOpt)
+      )
+        break;
+    }
+  const ok = runs.filter(r => r.verified && Number.isFinite(r.gammaOpt) && r.gammaOpt > 0),
+    gammaOpt = opts.gammaOpt ?? Math.min(...(ok.length ? ok : runs).map(r => r.gammaOpt)),
+    gamma = (opts.factor ?? 1.1) * gammaOpt;
+  // the controllers: of the runs (X_cl fixed), and of the change of variables on each realization
+  const cands: { K: SS; achieved: number }[] = runs.map(r => ({
+    K: r.K,
+    achieved: r.gamma <= gamma * 1.000001 ? r.achieved : Infinity,
+  }));
+  for (const P of real)
+    for (const bound of [1e4, 1e6]) {
+      try {
+        const K = schererController(blocks(P), gamma, bound * (P.sys.n + 1)),
+          CL = lft(P0, K);
+        cands.push({ K, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity });
+      } catch {
+        continue;
+      }
+    }
+  const best = cands.reduce((u, v) => (v.achieved < u.achieved ? v : u));
+  return { gammaOpt, gamma, K: best.K, achieved: best.achieved, status: runs.map(r => r.status.join('/')) };
 }

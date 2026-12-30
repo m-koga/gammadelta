@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.65.0** (2026-12-30)
+**Version 0.66.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -376,7 +376,7 @@ The closed-loop matrix is multi-affine in the parameters (in the reciprocals of 
 
 **Design with LMIs** designs a state feedback u = Kx by LMIs, for the plant of the settings with the input disturbance w entering with u and the output z = [y; ρu]. The **Objective** is the H2 norm or the H∞ norm from w to z, with the **Weight of u ρ**; the **Decay rate α** asks the closed-loop poles to have real parts below −α, and the **Damping ζ** asks their damping to be at least ζ (0 turns either off). With **Every vertex of the box**, the same K must meet the LMIs at every vertex of the box of the card **Uncertain parameters** (a quadratically stabilizing K). The LMIs are written in X ≻ 0 and Y = KX, so that K = YX⁻¹; the least bound is found first, and K is then taken well inside the LMIs at 1.05 times it.
 
-The plot shows the closed-loop poles (nominal, and at the vertices of the box) with the boundary of the region, and below the response of y to a unit step of w. The table gives K, the bound of the LMIs (γ or √tr W), the norm with K at the nominal plant and the largest at the vertices, the largest real part and the least damping of the poles, the fastest pole, and whether the poles lie in the region. With the region and the objective in one X the bound is above the norm actually reached: the price of a common Lyapunov matrix. With the H∞ objective and a small ρ the bound is close to ρ: a constant disturbance must be cancelled by u.
+The plot shows the closed-loop poles (nominal, and at the vertices of the box) with the boundary of the region, and below the response of y to a unit step of w. The table gives K, the bound of the LMIs (γ or √tr W), the norm with K at the nominal plant and the largest at the vertices, the largest real part and the least damping of the poles, the fastest pole, and whether the poles lie in the region. With the region and the objective in one X the bound is above the norm actually reached: the price of a common Lyapunov matrix. With the H∞ objective and a small ρ the bound is close to ρ: a constant disturbance must be cancelled by u. Below, for comparison, the table gives γ_opt of the H∞ output feedback of the mixed-sensitivity weights of the card Controller by the Riccati equations and by LMIs, and ‖F_l(P, K)‖∞ and the order of the LMI controller made for 1.1 γ_opt.
 
 ## 8. Writing the inputs: a summary
 

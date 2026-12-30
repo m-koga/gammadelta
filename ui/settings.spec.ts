@@ -438,7 +438,7 @@ test('the panel Design with LMIs: the state feedback, the region of the poles an
   const sc = { format: 1, plant: 'twoMotor', panels: ['lmides'] };
   await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
   const rows = page.locator('#ldInfo tr');
-  await expect(rows).toHaveCount(8, { timeout: 30000 });
+  await expect(rows).toHaveCount(11, { timeout: 60000 });
   await page.fill('#ldZeta', '0.5');
   await page.press('#ldZeta', 'Enter');
   await page.check('#ldRobust');

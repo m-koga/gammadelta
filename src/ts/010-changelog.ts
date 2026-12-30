@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.66.0',
+    d: '2026-12-30',
+    en: [
+      'The H∞ control by LMIs (used by D–K iteration) reaches γ_opt of the Riccati equations also for badly scaled plants, such as the mixed-sensitivity plants whose weights have poles far apart (0.025 and 6000 rad/s), where it gave a γ far too large or none: the LMIs are solved also on the balanced realization of equal Gramians and with growing bounds on tr X + tr Y (one of X, Y grows without bound as γ approaches γ_opt), and the controller is also made by the linearizing change of variables of Scherer, Gahinet and Chilali, which stays well conditioned when X or Y is large.',
+      'The panel Design with LMIs also gives γ_opt of the H∞ output feedback of the mixed-sensitivity weights by the Riccati equations and by LMIs, and ‖F_l(P, K)‖∞ and the order of the LMI controller.',
+      'Development: ofbCompare is in the public API of the core; ACCURACY.md compares γ_opt by LMIs with the Riccati design for the mixed-sensitivity plants of the examples.',
+    ],
+    ja: [
+      'LMI による H∞ 制御（D–K 反復が使う）が，条件の悪い制御対象でもリカッチ方程式の γ_opt に達するようになった．たとえば重みの極が遠く離れた（0.025 と 6000 rad/s）混合感度の一般化制御対象では，これまで大きすぎる γ を返すか解けなかった．グラミアンの等しい平衡実現でも LMI を解き，tr X + tr Y の上限を大きくしていき（γ が γ_opt に近づくと X，Y の一方が限りなく大きくなる），制御器を Scherer，Gahinet，Chilali の線形化する変数変換でも作る（X や Y が大きくても条件がよい）．',
+      'パネル「LMI による設計」に，混合感度の重みの H∞ 出力フィードバックの γ_opt をリカッチ方程式と LMI で求めたものと，LMI 制御器の ‖F_l(P, K)‖∞ と次数を加えた．',
+      '開発：ofbCompare をコアの公開 API に加えた．ACCURACY.md で，例の系の混合感度の一般化制御対象について LMI の γ_opt をリカッチ方程式による設計と比べる．',
+    ],
+  },
+  {
     v: '0.65.0',
     d: '2026-12-30',
     en: [

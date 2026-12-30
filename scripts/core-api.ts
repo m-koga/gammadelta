@@ -52,6 +52,7 @@ export const CORE_API = {
     'sfDesign',
     'sfClosedLoop',
     'sfPlants',
+    'ofbCompare',
   ],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)

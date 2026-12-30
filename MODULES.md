@@ -18,7 +18,7 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|10| basics
-  computing -->|76| basics
+  computing -->|78| basics
   computing -->|38| model
   pagebasics -->|7| basics
   pagebasics -->|3| computing
@@ -47,9 +47,9 @@ flowchart TD
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 100 |
 | `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 35 files |
 | `035-norms.ts` | Norms of systems | 030 031 032 033 034 | 5 | 13 files |
-| `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 048 049 082 100 |
+| `036-hinf.ts` | H∞ control | 030 033 034 035 | 4 | 038 048 049 082 100 101 |
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
-| `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 3 | 082 100 101 |
+| `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 4 | 048 082 100 101 |
 | `039-kharitonov.ts` | Parametric uncertainty: Kharitonov's theorem | 030 | 7 | 089 090 091 |
 | `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 5 | 041 051 055 425 |
 | `041-rational.ts` | Transfer functions written as expressions in s | 030 040 | 4 | 051 |
@@ -59,7 +59,7 @@ flowchart TD
 | `045-mu.ts` | The structured singular value μ | 030 031 034 043 044 | 4 | 049 099 |
 | `046-param-margin.ts` | The stability margin of real parameters | 030 034 043 | 1 | 099 100 |
 | `047-dfit.ts` | Fitting a magnitude with a rational function | 030 034 | 2 | 049 |
-| `048-hinflmi.ts` | H∞ control by LMIs | 030 032 034 035 036 044 | 1 | 049 |
+| `048-hinflmi.ts` | H∞ control by LMIs | 030 032 034 035 036 038 044 | 1 | 049 101 |
 | `049-dk.ts` | μ synthesis by D–K iteration | 030 034 035 036 043 045 047 048 | 1 | 428 |
 
 ## model (050–069)
@@ -108,7 +108,7 @@ flowchart TD
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
 | `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 086 087 | 14 | 100 426 427 428 |
 | `100-lmi-analysis.ts` | Analysis with LMIs | 030 033 034 035 036 038 044 046 060 090 099 | 10 | 423 |
-| `101-lmi-design.ts` | Design with LMIs | 030 034 035 038 044 050 051 060 | 4 | 441 |
+| `101-lmi-design.ts` | Design with LMIs | 030 034 035 036 038 044 048 050 051 060 | 5 | 441 |
 
 ## page basics (400–419, the page)
 

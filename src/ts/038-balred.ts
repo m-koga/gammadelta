@@ -82,6 +82,28 @@ function scaleRealization(G: SS): SS {
   );
 }
 
+/** The balanced realization of a stable system of full order (equal, diagonal Gramians: the Hankel singular values),
+ *  for numerical work on the realization rather than for reduction; null when the system is unstable or nearly not
+ *  minimal (the smallest Hankel singular value below 10⁻¹² of the largest), where the transformation is ill-conditioned */
+export function balancedRealization(G0: SS): SS | null {
+  if (!G0.n || !isStable(G0)) return null;
+  const G = scaleRealization(G0),
+    Lp = cholPsd(ctrbGramian(G.A, G.B)),
+    Lq = cholPsd(obsvGramian(G.A, G.C)),
+    d = svd(mul(transpose(Lq), Lp));
+  if (!(d.s[d.s.length - 1] > 1e-12 * d.s[0])) return null;
+  const isq = d.s.map(x => 1 / Math.sqrt(x)),
+    T = mul(
+      Lp,
+      d.V.map(row => row.map((x, j) => x * isq[j])),
+    ),
+    Ti = mul(
+      transpose(d.U).map((row, i) => row.map(x => x * isq[i])),
+      transpose(Lq),
+    );
+  return ss(mul(mul(Ti, G.A), T), mul(Ti, G.B), mul(G.C, T), G.D);
+}
+
 /** The Hankel singular values of a stable system, decreasing */
 export function hankelSV(G0: SS): number[] {
   if (!isStable(G0)) throw new Error('Hankel singular values: the system must be stable');

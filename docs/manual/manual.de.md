@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.65.0** (2026-12-30)
+**Version 0.66.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -376,7 +376,7 @@ Die Matrix des Regelkreises ist multiaffin in den Parametern (in den Kehrwerten 
 
 **Entwurf mit LMIs** entwirft mit LMIs eine Zustandsrückführung u = Kx für die Strecke der Einstellungen, mit der Eingangsstörung w, die zusammen mit u eingreift, und dem Ausgang z = [y; ρu]. Das **Ziel** ist die H2-Norm oder die H∞-Norm von w nach z, mit dem **Gewicht von u ρ**; die **Abklingrate α** verlangt Realteile der Pole des Regelkreises unter −α, die **Dämpfung ζ** eine Dämpfung von mindestens ζ (0 schaltet sie jeweils ab). Mit **Alle Ecken des Quaders** muss dasselbe K die LMIs an allen Ecken des Quaders der Karte **Unsichere Parameter** erfüllen (ein quadratisch stabilisierendes K). Die LMIs sind in X ≻ 0 und Y = KX geschrieben, so dass K = YX⁻¹; zuerst wird die kleinste Schranke bestimmt, dann K beim 1,05-Fachen deutlich im Inneren der LMIs gewählt.
 
-Das Diagramm zeigt die Pole des Regelkreises (nominell und an den Ecken des Quaders) mit dem Rand des Gebiets, darunter die Antwort von y auf einen Einheitssprung von w. Die Tabelle gibt K, die Schranke der LMIs (γ oder √tr W), die Norm mit K bei der nominellen Strecke und die größte an den Ecken, den größten Realteil und die kleinste Dämpfung der Pole, den schnellsten Pol und ob die Pole im Gebiet liegen. Mit Gebiet und Ziel in einem X liegt die Schranke über der tatsächlich erreichten Norm: der Preis einer gemeinsamen Lyapunov-Matrix. Mit dem H∞-Ziel und kleinem ρ liegt die Schranke nahe bei ρ: eine konstante Störung muss durch u ausgeglichen werden.
+Das Diagramm zeigt die Pole des Regelkreises (nominell und an den Ecken des Quaders) mit dem Rand des Gebiets, darunter die Antwort von y auf einen Einheitssprung von w. Die Tabelle gibt K, die Schranke der LMIs (γ oder √tr W), die Norm mit K bei der nominellen Strecke und die größte an den Ecken, den größten Realteil und die kleinste Dämpfung der Pole, den schnellsten Pol und ob die Pole im Gebiet liegen. Mit Gebiet und Ziel in einem X liegt die Schranke über der tatsächlich erreichten Norm: der Preis einer gemeinsamen Lyapunov-Matrix. Mit dem H∞-Ziel und kleinem ρ liegt die Schranke nahe bei ρ: eine konstante Störung muss durch u ausgeglichen werden. Darunter gibt die Tabelle zum Vergleich γ_opt der H∞-Ausgangsrückführung der Mixed-Sensitivity-Gewichte der Karte Regler nach den Riccati-Gleichungen und nach LMIs sowie ‖F_l(P, K)‖∞ und die Ordnung des für 1,1 γ_opt erstellten LMI-Reglers.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

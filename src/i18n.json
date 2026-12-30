@@ -8743,5 +8743,38 @@
   "es": "Polos en la región (nominal y vértices)",
   "pt": "Polos na região (nominal e vértices)",
   "ru": "Полюсы в области (номинал и вершины)"
+ },
+ "H∞ output feedback of the mixed-sensitivity weights: γ_opt by the Riccati equations": {
+  "ja": "混合感度の重みの H∞ 出力フィードバック：リカッチ方程式による γ_opt",
+  "zh": "混合灵敏度权重的 H∞ 输出反馈：由里卡蒂方程得到的 γ_opt",
+  "ko": "혼합 감도 가중치의 H∞ 출력 피드백: 리카티 방정식에 의한 γ_opt",
+  "th": "การป้อนกลับเอาต์พุต H∞ ของน้ำหนักความไวผสม: γ_opt จากสมการริกคาติ",
+  "fr": "Retour de sortie H∞ des pondérations de sensibilité mixte : γ_opt par les équations de Riccati",
+  "de": "H∞-Ausgangsrückführung der Mixed-Sensitivity-Gewichte: γ_opt nach den Riccati-Gleichungen",
+  "es": "Realimentación de salida H∞ de los pesos de sensibilidad mixta: γ_opt por las ecuaciones de Riccati",
+  "pt": "Realimentação de saída H∞ dos pesos de sensibilidade mista: γ_opt pelas equações de Riccati",
+  "ru": "Обратная связь по выходу H∞ для весов смешанной чувствительности: γ_opt по уравнениям Риккати"
+ },
+ "H∞ output feedback: γ_opt by LMIs": {
+  "ja": "H∞ 出力フィードバック：LMI による γ_opt",
+  "zh": "H∞ 输出反馈：由 LMI 得到的 γ_opt",
+  "ko": "H∞ 출력 피드백: LMI에 의한 γ_opt",
+  "th": "การป้อนกลับเอาต์พุต H∞: γ_opt จาก LMI",
+  "fr": "Retour de sortie H∞ : γ_opt par LMI",
+  "de": "H∞-Ausgangsrückführung: γ_opt nach LMIs",
+  "es": "Realimentación de salida H∞: γ_opt por LMI",
+  "pt": "Realimentação de saída H∞: γ_opt por LMI",
+  "ru": "Обратная связь по выходу H∞: γ_opt по LMI"
+ },
+ "LMI controller for 1.1 γ_opt: ‖F_l(P, K)‖∞ (order)": {
+  "ja": "1.1 γ_opt の LMI 制御器：‖F_l(P, K)‖∞（次数）",
+  "zh": "1.1 γ_opt 的 LMI 控制器：‖F_l(P, K)‖∞（阶数）",
+  "ko": "1.1 γ_opt의 LMI 제어기: ‖F_l(P, K)‖∞ (차수)",
+  "th": "ตัวควบคุม LMI ที่ 1.1 γ_opt: ‖F_l(P, K)‖∞ (อันดับ)",
+  "fr": "Correcteur LMI pour 1,1 γ_opt : ‖F_l(P, K)‖∞ (ordre)",
+  "de": "LMI-Regler für 1,1 γ_opt: ‖F_l(P, K)‖∞ (Ordnung)",
+  "es": "Controlador LMI para 1,1 γ_opt: ‖F_l(P, K)‖∞ (orden)",
+  "pt": "Controlador LMI para 1,1 γ_opt: ‖F_l(P, K)‖∞ (ordem)",
+  "ru": "Регулятор LMI для 1,1 γ_opt: ‖F_l(P, K)‖∞ (порядок)"
  }
 }

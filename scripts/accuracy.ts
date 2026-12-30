@@ -17,7 +17,8 @@ import { kharitonovTest } from '../src/ts/039-kharitonov.ts';
 import { stepResponse } from '../src/ts/070-response.ts';
 import { c2d, dfreq } from '../src/ts/071-discrete.ts';
 import { margins } from '../src/ts/085-margins.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { defaultState, readState } from '../src/ts/060-state.ts';
+import { MODELS, weightS, weightT, weightU } from '../src/ts/050-models.ts';
 import { lyap } from '../src/ts/033-riccati.ts';
 import { add, eig, mul, scale, transpose, eye } from '../src/ts/030-matrix.ts';
 import { cmat } from '../src/ts/031-complex.ts';
@@ -483,7 +484,14 @@ table(
     P1 = mixsynPlant(Gp, tf([0.5, 1], [1, 0.01]), tf([0.1], [1]), null),
     ric = hinfsyn(P0),
     l0 = hinfLmi(P0),
-    l1 = hinfLmi(P1);
+    l1 = hinfLmi(P1),
+    // the mixed-sensitivity plants of the example systems with the default weights (poles of the weights far apart:
+    // 0.025 and 6000 rad/s), where one of X, Y grows without bound as γ approaches γ_opt
+    w0 = defaultState().w,
+    mixed = (['twoMotor', 'msd', 'lag'] as const).map(k => {
+      const P = mixsynPlant(MODELS[k].sys(defaultState().p[k]), weightS(w0), weightU(w0), weightT(w0));
+      return { k, ric: hinfsyn(P), lmi: hinfLmi(P) };
+    });
   table(
     tr(
       'The parts of D–K iteration: the fit of a scaling and H∞ control by LMIs',
@@ -523,6 +531,23 @@ table(
         `γ = ${l1.gamma.toPrecision(6)}`,
         pass(l1.achieved < l1.gamma),
       ],
+      ...mixed.flatMap(({ k, ric: rc, lmi: lm }): string[][] => [
+        [
+          tr(`γ_opt by LMIs, mixed sensitivity of ${k}`, `LMI による γ_opt、${k} の混合感度`),
+          lm.gammaOpt.toPrecision(6),
+          `${rc.gammaOpt.toPrecision(6)} ${tr('(Riccati, bisection to 10⁻⁴)', '（リカッチ、二分法 10⁻⁴）')}`,
+          e(rel(lm.gammaOpt, rc.gammaOpt)),
+        ],
+        [
+          tr(
+            `controller by LMIs, mixed sensitivity of ${k}: ‖F_l(P, K)‖∞ < γ`,
+            `LMI による制御器、${k} の混合感度：‖F_l(P, K)‖∞ < γ`,
+          ),
+          lm.achieved.toPrecision(6),
+          `γ = ${lm.gamma.toPrecision(6)}`,
+          pass(lm.achieved < lm.gamma),
+        ],
+      ]),
     ],
   );
 }

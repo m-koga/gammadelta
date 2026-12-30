@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.65.0** (2026-12-30)
+**Version 0.66.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -376,7 +376,7 @@ La matrice de la boucle fermée est multi-affine en les paramètres (en les inve
 
 **Conception par LMI** conçoit par LMI un retour d’état u = Kx pour le procédé des réglages, avec la perturbation d’entrée w qui entre avec u et la sortie z = [y; ρu]. L’**Objectif** est la norme H2 ou la norme H∞ de w à z, avec le **Poids de u ρ** ; le **Taux de décroissance α** demande aux pôles en boucle fermée une partie réelle inférieure à −α, et l’**Amortissement ζ** un amortissement d’au moins ζ (0 supprime l’une ou l’autre). Avec **Tous les sommets de la boîte**, le même K doit satisfaire les LMI à tous les sommets de la boîte de la carte **Paramètres incertains** (un K qui stabilise quadratiquement). Les LMI sont écrites en X ≻ 0 et Y = KX, d’où K = YX⁻¹ ; la plus petite borne est d’abord trouvée, puis K est pris bien à l’intérieur des LMI à 1,05 fois celle-ci.
 
-Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la boîte) avec la frontière de la région, et en dessous la réponse de y à un échelon unité de w. Le tableau donne K, la borne des LMI (γ ou √tr W), la norme avec K pour le procédé nominal et la plus grande aux sommets, la plus grande partie réelle et le plus petit amortissement des pôles, le pôle le plus rapide, et si les pôles sont dans la région. Avec la région et l’objectif dans un seul X, la borne dépasse la norme atteinte : c’est le prix d’une matrice de Lyapunov commune. Avec l’objectif H∞ et un petit ρ, la borne est proche de ρ : une perturbation constante doit être compensée par u.
+Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la boîte) avec la frontière de la région, et en dessous la réponse de y à un échelon unité de w. Le tableau donne K, la borne des LMI (γ ou √tr W), la norme avec K pour le procédé nominal et la plus grande aux sommets, la plus grande partie réelle et le plus petit amortissement des pôles, le pôle le plus rapide, et si les pôles sont dans la région. Avec la région et l’objectif dans un seul X, la borne dépasse la norme atteinte : c’est le prix d’une matrice de Lyapunov commune. Avec l’objectif H∞ et un petit ρ, la borne est proche de ρ : une perturbation constante doit être compensée par u. En dessous, pour comparaison, le tableau donne γ_opt du retour de sortie H∞ des pondérations de sensibilité mixte de la carte Correcteur par les équations de Riccati et par LMI, ainsi que ‖F_l(P, K)‖∞ et l’ordre du correcteur LMI construit pour 1,1 γ_opt.
 
 ## 8. Écrire les entrées : résumé
 

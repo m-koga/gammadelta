@@ -10,7 +10,7 @@ import { T } from './020-i18n.ts';
 import { stepResponse } from './070-response.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { lmiDesign } from './101-lmi-design.ts';
+import { lmiDesign, ofbCompare } from './101-lmi-design.ts';
 import { $, hooks } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
@@ -20,7 +20,9 @@ import { numberInput, onChange } from './422-settings-events.ts';
 
 type Done = { key: string; d: NonNullable<ReturnType<typeof lmiDesign>> };
 let done: Done | null = null,
-  pending = '';
+  pending = '',
+  // the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
+  ofb: { key: string; v: ReturnType<typeof ofbCompare> } | null = null;
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar.pct[st.plant], st.w, st.lmides]);
 
@@ -40,7 +42,9 @@ function drawLmides(r: Result, st: State) {
     const r1 = hooks.result();
     if (pending !== key || !r1 || keyOf(r1, S) !== key) return;
     pending = '';
-    const d = lmiDesign(S, r1.G);
+    const d = lmiDesign(S, r1.G),
+      okey = JSON.stringify([r1.G, S.w]);
+    if (ofb?.key !== okey) ofb = { key: okey, v: ofbCompare(r1.G, S.w) };
     if (!d) {
       clearPlot($<HTMLCanvasElement>('ldPoles'), T('For a single loop only (one input and one output)'));
       return;
@@ -62,7 +66,7 @@ function show({ d }: Done) {
   if (!d.design || !d.nominal) {
     clearPlot(cp, T('The LMIs could not be solved (no K meets them, or the solver failed)'));
     clearPlot(cs, '');
-    $('ldInfo').replaceChildren();
+    $('ldInfo').replaceChildren(table(ofbRows()));
     return;
   }
   const all = [d.nominal, ...d.vertices],
@@ -125,7 +129,7 @@ function show({ d }: Done) {
       width: i ? 1 : 2.2,
     })),
   });
-  $('ldInfo').replaceChildren(table(designRows(d)));
+  $('ldInfo').replaceChildren(table([...designRows(d), ...ofbRows()]));
 }
 
 // T: State feedback K
@@ -153,6 +157,20 @@ function designRows(d: Done['d']): Row[] {
     [T('Least damping of the poles'), num(Math.min(...all.map(c => c.damping)))],
     [T('Real part of the fastest pole'), num(Math.min(...all.flatMap(c => c.poles.map(z => z.re))))],
     [T('Poles in the region (nominal and vertices)'), ...yesNo(inRegion)],
+  ];
+}
+
+// T: H∞ output feedback of the mixed-sensitivity weights: γ_opt by the Riccati equations
+// T: H∞ output feedback: γ_opt by LMIs
+// T: LMI controller for 1.1 γ_opt: ‖F_l(P, K)‖∞ (order)
+/** The rows of the H∞ output feedback by the two methods */
+function ofbRows(): Row[] {
+  const v = ofb?.v;
+  if (!v) return [];
+  return [
+    [T('H∞ output feedback of the mixed-sensitivity weights: γ_opt by the Riccati equations'), num(v.riccati)],
+    [T('H∞ output feedback: γ_opt by LMIs'), num(v.lmi)],
+    [T('LMI controller for 1.1 γ_opt: ‖F_l(P, K)‖∞ (order)'), `${num(v.achieved)} (${v.order})`],
   ];
 }
 
