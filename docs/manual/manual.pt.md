@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.70.0** (2026-12-30)
+**Versão 0.71.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -71,6 +71,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.15 LQG e recuperação da transferência da malha](#715-lqg-e-recuperação-da-transferência-da-malha)
   - [7.16 Escalonamento de ganho e LPV](#716-escalonamento-de-ganho-e-lpv)
   - [7.17 Redução do controlador](#717-redução-do-controlador)
+  - [7.18 Controle amostrado](#718-controle-amostrado)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -121,7 +122,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV**, **Redução do controlador** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV**, **Redução do controlador**, **Controle amostrado** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -405,6 +406,12 @@ O primeiro gráfico mostra as normas H∞ das duas malhas fechadas com θ congel
 **Redução do controlador** reduz o controlador de uma malha de uma entrada e uma saída a cada ordem abaixo da sua, pelo **Método** escolhido: **Truncamento balanceado** (a limitante 2 Σ σᵢ de ‖K − K_r‖∞); **Aproximação na norma de Hankel** (a aproximação ótima na norma de Hankel de Glover: ‖K − K_r‖_H = σᵣ₊₁, e ‖K − K_r‖∞ é no máximo Σ σᵢ, metade da limitante do truncamento balanceado); **Fatores coprimos** (truncamento balanceado dos fatores coprimos normalizados de K, que pode ser instável; a malha permanece estável enquanto o erro dos fatores for menor que a margem de estabilidade b(G, K)); e **Ponderado pela malha fechada** (o truncamento balanceado ponderado em frequência de Enns com o peso de entrada S e o peso de saída S G, pois T − T_r ≈ S G (K − K_r) S; não se garantem nem a estabilidade nem uma limitante). Os outros três métodos mantêm como está a parte instável de K (um integrador). **Controlador** escolhe o controlador: **O das configurações**, ou **O melhor da iteração D–K**, o melhor controlador da execução da **Iteração D–K** (execute-a antes em seu painel). **Ordem r** define a ordem mostrada nos gráficos.
 
 O primeiro gráfico mostra os ganhos de K, de K_r e de sua diferença; o segundo, as respostas ao degrau das malhas com K e com K_r; o terceiro, com parâmetros incertos, o pico de μ do desempenho robusto (como na **Iteração D–K**) em função da ordem, com o de K, calculado uma ordem de cada vez depois de a página ser desenhada (sem parâmetros incertos, ‖T − T_r‖∞). A tabela dá para cada ordem o valor truncado, a limitante, ‖K − K_r‖∞ (para os fatores coprimos, o erro dos fatores, em verde abaixo de b(G, K)), ‖S G (K − K_r)‖∞ (em verde abaixo de 1: a malha permanece estável com certeza pelo teorema do pequeno ganho), ‖T − T_r‖∞ e o pico de μ; abaixo vêm a ordem de K, os estados de sua parte instável, μ de K e a norma de Hankel do erro da ordem mostrada.
+
+### 7.18 Controle amostrado
+
+**Controle amostrado** coloca um controlador digital na planta das configurações (uma única malha): sua entrada é mantida durante cada **Período de amostragem h (s)** e sua saída é amostrada no início. O problema é a sensibilidade mista dos pesos do cartão Controlador, com a referência passando pelo passa-baixas (ω_r/(s + ω_r))² de **Largura de banda da referência ω_r**, de modo que a entrada exógena chega ao amostrador apenas através de sistemas estritamente próprios (um sinal que chega diretamente sofre aliasing). Três controladores são comparados: **Projeto contínuo, Tustin** (o controlador das configurações discretizado por Tustin), **Projeto discreto nas amostras** (o projeto H∞ discreto que só vê os sinais nas amostras) e **Projeto amostrado (N = 4)** (o projeto H∞ da planta elevada com **Amostras rápidas N** instantes por período, que vê os sinais entre as amostras). Os projetos, por LMI através da transformação bilinear, levam alguns segundos cada e são calculados depois de a página ser desenhada.
+
+O primeiro gráfico mostra as respostas ao degrau das malhas entre as amostras (as amostras como pontos) com a malha contínua do controlador das configurações. Com **Varrer o período**, o segundo gráfico mostra as normas amostradas dos três controladores para períodos de h/2 a 3h, calculadas uma a uma. A tabela dá para cada controlador a norma nas amostras, a norma amostrada (elevação com 32 instantes), o raio espectral da malha nas amostras e os picos de y entre as amostras e nelas; a última linha dá a norma da malha contínua.
 
 ## 8. Como escrever as entradas: resumo
 

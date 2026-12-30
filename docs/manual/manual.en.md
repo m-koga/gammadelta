@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.70.0** (2026-12-30)
+**Version 0.71.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -71,6 +71,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.15 LQG and loop transfer recovery](#715-lqg-and-loop-transfer-recovery)
   - [7.16 Gain scheduling and LPV](#716-gain-scheduling-and-lpv)
   - [7.17 Controller reduction](#717-controller-reduction)
+  - [7.18 Sampled-data control](#718-sampled-data-control)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -121,7 +122,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction**, **Sampled-data control** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -405,6 +406,12 @@ The first plot shows the H∞ norms of the two closed loops with θ frozen over 
 **Controller reduction** reduces a controller of a single loop to each order below its own by the **Method** chosen: **Balanced truncation** (the bound 2 Σ σᵢ of ‖K − K_r‖∞); **Hankel norm approximation** (the optimal Hankel norm approximation of Glover: ‖K − K_r‖_H = σᵣ₊₁, and ‖K − K_r‖∞ is at most Σ σᵢ, half the bound of balanced truncation); **Coprime factors** (balanced truncation of the normalized coprime factors of K, which may be unstable; the loop stays stable while the error of the factors is below the stability margin b(G, K)); and **Weighted by the closed loop** (the frequency-weighted balanced truncation of Enns with the input weight S and the output weight S G, as T − T_r ≈ S G (K − K_r) S; neither stability nor a bound is assured). The other three methods keep the unstable part of K (an integrator) as it is. **Controller** chooses the controller: **Of the settings**, or **Best of D–K iteration**, the best controller of the run of **D–K iteration** (run it in its panel first). **Order r** sets the order shown in the plots.
 
 The first plot shows the gains of K, of K_r and of their difference; the second the step responses of the loops with K and with K_r; the third, with uncertain parameters, the peak of μ of robust performance (as in **D–K iteration**) against the order, with that of K, computed one order at a time after the page is drawn (without uncertain parameters, ‖T − T_r‖∞). The table gives for each order the value truncated, the bound, ‖K − K_r‖∞ (for the coprime factors the error of the factors, green below b(G, K)), ‖S G (K − K_r)‖∞ (green below 1: the loop stays stable for sure by the small-gain theorem), ‖T − T_r‖∞ and the peak of μ; below it come the order of K, the states of its unstable part, μ of K and the Hankel norm of the error of the order shown.
+
+### 7.18 Sampled-data control
+
+**Sampled-data control** puts a digital controller on the plant of the settings (a single loop): its input is held over each **Sampling period h (s)** and its output is sampled at its start. The problem is the mixed sensitivity of the weights of the card Controller, with the reference coming through the low-pass (ω_r/(s + ω_r))² of **Bandwidth of the reference ω_r**, so that the exogenous input reaches the sampler only through strictly proper systems (a signal that reaches it directly is aliased). Three controllers are compared: **Continuous design, Tustin** (the controller of the settings discretized by Tustin), **Discrete design at the samples** (the discrete H∞ design that sees the signals at the samples only) and **Sampled-data design (N = 4)** (the H∞ design of the plant lifted with **Fast samples N** instants in each period, which sees the signals between the samples). The designs, by LMIs through the bilinear map, take some seconds each and are computed after the page is drawn.
+
+The first plot shows the step responses of the loops between the samples (the samples as dots) with the continuous loop of the controller of the settings. With **Sweep the period** the second plot shows the sampled-data norms of the three controllers for periods from h/2 to 3h, computed one at a time. The table gives for each controller the norm at the samples, the sampled-data norm (lifting with 32 instants), the spectral radius of the loop at the samples, and the peaks of y between the samples and at them; the last row gives the norm of the continuous loop.
 
 ## 8. Writing the inputs: a summary
 

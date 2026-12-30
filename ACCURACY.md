@@ -22,6 +22,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ of the Riccati bisection (stopped at 10⁻⁴), also for the mixed-sensitivity plants of the examples; every controller reaches its γ |
 | H2 control: the Kalman filter, the LQR, the LQG loop | closed forms for a first-order plant and Doyle's example; tr(CᵀCP) + tr(XLVLᵀ) | 3 × 10⁻¹⁵ or less; the closed-loop poles are those of the regulator and the filter; the LQR loop has its guaranteed margins |
 | Model reduction: the optimal Hankel norm approximation, the normalized coprime factors, the stability margin | σᵣ₊₁ (the Hankel error is σᵣ₊₁ exactly), the identity ∣Ñ∣² + ∣M̃∣² = 1, the closed form 1/√2 | 1.2 × 10⁻¹³ or less; every H∞ error within its bound Σ σᵢ |
+| Sampled-data systems: the bilinear map, the lifted norm | the frequency response at the same point; the H∞ norm, approached as N grows | 5 × 10⁻¹⁶; 6 × 10⁻⁶ with N = 64 |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -289,6 +290,15 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ | 0.0180140 | 0.0180140 | passes |
 | normalized coprime factors of (s + 2)/(s² − s + 3): max ∣|Ñ|² + |M̃|² − 1∣ on 200 frequencies | 1.1e-15 | 0 | passes |
 | stability margin b(G, K) of G = 1/s, K = 1 | 0.7071067812 | 0.7071067812 = 1/√2 | 3.1e-16 |
+
+### Sampled-data systems
+
+| Computation | Result | Reference | Relative error or check |
+|---|---|---|---|
+| bilinear map z = (α + s)/(α − s) of the discretized (s + 3)/(s² + 0.8s + 4), h = 0.1, at ω = 3 | -0.3611876001 − 0.6907654457j | G_d(e^{jθ}) at the same point | 5.1e-16 |
+| lifted norm of the same system, h = 0.5, N = 4 | 2.27210 | 2.27577 (H∞ norm) | 1.6e-3 |
+| lifted norm of the same system, h = 0.5, N = 16 | 2.27554 | 2.27577 (H∞ norm) | 1.0e-4 |
+| lifted norm of the same system, h = 0.5, N = 64 | 2.27576 | 2.27577 (H∞ norm) | 6.3e-6 |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

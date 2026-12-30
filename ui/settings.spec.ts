@@ -513,3 +513,15 @@ test('the panel Controller reduction: a row for each order, and the method of th
   await page.selectOption('#kredSource', 'dk');
   await expect(page.locator('#kredInfo')).toBeEmpty({ timeout: 30000 });
 });
+
+test('the panel Sampled-data control: the three controllers and the continuous loop', async ({ page }) => {
+  test.setTimeout(120000);
+  const sc = { format: 1, plant: 'twoMotor', panels: ['sdata'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#sdInfo table.variants tr');
+  await expect(rows).toHaveCount(5, { timeout: 30000 });
+  await expect(page.locator('#sdInfo')).not.toContainText('(computing)', { timeout: 90000 });
+  await page.fill('#sdN', '2');
+  await page.press('#sdN', 'Enter');
+  await expect.poll(async () => (await S(page)).sdata, { timeout: 30000 }).toMatchObject({ N: 2 });
+});

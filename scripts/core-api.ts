@@ -72,6 +72,23 @@ export const CORE_API = {
     'stabilityMargin',
     'RED_METHODS',
   ],
+  // sampled-data systems (chapter 13)
+  sampled: [
+    'sdPlant',
+    'liftPlant',
+    'toContinuous',
+    'toDiscrete',
+    'dhinfnorm',
+    'sdNorm',
+    'sdDesign',
+    'sdStep',
+    'SD_EVAL_N',
+    'sdProblem',
+    'sdEvaluate',
+    'sdContinuous',
+    'sdPeriods',
+    'c2d',
+  ],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [

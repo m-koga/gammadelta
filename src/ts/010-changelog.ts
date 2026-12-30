@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.71.0',
+    d: '2026-12-30',
+    en: [
+      'The panel Sampled-data control (menu Analysis and design; the second textbook, chapter 13): the plant of the settings with a digital controller of period h (input held, output sampled), for the mixed sensitivity of the weights of the settings with the reference through the low-pass (ω_r/(s + ω_r))². Three controllers: the controller of the settings discretized by Tustin, the discrete H∞ design at the samples, and the sampled-data H∞ design of the plant lifted with N fast samples in each period (by LMIs through the bilinear map, computed after the page is drawn). Its plots show the step responses between the samples with the samples as dots and the continuous loop, and (with Sweep the period) the sampled-data norms of the three controllers for periods from h/2 to 3h; the table gives the norms at the samples and between them (lifting with 32 instants), the spectral radius and the peaks of y between and at the samples.',
+      'Development: sdPlant, liftPlant, toContinuous, toDiscrete, dhinfnorm, sdNorm, sdDesign, sdStep, SD_EVAL_N, sdProblem, sdEvaluate, sdContinuous, sdPeriods and c2d are in the public API of the core.',
+    ],
+    ja: [
+      'パネル「サンプル値制御」（メニュー「解析・設計」；2 冊目の教科書の第 13 章）：設定の制御対象に周期 h のディジタルの制御器を置く（入力はホールド，出力はサンプル）．問題は設定の重みによる混合感度で，目標値は低域通過 (ω_r/(s + ω_r))² を通して加わる．3 つの制御器を比べる：設定の制御器を Tustin で離散化したもの，サンプル点での離散時間の H∞ 設計，各周期に N 個の速いサンプルをもつリフティングした制御対象のサンプル値系の H∞ 設計（双一次変換を通した LMI による．ページを描いた後に計算する）．図はサンプル点の間のステップ応答（サンプル点は点）と連続時間のループ，および（「周期を掃引する」で）h/2 から 3h までの周期での 3 つの制御器のサンプル値系のノルムを示す．表はサンプル点でのノルムとサンプル点の間を含むノルム（32 個の時刻のリフティング），スペクトル半径，サンプル点の間とサンプル点での y の最大を示す．',
+      '開発：sdPlant，liftPlant，toContinuous，toDiscrete，dhinfnorm，sdNorm，sdDesign，sdStep，SD_EVAL_N，sdProblem，sdEvaluate，sdContinuous，sdPeriods，c2d をコアの公開 API に加えた．',
+    ],
+  },
+  {
     v: '0.70.0',
     d: '2026-12-30',
     en: [

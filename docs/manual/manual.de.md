@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.70.0** (2026-12-30)
+**Version 0.71.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -71,6 +71,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.15 LQG und Wiederherstellung der Schleifenübertragung](#715-lqg-und-wiederherstellung-der-schleifenübertragung)
   - [7.16 Gain-Scheduling und LPV](#716-gain-scheduling-und-lpv)
   - [7.17 Reglerreduktion](#717-reglerreduktion)
+  - [7.18 Abtastregelung](#718-abtastregelung)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -121,7 +122,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV**, **Reglerreduktion** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV**, **Reglerreduktion**, **Abtastregelung** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -405,6 +406,12 @@ Das erste Diagramm zeigt die H∞-Normen der beiden geschlossenen Kreise bei fes
 **Reglerreduktion** reduziert den Regler eines Kreises mit einem Eingang und einem Ausgang auf jede Ordnung unter seiner eigenen, mit dem gewählten **Verfahren**: **Balancierte Abschneidung** (die Schranke 2 Σ σᵢ von ‖K − K_r‖∞); **Hankel-Norm-Approximation** (die optimale Hankel-Norm-Approximation nach Glover: ‖K − K_r‖_H = σᵣ₊₁, und ‖K − K_r‖∞ ist höchstens Σ σᵢ, die Hälfte der Schranke der balancierten Abschneidung); **Teilerfremde Faktoren** (balancierte Abschneidung der normierten teilerfremden Faktoren von K, das instabil sein darf; der Kreis bleibt stabil, solange der Fehler der Faktoren unter der Stabilitätsreserve b(G, K) liegt); und **Gewichtet mit dem geschlossenen Kreis** (die frequenzgewichtete balancierte Abschneidung nach Enns mit dem Eingangsgewicht S und dem Ausgangsgewicht S G, da T − T_r ≈ S G (K − K_r) S; weder Stabilität noch eine Schranke ist gesichert). Die drei anderen Verfahren behalten den instabilen Teil von K (einen Integrator) unverändert. **Regler** wählt den Regler: **Der Einstellungen** oder **Bester der D–K-Iteration**, den besten Regler des Laufs der **D–K-Iteration** (zuerst in ihrem Bereich ausführen). **Ordnung r** legt die in den Diagrammen gezeigte Ordnung fest.
 
 Das erste Diagramm zeigt die Verstärkungen von K, von K_r und ihrer Differenz; das zweite die Sprungantworten der Kreise mit K und mit K_r; das dritte, mit unsicheren Parametern, die Spitze von μ der robusten Güte (wie bei der **D–K-Iteration**) über der Ordnung, mit der von K, eine Ordnung nach der anderen berechnet, nachdem die Seite gezeichnet ist (ohne unsichere Parameter ‖T − T_r‖∞). Die Tabelle gibt für jede Ordnung den abgeschnittenen Wert, die Schranke, ‖K − K_r‖∞ (bei den teilerfremden Faktoren den Fehler der Faktoren, grün unter b(G, K)), ‖S G (K − K_r)‖∞ (grün unter 1: der Kreis bleibt nach dem Small-Gain-Theorem sicher stabil), ‖T − T_r‖∞ und die Spitze von μ; darunter folgen die Ordnung von K, die Zustände seines instabilen Teils, μ von K und die Hankel-Norm des Fehlers der gezeigten Ordnung.
+
+### 7.18 Abtastregelung
+
+**Abtastregelung** setzt einen digitalen Regler an die Strecke der Einstellungen (ein einzelner Kreis): Ihr Eingang wird über jede **Abtastperiode h (s)** gehalten und ihr Ausgang zu deren Beginn abgetastet. Das Problem ist die gemischte Empfindlichkeit mit den Gewichten der Karte Regler, wobei die Führungsgröße über den Tiefpass (ω_r/(s + ω_r))² mit **Bandbreite der Führungsgröße ω_r** kommt, sodass der äußere Eingang den Abtaster nur über streng proper Systeme erreicht (ein Signal, das ihn direkt erreicht, wird gefaltet). Drei Regler werden verglichen: **Kontinuierlicher Entwurf, Tustin** (der Regler der Einstellungen, mit Tustin diskretisiert), **Diskreter Entwurf an den Abtastzeitpunkten** (der diskrete H∞-Entwurf, der die Signale nur an den Abtastzeitpunkten sieht) und **Abtastsystem-Entwurf (N = 4)** (der H∞-Entwurf der mit **Schnelle Abtastungen N** Zeitpunkten je Periode gelifteten Strecke, der die Signale zwischen den Abtastungen sieht). Die Entwürfe, mit LMIs über die bilineare Abbildung, dauern je einige Sekunden und werden berechnet, nachdem die Seite gezeichnet ist.
+
+Das erste Diagramm zeigt die Sprungantworten der Kreise zwischen den Abtastungen (die Abtastwerte als Punkte) mit dem kontinuierlichen Kreis des Reglers der Einstellungen. Mit **Periode durchlaufen** zeigt das zweite Diagramm die Normen der drei Regler im Abtastsystem für Perioden von h/2 bis 3h, eine nach der anderen berechnet. Die Tabelle gibt für jeden Regler die Norm an den Abtastzeitpunkten, die Norm des Abtastsystems (Lifting mit 32 Zeitpunkten), den Spektralradius des Kreises an den Abtastungen und die Spitzen von y zwischen den Abtastungen und an ihnen; die letzte Zeile gibt die Norm des kontinuierlichen Kreises.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

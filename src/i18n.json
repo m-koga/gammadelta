@@ -9799,5 +9799,170 @@
   "es": "Valor truncado σᵣ₊₁",
   "pt": "Valor truncado σᵣ₊₁",
   "ru": "Отброшенное значение σᵣ₊₁"
+ },
+ "Sampled-data control": {
+  "ja": "サンプル値制御",
+  "zh": "采样控制",
+  "ko": "샘플값 제어",
+  "th": "การควบคุมแบบข้อมูลชักตัวอย่าง",
+  "fr": "Commande échantillonnée",
+  "de": "Abtastregelung",
+  "es": "Control de datos muestreados",
+  "pt": "Controle amostrado",
+  "ru": "Цифровое управление с выборкой"
+ },
+ "Sampling period h (s)": {
+  "ja": "サンプル周期 h（s）",
+  "zh": "采样周期 h（s）",
+  "ko": "샘플 주기 h (s)",
+  "th": "คาบการชักตัวอย่าง h (s)",
+  "fr": "Période d'échantillonnage h (s)",
+  "de": "Abtastperiode h (s)",
+  "es": "Periodo de muestreo h (s)",
+  "pt": "Período de amostragem h (s)",
+  "ru": "Период дискретизации h (с)"
+ },
+ "Fast samples N": {
+  "ja": "速いサンプル N",
+  "zh": "快速采样 N",
+  "ko": "빠른 샘플 N",
+  "th": "ตัวอย่างเร็ว N",
+  "fr": "Échantillons rapides N",
+  "de": "Schnelle Abtastungen N",
+  "es": "Muestras rápidas N",
+  "pt": "Amostras rápidas N",
+  "ru": "Быстрые отсчёты N"
+ },
+ "Bandwidth of the reference ω_r": {
+  "ja": "目標値の帯域 ω_r",
+  "zh": "参考输入的带宽 ω_r",
+  "ko": "목표값의 대역 ω_r",
+  "th": "แบนด์วิดท์ของค่าอ้างอิง ω_r",
+  "fr": "Bande passante de la consigne ω_r",
+  "de": "Bandbreite der Führungsgröße ω_r",
+  "es": "Ancho de banda de la referencia ω_r",
+  "pt": "Largura de banda da referência ω_r",
+  "ru": "Полоса задающего сигнала ω_r"
+ },
+ "Sweep the period": {
+  "ja": "周期を掃引する",
+  "zh": "扫描周期",
+  "ko": "주기를 바꿔 보기",
+  "th": "กวาดค่าคาบ",
+  "fr": "Balayer la période",
+  "de": "Periode durchlaufen",
+  "es": "Barrer el periodo",
+  "pt": "Varrer o período",
+  "ru": "Перебрать периоды"
+ },
+ "Continuous design, Tustin": {
+  "ja": "連続時間の設計（Tustin）",
+  "zh": "连续设计（Tustin）",
+  "ko": "연속 시간 설계 (Tustin)",
+  "th": "การออกแบบแบบต่อเนื่อง (Tustin)",
+  "fr": "Conception continue, Tustin",
+  "de": "Kontinuierlicher Entwurf, Tustin",
+  "es": "Diseño continuo, Tustin",
+  "pt": "Projeto contínuo, Tustin",
+  "ru": "Непрерывный синтез, Тастин"
+ },
+ "Discrete design at the samples": {
+  "ja": "サンプル点での離散時間の設計",
+  "zh": "采样点上的离散设计",
+  "ko": "샘플 점에서의 이산 시간 설계",
+  "th": "การออกแบบแบบไม่ต่อเนื่องที่จุดชักตัวอย่าง",
+  "fr": "Conception discrète aux instants d'échantillonnage",
+  "de": "Diskreter Entwurf an den Abtastzeitpunkten",
+  "es": "Diseño discreto en las muestras",
+  "pt": "Projeto discreto nas amostras",
+  "ru": "Дискретный синтез в моменты выборки"
+ },
+ "Sampled-data design (N = {N})": {
+  "ja": "サンプル値系の設計（N = {N}）",
+  "zh": "采样系统设计（N = {N}）",
+  "ko": "샘플값 시스템 설계 (N = {N})",
+  "th": "การออกแบบระบบข้อมูลชักตัวอย่าง (N = {N})",
+  "fr": "Conception échantillonnée (N = {N})",
+  "de": "Abtastsystem-Entwurf (N = {N})",
+  "es": "Diseño de datos muestreados (N = {N})",
+  "pt": "Projeto amostrado (N = {N})",
+  "ru": "Синтез системы с выборкой (N = {N})"
+ },
+ "Continuous loop": {
+  "ja": "連続時間のループ",
+  "zh": "连续回路",
+  "ko": "연속 시간 루프",
+  "th": "วงรอบแบบต่อเนื่อง",
+  "fr": "Boucle continue",
+  "de": "Kontinuierlicher Kreis",
+  "es": "Lazo continuo",
+  "pt": "Malha contínua",
+  "ru": "Непрерывный контур"
+ },
+ "Sampled-data norm": {
+  "ja": "サンプル値系のノルム",
+  "zh": "采样系统范数",
+  "ko": "샘플값 시스템 노름",
+  "th": "นอร์มของระบบข้อมูลชักตัวอย่าง",
+  "fr": "Norme échantillonnée",
+  "de": "Norm des Abtastsystems",
+  "es": "Norma de datos muestreados",
+  "pt": "Norma amostrada",
+  "ru": "Норма системы с выборкой"
+ },
+ "Tick Sweep the period to compare the norms over periods about h": {
+  "ja": "「周期を掃引する」に印を付けると，h の前後の周期でノルムを比べる",
+  "zh": "勾选“扫描周期”以比较 h 附近各周期的范数",
+  "ko": "「주기를 바꿔 보기」를 선택하면 h 전후의 주기에서 노름을 비교한다",
+  "th": "เลือก “กวาดค่าคาบ” เพื่อเปรียบเทียบนอร์มที่คาบรอบ h",
+  "fr": "Cochez Balayer la période pour comparer les normes pour des périodes autour de h",
+  "de": "Kreuzen Sie Periode durchlaufen an, um die Normen für Perioden um h zu vergleichen",
+  "es": "Marque Barrer el periodo para comparar las normas en periodos alrededor de h",
+  "pt": "Marque Varrer o período para comparar as normas em períodos em torno de h",
+  "ru": "Отметьте «Перебрать периоды», чтобы сравнить нормы при периодах около h"
+ },
+ "Norm at the samples": {
+  "ja": "サンプル点でのノルム",
+  "zh": "采样点上的范数",
+  "ko": "샘플 점에서의 노름",
+  "th": "นอร์มที่จุดชักตัวอย่าง",
+  "fr": "Norme aux instants d'échantillonnage",
+  "de": "Norm an den Abtastzeitpunkten",
+  "es": "Norma en las muestras",
+  "pt": "Norma nas amostras",
+  "ru": "Норма в моменты выборки"
+ },
+ "Spectral radius": {
+  "ja": "スペクトル半径",
+  "zh": "谱半径",
+  "ko": "스펙트럼 반지름",
+  "th": "รัศมีสเปกตรัม",
+  "fr": "Rayon spectral",
+  "de": "Spektralradius",
+  "es": "Radio espectral",
+  "pt": "Raio espectral",
+  "ru": "Спектральный радиус"
+ },
+ "Peak of y": {
+  "ja": "y の最大",
+  "zh": "y 的峰值",
+  "ko": "y의 최댓값",
+  "th": "ค่ายอดของ y",
+  "fr": "Pic de y",
+  "de": "Spitze von y",
+  "es": "Pico de y",
+  "pt": "Pico de y",
+  "ru": "Пик y"
+ },
+ "Peak at the samples": {
+  "ja": "サンプル点での最大",
+  "zh": "采样点上的峰值",
+  "ko": "샘플 점에서의 최댓값",
+  "th": "ค่ายอดที่จุดชักตัวอย่าง",
+  "fr": "Pic aux instants d'échantillonnage",
+  "de": "Spitze an den Abtastzeitpunkten",
+  "es": "Pico en las muestras",
+  "pt": "Pico nas amostras",
+  "ru": "Пик в моменты выборки"
  }
 }

@@ -34,6 +34,7 @@ import { h2Control, kalmanFilter, lqrGain, samePoles } from '../src/ts/102-h2-ka
 import { lqgGeneral, ltrLoops } from '../src/ts/103-lqg-ltr.ts';
 import { hankelApprox, hankelNorm, leftCoprime, stabilityMargin } from '../src/ts/105-reduction.ts';
 import { parallel } from '../src/ts/034-ss.ts';
+import { dhinfnorm, liftPlant, toContinuous } from '../src/ts/106-sampled.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const tr = (en: string, j: string) => (ja ? j : en);
@@ -719,6 +720,77 @@ table(
         `${Math.SQRT1_2.toPrecision(10)} = 1/√2`,
         e(rel(b, Math.SQRT1_2)),
       ],
+    ],
+  );
+}
+// 13. sampled-data systems: the bilinear map and the lifted norm of a stable system against its H∞ norm
+{
+  const h = 0.1,
+    G = tf([1, 3], [1, 0.8, 4]),
+    Gd = c2d(G, h, 'zoh'),
+    Gc = toContinuous(Gd, 2 / h),
+    w = 3,
+    th = 2 * Math.atan(w / (2 / h)),
+    a = dfreq(Gd, th / h, h),
+    b = freq(Gc, w),
+    err = Math.hypot(a.re[0][0] - b.re[0][0], a.im[0][0] - b.im[0][0]) / Math.hypot(b.re[0][0], b.im[0][0]),
+    H = 0.5,
+    lifted = (N: number) => {
+      const s = liftPlant(
+        {
+          sys: {
+            ...G,
+            B: G.B.map(r => [r[0], 0]),
+            C: [G.C[0], G.C[0].map(() => 0)],
+            D: [
+              [0, 0],
+              [0, 0],
+            ],
+            m: 2,
+            p: 2,
+          },
+          nu: 1,
+          ny: 1,
+        },
+        H,
+        N,
+      ).sys;
+      return dhinfnorm(
+        {
+          ...s,
+          B: s.B.map(r => r.slice(0, N)),
+          C: s.C.slice(0, N),
+          D: s.D.slice(0, N).map(r => r.slice(0, N)),
+          m: N,
+          p: N,
+        },
+        H,
+      );
+    };
+  table(
+    tr('Sampled-data systems', 'サンプル値系'),
+    [
+      tr('Computation', '計算'),
+      tr('Result', '結果'),
+      tr('Reference', '参照'),
+      tr('Relative error or check', '相対誤差または確認'),
+    ],
+    [
+      [
+        tr(
+          'bilinear map z = (α + s)/(α − s) of the discretized (s + 3)/(s² + 0.8s + 4), h = 0.1, at ω = 3',
+          '(s + 3)/(s² + 0.8s + 4) の離散化（h = 0.1）の双一次変換 z = (α + s)/(α − s)，ω = 3',
+        ),
+        `${b.re[0][0].toPrecision(10)} ${b.im[0][0] < 0 ? '−' : '+'} ${Math.abs(b.im[0][0]).toPrecision(10)}j`,
+        tr('G_d(e^{jθ}) at the same point', '同じ点の G_d(e^{jθ})'),
+        e(err),
+      ],
+      ...[4, 16, 64].map(N => [
+        tr(`lifted norm of the same system, h = 0.5, N = ${N}`, `同じ系のリフティングしたノルム（h = 0.5，N = ${N}）`),
+        lifted(N).toPrecision(6),
+        `${hinfnorm(G).norm.toPrecision(6)} ${tr('(H∞ norm)', '（H∞ ノルム）')}`,
+        e(rel(lifted(N), hinfnorm(G).norm)),
+      ]),
     ],
   );
 }

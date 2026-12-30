@@ -486,6 +486,18 @@ window.MathJax = {
       <canvas id="kredMu" class="short"></canvas>
       <div id="kredInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-sdata">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Sampling period h (s)</span> <input type="number" id="sdH" step="any" min="0.0001"></label>
+        <label><span data-i18n>Fast samples N</span> <input type="number" id="sdN" step="1" min="1" max="16"></label>
+        <label><span data-i18n>Bandwidth of the reference ω_r</span> <input type="number" id="sdWr" step="any" min="0"></label>
+        <label><input type="checkbox" id="sdSweep"> <span data-i18n>Sweep the period</span></label>
+      </div>
+      <canvas id="sdStepPlot" class="short"></canvas>
+      <canvas id="sdSweepPlot" class="short"></canvas>
+      <div id="sdInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

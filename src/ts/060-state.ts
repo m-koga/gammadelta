@@ -89,6 +89,9 @@ export interface State {
   /** controller reduction: the controller reduced (the best of D–K iteration, or that of the settings), the method
    *  and the order shown */
   kred: { source: 'dk' | 'ctrl'; method: RedMethod; order: number };
+  /** sampled-data control: the sampling period h, the fast samples N of the lifting of the design, the bandwidth ω_r
+   *  of the reference and whether the periods about h are swept */
+  sdata: { h: number; N: number; wr: number; sweep: boolean };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -195,6 +198,7 @@ export function defaultState(): State {
     lqg: { W: 0.01, V: 0.01, rho: 0.1, q: [0, 100, 10000] },
     lpv: { key: 'JL', r: 80, rho: 1, w: 1, period: 1 },
     kred: { source: 'ctrl', method: 'balanced', order: 3 },
+    sdata: { h: 0.02, N: 4, wr: 20, sweep: false },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -364,6 +368,14 @@ function readKred(o: Record<string, unknown>, st: State) {
   if (RED_METHODS.includes(o.method as RedMethod)) d.method = o.method as RedMethod;
   if (within(o.order, 1, 100) && Number.isInteger(o.order)) d.order = o.order;
 }
+// sampled-data control: the period, the fast samples, the bandwidth of the reference and the sweep
+function readSdata(o: Record<string, unknown>, st: State) {
+  const d = st.sdata;
+  if (within(o.h, 1e-4, 10)) d.h = o.h;
+  if (within(o.N, 1, 16) && Number.isInteger(o.N)) d.N = o.N;
+  if (within(o.wr, 1e-3, 1e4)) d.wr = o.wr;
+  if (typeof o.sweep === 'boolean') d.sweep = o.sweep;
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -452,6 +464,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['lqg', readLqg],
   ['lpv', readLpv],
   ['kred', readKred],
+  ['sdata', readSdata],
   [
     'lmian',
     (o, st) => {
