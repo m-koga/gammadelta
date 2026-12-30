@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="0.66.0">
+<meta name="version" content="0.66.1">
 <title>GammaDelta — Robust Control Simulator</title>
 <meta name="claude:search" content="A browser simulator for a course of robust control. Pick a plant such as a two-inertia system, design a PID or an H∞ mixed-sensitivity controller from the weights, and see the gains of the sensitivity S and the complementary sensitivity T under their bounds, the open-loop gains and the step response. In Japanese and English.">
 <meta name="author" content="Masanobu Koga">
@@ -1682,6 +1682,16 @@ body.popwin.popwin-manual {
     CHANGELOG: () => CHANGELOG
   });
   var CHANGELOG = [
+    {
+      v: "0.66.1",
+      d: "2026-12-30",
+      en: [
+        "Fix: the H∞ controller by LMIs is made on the diagonally balanced realization when its γ is within 1 % of γ_opt, and the controller of the closed-loop Lyapunov matrix is taken whenever it reaches γ (the change of variables only when it does not): in D–K iteration the controllers of 0.66.0 could give a poor step response."
+      ],
+      ja: [
+        "修正：LMI による H∞ 制御器を，対角につり合わせた実現の γ が γ_opt の 1 % 以内ならその実現で作り，閉ループのリアプノフ行列による制御器が γ に届けばそれをとる（変数変換は届かないときだけ）．0.66.0 では D–K 反復の制御器のステップ応答が悪くなることがあった．"
+      ]
+    },
     {
       v: "0.66.0",
       d: "2026-12-30",
@@ -14338,22 +14348,35 @@ body.popwin.popwin-manual {
     return false;
   }
   var trace = (M) => M.reduce((s, r, i) => s + r[i], 0);
-  function projectedRun(P, bound0, opts) {
+  function setup(P, bound0) {
     const b = blocks(P), { D22, n } = b;
     if (D22.some((r) => r.some((x3) => x3 !== 0))) throw new Error("hinfLmi: D₂₂ must be zero");
-    const { M1, M2 } = projectedLmis(b), q = n * (n + 1) / 2, XY = (X, Y) => grid([
+    const { M1, M2 } = projectedLmis(b), XY = (X, Y) => grid([
       [X, eye(n)],
       [eye(n), Y]
-    ]), bound = bound0 * (n + 1);
-    const c1 = [...new Array(2 * q).fill(0), 1], r1 = opts.gammaOpt === void 0 ? sdp(
-      lmi(c1, [
-        (x3) => neg(M1(symVar(x3, 0, n), x3[2 * q])),
-        (x3) => neg(M2(symVar(x3, q, n), x3[2 * q])),
-        (x3) => XY(symVar(x3, 0, n), symVar(x3, q, n)),
-        (x3) => [[bound - trace(symVar(x3, 0, n)) - trace(symVar(x3, q, n))]]
-      ])
-    ) : null, gammaOpt = r1 ? r1.x[2 * q] : opts.gammaOpt, gamma = (opts.factor ?? 1.1) * gammaOpt;
-    const r2 = sdp(
+    ]);
+    return { b, n, q: n * (n + 1) / 2, M1, M2, XY, bound: bound0 * (n + 1) };
+  }
+  function gammaStep(P, bound0) {
+    const { n, q, M1, M2, XY, bound } = setup(P, bound0), r = sdp(
+      lmi(
+        [...new Array(2 * q).fill(0), 1],
+        [
+          (x3) => neg(M1(symVar(x3, 0, n), x3[2 * q])),
+          (x3) => neg(M2(symVar(x3, q, n), x3[2 * q])),
+          (x3) => XY(symVar(x3, 0, n), symVar(x3, q, n)),
+          (x3) => [[bound - trace(symVar(x3, 0, n)) - trace(symVar(x3, q, n))]]
+        ]
+      )
+    ), X = symVar(r.x, 0, n), Y = symVar(r.x, q, n), g = r.x[2 * q];
+    return {
+      gamma: g,
+      verified: Number.isFinite(g) && g > 0 && holds(M1(X, g), M2(Y, g), XY(X, Y)),
+      status: r.status
+    };
+  }
+  function fixedController(P, bound0, gamma) {
+    const { b, n, q, M1, M2, XY, bound } = setup(P, bound0), r2 = sdp(
       lmi(
         [...new Array(2 * q).fill(0), -1],
         [
@@ -14365,30 +14388,18 @@ body.popwin.popwin-manual {
       )
     ), m2 = Math.max(0, r2.x[2 * q]) / 2, r3 = sdp(
       lmi(
-        [...new Array(q).fill(0), ...new Array(q).fill(0)].map((_, i) => isDiag(i % q, n) ? 1 : 0),
+        new Array(2 * q).fill(0).map((_, i) => isDiag(i % q, n) ? 1 : 0),
         [
           (x3) => shiftI(neg(M1(symVar(x3, 0, n), gamma)), m2),
           (x3) => shiftI(neg(M2(symVar(x3, q, n), gamma)), m2),
           (x3) => shiftI(XY(symVar(x3, 0, n), symVar(x3, q, n)), m2)
         ]
       )
-    ), best = [r3.x, r2.x].map((xy) => {
-      const K2 = controllerOf(b, symVar(xy, 0, n), symVar(xy, q, n), gamma), CL = lft(P, K2);
-      return { K: K2, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity };
-    }).reduce((u, v) => v.achieved < u.achieved ? v : u), { K, achieved } = best;
-    return {
-      gammaOpt,
-      // the solution of step 1 satisfies the LMIs (to a relative 10⁻⁶): its γ is a γ that the LMIs allow
-      verified: r1 ? holds(
-        M1(symVar(r1.x, 0, n), gammaOpt),
-        M2(symVar(r1.x, q, n), gammaOpt),
-        XY(symVar(r1.x, 0, n), symVar(r1.x, q, n))
-      ) : true,
-      gamma,
-      K,
-      achieved,
-      status: [r1?.status ?? "given", r2.status, r3.status]
-    };
+    );
+    return [r3.x, r2.x].map((xy) => {
+      const K = controllerOf(b, symVar(xy, 0, n), symVar(xy, q, n), gamma);
+      return { K, achieved: achievedBy(P, K) };
+    }).reduce((u, v) => v.achieved < u.achieved ? v : u);
   }
   function controllerOf(b, X, Y, gamma) {
     const { A, B1, B2, C1, C2, D11, D12, D21, n, nw: nw2, nz: nz2, nu, ny } = b, I = eye(n), N = plus(I, neg(mul(Y, X))), Xcl = grid([
@@ -14423,6 +14434,14 @@ body.popwin.popwin-manual {
       m: ny,
       p: nu
     };
+  }
+  function achievedBy(P, K) {
+    try {
+      const CL = lft(P, K);
+      return isStable(CL) ? hinfnorm(CL).norm : Infinity;
+    } catch {
+      return Infinity;
+    }
   }
   function holds(M1, M2, XY) {
     const size2 = (M) => Math.max(1, ...M.map((r) => Math.max(...r.map(Math.abs))));
@@ -14476,34 +14495,57 @@ body.popwin.popwin-manual {
     return { A: AK, B: BK, C: CK, D: DK, n, m: ny, p: nu };
   }
   function hinfLmi(P0, opts = {}) {
-    const gb = balancedRealization(P0.sys), real = [balanced(P0), ...gb ? [{ ...P0, sys: gb }] : []], runs = [];
-    for (const P of real)
+    const real = [
+      () => balanced(P0),
+      () => {
+        const gb = balancedRealization(P0.sys);
+        return gb ? { ...P0, sys: gb } : null;
+      }
+    ], status2 = [];
+    const bests = [];
+    for (const make of real) {
+      const P = make();
+      if (!P) continue;
+      if (opts.gammaOpt !== void 0) {
+        bests.push({ gamma: opts.gammaOpt, P, bound: 1e4 });
+        break;
+      }
+      let best2 = null;
+      let prev = null;
       for (const bound of [1e4, 1e6, 1e8]) {
+        let g;
         try {
-          runs.push({ ...projectedRun(P, bound, opts), P, bound });
+          g = gammaStep(P, bound);
         } catch {
-          continue;
-        }
-        const last = runs[runs.length - 1], prev = runs.length > 1 && runs[runs.length - 2].P === P ? runs[runs.length - 2] : null;
-        if (opts.gammaOpt !== void 0 || prev && last.verified && prev.verified && last.gammaOpt > 0.999 * prev.gammaOpt)
           break;
+        }
+        status2.push(g.status);
+        if (g.verified && (!best2 || g.gamma < best2.gamma)) best2 = { gamma: g.gamma, P, bound };
+        if (prev?.verified && g.verified && g.gamma > 0.999 * prev.gamma) break;
+        prev = g;
       }
-    const ok = runs.filter((r) => r.verified && Number.isFinite(r.gammaOpt) && r.gammaOpt > 0), gammaOpt = opts.gammaOpt ?? Math.min(...(ok.length ? ok : runs).map((r) => r.gammaOpt)), gamma = (opts.factor ?? 1.1) * gammaOpt;
-    const cands = runs.map((r) => ({
-      K: r.K,
-      achieved: r.gamma <= gamma * 1.000001 ? r.achieved : Infinity
-    }));
-    for (const P of real)
-      for (const bound of [1e4, 1e6]) {
+      if (best2) bests.push(best2);
+    }
+    if (!bests.length) throw new Error("hinfLmi: no γ found");
+    const gammaOpt = Math.min(...bests.map((r) => r.gamma)), best = bests.find((r) => r.gamma <= 1.01 * gammaOpt), gamma = (opts.factor ?? 1.1) * gammaOpt, done5 = (c) => ({ gammaOpt, gamma, K: c.K, achieved: c.achieved, status: status2 });
+    const cands = [];
+    const fixed = fixedController(best.P, best.bound, gamma);
+    if (fixed.achieved < gamma) return done5(fixed);
+    cands.push(fixed);
+    for (const make of real) {
+      const P = make();
+      if (!P) continue;
+      for (const bound of [best.bound, best.bound * 100]) {
         try {
-          const K = schererController(blocks(P), gamma, bound * (P.sys.n + 1)), CL = lft(P0, K);
-          cands.push({ K, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity });
+          const K = schererController(blocks(P), gamma, bound * (P.sys.n + 1)), c = { K, achieved: achievedBy(P0, K) };
+          if (c.achieved < gamma) return done5(c);
+          cands.push(c);
         } catch {
           continue;
         }
       }
-    const best = cands.reduce((u, v) => v.achieved < u.achieved ? v : u);
-    return { gammaOpt, gamma, K: best.K, achieved: best.achieved, status: runs.map((r) => r.status.join("/")) };
+    }
+    return done5(cands.reduce((u, v) => v.achieved < u.achieved ? v : u));
   }
 
   // src/ts/049-dk.ts
@@ -17738,18 +17780,18 @@ body.popwin.popwin-manual {
   function taskOf(kind, n) {
     const key2 = `${kind}:${n}`, hit = cache.get(key2);
     if (hit) return hit;
-    const def3 = TASKS[kind], { setup, vars, kp, ki, kd = [0], tau = 1e-3 } = def3.make(uniformOf(def3.seed * 100003 + n * 7919)), params = setup.p[setup.plant], G = plantSys(setup), plantOf = (f) => plantSys(setup, {
+    const def3 = TASKS[kind], { setup: setup2, vars, kp, ki, kd = [0], tau = 1e-3 } = def3.make(uniformOf(def3.seed * 100003 + n * 7919)), params = setup2.p[setup2.plant], G = plantSys(setup2), plantOf = (f) => plantSys(setup2, {
       ...params,
       ...Object.fromEntries(Object.entries(f).map(([k, x3]) => [k, params[k] * x3]))
-    }), plants = setPlants(G, plantOf, setup.unc.ranges, setup.unc.n, setup.unc.delay);
+    }), plants = setPlants(G, plantOf, setup2.unc.ranges, setup2.unc.n, setup2.unc.delay);
     let best = { kp: kp[0], ki: ki[0], kd: kd[0], ts: Infinity };
     for (const p of kp)
       for (const i of ki)
         for (const d of kd) {
-          const w2 = worstPI(plants, p, i, d, tau, setup.tEnd);
+          const w2 = worstPI(plants, p, i, d, tau, setup2.tEnd);
           if (w2.os <= 25 && w2.ts < best.ts) best = { kp: p, ki: i, kd: d, ts: w2.ts };
         }
-    const reference = structuredClone(setup);
+    const reference = structuredClone(setup2);
     reference.pid = { kp: sig2(best.kp), ki: sig2(best.ki), kd: sig2(best.kd), tau };
     reference.spec = { os: 100, ts: 1e6, umax: 1e6, np: false, rs: false, rp: false, set: true };
     const r = analyze(reference), w = r.specs.set ?? r.specs.nominal, worst = (k) => Math.max(r.specs.nominal[k], w[k]), specs = {
@@ -17757,9 +17799,9 @@ body.popwin.popwin-manual {
       ts: sig2Up(1.3 * worst("settling")),
       umax: sig2Up(1.25 * worst("umax"))
     };
-    setup.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
-    reference.spec = structuredClone(setup.spec);
-    const out = { kind, n, setup, reference, goal: def3.goal, vars, specs };
+    setup2.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
+    reference.spec = structuredClone(setup2.spec);
+    const out = { kind, n, setup: setup2, reference, goal: def3.goal, vars, specs };
     cache.set(key2, out);
     return out;
   }

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.66.1',
+    d: '2026-12-30',
+    en: [
+      'Fix: the H∞ controller by LMIs is made on the diagonally balanced realization when its γ is within 1 % of γ_opt, and the controller of the closed-loop Lyapunov matrix is taken whenever it reaches γ (the change of variables only when it does not): in D–K iteration the controllers of 0.66.0 could give a poor step response.',
+    ],
+    ja: [
+      '修正：LMI による H∞ 制御器を，対角につり合わせた実現の γ が γ_opt の 1 % 以内ならその実現で作り，閉ループのリアプノフ行列による制御器が γ に届けばそれをとる（変数変換は届かないときだけ）．0.66.0 では D–K 反復の制御器のステップ応答が悪くなることがあった．',
+    ],
+  },
+  {
     v: '0.66.0',
     d: '2026-12-30',
     en: [

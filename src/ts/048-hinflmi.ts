@@ -148,37 +148,50 @@ function isDiag(k: number, n: number) {
 }
 const trace = (M: Mat) => M.reduce((s, r, i) => s + r[i], 0);
 
-/** The H∞ controller by the projected LMIs on a realization P of the plant, with tr X + tr Y bounded by bound (see
- *  the head of the file) */
-function projectedRun(P: Plant, bound0: number, opts: { factor?: number; gammaOpt?: number }) {
+/** The projected LMIs of a realization P of the plant, with tr X + tr Y bounded by bound₀·(n + 1) */
+function setup(P: Plant, bound0: number) {
   const b = blocks(P),
     { D22, n } = b;
   if (D22.some(r => r.some(x => x !== 0))) throw new Error('hinfLmi: D₂₂ must be zero');
   const { M1, M2 } = projectedLmis(b),
-    q = (n * (n + 1)) / 2,
     XY = (X: Mat, Y: Mat) =>
       grid([
         [X, eye(n)],
         [eye(n), Y],
-      ]),
-    bound = bound0 * (n + 1);
-  // 1. γ_opt: minimize γ (variables X, Y, γ), unless it is given (a second try at another γ)
-  const c1 = [...new Array<number>(2 * q).fill(0), 1],
-    r1 =
-      opts.gammaOpt === undefined
-        ? sdp(
-            lmi(c1, [
-              x => neg(M1(symVar(x, 0, n), x[2 * q])),
-              x => neg(M2(symVar(x, q, n), x[2 * q])),
-              x => XY(symVar(x, 0, n), symVar(x, q, n)),
-              x => [[bound - trace(symVar(x, 0, n)) - trace(symVar(x, q, n))]],
-            ]),
-          )
-        : null,
-    gammaOpt = r1 ? r1.x[2 * q] : opts.gammaOpt!,
-    gamma = (opts.factor ?? 1.1) * gammaOpt;
-  // 2. X, Y well inside the LMIs at γ: maximize s (variables X, Y, s)
-  const r2 = sdp(
+      ]);
+  return { b, n, q: (n * (n + 1)) / 2, M1, M2, XY, bound: bound0 * (n + 1) };
+}
+
+/** γ_opt of the projected LMIs on a realization with a bound on the traces: the least γ (variables X, Y, γ), and
+ *  whether its solution satisfies the LMIs (to a relative 10⁻⁶) */
+function gammaStep(P: Plant, bound0: number) {
+  const { n, q, M1, M2, XY, bound } = setup(P, bound0),
+    r = sdp(
+      lmi(
+        [...new Array<number>(2 * q).fill(0), 1],
+        [
+          x => neg(M1(symVar(x, 0, n), x[2 * q])),
+          x => neg(M2(symVar(x, q, n), x[2 * q])),
+          x => XY(symVar(x, 0, n), symVar(x, q, n)),
+          x => [[bound - trace(symVar(x, 0, n)) - trace(symVar(x, q, n))]],
+        ],
+      ),
+    ),
+    X = symVar(r.x, 0, n),
+    Y = symVar(r.x, q, n),
+    g = r.x[2 * q];
+  return {
+    gamma: g,
+    verified: Number.isFinite(g) && g > 0 && holds(M1(X, g), M2(Y, g), XY(X, Y)),
+    status: r.status,
+  };
+}
+
+/** The controller for γ from X, Y well inside the projected LMIs (see the head of the file): the least margin s
+ *  maximized, then the least tr X + tr Y with half that margin; the controller of either, the better */
+function fixedController(P: Plant, bound0: number, gamma: number) {
+  const { b, n, q, M1, M2, XY, bound } = setup(P, bound0),
+    r2 = sdp(
       lmi(
         [...new Array<number>(2 * q).fill(0), -1],
         [
@@ -189,44 +202,26 @@ function projectedRun(P: Plant, bound0: number, opts: { factor?: number; gammaOp
         ],
       ),
     ),
-    // then, with half that margin, the least tr X + tr Y: X, Y of moderate size keep the closed-loop Lyapunov
-    // matrix (and the LMI of the controller) well conditioned
+    // with half that margin, the least tr X + tr Y: X, Y of moderate size keep the closed-loop Lyapunov matrix (and
+    // the LMI of the controller) well conditioned
     m2 = Math.max(0, r2.x[2 * q]) / 2,
     r3 = sdp(
       lmi(
-        [...new Array<number>(q).fill(0), ...new Array<number>(q).fill(0)].map((_, i) => (isDiag(i % q, n) ? 1 : 0)),
+        new Array<number>(2 * q).fill(0).map((_, i) => (isDiag(i % q, n) ? 1 : 0)),
         [
           x => shiftI(neg(M1(symVar(x, 0, n), gamma)), m2),
           x => shiftI(neg(M2(symVar(x, q, n), gamma)), m2),
           x => shiftI(XY(symVar(x, 0, n), symVar(x, q, n)), m2),
         ],
       ),
-    ),
-    // the controller of X, Y of step 3, or of step 2 (also inside the LMIs) when that is better: the least trace
-    // can stop short, and its X, Y then give a worse controller or none
-    best = [r3.x, r2.x]
-      .map(xy => {
-        const K = controllerOf(b, symVar(xy, 0, n), symVar(xy, q, n), gamma),
-          CL = lft(P, K);
-        return { K, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity };
-      })
-      .reduce((u, v) => (v.achieved < u.achieved ? v : u)),
-    { K, achieved } = best;
-  return {
-    gammaOpt,
-    // the solution of step 1 satisfies the LMIs (to a relative 10⁻⁶): its γ is a γ that the LMIs allow
-    verified: r1
-      ? holds(
-          M1(symVar(r1.x, 0, n), gammaOpt),
-          M2(symVar(r1.x, q, n), gammaOpt),
-          XY(symVar(r1.x, 0, n), symVar(r1.x, q, n)),
-        )
-      : true,
-    gamma,
-    K,
-    achieved,
-    status: [r1?.status ?? 'given', r2.status, r3.status],
-  };
+    );
+  // the least trace can stop short, and its X, Y then give a worse controller or none
+  return [r3.x, r2.x]
+    .map(xy => {
+      const K = controllerOf(b, symVar(xy, 0, n), symVar(xy, q, n), gamma);
+      return { K, achieved: achievedBy(P, K) };
+    })
+    .reduce((u, v) => (v.achieved < u.achieved ? v : u));
 }
 
 /** The controller of the order of the plant for X, Y (well inside the LMIs) and γ: Ω from the bounded real lemma of
@@ -291,6 +286,17 @@ function controllerOf(b: ReturnType<typeof blocks>, X: Mat, Y: Mat, gamma: numbe
     m: ny,
     p: nu,
   };
+}
+
+/** ‖F_l(P, K)‖∞ of a controller, Infinity when the loop is unstable (or its poles cannot be computed: a controller
+ *  of a failed LMI can have entries far out of scale) */
+function achievedBy(P: Plant, K: SS): number {
+  try {
+    const CL = lft(P, K);
+    return isStable(CL) ? hinfnorm(CL).norm : Infinity;
+  } catch {
+    return Infinity;
+  }
 }
 
 /** Whether symmetric matrices meet M1 ⪯ 0, M2 ⪯ 0 and XY ⪰ 0 to a relative 10⁻⁶ of their sizes */
@@ -382,49 +388,73 @@ function schererController(b: ReturnType<typeof blocks>, gamma: number, bound: n
 }
 
 /** The H∞ controller by LMIs (see the head of the file). γ_opt is the least γ of the projected LMIs that a solution
- *  verifies, over two realizations of the plant (its states balanced by a diagonal similarity, and, when the plant is
- *  stable and minimal, its balanced realization of equal Gramians, which conditions the LMIs far better when the
- *  weights have poles far apart) and growing bounds on tr X + tr Y (one of X, Y can grow without bound as γ approaches
- *  γ_opt). The controller for factor·γ_opt is the best (the least ‖F_l(P, K)‖∞) of the controller of X_cl fixed and of
- *  the linearizing change of variables. */
+ *  verifies, on two realizations: the plant with its states diagonally balanced, and its balanced realization of
+ *  equal Gramians (stable, minimal plants), which conditions the LMIs far better when the poles are far apart; on
+ *  each, the bound on tr X + tr Y is raised (×100, up to 10⁸) until γ settles (one of X, Y can grow without bound as
+ *  γ approaches γ_opt). The controller for factor·γ_opt is made on the first realization whose γ is within 1 % of
+ *  γ_opt: that of X_cl fixed when it reaches γ, else the first of the linearizing change of variables that does, or
+ *  the best of them all. */
 export function hinfLmi(P0: Plant, opts: { factor?: number; gammaOpt?: number } = {}) {
-  const gb = balancedRealization(P0.sys),
-    real = [balanced(P0), ...(gb ? [{ ...P0, sys: gb }] : [])],
-    runs: (ReturnType<typeof projectedRun> & { P: Plant; bound: number })[] = [];
-  for (const P of real)
-    for (const bound of [1e4, 1e6, 1e8]) {
-      try {
-        runs.push({ ...projectedRun(P, bound, opts), P, bound });
-      } catch {
-        continue;
-      }
-      // a larger bound only when the γ of this one is not yet settled (or not verified)
-      const last = runs[runs.length - 1],
-        prev = runs.length > 1 && runs[runs.length - 2].P === P ? runs[runs.length - 2] : null;
-      if (
-        opts.gammaOpt !== undefined ||
-        (prev && last.verified && prev.verified && last.gammaOpt > 0.999 * prev.gammaOpt)
-      )
-        break;
+  const real: (() => Plant | null)[] = [
+      () => balanced(P0),
+      () => {
+        const gb = balancedRealization(P0.sys);
+        return gb ? { ...P0, sys: gb } : null;
+      },
+    ],
+    status: string[] = [];
+  // the least verified γ of each realization
+  const bests: { gamma: number; P: Plant; bound: number }[] = [];
+  // 1. γ_opt (unless given), and the realization and bound of the least γ
+  for (const make of real) {
+    const P = make();
+    if (!P) continue;
+    if (opts.gammaOpt !== undefined) {
+      bests.push({ gamma: opts.gammaOpt, P, bound: 1e4 });
+      break;
     }
-  const ok = runs.filter(r => r.verified && Number.isFinite(r.gammaOpt) && r.gammaOpt > 0),
-    gammaOpt = opts.gammaOpt ?? Math.min(...(ok.length ? ok : runs).map(r => r.gammaOpt)),
-    gamma = (opts.factor ?? 1.1) * gammaOpt;
-  // the controllers: of the runs (X_cl fixed), and of the change of variables on each realization
-  const cands: { K: SS; achieved: number }[] = runs.map(r => ({
-    K: r.K,
-    achieved: r.gamma <= gamma * 1.000001 ? r.achieved : Infinity,
-  }));
-  for (const P of real)
-    for (const bound of [1e4, 1e6]) {
+    let best: { gamma: number; P: Plant; bound: number } | null = null;
+    // a larger bound only while γ is not settled (or not verified)
+    let prev: ReturnType<typeof gammaStep> | null = null;
+    for (const bound of [1e4, 1e6, 1e8]) {
+      let g: ReturnType<typeof gammaStep>;
+      try {
+        g = gammaStep(P, bound);
+      } catch {
+        break;
+      }
+      status.push(g.status);
+      if (g.verified && (!best || g.gamma < best.gamma)) best = { gamma: g.gamma, P, bound };
+      if (prev?.verified && g.verified && g.gamma > 0.999 * prev.gamma) break;
+      prev = g;
+    }
+    if (best) bests.push(best);
+  }
+  if (!bests.length) throw new Error('hinfLmi: no γ found');
+  // γ_opt is the least; the controller is made on the first realization (diagonally balanced: its controllers keep the
+  // states of the plant and behave better in D–K iteration) when its γ is within 1 % of γ_opt
+  const gammaOpt = Math.min(...bests.map(r => r.gamma)),
+    best = bests.find(r => r.gamma <= 1.01 * gammaOpt)!,
+    gamma = (opts.factor ?? 1.1) * gammaOpt,
+    done = (c: { K: SS; achieved: number }) => ({ gammaOpt, gamma, K: c.K, achieved: c.achieved, status });
+  // 2. the controller: of X_cl fixed first, then the change of variables, on the realization of γ_opt and the other
+  const cands: { K: SS; achieved: number }[] = [];
+  const fixed = fixedController(best.P, best.bound, gamma);
+  if (fixed.achieved < gamma) return done(fixed);
+  cands.push(fixed);
+  for (const make of real) {
+    const P = make();
+    if (!P) continue;
+    for (const bound of [best.bound, best.bound * 100]) {
       try {
         const K = schererController(blocks(P), gamma, bound * (P.sys.n + 1)),
-          CL = lft(P0, K);
-        cands.push({ K, achieved: isStable(CL) ? hinfnorm(CL).norm : Infinity });
+          c = { K, achieved: achievedBy(P0, K) };
+        if (c.achieved < gamma) return done(c);
+        cands.push(c);
       } catch {
         continue;
       }
     }
-  const best = cands.reduce((u, v) => (v.achieved < u.achieved ? v : u));
-  return { gammaOpt, gamma, K: best.K, achieved: best.achieved, status: runs.map(r => r.status.join('/')) };
+  }
+  return done(cands.reduce((u, v) => (v.achieved < u.achieved ? v : u)));
 }
