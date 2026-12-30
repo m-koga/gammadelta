@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.3',
+    d: '2026-12-30',
+    en: [
+      'The Japanese name of balanced truncation is 平衡化打ち切り, as in the textbooks (it was 平衡打ち切り in the panel Controller reduction).',
+    ],
+    ja: [
+      '平衡化打ち切り（balanced truncation）の日本語の名前を教科書に合わせて「平衡化打ち切り」にした（パネル「制御器の低次元化」では「平衡打ち切り」だった）．',
+    ],
+  },
+  {
     v: '0.72.2',
     d: '2026-12-30',
     en: [
