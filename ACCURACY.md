@@ -20,7 +20,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | Semidefinite programs (LMIs) | Lyapunov equation, eigenvalues, H∞ norm | 7 × 10⁻⁹ or less (the accuracy asked for, 10⁻⁸) |
 | Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
 | D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ of the Riccati bisection (stopped at 10⁻⁴), also for the mixed-sensitivity plants of the examples; every controller reaches its γ |
-| H2 control: the Kalman filter, the LQR, the LQG loop | closed forms for a first-order plant; tr(CᵀCP) + tr(XLVLᵀ) | 2 × 10⁻¹⁶ or less; the closed-loop poles are those of the regulator and the filter |
+| H2 control: the Kalman filter, the LQR, the LQG loop | closed forms for a first-order plant and Doyle's example; tr(CᵀCP) + tr(XLVLᵀ) | 3 × 10⁻¹⁵ or less; the closed-loop poles are those of the regulator and the filter; the LQR loop has its guaranteed margins |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -265,6 +265,8 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 |---|---|---|---|
 | error covariance P of ẋ = −2x + 3(u + w), W = 0.5, V = 0.1 | 0.5000000000 | 0.5000000000 (closed form) | 0 |
 | LQR gain K of the same plant, ρ = 0.2 | 4.377581983 | 4.377581983 (closed form) | 2.0e-16 |
+| gains of Doyle's example, q = σ = 100 | 12.19803903, 12.19803903 | 12.19803903 = 2 + √104 | 2.2e-15 |
+| margins of the LQR loop of twoLoad: gains [≤ 1/2, ∞), PM ≥ 60°, min ∣1 + L∣ ≥ 1 | [0.1496, ∞), 60.82°, 1.00000 | the guaranteed margins | passes |
 | H2 norm² of the LQG loop of twoMotor (W = V = 0.01, ρ = 0.1) | 1.061548547 | 1.061548547 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
 | closed-loop poles of twoMotor = those of A − BK and A − LC | 6 | the separation | passes |
 | H2 norm² of the LQG loop of msd (W = V = 0.01, ρ = 0.1) | 0.002598349394 | 0.002598349394 = tr(CᵀCP) + tr(XLVLᵀ) | 1.7e-16 |

@@ -9073,5 +9073,115 @@
   "es": "El controlador H2 requiere una planta estrictamente propia (D = 0)",
   "pt": "O controlador H2 requer uma planta estritamente própria (D = 0)",
   "ru": "Для H2-регулятора нужен строго собственный объект (D = 0)"
+ },
+ "LQG and loop transfer recovery": {
+  "ja": "LQG とループ伝達回復",
+  "zh": "LQG 与回路传递恢复",
+  "ko": "LQG와 루프 전달 회복",
+  "th": "LQG และการกู้คืนฟังก์ชันถ่ายโอนลูป",
+  "fr": "LQG et recouvrement du transfert de boucle",
+  "de": "LQG und Wiederherstellung der Schleifenübertragung",
+  "es": "LQG y recuperación de la transferencia del lazo",
+  "pt": "LQG e recuperação da transferência da malha",
+  "ru": "LQG и восстановление передаточной функции контура"
+ },
+ "Recovery q (list)": {
+  "ja": "回復の q（並び）",
+  "zh": "恢复参数 q（列表）",
+  "ko": "회복 q (목록)",
+  "th": "ค่ากู้คืน q (รายการ)",
+  "fr": "Recouvrement q (liste)",
+  "de": "Wiederherstellung q (Liste)",
+  "es": "Recuperación q (lista)",
+  "pt": "Recuperação q (lista)",
+  "ru": "Восстановление q (список)"
+ },
+ "LQR (state feedback)": {
+  "ja": "LQR（状態フィードバック）",
+  "zh": "LQR（状态反馈）",
+  "ko": "LQR (상태 피드백)",
+  "th": "LQR (การป้อนกลับสถานะ)",
+  "fr": "LQR (retour d’état)",
+  "de": "LQR (Zustandsrückführung)",
+  "es": "LQR (realimentación de estado)",
+  "pt": "LQR (realimentação de estado)",
+  "ru": "LQR (обратная связь по состоянию)"
+ },
+ "LQG, q = {q}": {
+  "ja": "LQG，q = {q}",
+  "zh": "LQG，q = {q}",
+  "ko": "LQG, q = {q}",
+  "th": "LQG, q = {q}",
+  "fr": "LQG, q = {q}",
+  "de": "LQG, q = {q}",
+  "es": "LQG, q = {q}",
+  "pt": "LQG, q = {q}",
+  "ru": "LQG, q = {q}"
+ },
+ "Gain of the loop |L(jω)| (dB)": {
+  "ja": "ループのゲイン |L(jω)|（dB）",
+  "zh": "回路增益 |L(jω)|（dB）",
+  "ko": "루프의 이득 |L(jω)| (dB)",
+  "th": "อัตราขยายของลูป |L(jω)| (dB)",
+  "fr": "Gain de la boucle |L(jω)| (dB)",
+  "de": "Verstärkung der Schleife |L(jω)| (dB)",
+  "es": "Ganancia del lazo |L(jω)| (dB)",
+  "pt": "Ganho da malha |L(jω)| (dB)",
+  "ru": "Усиление контура |L(jω)| (дБ)"
+ },
+ "Gains that keep it stable": {
+  "ja": "安定を保つゲイン",
+  "zh": "保持稳定的增益",
+  "ko": "안정을 유지하는 이득",
+  "th": "อัตราขยายที่ยังคงเสถียร",
+  "fr": "Gains qui la gardent stable",
+  "de": "Verstärkungen, die sie stabil halten",
+  "es": "Ganancias que la mantienen estable",
+  "pt": "Ganhos que a mantêm estável",
+  "ru": "Усиления, сохраняющие устойчивость"
+ },
+ "Phase margin (°)": {
+  "ja": "位相余裕（°）",
+  "zh": "相位裕度（°）",
+  "ko": "위상 여유 (°)",
+  "th": "ส่วนเผื่อเฟส (°)",
+  "fr": "Marge de phase (°)",
+  "de": "Phasenreserve (°)",
+  "es": "Margen de fase (°)",
+  "pt": "Margem de fase (°)",
+  "ru": "Запас по фазе (°)"
+ },
+ "Least |1 + L|": {
+  "ja": "|1 + L| の最小",
+  "zh": "|1 + L| 的最小值",
+  "ko": "|1 + L|의 최소",
+  "th": "ค่าน้อยที่สุดของ |1 + L|",
+  "fr": "Plus petit |1 + L|",
+  "de": "Kleinstes |1 + L|",
+  "es": "Mínimo de |1 + L|",
+  "pt": "Mínimo de |1 + L|",
+  "ru": "Наименьшее |1 + L|"
+ },
+ "Margin k_m of the parameters": {
+  "ja": "パラメータの余裕 k_m",
+  "zh": "参数裕度 k_m",
+  "ko": "파라미터의 여유 k_m",
+  "th": "ส่วนเผื่อของพารามิเตอร์ k_m",
+  "fr": "Marge k_m des paramètres",
+  "de": "Reserve k_m der Parameter",
+  "es": "Margen k_m de los parámetros",
+  "pt": "Margem k_m dos parâmetros",
+  "ru": "Запас k_m параметров"
+ },
+ "(computing)": {
+  "ja": "（計算中）",
+  "zh": "（计算中）",
+  "ko": "(계산 중)",
+  "th": "(กำลังคำนวณ)",
+  "fr": "(calcul en cours)",
+  "de": "(wird berechnet)",
+  "es": "(calculando)",
+  "pt": "(calculando)",
+  "ru": "(вычисляется)"
  }
 }

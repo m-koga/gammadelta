@@ -448,6 +448,18 @@ window.MathJax = {
       <canvas id="h2X" class="short"></canvas>
       <div id="h2Info" class="results"></div>
     </section>
+    <section class="panel card" id="panel-lqg">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Process noise W</span> <input type="number" id="lqgW" step="any" min="0"></label>
+        <label><span data-i18n>Measurement noise V</span> <input type="number" id="lqgV" step="any" min="0"></label>
+        <label><span data-i18n>Weight of u ρ</span> <input type="number" id="lqgRho" step="any" min="0"></label>
+        <label><span data-i18n>Recovery q (list)</span> <input type="text" id="lqgQ"></label>
+      </div>
+      <canvas id="lqgNyq"></canvas>
+      <canvas id="lqgGain" class="short"></canvas>
+      <div id="lqgInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

@@ -463,3 +463,20 @@ test('the panel H2 control and the Kalman filter: the filter, the LQG loop and t
   await page.selectOption('#plantSel', 'lag');
   await expect(page.locator('#h2State option')).toHaveCount(1);
 });
+
+test('the panel LQG and loop transfer recovery: the margins of the LQR and LQG loops and the margins k_m', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'twoLoad', panels: ['lqg'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#lqgInfo tr');
+  await expect(rows).toHaveCount(6);
+  await expect(rows.nth(2).locator('td').last()).not.toHaveText(/…|computing/, { timeout: 30000 });
+  await page.fill('#lqgQ', '0, 10000');
+  await page.locator('#lqgQ').dispatchEvent('change');
+  await expect.poll(async () => (await S(page)).lqg.q, { timeout: 30000 }).toEqual([0, 10000]);
+  await expect(rows).toHaveCount(5, { timeout: 30000 });
+  await page.fill('#lqgQ', 'x');
+  await page.locator('#lqgQ').dispatchEvent('change');
+  await expect(page.locator('#lqgQ')).toHaveClass(/bad/);
+});

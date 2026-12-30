@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.67.1** (2026-12-30)
+**Version 0.68.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -68,6 +68,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.12 Analyse mit LMIs](#712-analyse-mit-lmis)
   - [7.13 Entwurf mit LMIs](#713-entwurf-mit-lmis)
   - [7.14 H2-Regelung und Kalman-Filter](#714-h2-regelung-und-kalman-filter)
+  - [7.15 LQG und Wiederherstellung der Schleifenübertragung](#715-lqg-und-wiederherstellung-der-schleifenübertragung)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -118,7 +119,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -384,6 +385,12 @@ Das Diagramm zeigt die Pole des Regelkreises (nominell und an den Ecken des Quad
 **H2-Regelung und Kalman-Filter** fügt der Strecke der Einstellungen weißes Prozessrauschen w, das mit u eintritt, und weißes Messrauschen v, das zu y addiert wird, mit den Intensitäten **Prozessrauschen W** und **Messrauschen V** hinzu. Das Kalman-Filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) hat die Verstärkung L = PCᵀ/V; P, die Kovarianz des Schätzfehlers im stationären Zustand, löst die Riccati-Gleichung des Filters AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Der LQR u = −Kx minimiert E[yᵀy + ρ²uᵀu] mit dem **Gewicht von u ρ**, und der H2-(LQG-)Regler ist u = −Kx̂.
 
 Mit **Kreis** auf **Schätzung (u ein Einheitssprung)** zeigt das erste Diagramm das wahre y, das gemessene y + v und die Schätzung Cx̂ für einen Einheitssprung von u; mit **LQG-(H2-)Regelung** zeigt es y mit dem H2-Regler und y ohne Regelung unter demselben w. Das zweite Diagramm zeigt den **Angezeigten Zustand** und seine Schätzung mit dem Band x̂ ± 2σ aus P. Das Rauschen wird über jeden der 2000 Schritte konstant gehalten (Varianzen W/h und V/h); der **Startwert der Rauschsignale** ändert es. Die Tabelle gibt L, die Standardabweichungen √P_ii und die Effektivwerte der Fehler in der zweiten Hälfte der Simulation, die Pole des Filters, K und die Pole des Reglers, die H2-Norm des LQG-Kreises von den normierten Rauschsignalen nach [y; ρu] mit ihrem Quadrat zerlegt als tr(CᵀC P) + tr(X L V Lᵀ), und ob die Pole des geschlossenen Kreises die des Reglers und des Filters sind (die Separation). Der H2-Regler braucht D = 0.
+
+### 7.15 LQG und Wiederherstellung der Schleifenübertragung
+
+**LQG und Wiederherstellung der Schleifenübertragung** vergleicht für eine Strecke mit einem Eingang und einem Ausgang die Schleife des LQR, K(sI − A)⁻¹B, mit den am Eingang der Strecke aufgetrennten Schleifen K(s)G(s) von LQG-Reglern. Der LQR ist der des **Gewicht von u ρ**, wie in 7.14; das Filter jedes LQG-Reglers wird mit dem Messrauschen **Messrauschen V** und dem Prozessrauschen W + q², das mit u eintritt, für jeden Wert von **Wiederherstellung q (Liste)** (ein bis fünf Zahlen) entworfen: q = 0 ergibt den LQG-Regler des **Prozessrauschen W**, und ein großes q stellt die Schleife des LQR wieder her, wenn die Strecke minimalphasig ist (Loop Transfer Recovery, Doyle und Stein), um den Preis eines schnellen Filters.
+
+Die Nyquist-Ortskurve zeigt die Schleifen nahe −1 mit dem Kreis |1 + L| = 1, den die Schleife des LQR nie betritt (Amplitudenreserven [1/2, ∞) und Phasenreserve von mindestens 60°); darunter stehen ihre Verstärkungen. Die Tabelle gibt für den LQR, jeden LQG-Regler und den Regler der Einstellungen das Intervall der Verstärkungen, die die Schleife stabil halten, die Phasenreserve, das kleinste |1 + L| und die Reserve k_m der unsicheren Parameter (6.5), die nach dem Zeichnen der Seite berechnet wird.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

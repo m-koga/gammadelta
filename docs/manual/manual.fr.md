@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.67.1** (2026-12-30)
+**Version 0.68.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -68,6 +68,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.12 Analyse par LMI](#712-analyse-par-lmi)
   - [7.13 Conception par LMI](#713-conception-par-lmi)
   - [7.14 Commande H2 et filtre de Kalman](#714-commande-h2-et-filtre-de-kalman)
+  - [7.15 LQG et recouvrement du transfert de boucle](#715-lqg-et-recouvrement-du-transfert-de-boucle)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -118,7 +119,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI**, **Commande H2 et filtre de Kalman** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI**, **Commande H2 et filtre de Kalman**, **LQG et recouvrement du transfert de boucle** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -384,6 +385,12 @@ Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la b
 **Commande H2 et filtre de Kalman** ajoute au système des réglages un bruit de processus blanc w, qui entre avec u, et un bruit de mesure blanc v, ajouté à y, d’intensités **Bruit de processus W** et **Bruit de mesure V**. Le filtre de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) a le gain L = PCᵀ/V, où P, la covariance de l’erreur d’estimation en régime permanent, est solution de l’équation de Riccati du filtre AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Le LQR u = −Kx minimise E[yᵀy + ρ²uᵀu] avec le **Poids de u ρ**, et le correcteur H2 (LQG) est u = −Kx̂.
 
 Avec **Boucle** sur **Estimation (u un échelon unité)**, le premier graphique montre y vrai, y + v mesuré et l’estimation Cx̂ pour un échelon unité de u ; avec **Commande LQG (H2)**, il montre y avec le correcteur H2 et y sans commande sous le même w. Le second graphique montre l’**État affiché** et son estimation, avec la bande x̂ ± 2σ de P. Les bruits sont maintenus sur chacun des 2000 pas (variances W/h et V/h) ; la **Graine des bruits** les change. Le tableau donne L, les écarts types √P_ii et le RMS des erreurs dans la seconde moitié de la simulation, les pôles du filtre, K et les pôles du régulateur, la norme H2 de la boucle LQG des bruits normalisés vers [y; ρu] avec son carré décomposé en tr(CᵀC P) + tr(X L V Lᵀ), et si les pôles en boucle fermée sont ceux du régulateur et du filtre (la séparation). Le correcteur H2 demande D = 0.
+
+### 7.15 LQG et recouvrement du transfert de boucle
+
+**LQG et recouvrement du transfert de boucle** compare, pour un système à une entrée et une sortie, la boucle du LQR, K(sI − A)⁻¹B, aux boucles K(s)G(s) de correcteurs LQG, ouvertes à l’entrée du système. Le LQR est celui du **Poids de u ρ**, comme en 7.14 ; le filtre de chaque correcteur LQG est conçu avec le bruit de mesure **Bruit de mesure V** et le bruit de processus W + q², qui entre avec u, pour chaque valeur de **Recouvrement q (liste)** (un à cinq nombres) : q = 0 donne le correcteur LQG du **Bruit de processus W**, et un grand q recouvre la boucle du LQR quand le système est à minimum de phase (recouvrement du transfert de boucle, Doyle et Stein), au prix d’un filtre rapide.
+
+Le diagramme de Nyquist montre les boucles près de −1 avec le cercle |1 + L| = 1, où la boucle du LQR n’entre jamais (marges de gain [1/2, ∞) et marge de phase d’au moins 60°) ; en dessous figurent leurs gains. Le tableau donne, pour le LQR, chaque correcteur LQG et le correcteur des réglages, l’intervalle des gains qui gardent la boucle stable, la marge de phase, le plus petit |1 + L| et la marge k_m des paramètres incertains (6.5), calculée après le tracé de la page.
 
 ## 8. Écrire les entrées : résumé
 

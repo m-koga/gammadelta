@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.67.1** (2026-12-30)
+**Versão 0.68.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -68,6 +68,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.12 Análise com LMI](#712-análise-com-lmi)
   - [7.13 Projeto com LMI](#713-projeto-com-lmi)
   - [7.14 Controle H2 e filtro de Kalman](#714-controle-h2-e-filtro-de-kalman)
+  - [7.15 LQG e recuperação da transferência da malha](#715-lqg-e-recuperação-da-transferência-da-malha)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -118,7 +119,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -384,6 +385,12 @@ O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) c
 **Controle H2 e filtro de Kalman** acrescenta à planta das configurações um ruído de processo branco w, que entra com u, e um ruído de medição branco v, somado a y, com as intensidades **Ruído de processo W** e **Ruído de medição V**. O filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tem o ganho L = PCᵀ/V, onde P, a covariância do erro de estimação em regime permanente, resolve a equação de Riccati do filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. O LQR u = −Kx minimiza E[yᵀy + ρ²uᵀu] com o **Peso de u ρ**, e o controlador H2 (LQG) é u = −Kx̂.
 
 Com **Malha** em **Estimação (u um degrau unitário)**, o primeiro gráfico mostra o y verdadeiro, o y + v medido e a estimativa Cx̂ para um degrau unitário de u; com **Controle LQG (H2)**, mostra y com o controlador H2 e y sem controle sob o mesmo w. O segundo gráfico mostra o **Estado mostrado** e sua estimativa, com a faixa x̂ ± 2σ de P. Os ruídos são mantidos constantes em cada um dos 2000 passos (variâncias W/h e V/h); a **Semente dos ruídos** os muda. A tabela dá L, os desvios padrão √P_ii e o RMS dos erros na segunda metade da simulação, os polos do filtro, K e os polos do regulador, a norma H2 da malha LQG dos ruídos normalizados para [y; ρu] com seu quadrado decomposto em tr(CᵀC P) + tr(X L V Lᵀ), e se os polos em malha fechada são os do regulador e do filtro (a separação). O controlador H2 requer D = 0.
+
+### 7.15 LQG e recuperação da transferência da malha
+
+**LQG e recuperação da transferência da malha** compara, para uma planta de uma entrada e uma saída, a malha do LQR, K(sI − A)⁻¹B, com as malhas K(s)G(s) de controladores LQG, abertas na entrada da planta. O LQR é o do **Peso de u ρ**, como em 7.14; o filtro de cada controlador LQG é projetado com o ruído de medição **Ruído de medição V** e o ruído de processo W + q², que entra com u, para cada valor de **Recuperação q (lista)** (de um a cinco números): q = 0 é o controlador LQG do **Ruído de processo W**, e um q grande recupera a malha do LQR quando a planta é de fase mínima (recuperação da transferência da malha, Doyle e Stein), ao custo de um filtro rápido.
+
+O diagrama de Nyquist mostra as malhas perto de −1 com o círculo |1 + L| = 1, no qual a malha do LQR nunca entra (margens de ganho [1/2, ∞) e margem de fase de pelo menos 60°); abaixo estão seus ganhos. A tabela dá, para o LQR, cada controlador LQG e o controlador das configurações, o intervalo dos ganhos que mantêm a malha estável, a margem de fase, o mínimo de |1 + L| e a margem k_m dos parâmetros incertos (6.5), calculada depois de desenhar a página.
 
 ## 8. Como escrever as entradas: resumo
 

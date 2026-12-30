@@ -80,6 +80,7 @@ export interface State {
    *  damping ζ of the poles (0: none), and whether K must serve every vertex of the box */
   lmides: { obj: 'hinf' | 'h2'; rho: number; alpha: number; zeta: number; robust: boolean };
   h2kf: { W: number; V: number; rho: number; loop: 'est' | 'lqg'; state: number; seed: number };
+  lqg: { W: number; V: number; rho: number; q: number[] };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -183,6 +184,7 @@ export function defaultState(): State {
     lmian: { sys: 'T' },
     lmides: { obj: 'h2', rho: 0.1, alpha: 0, zeta: 0, robust: false },
     h2kf: { W: 0.01, V: 0.01, rho: 0.1, loop: 'est', state: 1, seed: 1 },
+    lqg: { W: 0.01, V: 0.01, rho: 0.1, q: [0, 100, 10000] },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -327,6 +329,15 @@ function readH2kf(o: Record<string, unknown>, st: State) {
   if (within(o.state, 0, 20) && Number.isInteger(o.state)) d.state = o.state;
   if (within(o.seed, 0, 1e9) && Number.isInteger(o.seed)) d.seed = o.seed;
 }
+// LQG and loop transfer recovery: the intensities, ρ and the recovery parameters q (one to five, ≥ 0)
+function readLqg(o: Record<string, unknown>, st: State) {
+  const d = st.lqg;
+  if (within(o.W, 1e-12, 1e12)) d.W = o.W;
+  if (within(o.V, 1e-12, 1e12)) d.V = o.V;
+  if (within(o.rho, 1e-9, 1e9)) d.rho = o.rho;
+  if (Array.isArray(o.q) && o.q.length >= 1 && o.q.length <= 5 && o.q.every(x => within(x, 0, 1e8)))
+    d.q = (o.q as number[]).slice();
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -412,6 +423,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['lmi', readLmi],
   ['lmides', readLmides],
   ['h2kf', readH2kf],
+  ['lqg', readLqg],
   [
     'lmian',
     (o, st) => {

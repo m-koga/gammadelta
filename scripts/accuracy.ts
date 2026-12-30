@@ -31,6 +31,7 @@ import { dfit } from '../src/ts/047-dfit.ts';
 import { hinfLmi } from '../src/ts/048-hinflmi.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { h2Control, kalmanFilter, lqrGain, samePoles } from '../src/ts/102-h2-kalman.ts';
+import { lqgGeneral, ltrLoops } from '../src/ts/103-lqg-ltr.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const tr = (en: string, j: string) => (ja ? j : en);
@@ -564,6 +565,28 @@ table(
     X1 = ((rho * rho) / (b * b)) * (-a + Math.sqrt(a * a + (b * b) / (rho * rho))),
     kal = kalmanFilter(G1, W, V)!,
     reg = lqrGain(G1, rho)!,
+    doyle = lqgGeneral(
+      {
+        A: [
+          [1, 1],
+          [0, 1],
+        ],
+        B: [[0], [1]],
+        C: [[1, 0]],
+      },
+      {
+        Q: [
+          [100, 100],
+          [100, 100],
+        ],
+        R: [[1]],
+        Bw: [[1], [1]],
+        W: [[100]],
+        V: [[1]],
+      },
+    )!,
+    fDoyle = 2 + Math.sqrt(104),
+    ltr = ltrLoops(MODELS.twoLoad.sys(defaultState().p.twoLoad), { W: 0.01, V: 0.01, rho: 0.1, q: [0] })!,
     lqg = (['twoMotor', 'msd', 'lag'] as const).map(k => ({
       k,
       h: h2Control(MODELS[k].sys(defaultState().p[k]), 0.01, 0.01, 0.1)!,
@@ -591,6 +614,21 @@ table(
         reg.K[0][0].toPrecision(10),
         `${((b * X1) / (rho * rho)).toPrecision(10)} ${tr('(closed form)', '（閉じた式）')}`,
         e(rel(reg.K[0][0], (b * X1) / (rho * rho))),
+      ],
+      [
+        tr("gains of Doyle's example, q = σ = 100", 'Doyle の例のゲイン（q = σ = 100）'),
+        `${doyle.K[0][0].toPrecision(10)}, ${doyle.L[0][0].toPrecision(10)}`,
+        `${fDoyle.toPrecision(10)} = 2 + √104`,
+        e(Math.max(rel(doyle.K[0][0], fDoyle), rel(doyle.L[0][0], fDoyle))),
+      ],
+      [
+        tr(
+          'margins of the LQR loop of twoLoad: gains [≤ 1/2, ∞), PM ≥ 60°, min ∣1 + L∣ ≥ 1',
+          'twoLoad の LQR ループの余裕：ゲイン [≤ 1/2, ∞)，位相余裕 ≥ 60°，∣1 + L∣ の最小 ≥ 1',
+        ),
+        `[${ltr.lqr.m.low.toPrecision(4)}, ∞), ${ltr.lqr.m.pm.toPrecision(4)}°, ${ltr.lqr.m.vm.toPrecision(6)}`,
+        tr('the guaranteed margins', '保証された余裕'),
+        pass(ltr.lqr.m.low <= 0.5 && ltr.lqr.m.high === Infinity && ltr.lqr.m.pm >= 60 && ltr.lqr.m.vm >= 1 - 1e-9),
       ],
       ...lqg.flatMap(({ k, h }): string[][] => [
         [

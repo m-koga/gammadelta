@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.68.0',
+    d: '2026-12-30',
+    en: [
+      'The panel LQG and loop transfer recovery (menu Analysis and design; the second textbook, chapter 10): for a plant with one input and one output, the loop of the LQR K(sI − A)⁻¹B against the loops K(s)G(s) of LQG controllers whose filters have the process noise W + q² (loop transfer recovery at the input, Doyle and Stein), as Nyquist plots near −1 with the circle |1 + L| = 1 and as gains; a table of the interval of the gains that keep each loop stable, the phase margin, the least |1 + L| and the margin k_m of the uncertain parameters, also for the controller of the settings (H2 against H∞).',
+      'Development: lqgGeneral (the LQG controller of any weights and noise input, as for Doyle’s example), loopMargins and ltrLoops are in the public API of the core; ACCURACY.md checks Doyle’s example against its closed form and the guaranteed margins of the LQR.',
+    ],
+    ja: [
+      'パネル「LQG とループ伝達回復」（メニュー「解析・設計」；2 冊目の教科書の第 10 章）：1 入力 1 出力の制御対象について，LQR のループ K(sI − A)⁻¹B と，フィルタのプロセス雑音を W + q² とした LQG 制御器のループ K(s)G(s)（入力でのループ伝達回復，Doyle と Stein）を，−1 の近くのナイキスト線図（円 |1 + L| = 1 とともに）とゲインで比べる．表は各ループを安定に保つゲインの範囲，位相余裕，|1 + L| の最小，不確かなパラメータの余裕 k_m を，設定の制御器についても示す（H2 と H∞ の比較）．',
+      '開発：lqgGeneral（任意の重みと雑音の入力の LQG 制御器．Doyle の例など），loopMargins，ltrLoops をコアの公開 API に加えた．ACCURACY.md で Doyle の例を閉じた式と，LQR の保証された余裕を確かめる．',
+    ],
+  },
+  {
     v: '0.67.1',
     d: '2026-12-30',
     en: [

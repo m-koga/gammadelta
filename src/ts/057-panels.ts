@@ -81,6 +81,7 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Analysis with LMIs
 // T: Design with LMIs
 // T: H2 control and the Kalman filter
+// T: LQG and loop transfer recovery
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   quiz: { name: 'Self-check exercise', min: 300, exercise: true },
@@ -124,6 +125,7 @@ const PANELS = {
   lmian: { name: 'Analysis with LMIs', analysis: true, min: 320 },
   lmides: { name: 'Design with LMIs', analysis: true, min: 320 },
   h2kf: { name: 'H2 control and the Kalman filter', analysis: true, min: 320 },
+  lqg: { name: 'LQG and loop transfer recovery', analysis: true, min: 320 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];
