@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gain, tf } from '../src/ts/034-ss.ts';
-import { checkSpecs, loopMeasures, stepMeasures } from '../src/ts/086-specs.ts';
+import { checkSpecs, loopMeasures, stepMeasures, worstOf } from '../src/ts/086-specs.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { readState } from '../src/ts/060-state.ts';
 
@@ -25,6 +25,17 @@ test('the measures of known responses: a first-order lag and a second-order syst
   assert.equal(lm.umax, 1);
   // an unstable loop
   assert.equal(loopMeasures(tf([1], [1, -1]), gain([[0.5]]), 5, 500).overshoot, Infinity);
+});
+
+test('a stable loop whose output does not rise (K = 0) counts as stable but has not settled', () => {
+  const m = loopMeasures(tf([1], [1, 1]), gain([[0]]), 5, 500);
+  assert.deepEqual([m.overshoot, m.settling, m.umax], [Infinity, Infinity, 0]);
+  const w = worstOf([
+    m,
+    loopMeasures(tf([1], [1, 1]), gain([[1]]), 5, 500),
+    loopMeasures(tf([1], [1, -1]), gain([[0.5]]), 5, 500),
+  ]);
+  assert.deepEqual([w.stable, w.count], [2, 3]);
 });
 
 test('the verdicts: limits of 0 are not asked for; the worst of the set decides', () => {

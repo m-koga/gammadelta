@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.2',
+    d: '2026-12-30',
+    en: [
+      'Fix: a stable loop whose output does not rise (such as the zero controller a design task starts with) counted as unstable in the verdicts of the set, and its settling time was 0 and met the specification; it now counts as stable, and its overshoot and settling time are both infinite.',
+    ],
+    ja: [
+      '修正：出力が立ち上がらない安定なループ（設計課題の始めの 0 の制御器など）が，集合の判定で不安定と数えられ，整定時間は 0 で仕様を満たしていた．安定と数え，オーバーシュートと整定時間をどちらも無限大にした．',
+    ],
+  },
+  {
     v: '0.72.1',
     d: '2026-12-30',
     en: [

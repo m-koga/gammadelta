@@ -12,7 +12,7 @@ import { saturatedStep, stepResponse } from './070-response.ts';
 /** The measures of a step response y (and of the input u) on the times t */
 export interface StepMeasures {
   /** the overshoot relative to the final value (%), the settling time to ±2 % of the final value (s), the largest
-   *  |u|; Infinity for an unstable loop */
+   *  |u|; all three Infinity for an unstable loop, the first two also when the final value is not positive */
   overshoot: number;
   settling: number;
   umax: number;
@@ -27,7 +27,7 @@ export function stepMeasures(t: number[], y: number[], u: number[]): StepMeasure
   while (k > 0 && Math.abs(y[k - 1] - f) <= band) k--;
   return {
     overshoot: f > 0 ? Math.max(0, ((peak - f) / f) * 100) : Infinity,
-    settling: t[k],
+    settling: f > 0 ? t[k] : Infinity,
     umax: Math.max(...u.map(Math.abs)),
   };
 }
@@ -119,13 +119,14 @@ export function loopStep(
     cross = Math.max(0, ...ys.slice(1).flatMap(v => v.map(Math.abs)));
   return { t, y, u, m: stepMeasures(t, y, u), cross };
 }
-/** The worst measures of the loops of a set, and how many are stable */
+/** The worst measures of the loops of a set, and how many are stable (|u| finite: a stable loop whose output does not
+ *  rise still counts) */
 export function worstOf(ms: StepMeasures[]): StepMeasures & { stable: number; count: number } {
   return {
     overshoot: Math.max(...ms.map(m => m.overshoot)),
     settling: Math.max(...ms.map(m => m.settling)),
     umax: Math.max(...ms.map(m => m.umax)),
-    stable: ms.filter(m => Number.isFinite(m.overshoot)).length,
+    stable: ms.filter(m => Number.isFinite(m.umax)).length,
     count: ms.length,
   };
 }
