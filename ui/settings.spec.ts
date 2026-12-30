@@ -480,3 +480,21 @@ test('the panel LQG and loop transfer recovery: the margins of the LQR and LQG l
   await page.locator('#lqgQ').dispatchEvent('change');
   await expect(page.locator('#lqgQ')).toHaveClass(/bad/);
 });
+
+test('the panel Gain scheduling and LPV: the bounds of the fixed and LPV gains and a parameter that changes B', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'twoMotor', panels: ['lpv'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#lpvInfo tr');
+  await expect(rows).toHaveCount(9, { timeout: 30000 });
+  await expect(page.locator('#lpvKey option')).toHaveCount(6);
+  await expect(page.locator('#lpvW option')).toHaveCount(4);
+  await page.selectOption('#lpvKey', 'JM');
+  await expect(rows).toHaveCount(0, { timeout: 30000 });
+  await page.selectOption('#lpvKey', 'k');
+  await page.fill('#lpvT', '5');
+  await page.press('#lpvT', 'Enter');
+  await expect.poll(async () => (await S(page)).lpv, { timeout: 30000 }).toMatchObject({ key: 'k', period: 5 });
+  await expect(rows).toHaveCount(9, { timeout: 30000 });
+});

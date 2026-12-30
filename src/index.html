@@ -460,6 +460,20 @@ window.MathJax = {
       <canvas id="lqgGain" class="short"></canvas>
       <div id="lqgInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-lpv">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Parameter θ</span> <select id="lpvKey"></select></label>
+        <label><span data-i18n>Range ± (%)</span> <input type="number" id="lpvR" step="any" min="1" max="95"></label>
+        <label><span data-i18n>Weight of u ρ</span> <input type="number" id="lpvRho" step="any" min="0"></label>
+        <label><span data-i18n>Disturbance w enters</span> <select id="lpvW"></select></label>
+        <label><span data-i18n>Period of the variation T (s)</span> <input type="number" id="lpvT" step="any" min="0"></label>
+      </div>
+      <canvas id="lpvFrozen" class="short"></canvas>
+      <canvas id="lpvTime" class="short"></canvas>
+      <canvas id="lpvTheta" class="short"></canvas>
+      <div id="lpvInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

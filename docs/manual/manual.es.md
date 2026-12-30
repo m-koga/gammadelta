@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.68.1** (2026-12-30)
+**Versión 0.69.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -69,6 +69,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.13 Diseño con LMI](#713-diseño-con-lmi)
   - [7.14 Control H2 y filtro de Kalman](#714-control-h2-y-filtro-de-kalman)
   - [7.15 LQG y recuperación de la transferencia del lazo](#715-lqg-y-recuperación-de-la-transferencia-del-lazo)
+  - [7.16 Programación de ganancia y LPV](#716-programación-de-ganancia-y-lpv)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -119,7 +120,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI**, **Control H2 y filtro de Kalman**, **LQG y recuperación de la transferencia del lazo** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI**, **Control H2 y filtro de Kalman**, **LQG y recuperación de la transferencia del lazo**, **Programación de ganancia y LPV** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -391,6 +392,12 @@ Con **Lazo** en **Estimación (u un escalón unitario)**, la primera gráfica mu
 **LQG y recuperación de la transferencia del lazo** compara, para una planta de una entrada y una salida, el lazo del LQR, K(sI − A)⁻¹B, con los lazos K(s)G(s) de controladores LQG, abiertos en la entrada de la planta. El LQR es el del **Peso de u ρ**, como en 7.14; el filtro de cada controlador LQG se diseña con el ruido de medición **Ruido de medición V** y el ruido de proceso W + q², que entra con u, para cada valor de **Recuperación q (lista)** (de uno a cinco números): q = 0 es el controlador LQG del **Ruido de proceso W**, y un q grande recupera el lazo del LQR cuando la planta es de fase mínima (recuperación de la transferencia del lazo, Doyle y Stein), a costa de un filtro rápido.
 
 El diagrama de Nyquist muestra los lazos cerca de −1 con el círculo |1 + L| = 1, en el que el lazo del LQR nunca entra (márgenes de ganancia [1/2, ∞) y margen de fase de al menos 60°); debajo están sus ganancias. La tabla da, para el LQR, cada controlador LQG y el controlador de los ajustes, el intervalo de ganancias que mantienen estable el lazo, el margen de fase, el mínimo de |1 + L| y el margen k_m de los parámetros inciertos (6.5), calculado después de dibujar la página.
+
+### 7.16 Programación de ganancia y LPV
+
+**Programación de ganancia y LPV** hace variar un parámetro de un sistema de ejemplo, el **Parámetro θ** (por defecto la inercia de la carga del sistema de dos inercias), en **Rango ± (%)** alrededor de su valor en los ajustes. Las plantas de los dos extremos son los vértices de un politopo que contiene todas las plantas intermedias cuando la matriz del sistema es afín en θ o en 1/θ (la tabla da la distancia); las matrices de entrada y de salida no deben cambiar con θ. El desempeño es la norma H∞ de la perturbación w (que entra según **Entrada de la perturbación w**: con u, o como derivada de un estado) a z = [y; ρu], con el **Peso de u ρ**. Se diseñan dos realimentaciones de estado con LMI: la ganancia robusta fija, con una sola matriz de Lyapunov para ambos extremos, válida por rápido que varíe θ; y la ganancia LPV K(θ) de una matriz de Lyapunov que depende de θ, para la mayor velocidad de una variación sinusoidal de θ con el **Periodo de la variación T (s)** (Wu; Apkarian y Adams).
+
+La primera gráfica muestra las normas H∞ de los dos lazos cerrados con θ congelado en el rango, con las cotas de las LMI y la cota con θ congelado (velocidad 0). La segunda muestra sus respuestas a un escalón unitario de w mientras θ varía como en la tercera (dos periodos). La tabla da la velocidad, las tres cotas, las mayores normas con θ congelado, las ganancias, los picos de las respuestas y la distancia de las plantas al politopo.
 
 ## 8. Cómo escribir las entradas: resumen
 

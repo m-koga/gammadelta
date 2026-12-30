@@ -58,6 +58,8 @@ export const CORE_API = {
   h2: ['kalmanFilter', 'lqrGain', 'h2Control', 'samePoles', 'noisyEnd', 'noisyRun', 'errorRms', 'h2Panel'],
   // LQG and loop transfer recovery (chapter 10)
   lqg: ['lqgGeneral', 'loopMargins', 'ltrLoops'],
+  // gain scheduling and LPV (chapter 11)
+  lpv: ['lpvPolytope', 'pdlfDesign', 'rateOf', 'lpvDesign', 'lpvRun'],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [

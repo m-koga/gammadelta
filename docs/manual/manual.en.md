@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.68.1** (2026-12-30)
+**Version 0.69.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -69,6 +69,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.13 Design with LMIs](#713-design-with-lmis)
   - [7.14 H2 control and the Kalman filter](#714-h2-control-and-the-kalman-filter)
   - [7.15 LQG and loop transfer recovery](#715-lqg-and-loop-transfer-recovery)
+  - [7.16 Gain scheduling and LPV](#716-gain-scheduling-and-lpv)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -119,7 +120,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -391,6 +392,12 @@ With **Loop** set to **Estimation (u a unit step)**, the first plot shows the tr
 **LQG and loop transfer recovery** compares, for a plant with one input and one output, the loop of the LQR, K(sI − A)⁻¹B, with the loops K(s)G(s) of LQG controllers, broken at the input of the plant. The LQR is that of **Weight of u ρ**, as in 7.14; the filter of each LQG controller is designed with the measurement noise **Measurement noise V** and the process noise W + q², entering with u, for each value of **Recovery q (list)** (one to five numbers): q = 0 is the LQG controller of **Process noise W**, and a large q recovers the loop of the LQR when the plant is minimum phase (loop transfer recovery, Doyle and Stein), at the price of a fast filter.
 
 The Nyquist plot shows the loops near −1 with the circle |1 + L| = 1, which the loop of the LQR never enters (its gain margins [1/2, ∞) and phase margin of at least 60°); below are their gains. The table gives, for the LQR, each LQG controller and the controller of the settings, the interval of the gains that keep the loop stable, the phase margin, the least |1 + L| and the margin k_m of the uncertain parameters (6.5), computed after the page is drawn.
+
+### 7.16 Gain scheduling and LPV
+
+**Gain scheduling and LPV** lets one parameter of an example system, the **Parameter θ** (by default the load inertia of the two-inertia system), vary over **Range ± (%)** around its value in the settings. The plants at the two ends are the vertices of a polytope that holds every plant in between when the system matrix is affine in θ or in 1/θ (the table gives the distance); the input and output matrices must not change with θ. The performance is the H∞ norm from the disturbance w (entering as set in **Disturbance w enters**: with u, or as the derivative of one state) to z = [y; ρu], with the **Weight of u ρ**. Two state feedbacks are designed by LMIs: the fixed robust gain, with one Lyapunov matrix for both ends, which holds however fast θ varies; and the LPV gain K(θ) of a Lyapunov matrix that depends on θ, for the largest rate of a sinusoidal variation of θ with the **Period of the variation T (s)** (Wu; Apkarian and Adams).
+
+The first plot shows the H∞ norms of the two closed loops with θ frozen over the range, with the bounds of the LMIs and the bound with θ frozen (rate 0). The second shows their responses to a unit step of w while θ varies as in the third plot (two periods). The table gives the rate, the three bounds, the largest norms with θ frozen, the gains, the peaks of the responses and the distance of the plants from the polytope.
 
 ## 8. Writing the inputs: a summary
 

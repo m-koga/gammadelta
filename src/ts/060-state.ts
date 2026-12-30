@@ -81,6 +81,7 @@ export interface State {
   lmides: { obj: 'hinf' | 'h2'; rho: number; alpha: number; zeta: number; robust: boolean };
   h2kf: { W: number; V: number; rho: number; loop: 'est' | 'lqg'; state: number; seed: number };
   lqg: { W: number; V: number; rho: number; q: number[] };
+  lpv: { key: string; r: number; rho: number; w: number; period: number };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -185,6 +186,7 @@ export function defaultState(): State {
     lmides: { obj: 'h2', rho: 0.1, alpha: 0, zeta: 0, robust: false },
     h2kf: { W: 0.01, V: 0.01, rho: 0.1, loop: 'est', state: 1, seed: 1 },
     lqg: { W: 0.01, V: 0.01, rho: 0.1, q: [0, 100, 10000] },
+    lpv: { key: 'JL', r: 80, rho: 1, w: 1, period: 1 },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -338,6 +340,15 @@ function readLqg(o: Record<string, unknown>, st: State) {
   if (Array.isArray(o.q) && o.q.length >= 1 && o.q.length <= 5 && o.q.every(x => within(x, 0, 1e8)))
     d.q = (o.q as number[]).slice();
 }
+// gain scheduling and LPV: the parameter, its range (%), ρ, the input of the disturbance (−1: with u) and the period
+function readLpv(o: Record<string, unknown>, st: State) {
+  const d = st.lpv;
+  if (typeof o.key === 'string' && /^\w{1,20}$/.test(o.key)) d.key = o.key;
+  if (within(o.r, 1, 95)) d.r = o.r;
+  if (within(o.rho, 1e-6, 1e6)) d.rho = o.rho;
+  if (within(o.w, -1, 20) && Number.isInteger(o.w)) d.w = o.w;
+  if (within(o.period, 1e-3, 1e4)) d.period = o.period;
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -424,6 +435,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['lmides', readLmides],
   ['h2kf', readH2kf],
   ['lqg', readLqg],
+  ['lpv', readLpv],
   [
     'lmian',
     (o, st) => {

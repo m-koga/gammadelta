@@ -33,11 +33,12 @@ interface LmiDesignSpec {
   zeta: number;
   robust: boolean;
 }
-/** A plant in state space: ẋ = Ax + B(u + w), y = Cx */
+/** A plant in state space: ẋ = Ax + Bu + B_w w, y = Cx (B_w = B, w with u, when it is not given) */
 interface SfPlant {
   A: Mat;
   B: Mat;
   C: Mat;
+  Bw?: Mat;
 }
 
 const he = (M: Mat) => add(M, transpose(M));
@@ -55,9 +56,12 @@ function lmis(plants: SfPlant[], spec: LmiDesignSpec, n: number, m: number) {
     Yof = (x: number[]) => Array.from({ length: m }, (_, i) => x.slice(kx + i * n, kx + (i + 1) * n)),
     theta = Math.acos(Math.min(1, Math.max(0, spec.zeta))),
     blocks: ((x: number[], s: number) => Mat)[] = [];
-  for (const { A, B, C } of plants) {
-    const Mof = (x: number[]) => add(mul(A, symVar(x, 0, n)), mul(B, Yof(x))),
-      Zof = (x: number[]) => [...mul(C, symVar(x, 0, n)), ...scale(Yof(x), spec.rho)];
+  for (const { A, B, C, Bw: Bw0 } of plants) {
+    const Bw = Bw0 ?? B,
+      mw = Bw[0].length,
+      Y = Yof,
+      Mof = (x: number[]) => add(mul(A, symVar(x, 0, n)), mul(B, Y(x))),
+      Zof = (x: number[]) => [...mul(C, symVar(x, 0, n)), ...scale(Y(x), spec.rho)];
     if (spec.obj === 'hinf')
       blocks.push((x, s) => {
         const g = x[kx + ky],
@@ -65,9 +69,9 @@ function lmis(plants: SfPlant[], spec: LmiDesignSpec, n: number, m: number) {
         return shift(
           scale(
             block([
-              [he(Mof(x)), B, transpose(Z)],
-              [transpose(B), scale(eye(m), -g), zeros(m, p)],
-              [Z, zeros(p, m), scale(eye(p), -g)],
+              [he(Mof(x)), Bw, transpose(Z)],
+              [transpose(Bw), scale(eye(mw), -g), zeros(mw, p)],
+              [Z, zeros(p, mw), scale(eye(p), -g)],
             ]),
             -1,
           ),
@@ -75,7 +79,7 @@ function lmis(plants: SfPlant[], spec: LmiDesignSpec, n: number, m: number) {
         );
       });
     else {
-      blocks.push((x, s) => shift(scale(add(he(Mof(x)), mul(B, transpose(B))), -1), s));
+      blocks.push((x, s) => shift(scale(add(he(Mof(x)), mul(Bw, transpose(Bw))), -1), s));
       blocks.push((x, s) => {
         const Z = Zof(x);
         return shift(
@@ -118,6 +122,7 @@ export function sfDesign(plants0: SfPlant[], spec: LmiDesignSpec) {
       A: P.A.map((r, i) => r.map((v, j) => (v * d[j]) / d[i])),
       B: P.B.map((r, i) => r.map(v => v / d[i])),
       C: P.C.map(r => r.map((v, j) => v * d[j])),
+      Bw: (P.Bw ?? P.B).map((r, i) => r.map(v => v / d[i])),
     })),
     n = rows(plants[0].A),
     m = plants[0].B[0].length,
@@ -165,13 +170,14 @@ export function sfDesign(plants0: SfPlant[], spec: LmiDesignSpec) {
   return { K, bound: spec.obj === 'hinf' ? best : Math.sqrt(Math.max(0, best)), margin: r2.x[nv] };
 }
 
-/** The closed loop of a plant with the state feedback K: from w (with u) to z = [y; ρu], its poles, and its actual
- *  norm (H∞ or H2; Infinity when unstable) */
+/** The closed loop of a plant with the state feedback K: from w (with u, or through B_w) to z = [y; ρu], its poles,
+ *  and its actual norm (H∞ or H2; Infinity when unstable) */
 export function sfClosedLoop(P: SfPlant, K: Mat, spec: LmiDesignSpec) {
   const Acl = add(P.A, mul(P.B, K)),
     n = rows(Acl),
     m = P.B[0].length,
-    T: SS = ss(Acl, P.B, [...P.C, ...scale(K, spec.rho)], zeros(rows(P.C) + m, m)),
+    Bw = P.Bw ?? P.B,
+    T: SS = ss(Acl, Bw, [...P.C, ...scale(K, spec.rho)], zeros(rows(P.C) + m, Bw[0].length)),
     stable = isStable(T),
     poles = eig(Acl);
   return {

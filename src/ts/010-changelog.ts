@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.69.0',
+    d: '2026-12-30',
+    en: [
+      'The panel Gain scheduling and LPV (menu Analysis and design; the second textbook, chapter 11): one parameter of an example system (by default the load inertia of the two-inertia system) varies over ±r %; the fixed robust H∞ state feedback (one Lyapunov matrix for both ends, any rate of variation) against the LPV gain K(θ) of a Lyapunov matrix that depends on θ, for the largest rate of a sinusoidal variation of a given period. Its plots show the norms of the two closed loops with θ frozen over the range with the bounds of the LMIs, and their responses to a unit step of the disturbance (with u, or as the derivative of a state) while θ varies; the table gives the rate, the bounds (fixed, LPV, frozen), the gains at the ends, the peaks of the responses and the distance of the plants from the polytope.',
+      'Design with LMIs: its state feedback accepts a disturbance input B_w other than B (used by the panel above).',
+      'Development: lpvPolytope, pdlfDesign, rateOf, lpvDesign and lpvRun are in the public API of the core.',
+    ],
+    ja: [
+      'パネル「ゲインスケジューリングと LPV」（メニュー「解析・設計」；2 冊目の教科書の第 11 章）：例の系のパラメータ 1 つ（既定は 2 慣性系の負荷の慣性）を ±r % 変化させ，固定のロバストな H∞ 状態フィードバック（両端に共通の 1 つのリアプノフ行列，どの速さの変化でも成り立つ）と，θ に依存するリアプノフ行列による LPV のゲイン K(θ)（与えた周期の正弦波の変化の最大の速さに対して）を比べる．図は，θ を範囲で固定したときの 2 つの閉ループのノルムと LMI の上界，θ が変わる間の外乱（u と同じところ，または状態の微分）の単位ステップへの応答を示す．表は速さ，上界（固定，LPV，θ を固定），両端のゲイン，応答の最大，制御対象のポリトープからの距離を示す．',
+      'LMI による設計：状態フィードバックが B と異なる外乱の入力 B_w を受け付けるようにした（上のパネルが使う）．',
+      '開発：lpvPolytope，pdlfDesign，rateOf，lpvDesign，lpvRun をコアの公開 API に加えた．',
+    ],
+  },
+  {
     v: '0.68.1',
     d: '2026-12-30',
     en: [
