@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.71.1** (2026-12-30)
+**Version 0.71.2** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -409,7 +409,7 @@ Das erste Diagramm zeigt die Verstärkungen von K, von K_r und ihrer Differenz; 
 
 ### 7.18 Abtastregelung
 
-**Abtastregelung** setzt einen digitalen Regler an die Strecke der Einstellungen (ein einzelner Kreis): Ihr Eingang wird über jede **Abtastperiode h (s)** gehalten und ihr Ausgang zu deren Beginn abgetastet. Das Problem ist die gemischte Empfindlichkeit mit den Gewichten der Karte Regler, wobei die Führungsgröße über den Tiefpass (ω_r/(s + ω_r))² mit **Bandbreite der Führungsgröße ω_r** kommt, sodass der äußere Eingang den Abtaster nur über streng proper Systeme erreicht (ein Signal, das ihn direkt erreicht, wird gefaltet). Drei Regler werden verglichen: **Kontinuierlicher Entwurf, Tustin** (der Regler der Einstellungen, mit Tustin diskretisiert), **Diskreter Entwurf an den Abtastzeitpunkten** (der diskrete H∞-Entwurf, der die Signale nur an den Abtastzeitpunkten sieht) und **Abtastsystem-Entwurf (N = 4)** (der H∞-Entwurf der mit **Schnelle Abtastungen N** Zeitpunkten je Periode gelifteten Strecke, der die Signale zwischen den Abtastungen sieht). Die Entwürfe, mit LMIs über die bilineare Abbildung, dauern je einige Sekunden und werden berechnet, nachdem die Seite gezeichnet ist.
+**Abtastregelung** setzt einen digitalen Regler an die Strecke der Einstellungen (ein einzelner Kreis): Ihr Eingang wird über jede **Abtastperiode h (s)** gehalten und ihr Ausgang zu deren Beginn abgetastet. Das Problem ist die gemischte Empfindlichkeit mit den Gewichten der Karte Regler, wobei die Führungsgröße über den Tiefpass (ω_r/(s + ω_r))² mit **Bandbreite der Führungsgröße ω_r** kommt, sodass der äußere Eingang den Abtaster nur über streng proper Systeme erreicht (ein Signal, das ihn direkt erreicht, wird gefaltet). Drei Regler werden verglichen: **Kontinuierlicher Entwurf, Tustin** (der Regler der Einstellungen, mit Tustin diskretisiert), **Diskreter Entwurf an den Abtastzeitpunkten** (der diskrete H∞-Entwurf, der die Signale nur an den Abtastzeitpunkten sieht) und **Abtastsystem-Entwurf (N = 4)** (der H∞-Entwurf der mit **Schnelle Abtastungen N** Zeitpunkten je Periode gelifteten Strecke, der die Signale zwischen den Abtastungen sieht). Die Entwürfe, mit LMIs über die bilineare Abbildung, dauern je einige Sekunden und werden berechnet, nachdem **Entwürfe berechnen** gedrückt wurde (danach bei jeder Änderung der Einstellungen).
 
 Das erste Diagramm zeigt die Sprungantworten der Kreise zwischen den Abtastungen (die Abtastwerte als Punkte) mit dem kontinuierlichen Kreis des Reglers der Einstellungen. Mit **Periode durchlaufen** zeigt das zweite Diagramm die Normen der drei Regler im Abtastsystem für Perioden von h/2 bis 3h, eine nach der anderen berechnet. Die Tabelle gibt für jeden Regler die Norm an den Abtastzeitpunkten, die Norm des Abtastsystems (Lifting mit 32 Zeitpunkten), den Spektralradius des Kreises an den Abtastungen und die Spitzen von y zwischen den Abtastungen und an ihnen; die letzte Zeile gibt die Norm des kontinuierlichen Kreises.
 

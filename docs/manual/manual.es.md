@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.71.1** (2026-12-30)
+**Versión 0.71.2** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -409,7 +409,7 @@ La primera gráfica muestra las ganancias de K, de K_r y de su diferencia; la se
 
 ### 7.18 Control de datos muestreados
 
-**Control de datos muestreados** pone un controlador digital en la planta de la configuración (un solo lazo): su entrada se mantiene durante cada **Periodo de muestreo h (s)** y su salida se muestrea al comienzo. El problema es la sensibilidad mixta de los pesos de la tarjeta Controlador, con la referencia que llega a través del pasa bajos (ω_r/(s + ω_r))² de **Ancho de banda de la referencia ω_r**, de modo que la entrada exógena llega al muestreador solo a través de sistemas estrictamente propios (una señal que llega directamente sufre aliasing). Se comparan tres controladores: **Diseño continuo, Tustin** (el controlador de la configuración discretizado con Tustin), **Diseño discreto en las muestras** (el diseño H∞ discreto que solo ve las señales en las muestras) y **Diseño de datos muestreados (N = 4)** (el diseño H∞ de la planta elevada con **Muestras rápidas N** instantes por periodo, que ve las señales entre las muestras). Los diseños, por LMI a través de la transformación bilineal, tardan unos segundos cada uno y se calculan después de dibujar la página.
+**Control de datos muestreados** pone un controlador digital en la planta de la configuración (un solo lazo): su entrada se mantiene durante cada **Periodo de muestreo h (s)** y su salida se muestrea al comienzo. El problema es la sensibilidad mixta de los pesos de la tarjeta Controlador, con la referencia que llega a través del pasa bajos (ω_r/(s + ω_r))² de **Ancho de banda de la referencia ω_r**, de modo que la entrada exógena llega al muestreador solo a través de sistemas estrictamente propios (una señal que llega directamente sufre aliasing). Se comparan tres controladores: **Diseño continuo, Tustin** (el controlador de la configuración discretizado con Tustin), **Diseño discreto en las muestras** (el diseño H∞ discreto que solo ve las señales en las muestras) y **Diseño de datos muestreados (N = 4)** (el diseño H∞ de la planta elevada con **Muestras rápidas N** instantes por periodo, que ve las señales entre las muestras). Los diseños, por LMI a través de la transformación bilineal, tardan unos segundos cada uno y se calculan después de pulsar **Ejecutar los diseños** (luego con cada cambio de la configuración).
 
 La primera gráfica muestra las respuestas al escalón de los lazos entre las muestras (las muestras como puntos) con el lazo continuo del controlador de la configuración. Con **Barrer el periodo**, la segunda gráfica muestra las normas de datos muestreados de los tres controladores para periodos de h/2 a 3h, calculadas una a una. La tabla da para cada controlador la norma en las muestras, la norma de datos muestreados (elevación con 32 instantes), el radio espectral del lazo en las muestras y los picos de y entre las muestras y en ellas; la última fila da la norma del lazo continuo.
 

@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.71.1** (2026-12-30)
+**Version 0.71.2** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -409,7 +409,7 @@ The first plot shows the gains of K, of K_r and of their difference; the second 
 
 ### 7.18 Sampled-data control
 
-**Sampled-data control** puts a digital controller on the plant of the settings (a single loop): its input is held over each **Sampling period h (s)** and its output is sampled at its start. The problem is the mixed sensitivity of the weights of the card Controller, with the reference coming through the low-pass (ω_r/(s + ω_r))² of **Bandwidth of the reference ω_r**, so that the exogenous input reaches the sampler only through strictly proper systems (a signal that reaches it directly is aliased). Three controllers are compared: **Continuous design, Tustin** (the controller of the settings discretized by Tustin), **Discrete design at the samples** (the discrete H∞ design that sees the signals at the samples only) and **Sampled-data design (N = 4)** (the H∞ design of the plant lifted with **Fast samples N** instants in each period, which sees the signals between the samples). The designs, by LMIs through the bilinear map, take some seconds each and are computed after the page is drawn.
+**Sampled-data control** puts a digital controller on the plant of the settings (a single loop): its input is held over each **Sampling period h (s)** and its output is sampled at its start. The problem is the mixed sensitivity of the weights of the card Controller, with the reference coming through the low-pass (ω_r/(s + ω_r))² of **Bandwidth of the reference ω_r**, so that the exogenous input reaches the sampler only through strictly proper systems (a signal that reaches it directly is aliased). Three controllers are compared: **Continuous design, Tustin** (the controller of the settings discretized by Tustin), **Discrete design at the samples** (the discrete H∞ design that sees the signals at the samples only) and **Sampled-data design (N = 4)** (the H∞ design of the plant lifted with **Fast samples N** instants in each period, which sees the signals between the samples). The designs, by LMIs through the bilinear map, take some seconds each and are computed after **Run the designs** is pressed (then for every change of the settings).
 
 The first plot shows the step responses of the loops between the samples (the samples as dots) with the continuous loop of the controller of the settings. With **Sweep the period** the second plot shows the sampled-data norms of the three controllers for periods from h/2 to 3h, computed one at a time. The table gives for each controller the norm at the samples, the sampled-data norm (lifting with 32 instants), the spectral radius of the loop at the samples, and the peaks of y between the samples and at them; the last row gives the norm of the continuous loop.
 

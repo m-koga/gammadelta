@@ -519,8 +519,11 @@ test('the panel Sampled-data control: the three controllers and the continuous l
   const sc = { format: 1, plant: 'twoMotor', panels: ['sdata'] };
   await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
   const rows = page.locator('#sdInfo table.variants tr');
+  await expect(rows).toHaveCount(0);
+  await page.click('#sdRun');
   await expect(rows).toHaveCount(5, { timeout: 30000 });
-  await expect(page.locator('#sdInfo')).not.toContainText('(computing)', { timeout: 90000 });
+  // the sampled-data design: its sampled-data norm once computed
+  await expect(rows.nth(3).locator('td').nth(2)).toHaveText(/\d/, { timeout: 90000 });
   await page.fill('#sdN', '2');
   await page.press('#sdN', 'Enter');
   await expect.poll(async () => (await S(page)).sdata, { timeout: 30000 }).toMatchObject({ N: 2 });

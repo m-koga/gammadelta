@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.71.2',
+    d: '2026-12-30',
+    en: [
+      'Fix: the panel Sampled-data control computes nothing before its new button Run the designs is pressed (then its plots, its two designs and the sweep, again for every change of the settings): before, a page that showed every panel spent minutes on them as soon as it opened.',
+    ],
+    ja: [
+      '修正：パネル「サンプル値制御」は，新しいボタン「設計を実行」を押すまで何も計算しない（押した後は図，2 つの設計，掃引を計算し，設定を変えるたびに計算し直す）．以前は，すべてのパネルを示すページが開くとすぐに数分をそれに費やしていた．',
+    ],
+  },
+  {
     v: '0.71.1',
     d: '2026-12-30',
     en: [

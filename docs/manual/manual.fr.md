@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.71.1** (2026-12-30)
+**Version 0.71.2** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -409,7 +409,7 @@ Le premier graphique montre les gains de K, de K_r et de leur différence ; le d
 
 ### 7.18 Commande échantillonnée
 
-**Commande échantillonnée** place un correcteur numérique sur le procédé des réglages (une seule boucle) : son entrée est bloquée pendant chaque **Période d'échantillonnage h (s)** et sa sortie échantillonnée au début de celle-ci. Le problème est la sensibilité mixte des pondérations de la carte Correcteur, la consigne passant par le passe-bas (ω_r/(s + ω_r))² de **Bande passante de la consigne ω_r**, de sorte que l'entrée exogène n'atteint l'échantillonneur qu'à travers des systèmes strictement propres (un signal qui l'atteint directement subit le repliement). Trois correcteurs sont comparés : **Conception continue, Tustin** (le correcteur des réglages discrétisé par Tustin), **Conception discrète aux instants d'échantillonnage** (la conception H∞ discrète qui ne voit les signaux qu'aux instants d'échantillonnage) et **Conception échantillonnée (N = 4)** (la conception H∞ du procédé relevé avec **Échantillons rapides N** instants par période, qui voit les signaux entre les échantillons). Les conceptions, par LMI à travers la transformation bilinéaire, prennent chacune quelques secondes et sont calculées après le tracé de la page.
+**Commande échantillonnée** place un correcteur numérique sur le procédé des réglages (une seule boucle) : son entrée est bloquée pendant chaque **Période d'échantillonnage h (s)** et sa sortie échantillonnée au début de celle-ci. Le problème est la sensibilité mixte des pondérations de la carte Correcteur, la consigne passant par le passe-bas (ω_r/(s + ω_r))² de **Bande passante de la consigne ω_r**, de sorte que l'entrée exogène n'atteint l'échantillonneur qu'à travers des systèmes strictement propres (un signal qui l'atteint directement subit le repliement). Trois correcteurs sont comparés : **Conception continue, Tustin** (le correcteur des réglages discrétisé par Tustin), **Conception discrète aux instants d'échantillonnage** (la conception H∞ discrète qui ne voit les signaux qu'aux instants d'échantillonnage) et **Conception échantillonnée (N = 4)** (la conception H∞ du procédé relevé avec **Échantillons rapides N** instants par période, qui voit les signaux entre les échantillons). Les conceptions, par LMI à travers la transformation bilinéaire, prennent chacune quelques secondes et sont calculées après un appui sur **Lancer les conceptions** (puis à chaque changement des réglages).
 
 Le premier graphique montre les réponses indicielles des boucles entre les échantillons (les échantillons en points) avec la boucle continue du correcteur des réglages. Avec **Balayer la période**, le deuxième graphique montre les normes échantillonnées des trois correcteurs pour des périodes de h/2 à 3h, calculées une à une. Le tableau donne pour chaque correcteur la norme aux instants d'échantillonnage, la norme échantillonnée (relèvement à 32 instants), le rayon spectral de la boucle aux échantillons et les pics de y entre les échantillons et aux échantillons ; la dernière ligne donne la norme de la boucle continue.
 

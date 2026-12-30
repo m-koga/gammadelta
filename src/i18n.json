@@ -9997,5 +9997,27 @@
   "es": "Barrido del periodo (calculando): {k} de {n}",
   "pt": "Varredura do período (calculando): {k} de {n}",
   "ru": "Перебор периодов (вычисляется): {k} из {n}"
+ },
+ "Run the designs": {
+  "ja": "設計を実行",
+  "zh": "运行设计",
+  "ko": "설계 실행",
+  "th": "เริ่มการออกแบบ",
+  "fr": "Lancer les conceptions",
+  "de": "Entwürfe berechnen",
+  "es": "Ejecutar los diseños",
+  "pt": "Executar os projetos",
+  "ru": "Выполнить синтез"
+ },
+ "Press Run the designs to compute the two designs and the sweep (some seconds each)": {
+  "ja": "「設計を実行」を押すと，2 つの設計と掃引を計算する（それぞれ数秒かかる）",
+  "zh": "按“运行设计”计算两个设计和扫描（各需数秒）",
+  "ko": "「설계 실행」을 누르면 두 설계와 주기 바꿔 보기를 계산한다 (각각 몇 초 걸린다)",
+  "th": "กด “เริ่มการออกแบบ” เพื่อคำนวณการออกแบบทั้งสองและการกวาดค่า (แต่ละรายการใช้เวลาหลายวินาที)",
+  "fr": "Appuyez sur Lancer les conceptions pour calculer les deux conceptions et le balayage (quelques secondes chacun)",
+  "de": "Drücken Sie Entwürfe berechnen, um die beiden Entwürfe und den Durchlauf zu berechnen (je einige Sekunden)",
+  "es": "Pulse Ejecutar los diseños para calcular los dos diseños y el barrido (unos segundos cada uno)",
+  "pt": "Pressione Executar os projetos para calcular os dois projetos e a varredura (alguns segundos cada)",
+  "ru": "Нажмите «Выполнить синтез», чтобы вычислить два синтеза и перебор (по нескольку секунд)"
  }
 }

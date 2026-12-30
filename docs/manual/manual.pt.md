@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.71.1** (2026-12-30)
+**Versão 0.71.2** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -409,7 +409,7 @@ O primeiro gráfico mostra os ganhos de K, de K_r e de sua diferença; o segundo
 
 ### 7.18 Controle amostrado
 
-**Controle amostrado** coloca um controlador digital na planta das configurações (uma única malha): sua entrada é mantida durante cada **Período de amostragem h (s)** e sua saída é amostrada no início. O problema é a sensibilidade mista dos pesos do cartão Controlador, com a referência passando pelo passa-baixas (ω_r/(s + ω_r))² de **Largura de banda da referência ω_r**, de modo que a entrada exógena chega ao amostrador apenas através de sistemas estritamente próprios (um sinal que chega diretamente sofre aliasing). Três controladores são comparados: **Projeto contínuo, Tustin** (o controlador das configurações discretizado por Tustin), **Projeto discreto nas amostras** (o projeto H∞ discreto que só vê os sinais nas amostras) e **Projeto amostrado (N = 4)** (o projeto H∞ da planta elevada com **Amostras rápidas N** instantes por período, que vê os sinais entre as amostras). Os projetos, por LMI através da transformação bilinear, levam alguns segundos cada e são calculados depois de a página ser desenhada.
+**Controle amostrado** coloca um controlador digital na planta das configurações (uma única malha): sua entrada é mantida durante cada **Período de amostragem h (s)** e sua saída é amostrada no início. O problema é a sensibilidade mista dos pesos do cartão Controlador, com a referência passando pelo passa-baixas (ω_r/(s + ω_r))² de **Largura de banda da referência ω_r**, de modo que a entrada exógena chega ao amostrador apenas através de sistemas estritamente próprios (um sinal que chega diretamente sofre aliasing). Três controladores são comparados: **Projeto contínuo, Tustin** (o controlador das configurações discretizado por Tustin), **Projeto discreto nas amostras** (o projeto H∞ discreto que só vê os sinais nas amostras) e **Projeto amostrado (N = 4)** (o projeto H∞ da planta elevada com **Amostras rápidas N** instantes por período, que vê os sinais entre as amostras). Os projetos, por LMI através da transformação bilinear, levam alguns segundos cada e são calculados depois de pressionar **Executar os projetos** (depois a cada mudança das configurações).
 
 O primeiro gráfico mostra as respostas ao degrau das malhas entre as amostras (as amostras como pontos) com a malha contínua do controlador das configurações. Com **Varrer o período**, o segundo gráfico mostra as normas amostradas dos três controladores para períodos de h/2 a 3h, calculadas uma a uma. A tabela dá para cada controlador a norma nas amostras, a norma amostrada (elevação com 32 instantes), o raio espectral da malha nas amostras e os picos de y entre as amostras e nelas; a última linha dá a norma da malha contínua.
 

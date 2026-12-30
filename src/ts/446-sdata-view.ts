@@ -5,7 +5,7 @@
    (input held, output sampled), for the problem of mixed sensitivity whose reference comes through a low-pass of
    bandwidth ω_r. Three controllers: the controller of the settings discretized by Tustin, the discrete H∞ design at
    the samples (N = 1) and the sampled-data H∞ design (lifting with N fast samples); the two designs take some seconds
-   each and are computed after the page is drawn, as the sweep of the period. The first plot shows the step responses
+   each and are computed after the page is drawn, once Run the designs is pressed, as the sweep of the period. The first plot shows the step responses
    between the samples (the samples as dots) with the continuous loop; the second the sampled-data norms against the
    period; the table the norms at the samples and between them, the spectral radius and the peaks. */
 import { T } from './020-i18n.ts';
@@ -30,7 +30,10 @@ interface Run {
   sweep: { h: number; v: (number | undefined)[] }[];
 }
 let run: Run | null = null,
-  busy = '';
+  busy = '',
+  // the designs are computed only after Run the designs is pressed (each takes some seconds of the page), then for
+  // every change of the settings
+  wanted = false;
 
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, r.K, st.w, st.sdata.h, st.sdata.N, st.sdata.wr, st.tEnd]);
 const designOf = (P: ReturnType<typeof sdProblem>, h: number, N: number): Design => {
@@ -45,7 +48,7 @@ const designOf = (P: ReturnType<typeof sdProblem>, h: number, N: number): Design
 // computes the next design or point of the sweep after the page is drawn, then draws the page again
 function next(r: Result, st: State) {
   const c = run;
-  if (!c || busy === c.key) return;
+  if (!c || busy === c.key || !wanted) return;
   const P = sdProblem(r.G, st.w, st.sdata.wr),
     { h, N } = st.sdata;
   let job: (() => void) | null = null;
@@ -82,6 +85,7 @@ function next(r: Result, st: State) {
 // T: sampled-data, N = {N}
 // T: continuous
 // T: Sweep of the period (computing): {k} of {n}
+// T: Press Run the designs to compute the two designs and the sweep (some seconds each)
 // T: Step response y
 // T: Time t (s)
 // T: Sampling period h (s)
@@ -97,6 +101,13 @@ function drawSdata(r: Result, st: State) {
     info = $('sdInfo');
   if (r.G.m !== 1 || r.G.p !== 1 || r.error) {
     clearPlot(cs, T('For a single loop only (one input and one output)'));
+    clearPlot(cw, '');
+    info.replaceChildren();
+    return;
+  }
+  // nothing is computed before Run the designs is pressed: a page that shows every panel opens quickly
+  if (!wanted) {
+    clearPlot(cs, T('Press Run the designs to compute the two designs and the sweep (some seconds each)'));
     clearPlot(cw, '');
     info.replaceChildren();
     return;
@@ -231,5 +242,9 @@ addView('sdata', {
     numberInput('sdN', 1, 16, v => (S.sdata.N = Math.round(v)));
     numberInput('sdWr', 1e-3, 1e4, v => (S.sdata.wr = v));
     onChange<HTMLInputElement>('sdSweep', e => (S.sdata.sweep = e.checked));
+    $('sdRun').addEventListener('click', () => {
+      wanted = true;
+      hooks.update();
+    });
   },
 });
