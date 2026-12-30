@@ -62,9 +62,10 @@ function fillSelects(st: State) {
 // T: The LMIs could not be solved
 // T: Fixed robust gain
 // T: LPV gain K(θ)
-// T: bound of the fixed gain
-// T: bound of the LPV gain
-// T: bound with θ frozen
+// T: fixed
+// T: γ (fixed)
+// T: γ (LPV)
+// T: γ (frozen)
 // T: Norm ‖T_zw‖∞ with θ frozen
 // T: Response y to a unit step of w
 // T: Parameter θ(t)
@@ -89,15 +90,18 @@ function drawLpv(_r: Result, st: State) {
     axis = par.unit ? `${par.sym} (${par.unit})` : par.sym,
     vs = d.grid.map(g => g.v),
     flat = (y: number) => vs.map(() => y);
+  // the short names of the legend (the table gives the full ones), and room above the curves for it
+  const top = Math.max(d.fixed.bound, ...d.grid.map(g => Math.max(g.fixed, g.lpv)).filter(Number.isFinite));
   drawPlot(cf, {
     xlabel: axis,
     ylabel: T('Norm ‖T_zw‖∞ with θ frozen'),
+    ylim: [0, 1.4 * top],
     series: [
-      { x: vs, y: d.grid.map(g => g.fixed), color: '#1f1a2b', label: T('Fixed robust gain'), width: 1.8 },
-      { x: vs, y: d.grid.map(g => g.lpv), color: '#2a6fdb', label: T('LPV gain K(θ)'), width: 1.8 },
-      { x: vs, y: flat(d.fixed.bound), color: '#1f1a2b', label: T('bound of the fixed gain'), width: 1, dash: [6, 3] },
-      { x: vs, y: flat(d.lpv.bound), color: '#2a6fdb', label: T('bound of the LPV gain'), width: 1, dash: [6, 3] },
-      { x: vs, y: flat(d.frozen.bound), color: '#22a06b', label: T('bound with θ frozen'), width: 1, dash: [2, 3] },
+      { x: vs, y: d.grid.map(g => g.fixed), color: '#1f1a2b', label: T('fixed'), width: 1.8 },
+      { x: vs, y: d.grid.map(g => g.lpv), color: '#2a6fdb', label: 'LPV', width: 1.8 },
+      { x: vs, y: flat(d.fixed.bound), color: '#1f1a2b', label: T('γ (fixed)'), width: 1, dash: [6, 3] },
+      { x: vs, y: flat(d.lpv.bound), color: '#2a6fdb', label: T('γ (LPV)'), width: 1, dash: [6, 3] },
+      { x: vs, y: flat(d.frozen.bound), color: '#22a06b', label: T('γ (frozen)'), width: 1, dash: [2, 3] },
     ],
   });
   const tEnd = 2 * st.lpv.period,

@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.69.1',
+    d: '2026-12-30',
+    en: [
+      'Fix: in the panel Gain scheduling and LPV the legend of the norms with θ frozen names its five curves shortly and has room above them, so that none is hidden.',
+    ],
+    ja: [
+      '修正：パネル「ゲインスケジューリングと LPV」の θ を固定したノルムの図の凡例で，5 本の線を短く書き，その上に余白をとった．どの線の凡例も隠れない．',
+    ],
+  },
+  {
     v: '0.69.0',
     d: '2026-12-30',
     en: [

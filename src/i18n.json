@@ -9305,39 +9305,6 @@
   "pt": "Ganho LPV K(θ)",
   "ru": "LPV-коэффициент K(θ)"
  },
- "bound of the fixed gain": {
-  "ja": "固定のゲインの上界",
-  "zh": "固定增益的上界",
-  "ko": "고정 이득의 상계",
-  "th": "ขอบบนของอัตราขยายคงที่",
-  "fr": "borne du gain fixe",
-  "de": "Schranke der festen Verstärkung",
-  "es": "cota de la ganancia fija",
-  "pt": "cota do ganho fixo",
-  "ru": "граница постоянного коэффициента"
- },
- "bound of the LPV gain": {
-  "ja": "LPV のゲインの上界",
-  "zh": "LPV 增益的上界",
-  "ko": "LPV 이득의 상계",
-  "th": "ขอบบนของอัตราขยาย LPV",
-  "fr": "borne du gain LPV",
-  "de": "Schranke der LPV-Verstärkung",
-  "es": "cota de la ganancia LPV",
-  "pt": "cota do ganho LPV",
-  "ru": "граница LPV-коэффициента"
- },
- "bound with θ frozen": {
-  "ja": "θ を固定したときの上界",
-  "zh": "θ 冻结时的上界",
-  "ko": "θ를 고정했을 때의 상계",
-  "th": "ขอบบนเมื่อตรึง θ",
-  "fr": "borne avec θ figé",
-  "de": "Schranke bei festgehaltenem θ",
-  "es": "cota con θ congelado",
-  "pt": "cota com θ congelado",
-  "ru": "граница при замороженном θ"
- },
  "Norm ‖T_zw‖∞ with θ frozen": {
   "ja": "θ を固定したノルム ‖T_zw‖∞",
   "zh": "θ 冻结时的范数 ‖T_zw‖∞",
@@ -9469,5 +9436,49 @@
   "es": "Distancia de las plantas al politopo (relativa)",
   "pt": "Distância das plantas ao politopo (relativa)",
   "ru": "Расстояние объектов от политопа (относительное)"
+ },
+ "fixed": {
+  "ja": "固定",
+  "zh": "固定",
+  "ko": "고정",
+  "th": "คงที่",
+  "fr": "fixe",
+  "de": "fest",
+  "es": "fija",
+  "pt": "fixo",
+  "ru": "постоянный"
+ },
+ "γ (fixed)": {
+  "ja": "γ（固定）",
+  "zh": "γ（固定）",
+  "ko": "γ (고정)",
+  "th": "γ (คงที่)",
+  "fr": "γ (fixe)",
+  "de": "γ (fest)",
+  "es": "γ (fija)",
+  "pt": "γ (fixo)",
+  "ru": "γ (постоянный)"
+ },
+ "γ (LPV)": {
+  "ja": "γ（LPV）",
+  "zh": "γ（LPV）",
+  "ko": "γ (LPV)",
+  "th": "γ (LPV)",
+  "fr": "γ (LPV)",
+  "de": "γ (LPV)",
+  "es": "γ (LPV)",
+  "pt": "γ (LPV)",
+  "ru": "γ (LPV)"
+ },
+ "γ (frozen)": {
+  "ja": "γ（θ 固定）",
+  "zh": "γ（θ 冻结）",
+  "ko": "γ (θ 고정)",
+  "th": "γ (ตรึง θ)",
+  "fr": "γ (θ figé)",
+  "de": "γ (θ fest)",
+  "es": "γ (θ congelado)",
+  "pt": "γ (θ congelado)",
+  "ru": "γ (θ заморожен)"
  }
 }
