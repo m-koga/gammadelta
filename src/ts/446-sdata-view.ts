@@ -77,6 +77,11 @@ function next(r: Result, st: State) {
 // T: Discrete design at the samples
 // T: Sampled-data design (N = {N})
 // T: Continuous loop
+// T: Tustin
+// T: discrete
+// T: sampled-data, N = {N}
+// T: continuous
+// T: Sweep of the period (computing): {k} of {n}
 // T: Step response y
 // T: Time t (s)
 // T: Sampling period h (s)
@@ -108,6 +113,8 @@ function drawSdata(r: Result, st: State) {
       T('Discrete design at the samples'),
       T('Sampled-data design (N = {N})', { N }),
     ],
+    // the short names of the legends
+    short = [T('Tustin'), T('discrete'), T('sampled-data, N = {N}', { N })],
     Ks: (SS | null | undefined)[] = [
       c2d(r.K, h, 'tustin'),
       c.B === undefined ? undefined : (c.B?.K ?? null),
@@ -121,11 +128,11 @@ function drawSdata(r: Result, st: State) {
     ylabel: T('Step response y'),
     ylim: [Math.min(0, ...ev.map(e => (e && e.stable ? Math.max(-2, Math.min(...e.step.y)) : 0))), top],
     series: [
-      { x: cont.t, y: cont.y, color: '#8a829a', label: T('Continuous loop'), width: 1.2 },
+      { x: cont.t, y: cont.y, color: '#8a829a', label: T('continuous'), width: 1.2 },
       ...ev.flatMap((e, i) =>
         e && e.stable
           ? [
-              { x: e.step.t, y: e.step.y, color: colors[i], label: names[i], width: 1.6 },
+              { x: e.step.t, y: e.step.y, color: colors[i], label: short[i], width: 1.6 },
               ...(e.step.tk.length <= 200
                 ? [{ x: e.step.tk, y: e.step.yk, color: colors[i], label: '', dots: true, width: 0 }]
                 : []),
@@ -134,8 +141,15 @@ function drawSdata(r: Result, st: State) {
       ),
     ],
   });
-  drawSweep(cw, c, h, names, colors, st.sdata.sweep);
-  info.replaceChildren(resultTable(names, c, ev, cont.norm));
+  drawSweep(cw, c, h, short, colors, st.sdata.sweep);
+  const done = c.sweep.reduce((k, p) => k + p.v.filter(v => v !== undefined).length, 0),
+    all = 3 * c.sweep.length;
+  info.replaceChildren(
+    resultTable(names, c, ev, cont.norm),
+    ...(st.sdata.sweep && done < all
+      ? [el('p', 'note', T('Sweep of the period (computing): {k} of {n}', { k: done, n: all }))]
+      : []),
+  );
   next(r, st);
 }
 

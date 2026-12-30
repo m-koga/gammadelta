@@ -9964,5 +9964,38 @@
   "es": "Pico en las muestras",
   "pt": "Pico nas amostras",
   "ru": "Пик в моменты выборки"
+ },
+ "discrete": {
+  "ja": "離散時間",
+  "zh": "离散",
+  "ko": "이산 시간",
+  "th": "ไม่ต่อเนื่อง",
+  "fr": "discret",
+  "de": "diskret",
+  "es": "discreto",
+  "pt": "discreto",
+  "ru": "дискретный"
+ },
+ "sampled-data, N = {N}": {
+  "ja": "サンプル値系，N = {N}",
+  "zh": "采样系统，N = {N}",
+  "ko": "샘플값 시스템, N = {N}",
+  "th": "ข้อมูลชักตัวอย่าง, N = {N}",
+  "fr": "échantillonné, N = {N}",
+  "de": "Abtastsystem, N = {N}",
+  "es": "datos muestreados, N = {N}",
+  "pt": "amostrado, N = {N}",
+  "ru": "с выборкой, N = {N}"
+ },
+ "Sweep of the period (computing): {k} of {n}": {
+  "ja": "周期の掃引（計算中）：{n} 個のうち {k} 個",
+  "zh": "周期扫描（计算中）：{n} 个中的 {k} 个",
+  "ko": "주기 바꿔 보기 (계산 중): {n}개 중 {k}개",
+  "th": "การกวาดค่าคาบ (กำลังคำนวณ): {k} จาก {n}",
+  "fr": "Balayage de la période (calcul en cours) : {k} sur {n}",
+  "de": "Durchlauf der Periode (wird berechnet): {k} von {n}",
+  "es": "Barrido del periodo (calculando): {k} de {n}",
+  "pt": "Varredura do período (calculando): {k} de {n}",
+  "ru": "Перебор периодов (вычисляется): {k} из {n}"
  }
 }

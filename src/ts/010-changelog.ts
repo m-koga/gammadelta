@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.71.1',
+    d: '2026-12-30',
+    en: [
+      'The panel Sampled-data control: its legends name the controllers shortly (Tustin, discrete, sampled-data, continuous), so that all fit, and a note below its table counts the points of the sweep of the period while they are computed.',
+    ],
+    ja: [
+      'パネル「サンプル値制御」：凡例で制御器を短く書き（Tustin，離散時間，サンプル値系，連続時間），すべてが収まるようにした．周期の掃引を計算している間は，表の下に計算した点の数を示す．',
+    ],
+  },
+  {
     v: '0.71.0',
     d: '2026-12-30',
     en: [
