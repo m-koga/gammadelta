@@ -30,6 +30,7 @@ import { scaled } from '../src/ts/034-ss.ts';
 import { dfit } from '../src/ts/047-dfit.ts';
 import { hinfLmi } from '../src/ts/048-hinflmi.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
+import { h2Control, kalmanFilter, lqrGain, samePoles } from '../src/ts/102-h2-kalman.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const tr = (en: string, j: string) => (ja ? j : en);
@@ -546,6 +547,66 @@ table(
           lm.achieved.toPrecision(6),
           `γ = ${lm.gamma.toPrecision(6)}`,
           pass(lm.achieved < lm.gamma),
+        ],
+      ]),
+    ],
+  );
+}
+// 11. the Kalman filter, the LQR and the H2 (LQG) controller, against closed forms and their own identities
+{
+  const a = 2,
+    b = 3,
+    W = 0.5,
+    V = 0.1,
+    rho = 0.2,
+    G1 = ss([[-a]], [[b]], [[1]], [[0]]),
+    P1 = V * (-a + Math.sqrt(a * a + (b * b * W) / V)),
+    X1 = (rho / (b * b)) * (-a + Math.sqrt(a * a + (b * b) / rho)),
+    kal = kalmanFilter(G1, W, V)!,
+    reg = lqrGain(G1, rho)!,
+    lqg = (['twoMotor', 'msd', 'lag'] as const).map(k => ({
+      k,
+      h: h2Control(MODELS[k].sys(defaultState().p[k]), 0.01, 0.01, 0.01)!,
+    }));
+  table(
+    tr('H2 control and the Kalman filter', 'H2 制御とカルマンフィルタ'),
+    [
+      tr('Computation', '計算'),
+      tr('Result', '結果'),
+      tr('Reference', '参照'),
+      tr('Relative error or check', '相対誤差または確認'),
+    ],
+    [
+      [
+        tr(
+          'error covariance P of ẋ = −2x + 3(u + w), W = 0.5, V = 0.1',
+          'ẋ = −2x + 3(u + w) の誤差共分散 P（W = 0.5，V = 0.1）',
+        ),
+        kal.P[0][0].toPrecision(10),
+        `${P1.toPrecision(10)} ${tr('(closed form)', '（閉じた式）')}`,
+        e(rel(kal.P[0][0], P1)),
+      ],
+      [
+        tr('LQR gain K of the same plant, ρ = 0.2', '同じ系の LQR のゲイン K（ρ = 0.2）'),
+        reg.K[0][0].toPrecision(10),
+        `${((b * X1) / rho).toPrecision(10)} ${tr('(closed form)', '（閉じた式）')}`,
+        e(rel(reg.K[0][0], (b * X1) / rho)),
+      ],
+      ...lqg.flatMap(({ k, h }): string[][] => [
+        [
+          tr(
+            `H2 norm² of the LQG loop of ${k} (W = V = ρ = 0.01)`,
+            `${k} の LQG ループの H2 ノルムの 2 乗（W = V = ρ = 0.01）`,
+          ),
+          (h.h2 ** 2).toPrecision(10),
+          `${(h.est + h.con).toPrecision(10)} = tr(CᵀCP) + tr(XLVLᵀ)`,
+          e(rel(h.h2 ** 2, h.est + h.con)),
+        ],
+        [
+          tr(`closed-loop poles of ${k} = those of A − BK and A − LC`, `${k} の閉ループの極 = A − BK と A − LC の極`),
+          String(h.poles.length),
+          tr('the separation', '分離'),
+          pass(samePoles(h.poles, h.reg.poles, h.kal.poles)),
         ],
       ]),
     ],

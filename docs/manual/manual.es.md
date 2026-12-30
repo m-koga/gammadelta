@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.66.1** (2026-12-30)
+**Versión 0.67.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -67,6 +67,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.11 Desigualdades matriciales lineales (LMI)](#711-desigualdades-matriciales-lineales-lmi)
   - [7.12 Análisis con LMI](#712-análisis-con-lmi)
   - [7.13 Diseño con LMI](#713-diseño-con-lmi)
+  - [7.14 Control H2 y filtro de Kalman](#714-control-h2-y-filtro-de-kalman)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -117,7 +118,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI**, **Control H2 y filtro de Kalman** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -377,6 +378,12 @@ La matriz del lazo cerrado es multiafín en los parámetros (en los inversos de 
 **Diseño con LMI** diseña con LMI una realimentación de estado u = Kx para la planta de los ajustes, con la perturbación de entrada w que entra junto con u y la salida z = [y; ρu]. El **Objetivo** es la norma H2 o la norma H∞ de w a z, con el **Peso de u ρ**; la **Tasa de decaimiento α** pide a los polos en lazo cerrado partes reales menores que −α, y el **Amortiguamiento ζ** un amortiguamiento de al menos ζ (0 desactiva cada uno). Con **Todos los vértices de la caja**, el mismo K debe cumplir las LMI en todos los vértices de la caja de la tarjeta **Parámetros inciertos** (un K que estabiliza cuadráticamente). Las LMI se escriben en X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primero se halla la menor cota y luego K se toma bien dentro de las LMI a 1,05 veces esta.
 
 El gráfico muestra los polos en lazo cerrado (nominal y en los vértices de la caja) con la frontera de la región, y debajo la respuesta de y a un escalón unitario de w. La tabla da K, la cota de las LMI (γ o √tr W), la norma con K para la planta nominal y la mayor en los vértices, la mayor parte real y el menor amortiguamiento de los polos, el polo más rápido, y si los polos están en la región. Con la región y el objetivo en un solo X, la cota supera la norma alcanzada: es el precio de una matriz de Lyapunov común. Con el objetivo H∞ y un ρ pequeño, la cota es cercana a ρ: una perturbación constante debe ser compensada por u. Debajo, para comparar, la tabla da γ_opt de la realimentación de salida H∞ de los pesos de sensibilidad mixta de la tarjeta Controlador por las ecuaciones de Riccati y por LMI, y ‖F_l(P, K)‖∞ y el orden del controlador LMI construido para 1,1 γ_opt.
+
+### 7.14 Control H2 y filtro de Kalman
+
+**Control H2 y filtro de Kalman** añade a la planta de los ajustes un ruido de proceso blanco w, que entra con u, y un ruido de medición blanco v, sumado a y, con las intensidades **Ruido de proceso W** y **Ruido de medición V**. El filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tiene la ganancia L = PCᵀ/V, donde P, la covarianza del error de estimación en régimen permanente, resuelve la ecuación de Riccati del filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. El LQR u = −Kx minimiza E[yᵀy + ρuᵀu] con el **Peso de u ρ**, y el controlador H2 (LQG) es u = −Kx̂.
+
+Con **Lazo** en **Estimación (u un escalón unitario)**, la primera gráfica muestra el y verdadero, el y + v medido y la estimación Cx̂ para un escalón unitario de u; con **Control LQG (H2)**, muestra y con el controlador H2 e y sin control bajo el mismo w. La segunda gráfica muestra el **Estado mostrado** y su estimación, con la banda x̂ ± 2σ de P. Los ruidos se mantienen constantes en cada uno de los 2000 pasos (varianzas W/h y V/h); la **Semilla de los ruidos** los cambia. La tabla da L, las desviaciones típicas √P_ii y el RMS de los errores en la segunda mitad de la simulación, los polos del filtro, K y los polos del regulador, la norma H2 del lazo LQG de los ruidos normalizados a [y; √ρ u] con su cuadrado descompuesto en tr(CᵀC P) + tr(X L V Lᵀ), y si los polos en lazo cerrado son los del regulador y del filtro (la separación). El controlador H2 requiere D = 0.
 
 ## 8. Cómo escribir las entradas: resumen
 

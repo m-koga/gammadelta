@@ -445,3 +445,21 @@ test('the panel Design with LMIs: the state feedback, the region of the poles an
   await expect.poll(async () => (await S(page)).lmides).toMatchObject({ zeta: 0.5, robust: true });
   await expect(rows.nth(7).locator('td.ok')).toHaveCount(1, { timeout: 30000 });
 });
+
+test('the panel H2 control and the Kalman filter: the filter, the LQG loop and the separation of the poles', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'twoMotor', panels: ['h2kf'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#h2Info tr');
+  await expect(rows).toHaveCount(9);
+  await expect(rows.nth(8).locator('td.ok')).toHaveCount(1);
+  await expect(page.locator('#h2State option')).toHaveCount(3);
+  await page.fill('#h2V', '1');
+  await page.press('#h2V', 'Enter');
+  await page.selectOption('#h2Loop', 'lqg');
+  await page.selectOption('#h2State', '0');
+  await expect.poll(async () => (await S(page)).h2kf).toMatchObject({ V: 1, loop: 'lqg', state: 0 });
+  await page.selectOption('#plantSel', 'lag');
+  await expect(page.locator('#h2State option')).toHaveCount(1);
+});

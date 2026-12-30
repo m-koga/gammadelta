@@ -20,6 +20,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | Semidefinite programs (LMIs) | Lyapunov equation, eigenvalues, H∞ norm | 7 × 10⁻⁹ or less (the accuracy asked for, 10⁻⁸) |
 | Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
 | D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ of the Riccati bisection (stopped at 10⁻⁴), also for the mixed-sensitivity plants of the examples; every controller reaches its γ |
+| H2 control: the Kalman filter, the LQR, the LQG loop | closed forms for a first-order plant; tr(CᵀCP) + tr(XLVLᵀ) | 2 × 10⁻¹⁶ or less; the closed-loop poles are those of the regulator and the filter |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -257,6 +258,19 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | controller by LMIs, mixed sensitivity of msd: ‖F_l(P, K)‖∞ < γ | 0.695664 | γ = 0.735460 | passes |
 | γ_opt by LMIs, mixed sensitivity of lag | 0.508621 | 0.508636 (Riccati, bisection to 10⁻⁴) | 3.1e-5 |
 | controller by LMIs, mixed sensitivity of lag: ‖F_l(P, K)‖∞ < γ | 0.518366 | γ = 0.559483 | passes |
+
+### H2 control and the Kalman filter
+
+| Computation | Result | Reference | Relative error or check |
+|---|---|---|---|
+| error covariance P of ẋ = −2x + 3(u + w), W = 0.5, V = 0.1 | 0.5000000000 | 0.5000000000 (closed form) | 0 |
+| LQR gain K of the same plant, ρ = 0.2 | 1.666666667 | 1.666666667 (closed form) | 1.3e-16 |
+| H2 norm² of the LQG loop of twoMotor (W = V = ρ = 0.01) | 1.061548547 | 1.061548547 = tr(CᵀCP) + tr(XLVLᵀ) | 8.4e-16 |
+| closed-loop poles of twoMotor = those of A − BK and A − LC | 6 | the separation | passes |
+| H2 norm² of the LQG loop of msd (W = V = ρ = 0.01) | 0.002598349394 | 0.002598349394 = tr(CᵀCP) + tr(XLVLᵀ) | 5.0e-16 |
+| closed-loop poles of msd = those of A − BK and A − LC | 4 | the separation | passes |
+| H2 norm² of the LQG loop of lag (W = V = ρ = 0.01) | 0.004297406942 | 0.004297406942 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
+| closed-loop poles of lag = those of A − BK and A − LC | 2 | the separation | passes |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

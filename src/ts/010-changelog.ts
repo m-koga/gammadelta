@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.67.0',
+    d: '2026-12-30',
+    en: [
+      'The panel H2 control and the Kalman filter (menu Analysis and design; the second textbook, chapter 9): the plant of the settings with white process noise W (entering with u) and white measurement noise V; the Kalman filter (its gain L and the steady covariance P of the error), the LQR of the weight ρ and the H2 (LQG) controller u = −Kx̂. Its plots show the true, measured and estimated output for a unit step of u, or the output of the LQG loop and of the plant without control under the same noise, and a state with its estimate and the band x̂ ± 2σ; the table gives L, √P_ii against the RMS of the errors in the simulation, the poles of the filter and of the regulator, K, the H2 norm of the LQG loop with its two parts tr(CᵀCP) + tr(XLVLᵀ), and the separation of the poles.',
+      'Development: kalmanFilter, lqrGain, h2Control, samePoles, noisyEnd, noisyRun, errorRms and h2Panel are in the public API of the core; ACCURACY.md checks the filter and the LQR against closed forms and the H2 norm of the LQG loop against its two parts.',
+    ],
+    ja: [
+      'パネル「H2 制御とカルマンフィルタ」（メニュー「解析・設計」；2 冊目の教科書の第 9 章）：設定の制御対象に白色のプロセス雑音 W（u と同じところに入る）と白色の観測雑音 V を加え，カルマンフィルタ（ゲイン L と誤差の定常の共分散 P），重み ρ の LQR，H2（LQG）制御器 u = −Kx̂ を求める．図は u の単位ステップに対する真の出力・観測した出力・推定した出力，または同じ雑音のもとでの LQG ループと制御なしの制御対象の出力と，状態とその推定値と帯 x̂ ± 2σ を示す．表は L，√P_ii とシミュレーションの誤差の RMS，フィルタとレギュレータの極，K，LQG ループの H2 ノルムとその 2 つの部分 tr(CᵀCP) + tr(XLVLᵀ)，極の分離を示す．',
+      '開発：kalmanFilter，lqrGain，h2Control，samePoles，noisyEnd，noisyRun，errorRms，h2Panel をコアの公開 API に加えた．ACCURACY.md で，フィルタと LQR を閉じた式と，LQG ループの H2 ノルムをその 2 つの部分の和と比べる．',
+    ],
+  },
+  {
     v: '0.66.1',
     d: '2026-12-30',
     en: [

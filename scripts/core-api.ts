@@ -54,6 +54,8 @@ export const CORE_API = {
     'sfPlants',
     'ofbCompare',
   ],
+  // H2 control and the Kalman filter (chapter 9)
+  h2: ['kalmanFilter', 'lqrGain', 'h2Control', 'samePoles', 'noisyEnd', 'noisyRun', 'errorRms', 'h2Panel'],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [

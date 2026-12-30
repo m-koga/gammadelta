@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.66.1** (2026-12-30)
+**Version 0.67.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -67,6 +67,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.11 Linear matrix inequalities (LMI)](#711-linear-matrix-inequalities-lmi)
   - [7.12 Analysis with LMIs](#712-analysis-with-lmis)
   - [7.13 Design with LMIs](#713-design-with-lmis)
+  - [7.14 H2 control and the Kalman filter](#714-h2-control-and-the-kalman-filter)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -117,7 +118,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -377,6 +378,12 @@ The closed-loop matrix is multi-affine in the parameters (in the reciprocals of 
 **Design with LMIs** designs a state feedback u = Kx by LMIs, for the plant of the settings with the input disturbance w entering with u and the output z = [y; ρu]. The **Objective** is the H2 norm or the H∞ norm from w to z, with the **Weight of u ρ**; the **Decay rate α** asks the closed-loop poles to have real parts below −α, and the **Damping ζ** asks their damping to be at least ζ (0 turns either off). With **Every vertex of the box**, the same K must meet the LMIs at every vertex of the box of the card **Uncertain parameters** (a quadratically stabilizing K). The LMIs are written in X ≻ 0 and Y = KX, so that K = YX⁻¹; the least bound is found first, and K is then taken well inside the LMIs at 1.05 times it.
 
 The plot shows the closed-loop poles (nominal, and at the vertices of the box) with the boundary of the region, and below the response of y to a unit step of w. The table gives K, the bound of the LMIs (γ or √tr W), the norm with K at the nominal plant and the largest at the vertices, the largest real part and the least damping of the poles, the fastest pole, and whether the poles lie in the region. With the region and the objective in one X the bound is above the norm actually reached: the price of a common Lyapunov matrix. With the H∞ objective and a small ρ the bound is close to ρ: a constant disturbance must be cancelled by u. Below, for comparison, the table gives γ_opt of the H∞ output feedback of the mixed-sensitivity weights of the card Controller by the Riccati equations and by LMIs, and ‖F_l(P, K)‖∞ and the order of the LMI controller made for 1.1 γ_opt.
+
+### 7.14 H2 control and the Kalman filter
+
+**H2 control and the Kalman filter** adds white process noise w, entering with u, and white measurement noise v, added to y, to the plant of the settings, with the intensities **Process noise W** and **Measurement noise V**. The Kalman filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) has the gain L = PCᵀ/V, where P, the covariance of the estimation error in the steady state, solves the filter Riccati equation AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. The LQR u = −Kx minimizes E[yᵀy + ρuᵀu] with the **Weight of u ρ**, and the H2 (LQG) controller is u = −Kx̂.
+
+With **Loop** set to **Estimation (u a unit step)**, the first plot shows the true y, the measured y + v and the estimate Cx̂ for a unit step of u; with **LQG (H2) control**, it shows y with the H2 controller and y without control under the same w. The second plot shows the **State shown** and its estimate, with the band x̂ ± 2σ of P. The noises are held over each of 2000 steps (variances W/h and V/h); the **Seed of the noises** changes them. The table gives L, the standard deviations √P_ii and the RMS of the errors in the second half of the simulation, the poles of the filter, K and the poles of the regulator, the H2 norm of the LQG loop from the normalized noises to [y; √ρ u] with its square split as tr(CᵀC P) + tr(X L V Lᵀ), and whether the closed-loop poles are those of the regulator and of the filter (the separation). The H2 controller needs D = 0.
 
 ## 8. Writing the inputs: a summary
 

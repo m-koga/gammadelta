@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.66.1** (2026-12-30)
+**Versão 0.67.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -67,6 +67,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.11 Desigualdades matriciais lineares (LMI)](#711-desigualdades-matriciais-lineares-lmi)
   - [7.12 Análise com LMI](#712-análise-com-lmi)
   - [7.13 Projeto com LMI](#713-projeto-com-lmi)
+  - [7.14 Controle H2 e filtro de Kalman](#714-controle-h2-e-filtro-de-kalman)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -117,7 +118,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -377,6 +378,12 @@ A matriz da malha fechada é multiafim nos parâmetros (nos inversos das inérci
 **Projeto com LMI** projeta com LMI uma realimentação de estado u = Kx para a planta das configurações, com a perturbação de entrada w que entra junto com u e a saída z = [y; ρu]. O **Objetivo** é a norma H2 ou a norma H∞ de w a z, com o **Peso de u ρ**; a **Taxa de decaimento α** pede aos polos em malha fechada partes reais menores que −α, e o **Amortecimento ζ** um amortecimento de pelo menos ζ (0 desativa cada um). Com **Todos os vértices da caixa**, o mesmo K deve satisfazer as LMI em todos os vértices da caixa do cartão **Parâmetros incertos** (um K que estabiliza quadraticamente). As LMI são escritas em X ≻ 0 e Y = KX, de modo que K = YX⁻¹; primeiro se acha o menor limite e depois K é tomado bem dentro das LMI a 1,05 vez esse valor.
 
 O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) com a fronteira da região, e abaixo a resposta de y a um degrau unitário de w. A tabela dá K, o limite das LMI (γ ou √tr W), a norma com K para a planta nominal e a maior nos vértices, a maior parte real e o menor amortecimento dos polos, o polo mais rápido, e se os polos estão na região. Com a região e o objetivo em um só X, o limite fica acima da norma alcançada: é o preço de uma matriz de Lyapunov comum. Com o objetivo H∞ e um ρ pequeno, o limite fica próximo de ρ: uma perturbação constante deve ser compensada por u. Abaixo, para comparação, a tabela dá γ_opt da realimentação de saída H∞ dos pesos de sensibilidade mista do cartão Controlador pelas equações de Riccati e por LMI, e ‖F_l(P, K)‖∞ e a ordem do controlador LMI feito para 1,1 γ_opt.
+
+### 7.14 Controle H2 e filtro de Kalman
+
+**Controle H2 e filtro de Kalman** acrescenta à planta das configurações um ruído de processo branco w, que entra com u, e um ruído de medição branco v, somado a y, com as intensidades **Ruído de processo W** e **Ruído de medição V**. O filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tem o ganho L = PCᵀ/V, onde P, a covariância do erro de estimação em regime permanente, resolve a equação de Riccati do filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. O LQR u = −Kx minimiza E[yᵀy + ρuᵀu] com o **Peso de u ρ**, e o controlador H2 (LQG) é u = −Kx̂.
+
+Com **Malha** em **Estimação (u um degrau unitário)**, o primeiro gráfico mostra o y verdadeiro, o y + v medido e a estimativa Cx̂ para um degrau unitário de u; com **Controle LQG (H2)**, mostra y com o controlador H2 e y sem controle sob o mesmo w. O segundo gráfico mostra o **Estado mostrado** e sua estimativa, com a faixa x̂ ± 2σ de P. Os ruídos são mantidos constantes em cada um dos 2000 passos (variâncias W/h e V/h); a **Semente dos ruídos** os muda. A tabela dá L, os desvios padrão √P_ii e o RMS dos erros na segunda metade da simulação, os polos do filtro, K e os polos do regulador, a norma H2 da malha LQG dos ruídos normalizados para [y; √ρ u] com seu quadrado decomposto em tr(CᵀC P) + tr(X L V Lᵀ), e se os polos em malha fechada são os do regulador e do filtro (a separação). O controlador H2 requer D = 0.
 
 ## 8. Como escrever as entradas: resumo
 

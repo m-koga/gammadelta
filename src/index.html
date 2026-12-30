@@ -434,6 +434,20 @@ window.MathJax = {
       <canvas id="ldStep" class="short"></canvas>
       <div id="ldInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-h2kf">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Process noise W</span> <input type="number" id="h2W" step="any" min="0"></label>
+        <label><span data-i18n>Measurement noise V</span> <input type="number" id="h2V" step="any" min="0"></label>
+        <label><span data-i18n>Weight of u ρ</span> <input type="number" id="h2Rho" step="any" min="0"></label>
+        <label><span data-i18n>Loop</span> <select id="h2Loop"><option value="est" data-i18n>Estimation (u a unit step)</option><option value="lqg" data-i18n>LQG (H2) control</option></select></label>
+        <label><span data-i18n>State shown</span> <select id="h2State"></select></label>
+        <label><span data-i18n>Seed of the noises</span> <input type="number" id="h2Seed" step="1" min="0"></label>
+      </div>
+      <canvas id="h2Out" class="short"></canvas>
+      <canvas id="h2X" class="short"></canvas>
+      <div id="h2Info" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

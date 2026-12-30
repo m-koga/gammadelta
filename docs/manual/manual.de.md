@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.66.1** (2026-12-30)
+**Version 0.67.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -67,6 +67,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.11 Lineare Matrixungleichungen (LMI)](#711-lineare-matrixungleichungen-lmi)
   - [7.12 Analyse mit LMIs](#712-analyse-mit-lmis)
   - [7.13 Entwurf mit LMIs](#713-entwurf-mit-lmis)
+  - [7.14 H2-Regelung und Kalman-Filter](#714-h2-regelung-und-kalman-filter)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -117,7 +118,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -377,6 +378,12 @@ Die Matrix des Regelkreises ist multiaffin in den Parametern (in den Kehrwerten 
 **Entwurf mit LMIs** entwirft mit LMIs eine Zustandsrückführung u = Kx für die Strecke der Einstellungen, mit der Eingangsstörung w, die zusammen mit u eingreift, und dem Ausgang z = [y; ρu]. Das **Ziel** ist die H2-Norm oder die H∞-Norm von w nach z, mit dem **Gewicht von u ρ**; die **Abklingrate α** verlangt Realteile der Pole des Regelkreises unter −α, die **Dämpfung ζ** eine Dämpfung von mindestens ζ (0 schaltet sie jeweils ab). Mit **Alle Ecken des Quaders** muss dasselbe K die LMIs an allen Ecken des Quaders der Karte **Unsichere Parameter** erfüllen (ein quadratisch stabilisierendes K). Die LMIs sind in X ≻ 0 und Y = KX geschrieben, so dass K = YX⁻¹; zuerst wird die kleinste Schranke bestimmt, dann K beim 1,05-Fachen deutlich im Inneren der LMIs gewählt.
 
 Das Diagramm zeigt die Pole des Regelkreises (nominell und an den Ecken des Quaders) mit dem Rand des Gebiets, darunter die Antwort von y auf einen Einheitssprung von w. Die Tabelle gibt K, die Schranke der LMIs (γ oder √tr W), die Norm mit K bei der nominellen Strecke und die größte an den Ecken, den größten Realteil und die kleinste Dämpfung der Pole, den schnellsten Pol und ob die Pole im Gebiet liegen. Mit Gebiet und Ziel in einem X liegt die Schranke über der tatsächlich erreichten Norm: der Preis einer gemeinsamen Lyapunov-Matrix. Mit dem H∞-Ziel und kleinem ρ liegt die Schranke nahe bei ρ: eine konstante Störung muss durch u ausgeglichen werden. Darunter gibt die Tabelle zum Vergleich γ_opt der H∞-Ausgangsrückführung der Mixed-Sensitivity-Gewichte der Karte Regler nach den Riccati-Gleichungen und nach LMIs sowie ‖F_l(P, K)‖∞ und die Ordnung des für 1,1 γ_opt erstellten LMI-Reglers.
+
+### 7.14 H2-Regelung und Kalman-Filter
+
+**H2-Regelung und Kalman-Filter** fügt der Strecke der Einstellungen weißes Prozessrauschen w, das mit u eintritt, und weißes Messrauschen v, das zu y addiert wird, mit den Intensitäten **Prozessrauschen W** und **Messrauschen V** hinzu. Das Kalman-Filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) hat die Verstärkung L = PCᵀ/V; P, die Kovarianz des Schätzfehlers im stationären Zustand, löst die Riccati-Gleichung des Filters AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Der LQR u = −Kx minimiert E[yᵀy + ρuᵀu] mit dem **Gewicht von u ρ**, und der H2-(LQG-)Regler ist u = −Kx̂.
+
+Mit **Kreis** auf **Schätzung (u ein Einheitssprung)** zeigt das erste Diagramm das wahre y, das gemessene y + v und die Schätzung Cx̂ für einen Einheitssprung von u; mit **LQG-(H2-)Regelung** zeigt es y mit dem H2-Regler und y ohne Regelung unter demselben w. Das zweite Diagramm zeigt den **Angezeigten Zustand** und seine Schätzung mit dem Band x̂ ± 2σ aus P. Das Rauschen wird über jeden der 2000 Schritte konstant gehalten (Varianzen W/h und V/h); der **Startwert der Rauschsignale** ändert es. Die Tabelle gibt L, die Standardabweichungen √P_ii und die Effektivwerte der Fehler in der zweiten Hälfte der Simulation, die Pole des Filters, K und die Pole des Reglers, die H2-Norm des LQG-Kreises von den normierten Rauschsignalen nach [y; √ρ u] mit ihrem Quadrat zerlegt als tr(CᵀC P) + tr(X L V Lᵀ), und ob die Pole des geschlossenen Kreises die des Reglers und des Filters sind (die Separation). Der H2-Regler braucht D = 0.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

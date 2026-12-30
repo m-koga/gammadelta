@@ -84,6 +84,9 @@ the sources in `src/`.
   the end: μ of each iteration, the scalings and their fits, the record, and the best controller at the vertices.
 - **Design with LMIs**: a state feedback by LMIs (K = YX⁻¹) for the H2 or H∞ norm with an LMI region of the poles
   (decay rate and damping), on the plant or on every vertex of the box of the uncertain parameters.
+- **H2 control and the Kalman filter**: the plant with white process and measurement noise of given intensities; the
+  Kalman filter (its gain and steady error covariance), the LQR and the H2 (LQG) controller, a simulation of the
+  estimation or of the LQG loop, the H2 norm split into its two parts, and the separation of the poles.
 - **Analysis with LMIs**: the H∞ norm by the bounded real lemma and the H2 norm by its LMI against the Hamiltonian
   bisection and the Gramian; quadratic stability and a parameter-dependent Lyapunov matrix at the vertices of the box of
   the uncertain parameters, each as the largest scaling of the box, against the exact margin.
@@ -258,6 +261,7 @@ They check the following (`tests/` folder).
 | `sdp.test.ts` | Semidefinite programs (LMIs) against solutions known otherwise: a linear program, the largest eigenvalue, the Lyapunov equation, the H∞ norm by the bounded real lemma and the H2 norm |
 | `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies |
 | `lmi-design.test.ts` | Design with LMIs: the H2 state feedback against the LQR of the same weights, the LMI region of the poles, the robust state feedback at the vertices, the design of a state, the H∞ output feedback by LMIs against the Riccati equations |
+| `h2-kalman.test.ts` | H2 control and the Kalman filter: the filter and the LQR of a first-order plant against their closed forms, the H2 norm of the LQG loop against its two parts, the separation of the poles, the simulation against the steady covariance |
 | `lmi-analysis.test.ts` | Analysis with LMIs: the bounded real lemma and the H2 LMI against the Hamiltonian bisection and the Gramian, the residualization of a fast mode, quadratic stability of a pair with no common Lyapunov matrix, and the scalings k_Q < 1 < k_P ≤ k_m of the mass-spring-damper with a PI controller |
 | `lmi-plane.test.ts` | LMIs of two variables: the feasible sets, the solutions of the Schur complement, the Lyapunov inequality and a disk against their closed forms, the dual cost and the path, the errors of the entered matrices, the settings read back |
 | `dk.test.ts` | The fit of the scalings (an exact D(s) found again), H∞ control by LMIs against the Riccati design and with D₁₁ ≠ 0, and D–K iteration lowering the peak of μ of a robust performance problem |

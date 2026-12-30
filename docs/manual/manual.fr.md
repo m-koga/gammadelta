@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.66.1** (2026-12-30)
+**Version 0.67.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -67,6 +67,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.11 Inégalités matricielles linéaires (LMI)](#711-inégalités-matricielles-linéaires-lmi)
   - [7.12 Analyse par LMI](#712-analyse-par-lmi)
   - [7.13 Conception par LMI](#713-conception-par-lmi)
+  - [7.14 Commande H2 et filtre de Kalman](#714-commande-h2-et-filtre-de-kalman)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -117,7 +118,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI**, **Commande H2 et filtre de Kalman** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -377,6 +378,12 @@ La matrice de la boucle fermée est multi-affine en les paramètres (en les inve
 **Conception par LMI** conçoit par LMI un retour d’état u = Kx pour le procédé des réglages, avec la perturbation d’entrée w qui entre avec u et la sortie z = [y; ρu]. L’**Objectif** est la norme H2 ou la norme H∞ de w à z, avec le **Poids de u ρ** ; le **Taux de décroissance α** demande aux pôles en boucle fermée une partie réelle inférieure à −α, et l’**Amortissement ζ** un amortissement d’au moins ζ (0 supprime l’une ou l’autre). Avec **Tous les sommets de la boîte**, le même K doit satisfaire les LMI à tous les sommets de la boîte de la carte **Paramètres incertains** (un K qui stabilise quadratiquement). Les LMI sont écrites en X ≻ 0 et Y = KX, d’où K = YX⁻¹ ; la plus petite borne est d’abord trouvée, puis K est pris bien à l’intérieur des LMI à 1,05 fois celle-ci.
 
 Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la boîte) avec la frontière de la région, et en dessous la réponse de y à un échelon unité de w. Le tableau donne K, la borne des LMI (γ ou √tr W), la norme avec K pour le procédé nominal et la plus grande aux sommets, la plus grande partie réelle et le plus petit amortissement des pôles, le pôle le plus rapide, et si les pôles sont dans la région. Avec la région et l’objectif dans un seul X, la borne dépasse la norme atteinte : c’est le prix d’une matrice de Lyapunov commune. Avec l’objectif H∞ et un petit ρ, la borne est proche de ρ : une perturbation constante doit être compensée par u. En dessous, pour comparaison, le tableau donne γ_opt du retour de sortie H∞ des pondérations de sensibilité mixte de la carte Correcteur par les équations de Riccati et par LMI, ainsi que ‖F_l(P, K)‖∞ et l’ordre du correcteur LMI construit pour 1,1 γ_opt.
+
+### 7.14 Commande H2 et filtre de Kalman
+
+**Commande H2 et filtre de Kalman** ajoute au système des réglages un bruit de processus blanc w, qui entre avec u, et un bruit de mesure blanc v, ajouté à y, d’intensités **Bruit de processus W** et **Bruit de mesure V**. Le filtre de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) a le gain L = PCᵀ/V, où P, la covariance de l’erreur d’estimation en régime permanent, est solution de l’équation de Riccati du filtre AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Le LQR u = −Kx minimise E[yᵀy + ρuᵀu] avec le **Poids de u ρ**, et le correcteur H2 (LQG) est u = −Kx̂.
+
+Avec **Boucle** sur **Estimation (u un échelon unité)**, le premier graphique montre y vrai, y + v mesuré et l’estimation Cx̂ pour un échelon unité de u ; avec **Commande LQG (H2)**, il montre y avec le correcteur H2 et y sans commande sous le même w. Le second graphique montre l’**État affiché** et son estimation, avec la bande x̂ ± 2σ de P. Les bruits sont maintenus sur chacun des 2000 pas (variances W/h et V/h) ; la **Graine des bruits** les change. Le tableau donne L, les écarts types √P_ii et le RMS des erreurs dans la seconde moitié de la simulation, les pôles du filtre, K et les pôles du régulateur, la norme H2 de la boucle LQG des bruits normalisés vers [y; √ρ u] avec son carré décomposé en tr(CᵀC P) + tr(X L V Lᵀ), et si les pôles en boucle fermée sont ceux du régulateur et du filtre (la séparation). Le correcteur H2 demande D = 0.
 
 ## 8. Écrire les entrées : résumé
 

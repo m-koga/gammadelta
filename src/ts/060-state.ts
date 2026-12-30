@@ -79,6 +79,7 @@ export interface State {
   /** the panel Design with LMIs (101-lmi-design.ts): the objective, the weight ρ of u, the decay rate α and the
    *  damping ζ of the poles (0: none), and whether K must serve every vertex of the box */
   lmides: { obj: 'hinf' | 'h2'; rho: number; alpha: number; zeta: number; robust: boolean };
+  h2kf: { W: number; V: number; rho: number; loop: 'est' | 'lqg'; state: number; seed: number };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -181,6 +182,7 @@ export function defaultState(): State {
     },
     lmian: { sys: 'T' },
     lmides: { obj: 'h2', rho: 0.1, alpha: 0, zeta: 0, robust: false },
+    h2kf: { W: 0.01, V: 0.01, rho: 0.01, loop: 'est', state: 1, seed: 1 },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -315,6 +317,16 @@ function readLmides(o: Record<string, unknown>, st: State) {
   if (within(o.zeta, 0, 0.99)) d.zeta = o.zeta;
   if (typeof o.robust === 'boolean') d.robust = o.robust;
 }
+// H2 control and the Kalman filter: the intensities of the noises, ρ, the loop, the state shown and the seed
+function readH2kf(o: Record<string, unknown>, st: State) {
+  const d = st.h2kf;
+  if (within(o.W, 1e-12, 1e12)) d.W = o.W;
+  if (within(o.V, 1e-12, 1e12)) d.V = o.V;
+  if (within(o.rho, 1e-9, 1e9)) d.rho = o.rho;
+  if (o.loop === 'est' || o.loop === 'lqg') d.loop = o.loop;
+  if (within(o.state, 0, 20) && Number.isInteger(o.state)) d.state = o.state;
+  if (within(o.seed, 0, 1e9) && Number.isInteger(o.seed)) d.seed = o.seed;
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -399,6 +411,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['upar', readUpar],
   ['lmi', readLmi],
   ['lmides', readLmides],
+  ['h2kf', readH2kf],
   [
     'lmian',
     (o, st) => {
