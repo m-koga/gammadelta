@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.67.0** (2026-12-30)
+**Versão 0.67.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -381,9 +381,9 @@ O gráfico mostra os polos em malha fechada (nominal e nos vértices da caixa) c
 
 ### 7.14 Controle H2 e filtro de Kalman
 
-**Controle H2 e filtro de Kalman** acrescenta à planta das configurações um ruído de processo branco w, que entra com u, e um ruído de medição branco v, somado a y, com as intensidades **Ruído de processo W** e **Ruído de medição V**. O filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tem o ganho L = PCᵀ/V, onde P, a covariância do erro de estimação em regime permanente, resolve a equação de Riccati do filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. O LQR u = −Kx minimiza E[yᵀy + ρuᵀu] com o **Peso de u ρ**, e o controlador H2 (LQG) é u = −Kx̂.
+**Controle H2 e filtro de Kalman** acrescenta à planta das configurações um ruído de processo branco w, que entra com u, e um ruído de medição branco v, somado a y, com as intensidades **Ruído de processo W** e **Ruído de medição V**. O filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tem o ganho L = PCᵀ/V, onde P, a covariância do erro de estimação em regime permanente, resolve a equação de Riccati do filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. O LQR u = −Kx minimiza E[yᵀy + ρ²uᵀu] com o **Peso de u ρ**, e o controlador H2 (LQG) é u = −Kx̂.
 
-Com **Malha** em **Estimação (u um degrau unitário)**, o primeiro gráfico mostra o y verdadeiro, o y + v medido e a estimativa Cx̂ para um degrau unitário de u; com **Controle LQG (H2)**, mostra y com o controlador H2 e y sem controle sob o mesmo w. O segundo gráfico mostra o **Estado mostrado** e sua estimativa, com a faixa x̂ ± 2σ de P. Os ruídos são mantidos constantes em cada um dos 2000 passos (variâncias W/h e V/h); a **Semente dos ruídos** os muda. A tabela dá L, os desvios padrão √P_ii e o RMS dos erros na segunda metade da simulação, os polos do filtro, K e os polos do regulador, a norma H2 da malha LQG dos ruídos normalizados para [y; √ρ u] com seu quadrado decomposto em tr(CᵀC P) + tr(X L V Lᵀ), e se os polos em malha fechada são os do regulador e do filtro (a separação). O controlador H2 requer D = 0.
+Com **Malha** em **Estimação (u um degrau unitário)**, o primeiro gráfico mostra o y verdadeiro, o y + v medido e a estimativa Cx̂ para um degrau unitário de u; com **Controle LQG (H2)**, mostra y com o controlador H2 e y sem controle sob o mesmo w. O segundo gráfico mostra o **Estado mostrado** e sua estimativa, com a faixa x̂ ± 2σ de P. Os ruídos são mantidos constantes em cada um dos 2000 passos (variâncias W/h e V/h); a **Semente dos ruídos** os muda. A tabela dá L, os desvios padrão √P_ii e o RMS dos erros na segunda metade da simulação, os polos do filtro, K e os polos do regulador, a norma H2 da malha LQG dos ruídos normalizados para [y; ρu] com seu quadrado decomposto em tr(CᵀC P) + tr(X L V Lᵀ), e se os polos em malha fechada são os do regulador e do filtro (a separação). O controlador H2 requer D = 0.
 
 ## 8. Como escrever as entradas: resumo
 

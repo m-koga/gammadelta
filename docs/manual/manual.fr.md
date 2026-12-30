@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.67.0** (2026-12-30)
+**Version 0.67.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -381,9 +381,9 @@ Le graphique montre les pôles en boucle fermée (nominal et aux sommets de la b
 
 ### 7.14 Commande H2 et filtre de Kalman
 
-**Commande H2 et filtre de Kalman** ajoute au système des réglages un bruit de processus blanc w, qui entre avec u, et un bruit de mesure blanc v, ajouté à y, d’intensités **Bruit de processus W** et **Bruit de mesure V**. Le filtre de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) a le gain L = PCᵀ/V, où P, la covariance de l’erreur d’estimation en régime permanent, est solution de l’équation de Riccati du filtre AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Le LQR u = −Kx minimise E[yᵀy + ρuᵀu] avec le **Poids de u ρ**, et le correcteur H2 (LQG) est u = −Kx̂.
+**Commande H2 et filtre de Kalman** ajoute au système des réglages un bruit de processus blanc w, qui entre avec u, et un bruit de mesure blanc v, ajouté à y, d’intensités **Bruit de processus W** et **Bruit de mesure V**. Le filtre de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) a le gain L = PCᵀ/V, où P, la covariance de l’erreur d’estimation en régime permanent, est solution de l’équation de Riccati du filtre AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Le LQR u = −Kx minimise E[yᵀy + ρ²uᵀu] avec le **Poids de u ρ**, et le correcteur H2 (LQG) est u = −Kx̂.
 
-Avec **Boucle** sur **Estimation (u un échelon unité)**, le premier graphique montre y vrai, y + v mesuré et l’estimation Cx̂ pour un échelon unité de u ; avec **Commande LQG (H2)**, il montre y avec le correcteur H2 et y sans commande sous le même w. Le second graphique montre l’**État affiché** et son estimation, avec la bande x̂ ± 2σ de P. Les bruits sont maintenus sur chacun des 2000 pas (variances W/h et V/h) ; la **Graine des bruits** les change. Le tableau donne L, les écarts types √P_ii et le RMS des erreurs dans la seconde moitié de la simulation, les pôles du filtre, K et les pôles du régulateur, la norme H2 de la boucle LQG des bruits normalisés vers [y; √ρ u] avec son carré décomposé en tr(CᵀC P) + tr(X L V Lᵀ), et si les pôles en boucle fermée sont ceux du régulateur et du filtre (la séparation). Le correcteur H2 demande D = 0.
+Avec **Boucle** sur **Estimation (u un échelon unité)**, le premier graphique montre y vrai, y + v mesuré et l’estimation Cx̂ pour un échelon unité de u ; avec **Commande LQG (H2)**, il montre y avec le correcteur H2 et y sans commande sous le même w. Le second graphique montre l’**État affiché** et son estimation, avec la bande x̂ ± 2σ de P. Les bruits sont maintenus sur chacun des 2000 pas (variances W/h et V/h) ; la **Graine des bruits** les change. Le tableau donne L, les écarts types √P_ii et le RMS des erreurs dans la seconde moitié de la simulation, les pôles du filtre, K et les pôles du régulateur, la norme H2 de la boucle LQG des bruits normalisés vers [y; ρu] avec son carré décomposé en tr(CᵀC P) + tr(X L V Lᵀ), et si les pôles en boucle fermée sont ceux du régulateur et du filtre (la séparation). Le correcteur H2 demande D = 0.
 
 ## 8. Écrire les entrées : résumé
 

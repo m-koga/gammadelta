@@ -5,9 +5,10 @@
    (W·I, entering with u) and white measurement noise v of intensity V (V·I) added to y:
    - the Kalman filter x̂' = Ax̂ + Bu + L(y + v − Cx̂ − Du), L = PCᵀ/V, P the stabilizing solution of the filter
      Riccati equation AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0 (P the covariance of the error x − x̂ in the steady state);
-   - the LQR u = −Kx of J = E[yᵀy + ρuᵀu] (Q = CᵀC, R = ρI), K = BᵀX/ρ, AᵀX + XA − XBBᵀX/ρ + CᵀC = 0;
+   - the LQR u = −Kx of J = E[yᵀy + ρ²uᵀu] (Q = CᵀC, R = ρ²I; ρ as in z = [y; ρu] of 101-lmi-design.ts), K = BᵀX/ρ²,
+     AᵀX + XA − XBBᵀX/ρ² + CᵀC = 0;
    - the H2 (LQG) controller u = −Kx̂ (separation): K(s) = K(sI − A + BK + LC)⁻¹L in negative feedback (D = 0), the
-     closed loop from the normalized noises [ŵ; v̂] (w = √W ŵ, v = √V v̂) to z = [y; √ρ u], whose H2 norm squared is
+     closed loop from the normalized noises [ŵ; v̂] (w = √W ŵ, v = √V v̂) to z = [y; ρu], whose H2 norm squared is
      tr(CᵀC P) + tr(X LVLᵀ), and whose poles are those of A − BK and of A − LC;
    - a simulation with the noises held over each step (variances W/h and V/h, pseudo-random with a seed): the
      estimation of the states with a known unit step u, or the regulation of the LQG loop against the noises. */
@@ -28,17 +29,17 @@ export function kalmanFilter(G: SS, W: number, V: number) {
   return { P, L, poles: eig(sub(G.A, mul(L, G.C))) };
 }
 
-/** The LQR of G for J = E[yᵀy + ρuᵀu]: X, K (u = −Kx) and the poles of A − BK; null when there is no stabilizing
+/** The LQR of G for J = E[yᵀy + ρ²uᵀu]: X, K (u = −Kx) and the poles of A − BK; null when there is no stabilizing
  *  solution */
 export function lqrGain(G: SS, rho: number) {
-  const X = care(G.A, G.B, mul(transpose(G.C), G.C), scale(eye(G.m), rho));
+  const X = care(G.A, G.B, mul(transpose(G.C), G.C), scale(eye(G.m), rho * rho));
   if (!X) return null;
-  const K = scale(mul(transpose(G.B), X), 1 / rho);
+  const K = scale(mul(transpose(G.B), X), 1 / (rho * rho));
   return { X, K, poles: eig(sub(G.A, mul(G.B, K))) };
 }
 
 /** The H2 (LQG) controller of G for W, V and ρ (D = 0): the filter, the regulator, the controller K(s) (negative
- *  feedback), the closed loop from [ŵ; v̂] to [y; √ρ u] with its H2 norm and the two parts of its square, and its
+ *  feedback), the closed loop from [ŵ; v̂] to [y; ρu] with its H2 norm and the two parts of its square, and its
  *  poles; null when D ≠ 0 or a Riccati equation fails */
 export function h2Control(G: SS, W: number, V: number, rho: number) {
   if (G.D.some(r => r.some(x => x !== 0))) return null;
@@ -61,7 +62,7 @@ export function h2Control(G: SS, W: number, V: number, rho: number) {
     ],
     Ccl = [
       ...C.map(r => [...r, ...new Array<number>(n).fill(0)]),
-      ...K.map(r => [...new Array<number>(n).fill(0), ...r.map(x => -x * Math.sqrt(rho))]),
+      ...K.map(r => [...new Array<number>(n).fill(0), ...r.map(x => -x * rho)]),
     ],
     CL = ss(Acl, Bcl, Ccl, zeros(p + m, m + p)),
     est = trace(mul(mul(transpose(C), C), kal.P)),

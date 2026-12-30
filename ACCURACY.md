@@ -264,12 +264,12 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | Computation | Result | Reference | Relative error or check |
 |---|---|---|---|
 | error covariance P of ẋ = −2x + 3(u + w), W = 0.5, V = 0.1 | 0.5000000000 | 0.5000000000 (closed form) | 0 |
-| LQR gain K of the same plant, ρ = 0.2 | 1.666666667 | 1.666666667 (closed form) | 1.3e-16 |
-| H2 norm² of the LQG loop of twoMotor (W = V = ρ = 0.01) | 1.061548547 | 1.061548547 = tr(CᵀCP) + tr(XLVLᵀ) | 8.4e-16 |
+| LQR gain K of the same plant, ρ = 0.2 | 4.377581983 | 4.377581983 (closed form) | 2.0e-16 |
+| H2 norm² of the LQG loop of twoMotor (W = V = 0.01, ρ = 0.1) | 1.061548547 | 1.061548547 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
 | closed-loop poles of twoMotor = those of A − BK and A − LC | 6 | the separation | passes |
-| H2 norm² of the LQG loop of msd (W = V = ρ = 0.01) | 0.002598349394 | 0.002598349394 = tr(CᵀCP) + tr(XLVLᵀ) | 5.0e-16 |
+| H2 norm² of the LQG loop of msd (W = V = 0.01, ρ = 0.1) | 0.002598349394 | 0.002598349394 = tr(CᵀCP) + tr(XLVLᵀ) | 1.7e-16 |
 | closed-loop poles of msd = those of A − BK and A − LC | 4 | the separation | passes |
-| H2 norm² of the LQG loop of lag (W = V = ρ = 0.01) | 0.004297406942 | 0.004297406942 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
+| H2 norm² of the LQG loop of lag (W = V = 0.01, ρ = 0.1) | 0.004297406942 | 0.004297406942 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
 | closed-loop poles of lag = those of A − BK and A − LC | 2 | the separation | passes |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).

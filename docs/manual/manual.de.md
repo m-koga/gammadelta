@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.67.0** (2026-12-30)
+**Version 0.67.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -381,9 +381,9 @@ Das Diagramm zeigt die Pole des Regelkreises (nominell und an den Ecken des Quad
 
 ### 7.14 H2-Regelung und Kalman-Filter
 
-**H2-Regelung und Kalman-Filter** fügt der Strecke der Einstellungen weißes Prozessrauschen w, das mit u eintritt, und weißes Messrauschen v, das zu y addiert wird, mit den Intensitäten **Prozessrauschen W** und **Messrauschen V** hinzu. Das Kalman-Filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) hat die Verstärkung L = PCᵀ/V; P, die Kovarianz des Schätzfehlers im stationären Zustand, löst die Riccati-Gleichung des Filters AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Der LQR u = −Kx minimiert E[yᵀy + ρuᵀu] mit dem **Gewicht von u ρ**, und der H2-(LQG-)Regler ist u = −Kx̂.
+**H2-Regelung und Kalman-Filter** fügt der Strecke der Einstellungen weißes Prozessrauschen w, das mit u eintritt, und weißes Messrauschen v, das zu y addiert wird, mit den Intensitäten **Prozessrauschen W** und **Messrauschen V** hinzu. Das Kalman-Filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) hat die Verstärkung L = PCᵀ/V; P, die Kovarianz des Schätzfehlers im stationären Zustand, löst die Riccati-Gleichung des Filters AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. Der LQR u = −Kx minimiert E[yᵀy + ρ²uᵀu] mit dem **Gewicht von u ρ**, und der H2-(LQG-)Regler ist u = −Kx̂.
 
-Mit **Kreis** auf **Schätzung (u ein Einheitssprung)** zeigt das erste Diagramm das wahre y, das gemessene y + v und die Schätzung Cx̂ für einen Einheitssprung von u; mit **LQG-(H2-)Regelung** zeigt es y mit dem H2-Regler und y ohne Regelung unter demselben w. Das zweite Diagramm zeigt den **Angezeigten Zustand** und seine Schätzung mit dem Band x̂ ± 2σ aus P. Das Rauschen wird über jeden der 2000 Schritte konstant gehalten (Varianzen W/h und V/h); der **Startwert der Rauschsignale** ändert es. Die Tabelle gibt L, die Standardabweichungen √P_ii und die Effektivwerte der Fehler in der zweiten Hälfte der Simulation, die Pole des Filters, K und die Pole des Reglers, die H2-Norm des LQG-Kreises von den normierten Rauschsignalen nach [y; √ρ u] mit ihrem Quadrat zerlegt als tr(CᵀC P) + tr(X L V Lᵀ), und ob die Pole des geschlossenen Kreises die des Reglers und des Filters sind (die Separation). Der H2-Regler braucht D = 0.
+Mit **Kreis** auf **Schätzung (u ein Einheitssprung)** zeigt das erste Diagramm das wahre y, das gemessene y + v und die Schätzung Cx̂ für einen Einheitssprung von u; mit **LQG-(H2-)Regelung** zeigt es y mit dem H2-Regler und y ohne Regelung unter demselben w. Das zweite Diagramm zeigt den **Angezeigten Zustand** und seine Schätzung mit dem Band x̂ ± 2σ aus P. Das Rauschen wird über jeden der 2000 Schritte konstant gehalten (Varianzen W/h und V/h); der **Startwert der Rauschsignale** ändert es. Die Tabelle gibt L, die Standardabweichungen √P_ii und die Effektivwerte der Fehler in der zweiten Hälfte der Simulation, die Pole des Filters, K und die Pole des Reglers, die H2-Norm des LQG-Kreises von den normierten Rauschsignalen nach [y; ρu] mit ihrem Quadrat zerlegt als tr(CᵀC P) + tr(X L V Lᵀ), und ob die Pole des geschlossenen Kreises die des Reglers und des Filters sind (die Separation). Der H2-Regler braucht D = 0.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.67.0** (2026-12-30)
+**Versión 0.67.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -381,9 +381,9 @@ El gráfico muestra los polos en lazo cerrado (nominal y en los vértices de la 
 
 ### 7.14 Control H2 y filtro de Kalman
 
-**Control H2 y filtro de Kalman** añade a la planta de los ajustes un ruido de proceso blanco w, que entra con u, y un ruido de medición blanco v, sumado a y, con las intensidades **Ruido de proceso W** y **Ruido de medición V**. El filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tiene la ganancia L = PCᵀ/V, donde P, la covarianza del error de estimación en régimen permanente, resuelve la ecuación de Riccati del filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. El LQR u = −Kx minimiza E[yᵀy + ρuᵀu] con el **Peso de u ρ**, y el controlador H2 (LQG) es u = −Kx̂.
+**Control H2 y filtro de Kalman** añade a la planta de los ajustes un ruido de proceso blanco w, que entra con u, y un ruido de medición blanco v, sumado a y, con las intensidades **Ruido de proceso W** y **Ruido de medición V**. El filtro de Kalman x̂' = Ax̂ + Bu + L(y + v − Cx̂) tiene la ganancia L = PCᵀ/V, donde P, la covarianza del error de estimación en régimen permanente, resuelve la ecuación de Riccati del filtro AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. El LQR u = −Kx minimiza E[yᵀy + ρ²uᵀu] con el **Peso de u ρ**, y el controlador H2 (LQG) es u = −Kx̂.
 
-Con **Lazo** en **Estimación (u un escalón unitario)**, la primera gráfica muestra el y verdadero, el y + v medido y la estimación Cx̂ para un escalón unitario de u; con **Control LQG (H2)**, muestra y con el controlador H2 e y sin control bajo el mismo w. La segunda gráfica muestra el **Estado mostrado** y su estimación, con la banda x̂ ± 2σ de P. Los ruidos se mantienen constantes en cada uno de los 2000 pasos (varianzas W/h y V/h); la **Semilla de los ruidos** los cambia. La tabla da L, las desviaciones típicas √P_ii y el RMS de los errores en la segunda mitad de la simulación, los polos del filtro, K y los polos del regulador, la norma H2 del lazo LQG de los ruidos normalizados a [y; √ρ u] con su cuadrado descompuesto en tr(CᵀC P) + tr(X L V Lᵀ), y si los polos en lazo cerrado son los del regulador y del filtro (la separación). El controlador H2 requiere D = 0.
+Con **Lazo** en **Estimación (u un escalón unitario)**, la primera gráfica muestra el y verdadero, el y + v medido y la estimación Cx̂ para un escalón unitario de u; con **Control LQG (H2)**, muestra y con el controlador H2 e y sin control bajo el mismo w. La segunda gráfica muestra el **Estado mostrado** y su estimación, con la banda x̂ ± 2σ de P. Los ruidos se mantienen constantes en cada uno de los 2000 pasos (varianzas W/h y V/h); la **Semilla de los ruidos** los cambia. La tabla da L, las desviaciones típicas √P_ii y el RMS de los errores en la segunda mitad de la simulación, los polos del filtro, K y los polos del regulador, la norma H2 del lazo LQG de los ruidos normalizados a [y; ρu] con su cuadrado descompuesto en tr(CᵀC P) + tr(X L V Lᵀ), y si los polos en lazo cerrado son los del regulador y del filtro (la separación). El controlador H2 requiere D = 0.
 
 ## 8. Cómo escribir las entradas: resumen
 

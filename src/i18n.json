@@ -9008,16 +9008,16 @@
   "pt": "Polos do filtro A − LC",
   "ru": "Полюсы фильтра A − LC"
  },
- "LQR gain K (Q = CᵀC, R = ρI)": {
-  "ja": "LQR のゲイン K（Q = CᵀC，R = ρI）",
-  "zh": "LQR 增益 K（Q = CᵀC，R = ρI）",
-  "ko": "LQR 이득 K (Q = CᵀC, R = ρI)",
-  "th": "อัตราขยาย LQR K (Q = CᵀC, R = ρI)",
-  "fr": "Gain LQR K (Q = CᵀC, R = ρI)",
-  "de": "LQR-Verstärkung K (Q = CᵀC, R = ρI)",
-  "es": "Ganancia LQR K (Q = CᵀC, R = ρI)",
-  "pt": "Ganho LQR K (Q = CᵀC, R = ρI)",
-  "ru": "Коэффициент LQR K (Q = CᵀC, R = ρI)"
+ "LQR gain K (Q = CᵀC, R = ρ²I)": {
+  "ja": "LQR のゲイン K（Q = CᵀC，R = ρ²I）",
+  "zh": "LQR 增益 K（Q = CᵀC，R = ρ²I）",
+  "ko": "LQR 이득 K (Q = CᵀC, R = ρ²I)",
+  "th": "อัตราขยาย LQR K (Q = CᵀC, R = ρ²I)",
+  "fr": "Gain LQR K (Q = CᵀC, R = ρ²I)",
+  "de": "LQR-Verstärkung K (Q = CᵀC, R = ρ²I)",
+  "es": "Ganancia LQR K (Q = CᵀC, R = ρ²I)",
+  "pt": "Ganho LQR K (Q = CᵀC, R = ρ²I)",
+  "ru": "Коэффициент LQR K (Q = CᵀC, R = ρ²I)"
  },
  "Poles of the regulator A − BK": {
   "ja": "レギュレータの極 A − BK",
@@ -9030,16 +9030,16 @@
   "pt": "Polos do regulador A − BK",
   "ru": "Полюсы регулятора A − BK"
  },
- "H2 norm of the LQG loop from [w; v] to [y; √ρ u]": {
-  "ja": "LQG ループの [w; v] から [y; √ρ u] への H2 ノルム",
-  "zh": "LQG 回路从 [w; v] 到 [y; √ρ u] 的 H2 范数",
-  "ko": "LQG 루프의 [w; v]에서 [y; √ρ u]로의 H2 노름",
-  "th": "นอร์ม H2 ของลูป LQG จาก [w; v] ไป [y; √ρ u]",
-  "fr": "Norme H2 de la boucle LQG de [w; v] vers [y; √ρ u]",
-  "de": "H2-Norm des LQG-Kreises von [w; v] nach [y; √ρ u]",
-  "es": "Norma H2 del lazo LQG de [w; v] a [y; √ρ u]",
-  "pt": "Norma H2 da malha LQG de [w; v] para [y; √ρ u]",
-  "ru": "H2-норма контура LQG от [w; v] к [y; √ρ u]"
+ "H2 norm of the LQG loop from [w; v] to [y; ρu]": {
+  "ja": "LQG ループの [w; v] から [y; ρu] への H2 ノルム",
+  "zh": "LQG 回路从 [w; v] 到 [y; ρu] 的 H2 范数",
+  "ko": "LQG 루프의 [w; v]에서 [y; ρu]로의 H2 노름",
+  "th": "นอร์ม H2 ของลูป LQG จาก [w; v] ไป [y; ρu]",
+  "fr": "Norme H2 de la boucle LQG de [w; v] vers [y; ρu]",
+  "de": "H2-Norm des LQG-Kreises von [w; v] nach [y; ρu]",
+  "es": "Norma H2 del lazo LQG de [w; v] a [y; ρu]",
+  "pt": "Norma H2 da malha LQG de [w; v] para [y; ρu]",
+  "ru": "H2-норма контура LQG от [w; v] к [y; ρu]"
  },
  "Its square = tr(CᵀC P) + tr(X L V Lᵀ)": {
   "ja": "その 2 乗 = tr(CᵀC P) + tr(X L V Lᵀ)",

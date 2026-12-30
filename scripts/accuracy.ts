@@ -561,12 +561,12 @@ table(
     rho = 0.2,
     G1 = ss([[-a]], [[b]], [[1]], [[0]]),
     P1 = V * (-a + Math.sqrt(a * a + (b * b * W) / V)),
-    X1 = (rho / (b * b)) * (-a + Math.sqrt(a * a + (b * b) / rho)),
+    X1 = ((rho * rho) / (b * b)) * (-a + Math.sqrt(a * a + (b * b) / (rho * rho))),
     kal = kalmanFilter(G1, W, V)!,
     reg = lqrGain(G1, rho)!,
     lqg = (['twoMotor', 'msd', 'lag'] as const).map(k => ({
       k,
-      h: h2Control(MODELS[k].sys(defaultState().p[k]), 0.01, 0.01, 0.01)!,
+      h: h2Control(MODELS[k].sys(defaultState().p[k]), 0.01, 0.01, 0.1)!,
     }));
   table(
     tr('H2 control and the Kalman filter', 'H2 制御とカルマンフィルタ'),
@@ -589,14 +589,14 @@ table(
       [
         tr('LQR gain K of the same plant, ρ = 0.2', '同じ系の LQR のゲイン K（ρ = 0.2）'),
         reg.K[0][0].toPrecision(10),
-        `${((b * X1) / rho).toPrecision(10)} ${tr('(closed form)', '（閉じた式）')}`,
-        e(rel(reg.K[0][0], (b * X1) / rho)),
+        `${((b * X1) / (rho * rho)).toPrecision(10)} ${tr('(closed form)', '（閉じた式）')}`,
+        e(rel(reg.K[0][0], (b * X1) / (rho * rho))),
       ],
       ...lqg.flatMap(({ k, h }): string[][] => [
         [
           tr(
-            `H2 norm² of the LQG loop of ${k} (W = V = ρ = 0.01)`,
-            `${k} の LQG ループの H2 ノルムの 2 乗（W = V = ρ = 0.01）`,
+            `H2 norm² of the LQG loop of ${k} (W = V = 0.01, ρ = 0.1)`,
+            `${k} の LQG ループの H2 ノルムの 2 乗（W = V = 0.01，ρ = 0.1）`,
           ),
           (h.h2 ** 2).toPrecision(10),
           `${(h.est + h.con).toPrecision(10)} = tr(CᵀCP) + tr(XLVLᵀ)`,

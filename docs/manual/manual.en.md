@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.67.0** (2026-12-30)
+**Version 0.67.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -381,9 +381,9 @@ The plot shows the closed-loop poles (nominal, and at the vertices of the box) w
 
 ### 7.14 H2 control and the Kalman filter
 
-**H2 control and the Kalman filter** adds white process noise w, entering with u, and white measurement noise v, added to y, to the plant of the settings, with the intensities **Process noise W** and **Measurement noise V**. The Kalman filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) has the gain L = PCᵀ/V, where P, the covariance of the estimation error in the steady state, solves the filter Riccati equation AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. The LQR u = −Kx minimizes E[yᵀy + ρuᵀu] with the **Weight of u ρ**, and the H2 (LQG) controller is u = −Kx̂.
+**H2 control and the Kalman filter** adds white process noise w, entering with u, and white measurement noise v, added to y, to the plant of the settings, with the intensities **Process noise W** and **Measurement noise V**. The Kalman filter x̂' = Ax̂ + Bu + L(y + v − Cx̂) has the gain L = PCᵀ/V, where P, the covariance of the estimation error in the steady state, solves the filter Riccati equation AP + PAᵀ − PCᵀCP/V + W BBᵀ = 0. The LQR u = −Kx minimizes E[yᵀy + ρ²uᵀu] with the **Weight of u ρ**, and the H2 (LQG) controller is u = −Kx̂.
 
-With **Loop** set to **Estimation (u a unit step)**, the first plot shows the true y, the measured y + v and the estimate Cx̂ for a unit step of u; with **LQG (H2) control**, it shows y with the H2 controller and y without control under the same w. The second plot shows the **State shown** and its estimate, with the band x̂ ± 2σ of P. The noises are held over each of 2000 steps (variances W/h and V/h); the **Seed of the noises** changes them. The table gives L, the standard deviations √P_ii and the RMS of the errors in the second half of the simulation, the poles of the filter, K and the poles of the regulator, the H2 norm of the LQG loop from the normalized noises to [y; √ρ u] with its square split as tr(CᵀC P) + tr(X L V Lᵀ), and whether the closed-loop poles are those of the regulator and of the filter (the separation). The H2 controller needs D = 0.
+With **Loop** set to **Estimation (u a unit step)**, the first plot shows the true y, the measured y + v and the estimate Cx̂ for a unit step of u; with **LQG (H2) control**, it shows y with the H2 controller and y without control under the same w. The second plot shows the **State shown** and its estimate, with the band x̂ ± 2σ of P. The noises are held over each of 2000 steps (variances W/h and V/h); the **Seed of the noises** changes them. The table gives L, the standard deviations √P_ii and the RMS of the errors in the second half of the simulation, the poles of the filter, K and the poles of the regulator, the H2 norm of the LQG loop from the normalized noises to [y; ρu] with its square split as tr(CᵀC P) + tr(X L V Lᵀ), and whether the closed-loop poles are those of the regulator and of the filter (the separation). The H2 controller needs D = 0.
 
 ## 8. Writing the inputs: a summary
 

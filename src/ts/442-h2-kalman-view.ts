@@ -121,9 +121,9 @@ function drawH2(_r: Result, st: State) {
 // T: Standard deviations of the estimation errors √P_ii
 // T: RMS of the estimation errors in the simulation (second half)
 // T: Poles of the filter A − LC
-// T: LQR gain K (Q = CᵀC, R = ρI)
+// T: LQR gain K (Q = CᵀC, R = ρ²I)
 // T: Poles of the regulator A − BK
-// T: H2 norm of the LQG loop from [w; v] to [y; √ρ u]
+// T: H2 norm of the LQG loop from [w; v] to [y; ρu]
 // T: Its square = tr(CᵀC P) + tr(X L V Lᵀ)
 // T: Closed-loop poles = those of A − BK and A − LC
 // T: The H2 controller needs a strictly proper plant (D = 0)
@@ -140,9 +140,9 @@ function rows(d: NonNullable<ReturnType<typeof h2Panel>>): Row[] {
   if (!h) return [...head, [T('The H2 controller needs a strictly proper plant (D = 0)'), '']];
   return [
     ...head,
-    [T('LQR gain K (Q = CᵀC, R = ρI)'), h.reg.K.length === 1 ? list(h.reg.K[0]) : matrix(h.reg.K)],
+    [T('LQR gain K (Q = CᵀC, R = ρ²I)'), h.reg.K.length === 1 ? list(h.reg.K[0]) : matrix(h.reg.K)],
     [T('Poles of the regulator A − BK'), poles(h.reg.poles)],
-    [T('H2 norm of the LQG loop from [w; v] to [y; √ρ u]'), num(h.h2)],
+    [T('H2 norm of the LQG loop from [w; v] to [y; ρu]'), num(h.h2)],
     [T('Its square = tr(CᵀC P) + tr(X L V Lᵀ)'), `${num(h.est)} + ${num(h.con)} = ${num(h.est + h.con)}`],
     [T('Closed-loop poles = those of A − BK and A − LC'), ...yesNo(samePoles(h.poles, h.reg.poles, h.kal.poles))],
   ];

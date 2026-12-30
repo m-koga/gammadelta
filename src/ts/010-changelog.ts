@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.67.1',
+    d: '2026-12-30',
+    en: [
+      'Fix: in the panel H2 control and the Kalman filter the weight ρ of u has the meaning it has in Design with LMIs, z = [y; ρu] (the LQR of J = E[yᵀy + ρ²uᵀu], R = ρ²I), with the default 0.1; it was R = ρI.',
+    ],
+    ja: [
+      '修正：パネル「H2 制御とカルマンフィルタ」の u の重み ρ を，「LMI による設計」と同じ意味 z = [y; ρu]（J = E[yᵀy + ρ²uᵀu] の LQR，R = ρ²I）にし，既定値を 0.1 にした．これまでは R = ρI だった．',
+    ],
+  },
+  {
     v: '0.67.0',
     d: '2026-12-30',
     en: [

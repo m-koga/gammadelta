@@ -182,7 +182,7 @@ export function defaultState(): State {
     },
     lmian: { sys: 'T' },
     lmides: { obj: 'h2', rho: 0.1, alpha: 0, zeta: 0, robust: false },
-    h2kf: { W: 0.01, V: 0.01, rho: 0.01, loop: 'est', state: 1, seed: 1 },
+    h2kf: { W: 0.01, V: 0.01, rho: 0.1, loop: 'est', state: 1, seed: 1 },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
