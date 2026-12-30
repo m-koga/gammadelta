@@ -85,6 +85,7 @@ type PlotGroup = keyof typeof PLOT_GROUPS;
 // T: Gain scheduling and LPV
 // T: Controller reduction
 // T: Sampled-data control
+// T: Comparison of the robust designs
 const PANELS = {
   task: { name: 'Design task', min: 320, exercise: true },
   quiz: { name: 'Self-check exercise', min: 300, exercise: true },
@@ -132,6 +133,7 @@ const PANELS = {
   lpv: { name: 'Gain scheduling and LPV', analysis: true, min: 320 },
   kred: { name: 'Controller reduction', analysis: true, min: 320 },
   sdata: { name: 'Sampled-data control', analysis: true, min: 320 },
+  robcomp: { name: 'Comparison of the robust designs', analysis: true, min: 320 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];

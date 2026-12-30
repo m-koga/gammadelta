@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.71.2** (2026-12-30)
+**Version 0.72.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -72,6 +72,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.16 Gain-Scheduling und LPV](#716-gain-scheduling-und-lpv)
   - [7.17 Reglerreduktion](#717-reglerreduktion)
   - [7.18 Abtastregelung](#718-abtastregelung)
+  - [7.19 Vergleich der robusten Entwürfe](#719-vergleich-der-robusten-entwürfe)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -122,7 +123,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV**, **Reglerreduktion**, **Abtastregelung** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV**, **Reglerreduktion**, **Abtastregelung**, **Vergleich der robusten Entwürfe** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -413,6 +414,12 @@ Das erste Diagramm zeigt die Verstärkungen von K, von K_r und ihrer Differenz; 
 
 Das erste Diagramm zeigt die Sprungantworten der Kreise zwischen den Abtastungen (die Abtastwerte als Punkte) mit dem kontinuierlichen Kreis des Reglers der Einstellungen. Mit **Periode durchlaufen** zeigt das zweite Diagramm die Normen der drei Regler im Abtastsystem für Perioden von h/2 bis 3h, eine nach der anderen berechnet. Die Tabelle gibt für jeden Regler die Norm an den Abtastzeitpunkten, die Norm des Abtastsystems (Lifting mit 32 Zeitpunkten), den Spektralradius des Kreises an den Abtastungen und die Spitzen von y zwischen den Abtastungen und an ihnen; die letzte Zeile gibt die Norm des kontinuierlichen Kreises.
 
+### 7.19 Vergleich der robusten Entwürfe
+
+**Vergleich der robusten Entwürfe** berechnet die Entwürfe der beiden Lehrbücher für den Kreis der unsicheren Parameter der Einstellungen (ein einzelner Kreis eines Beispielsystems) und misst sie gleich, nacheinander, nachdem **Entwürfe berechnen** gedrückt wurde: **H∞ gemischte Empfindlichkeit** und **H∞-Loop-Shaping** (mit den Gewichten und der Formung der Einstellungen), **LQG** (W, V und ρ von **H2-Regelung und Kalman-Filter**; ohne integrierenden Anteil), **μ-Synthese (D–K)** (zwei Iterationen, Anpassungen der Ordnung 1, wie **D–K-Iteration**; einige zehn Sekunden) und den mit den Gewichten des geschlossenen Kreises auf Ordnung 4 reduzierten μ-Regler.
+
+Das erste Diagramm zeigt die nominalen Sprungantworten, das zweite die oberen Schranken von μ der robusten Güte (log₁₀). Die Tabelle gibt für jeden Entwurf die Ordnung, die Spitze von μ (grün unter 1), die Reserve k_m der unsicheren Parameter (der Quader kann k_m-mal wachsen; grün über 1), Überschwingen und Ausregelzeit der nominalen Antwort und der schlechtesten Ecke des Quaders, die größte Periode, bis zu der der Kreis des mit Tustin diskretisierten Reglers an den Abtastzeitpunkten stabil ist, und die Dauer des Entwurfs.
+
 ## 8. Die Eingaben schreiben: Übersicht
 
 | Feld | Schreibweise | Beispiel |
@@ -447,7 +454,7 @@ Eine Selbsttest-Übung ist eine kleine Aufgabe, die von Hand gelöst wird. Die W
 
 ### 9.2 Entwurfsaufgaben
 
-**Übungen** listet die Arten von Entwurfsaufgaben unter **Entwurfsaufgaben**: **Robuste Regelung eines PT1-Glieds mit Totzeit** (seine Verstärkung in einem Bereich und eine Totzeit), **Robuste Stabilisierung eines instabilen Systems erster Ordnung** (seine Verstärkung in einem Bereich, eine Stellgliedverzögerung), **Robuste Lageregelung eines Feder-Masse-Dämpfer-Systems** (Masse und Dämpfung in Bereichen) und **Robuste Drehzahlregelung eines Zwei-Massen-Systems** (die Lastträgheit in einem Bereich). Die Wahl einer Art zeigt den Bereich **Entwurfsaufgabe** oben, mit nur den Bereichen, die die Aufgabe braucht (**Zeitantwort des Ausgangs**, **Zeitantwort des Eingangs**, **Urteile der Entwurfsvorgaben** und **Robuste Stabilität**; die übrigen werden geschlossen); wählen Sie eine **Nummer** (jede Nummer liefert andere Werte) und drücken Sie **Aufgabe starten**. Strecke, Menge der Strecken, Vorgaben und Endzeit der Aufgabe werden gesetzt, und der Regler wird null. Entwerfen Sie einen beliebigen Regler; jede Änderung wird an der ungünstigsten Strecke der Menge bewertet (Überschwingen, Ausregelzeit, größtes |u| und die stabilen Kreise der Menge), und der Bereich sagt, ob Strecke, Menge, Vorgaben und Endzeit noch die der Aufgabe sind. **Referenzentwurf** zeigt einen Entwurf, der die Aufgabe erfüllt (einen PI-Regler; einen PID-Regler für das Feder-Masse-Dämpfer-System). In einer Lehrveranstaltung kann jeder Studierende eine Nummer bekommen und den Link seines Entwurfs zeigen (**Datei › Link kopieren**).
+**Übungen** listet die Arten von Entwurfsaufgaben unter **Entwurfsaufgaben**: **Robuste Regelung eines PT1-Glieds mit Totzeit** (seine Verstärkung in einem Bereich und eine Totzeit), **Robuste Stabilisierung eines instabilen Systems erster Ordnung** (seine Verstärkung in einem Bereich, eine Stellgliedverzögerung), **Robuste Lageregelung eines Feder-Masse-Dämpfer-Systems** (Masse und Dämpfung in Bereichen) und **Robuste Drehzahlregelung eines Zwei-Massen-Systems** (die Lastträgheit in einem Bereich). Die Wahl einer Art zeigt den Bereich **Entwurfsaufgabe** oben, mit nur den Bereichen, die die Aufgabe braucht (**Zeitantwort des Ausgangs**, **Zeitantwort des Eingangs**, **Urteile der Entwurfsvorgaben** und **Robuste Stabilität**; die übrigen werden geschlossen); wählen Sie eine **Nummer** (jede Nummer liefert andere Werte) und drücken Sie **Aufgabe starten**. Strecke, Menge der Strecken, Vorgaben und Endzeit der Aufgabe werden gesetzt, und der Regler wird null. Entwerfen Sie einen beliebigen Regler; jede Änderung wird an der ungünstigsten Strecke der Menge bewertet (Überschwingen, Ausregelzeit, größtes |u| und die stabilen Kreise der Menge), und der Bereich sagt, ob Strecke, Menge, Vorgaben und Endzeit noch die der Aufgabe sind. **Referenzentwurf** zeigt einen Entwurf, der die Aufgabe erfüllt (einen PI-Regler; einen PID-Regler für das Feder-Masse-Dämpfer-System). In einer Lehrveranstaltung kann jeder Studierende eine Nummer bekommen und den Link seines Entwurfs zeigen (**Datei › Link kopieren**). **Robuste digitale Regelung eines Zwei-Massen-Systems** (Lastträgheitsmoment und Steifigkeit in Bereichen) verlangt zusätzlich einen Regler höchstens gegebener Ordnung (reduzieren Sie ihn in **Modellreduktion**), dessen mit Tustin und der Periode der Aufgabe diskretisierter Kreis für jede Strecke der Menge stabil ist; sie öffnet auch **Modellreduktion** und **Digitale Regelung**.
 
 <!-- shot: task -->
 ![Eine Entwurfsaufgabe, die der Referenzentwurf erfüllt](img/task.de.png)

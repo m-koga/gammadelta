@@ -58,6 +58,25 @@ function drawTask(r: Result) {
     tr.append(el('td', '', T(ROW_NAMES[row.key])), el('td', 'v', limit), el('td', 'v', worst), mark(row.ok));
     t.append(tr);
   }
+  if (g.impl && g.def.impl) {
+    // T: Order of the controller
+    // T: Sampled loops (Tustin, h = {h} s) stable
+    const a = el('tr'),
+      b = el('tr');
+    a.append(
+      el('td', '', T('Order of the controller')),
+      el('td', 'v', `≤\u00a0${g.def.impl.order}`),
+      el('td', 'v', String(g.impl.order)),
+      mark(g.impl.orderOk),
+    );
+    b.append(
+      el('td', '', T('Sampled loops (Tustin, h = {h} s) stable', { h: g.def.impl.Ts })),
+      el('td', 'v', '—'),
+      el('td', 'v', g.impl.stable),
+      mark(g.impl.stableOk),
+    );
+    t.append(a, b);
+  }
   const verdict = el(
     'p',
     'task-verdict ' + (g.pass ? 'ok' : 'err'),

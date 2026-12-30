@@ -13,6 +13,9 @@
      lagdelay    a first-order lag with its gain in a range and a dead time (Chapters 4, 5)
      upole       an unstable first-order system with an actuator lag, its gain in a range (Chapters 6, 8)
      msd         a mass-spring-damper with its mass and its damping in ranges (Chapters 4, 8)
+     digital     the two-inertia system with its load inertia and its stiffness in ranges, implemented digitally: the
+                 controller of at most a given order (reduced if need be), its loop discretized by Tustin with the
+                 period of the task stable for every plant of the set (the second textbook, Chapter 14)
    A new kind is an entry of TASKS. */
 import { pid } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
@@ -36,6 +39,8 @@ interface TaskDef {
   goal: string;
   vars: Record<string, number>;
   specs: { os: number; ts: number; umax: number };
+  /** the digital implementation: the largest order of the controller and the sampling period */
+  impl?: { order: number; Ts: number };
 }
 interface TaskKindDef {
   name: string;
@@ -50,6 +55,7 @@ interface TaskKindDef {
     ki: number[];
     kd?: number[];
     tau?: number;
+    impl?: { order: number; Ts: number };
   };
 }
 
@@ -106,6 +112,12 @@ const MSD = {
   name: 'Robust position control of a mass-spring-damper',
   goal: 'Make the position of the mass-spring-damper follow a step reference for every plant of the set, with the mass from {mlo} to {mhi} times the nominal one and the damping from {clo} to {chi} times the nominal one. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications. Any controller may be used.',
 };
+// T: Robust digital control of a two-inertia system
+// T: Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one and the stiffness k within ±{kp} %, with a digital controller: its order at most {order} (reduce it if need be) and its loop, discretized by Tustin with the period {Ts} s, stable for every plant of the set. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications.
+const DIGITAL = {
+  name: 'Robust digital control of a two-inertia system',
+  goal: 'Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one and the stiffness k within ±{kp} %, with a digital controller: its order at most {order} (reduce it if need be) and its loop, discretized by Tustin with the period {Ts} s, stable for every plant of the set. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications.',
+};
 // one of a list, at random
 const pickOf = <V>(rnd: () => number, xs: V[]): V => xs[Math.floor(xs.length * rnd())];
 
@@ -160,6 +172,42 @@ export const TASKS: Record<TaskType, TaskKindDef> = {
         // the proportional gain above p/K (stable without the lag), the integral gain with p²/K
         kp: [2, 3, 4, 6, 8, 12].map(x => (x * p) / K),
         ki: [0.5, 1, 2, 4, 8].map(x => (x * p * p) / K),
+      };
+    },
+  },
+  digital: {
+    ...DIGITAL,
+    seed: 53,
+    make: rnd => {
+      const JM = sig2(0.005 + 0.015 * rnd()),
+        JL = sig2(0.01 + 0.03 * rnd()),
+        k = sig2(5 + 15 * rnd()),
+        lo = pickOf(rnd, [0.5, 0.7]),
+        hi = pickOf(rnd, [1.5, 2]),
+        kp = pickOf(rnd, [10, 20]),
+        order = pickOf(rnd, [2, 3]),
+        Ts = pickOf(rnd, [0.005, 0.01]),
+        J = JM + JL,
+        setup = setupOf(
+          'twoMotor',
+          { JM, JL, k },
+          {
+            ranges: [
+              { key: 'JL', lo, hi },
+              { key: 'k', lo: 1 - kp / 100, hi: 1 + kp / 100 },
+            ],
+            n: 3,
+          },
+          2,
+        );
+      // with the panels of the reduction and of the digital implementation
+      setup.panels.push('red', 'disc');
+      return {
+        setup,
+        vars: { lo, hi, kp, order, Ts },
+        kp: [0.1, 0.15, 0.2, 0.3, 0.4, 0.5].map(x => (x * J) / 0.03),
+        ki: [0.5, 1, 2, 3, 5].map(x => (x * J) / 0.03),
+        impl: { order, Ts },
       };
     },
   },
@@ -225,7 +273,7 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
     hit = cache.get(key);
   if (hit) return hit;
   const def = TASKS[kind],
-    { setup, vars, kp, ki, kd = [0], tau = 0.001 } = def.make(uniformOf(def.seed * 100003 + n * 7919)),
+    { setup, vars, kp, ki, kd = [0], tau = 0.001, impl } = def.make(uniformOf(def.seed * 100003 + n * 7919)),
     params = setup.p[setup.plant],
     G = plantSys(setup),
     plantOf = (f: Record<string, number>) =>
@@ -243,6 +291,8 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
         const w = worstPI(plants, p, i, d, tau, setup.tEnd);
         if (w.os <= 25 && w.ts < best.ts) best = { kp: p, ki: i, kd: d, ts: w.ts };
       }
+  // the digital implementation: the period of the task for the sampled loops (Tustin)
+  if (impl) setup.disc = { Ts: impl.Ts, method: 'tustin' };
   const reference = structuredClone(setup);
   reference.pid = { kp: sig2(best.kp), ki: sig2(best.ki), kd: sig2(best.kd), tau };
   // the specifications: the worst measures of the reference (as the page computes them) with some slack
@@ -257,7 +307,7 @@ export function taskOf(kind: TaskType, n: number): TaskDef {
     };
   setup.spec = { os: specs.os, ts: specs.ts, umax: specs.umax, np: false, rs: false, rp: false, set: true };
   reference.spec = structuredClone(setup.spec);
-  const out: TaskDef = { kind, n, setup, reference, goal: def.goal, vars, specs };
+  const out: TaskDef = { kind, n, setup, reference, goal: def.goal, vars, specs, ...(impl ? { impl } : {}) };
   cache.set(key, out);
   return out;
 }
@@ -275,9 +325,18 @@ export function referenceDesign(kind: TaskType, n: number): State {
   return st;
 }
 
-/** The grade of the state of a task: whether its conditions are unchanged, the verdicts of the specifications, and
- *  whether the task is met (null without a task) */
-export function gradeTask(st: State, r: Result): { def: TaskDef; unchanged: boolean; pass: boolean } | null {
+/** The grade of the state of a task: whether its conditions are unchanged, the verdicts of the specifications and of
+ *  the digital implementation (the order of the controller, the sampled loops of the set), and whether the task is met
+ *  (null without a task) */
+export function gradeTask(
+  st: State,
+  r: Result,
+): {
+  def: TaskDef;
+  unchanged: boolean;
+  pass: boolean;
+  impl: { order: number; orderOk: boolean; stable: string; stableOk: boolean } | null;
+} | null {
   if (st.task.kind === 'none') return null;
   const def = taskOf(st.task.kind, st.task.n),
     s = def.setup,
@@ -290,6 +349,19 @@ export function gradeTask(st: State, r: Result): { def: TaskDef; unchanged: bool
       st.unc.n === s.unc.n &&
       st.unc.delay === s.unc.delay &&
       same(st.spec, s.spec) &&
-      st.tEnd === s.tEnd;
-  return { def, unchanged, pass: unchanged && r.specs.all && !r.error };
+      st.tEnd === s.tEnd &&
+      (!def.impl || (st.disc.Ts === s.disc.Ts && st.disc.method === s.disc.method));
+  let impl = null;
+  if (def.impl) {
+    const d = r.disc,
+      ok = !!d && d.stable && d.setStable === d.setCount;
+    impl = {
+      order: r.K.n,
+      orderOk: r.K.n <= def.impl.order,
+      stable: d ? `${d.setStable ?? 0} / ${d.setCount ?? 0}` : '—',
+      stableOk: ok,
+    };
+  }
+  const implOk = !impl || (impl.orderOk && impl.stableOk);
+  return { def, unchanged, pass: unchanged && r.specs.all && !r.error && implOk, impl };
 }

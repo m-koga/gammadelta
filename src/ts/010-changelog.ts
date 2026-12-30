@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.0',
+    d: '2026-12-30',
+    en: [
+      'The panel Comparison of the robust designs (menu Analysis and design; the second textbook, chapter 14): after Run the designs is pressed, the designs of the two textbooks for the loop of the uncertain parameters of the settings, made one at a time (H∞ mixed sensitivity, H∞ loop shaping, LQG, μ synthesis by D–K iteration, the μ controller reduced to order 4 by the weights of the closed loop) and measured the same way: the order, the peak of μ of robust performance, the margin k_m of the uncertain parameters, the overshoot and the settling time of the nominal response and of the worst vertex of the box, the largest period of a Tustin implementation stable at the samples, and the time of the design; with their step responses and their bounds of μ against frequency.',
+      'The design task Robust digital control of a two-inertia system (Exercises › Design tasks): the load inertia and the stiffness in ranges, and two more conditions graded, a controller of at most a given order (reduced if need be) and its loop, discretized by Tustin with the period of the task, stable for every plant of the set; it opens the panels Model reduction and Digital control too.',
+      'Development: ROB_DESIGNS, ROB_REDUCED_ORDER, robFreqs, robustDesign, tustinLimit and designMetrics are in the public API of the core.',
+    ],
+    ja: [
+      'パネル「ロバスト設計の比較」（メニュー「解析・設計」；2 冊目の教科書の第 14 章）：「設計を実行」を押すと，設定の不確かなパラメータのループについて 2 冊の教科書の設計を 1 つずつ行い（H∞ 混合感度，H∞ ループ整形，LQG，D–K 反復による μ 設計，閉ループの重みで 4 次に低次元化した μ の制御器），同じ尺度で測る：次数，ロバスト性能の μ のピーク，不確かなパラメータの余裕 k_m，公称の応答と箱の最悪の頂点の応答のオーバーシュートと整定時間，サンプル点で安定な Tustin による実装の最大の周期，設計の時間．ステップ応答と周波数に対する μ の上界の図も示す．',
+      '設計課題「2 慣性系のロバストなディジタル制御」（「演習」›「設計課題」）：負荷の慣性とばね定数が範囲にあり，さらに 2 つの条件を判定する．制御器の次数が与えた値以下であること（必要なら低次元化する），課題の周期の Tustin で離散化したループが集合のすべての制御対象で安定であること．パネル「低次元化」と「ディジタル制御」も開く．',
+      '開発：ROB_DESIGNS，ROB_REDUCED_ORDER，robFreqs，robustDesign，tustinLimit，designMetrics をコアの公開 API に加えた．',
+    ],
+  },
+  {
     v: '0.71.2',
     d: '2026-12-30',
     en: [

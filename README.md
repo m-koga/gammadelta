@@ -96,6 +96,10 @@ the sources in `src/`.
 - **Controller reduction**: the controller of the settings or the best of D–K iteration reduced to each order by
   balanced truncation, the optimal Hankel norm approximation, the normalized coprime factors or the weights of the
   closed loop, with the bounds, the errors, the step responses and the peak of μ against the order.
+- **Comparison of the robust designs**: the designs of the two textbooks for the loop of the uncertain parameters
+  (H∞ mixed sensitivity, H∞ loop shaping, LQG, μ synthesis and the reduced μ controller), measured the same way: order,
+  μ of robust performance, the margin k_m, the nominal and worst responses, and the largest period of a Tustin
+  implementation.
 - **Sampled-data control**: a digital controller of period h on the plant of the settings; the controller of the
   settings discretized by Tustin, the discrete H∞ design at the samples and the sampled-data H∞ design by lifting,
   with their responses between the samples, their norms at the samples and between them, and a sweep of the period.
@@ -278,6 +282,7 @@ They check the following (`tests/` folder).
 | `lpv.test.ts` | Gain scheduling and LPV: the polytope of the load inertia, the bounds of the LPV gain against the rate (from the frozen limit to the quadratic design), the frozen norms within the bounds, a bounded simulation |
 | `reduction.test.ts` | Model and controller reduction: the stable part, the optimal Hankel norm approximation (its Hankel error σᵣ₊₁ and the bound Σ σᵢ), the normalized coprime factors, the stability margin of 1/s with K = 1, and a controller with an integrator reduced by the four methods |
 | `sampled.test.ts` | Sampled-data systems: the bilinear maps against the frequency response, the lifting of one sample against the zero-order hold, the lifted norm tending to the H∞ norm, the discrete H∞ design of the lifted plant reaching its γ, the response between the samples meeting the discrete loop at the samples |
+| `robcomp.test.ts` | The comparison of the robust designs: the largest period of a Tustin implementation against its closed form, the designs of mixed sensitivity and LQG and their measures, and the digital design task (its reference design meets it, the order is checked) |
 | `lmi-analysis.test.ts` | Analysis with LMIs: the bounded real lemma and the H2 LMI against the Hamiltonian bisection and the Gramian, the residualization of a fast mode, quadratic stability of a pair with no common Lyapunov matrix, and the scalings k_Q < 1 < k_P ≤ k_m of the mass-spring-damper with a PI controller |
 | `lmi-plane.test.ts` | LMIs of two variables: the feasible sets, the solutions of the Schur complement, the Lyapunov inequality and a disk against their closed forms, the dual cost and the path, the errors of the entered matrices, the settings read back |
 | `dk.test.ts` | The fit of the scalings (an exact D(s) found again), H∞ control by LMIs against the Riccati design and with D₁₁ ≠ 0, and D–K iteration lowering the peak of μ of a robust performance problem |

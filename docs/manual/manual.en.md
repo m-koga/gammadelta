@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.71.2** (2026-12-30)
+**Version 0.72.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -72,6 +72,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.16 Gain scheduling and LPV](#716-gain-scheduling-and-lpv)
   - [7.17 Controller reduction](#717-controller-reduction)
   - [7.18 Sampled-data control](#718-sampled-data-control)
+  - [7.19 Comparison of the robust designs](#719-comparison-of-the-robust-designs)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -122,7 +123,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction**, **Sampled-data control** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction**, **Sampled-data control**, **Comparison of the robust designs** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -413,6 +414,12 @@ The first plot shows the gains of K, of K_r and of their difference; the second 
 
 The first plot shows the step responses of the loops between the samples (the samples as dots) with the continuous loop of the controller of the settings. With **Sweep the period** the second plot shows the sampled-data norms of the three controllers for periods from h/2 to 3h, computed one at a time. The table gives for each controller the norm at the samples, the sampled-data norm (lifting with 32 instants), the spectral radius of the loop at the samples, and the peaks of y between the samples and at them; the last row gives the norm of the continuous loop.
 
+### 7.19 Comparison of the robust designs
+
+**Comparison of the robust designs** makes the designs of the two textbooks for the loop of the uncertain parameters of the settings (a single loop of an example system) and measures them the same way, after **Run the designs** is pressed, one at a time: **H∞ mixed sensitivity** and **H∞ loop shaping** (with the weights and the shaping of the settings), **LQG** (W, V and ρ of **H2 control and the Kalman filter**; no integral action), **μ synthesis (D–K)** (two iterations, fits of order 1, as **D–K iteration**; some tens of seconds) and the μ controller reduced to order 4 by the weights of the closed loop.
+
+The first plot shows the nominal step responses, the second the upper bounds of μ of robust performance (log₁₀). The table gives for each design the order, the peak of μ (green below 1), the margin k_m of the uncertain parameters (the box can grow k_m times; green above 1), the overshoot and the settling time of the nominal response and of the worst vertex of the box, the largest period up to which the loop of the controller discretized by Tustin is stable at the samples, and the time of the design.
+
 ## 8. Writing the inputs: a summary
 
 | Field | How it is written | Example |
@@ -447,7 +454,7 @@ A self-check exercise is a small problem solved by hand. Choosing a kind shows o
 
 ### 9.2 Design tasks
 
-**Exercises** lists the kinds of design task under **Design tasks**: **Robust control of a first-order lag with a dead time** (its gain in a range and a dead time), **Robust stabilization of an unstable first-order system** (its gain in a range, an actuator lag), **Robust position control of a mass-spring-damper** (its mass and its damping in ranges) and **Robust speed control of a two-inertia system** (the load inertia in a range). Choosing one shows the panel **Design task** at the top, with only the panels the task needs (**Time response of the output**, **Time response of the input**, **Verdicts of the design specifications** and **Robust stability**; the others are closed); choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller; a PID controller for the mass-spring-damper). In a class, each student can get a number, and show the link of their design (**File › Copy link**).
+**Exercises** lists the kinds of design task under **Design tasks**: **Robust control of a first-order lag with a dead time** (its gain in a range and a dead time), **Robust stabilization of an unstable first-order system** (its gain in a range, an actuator lag), **Robust position control of a mass-spring-damper** (its mass and its damping in ranges) and **Robust speed control of a two-inertia system** (the load inertia in a range). Choosing one shows the panel **Design task** at the top, with only the panels the task needs (**Time response of the output**, **Time response of the input**, **Verdicts of the design specifications** and **Robust stability**; the others are closed); choose a **Number** (each number gives other values) and press **Start the task**. The plant, the set of plants, the specifications and the end time of the task are set, and the controller becomes zero. Design any controller; each change is graded on the worst plant of the set (overshoot, settling time, largest |u| and the stable loops of the set), and the panel says whether the plant, the set, the specifications and the end time are still those of the task. **Reference design** shows a design that meets the task (a PI controller; a PID controller for the mass-spring-damper). In a class, each student can get a number, and show the link of their design (**File › Copy link**). **Robust digital control of a two-inertia system** (the load inertia and the stiffness in ranges) also asks for a controller of at most a given order (reduce it in **Model reduction**) whose loop, discretized by Tustin with the period of the task, is stable for every plant of the set; it opens **Model reduction** and **Digital control** too.
 
 <!-- shot: task -->
 ![A design task met by the reference design](img/task.en.png)

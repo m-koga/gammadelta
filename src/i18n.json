@@ -10019,5 +10019,159 @@
   "es": "Pulse Ejecutar los diseños para calcular los dos diseños y el barrido (unos segundos cada uno)",
   "pt": "Pressione Executar os projetos para calcular os dois projetos e a varredura (alguns segundos cada)",
   "ru": "Нажмите «Выполнить синтез», чтобы вычислить два синтеза и перебор (по нескольку секунд)"
+ },
+ "Comparison of the robust designs": {
+  "ja": "ロバスト設計の比較",
+  "zh": "鲁棒设计的比较",
+  "ko": "강인 설계의 비교",
+  "th": "การเปรียบเทียบการออกแบบคงทน",
+  "fr": "Comparaison des conceptions robustes",
+  "de": "Vergleich der robusten Entwürfe",
+  "es": "Comparación de los diseños robustos",
+  "pt": "Comparação dos projetos robustos",
+  "ru": "Сравнение робастных синтезов"
+ },
+ "LQG": {
+  "ja": "LQG",
+  "zh": "LQG",
+  "ko": "LQG",
+  "th": "LQG",
+  "fr": "LQG",
+  "de": "LQG",
+  "es": "LQG",
+  "pt": "LQG",
+  "ru": "LQG"
+ },
+ "μ synthesis (D–K)": {
+  "ja": "μ 設計（D–K）",
+  "zh": "μ 综合（D–K）",
+  "ko": "μ 설계 (D–K)",
+  "th": "การสังเคราะห์ μ (D–K)",
+  "fr": "Synthèse μ (D–K)",
+  "de": "μ-Synthese (D–K)",
+  "es": "Síntesis μ (D–K)",
+  "pt": "Síntese μ (D–K)",
+  "ru": "μ-синтез (D–K)"
+ },
+ "μ reduced to order {n}": {
+  "ja": "μ（{n} 次に低次元化）",
+  "zh": "μ（降为 {n} 阶）",
+  "ko": "μ ({n}차로 저차원화)",
+  "th": "μ (ลดเป็นอันดับ {n})",
+  "fr": "μ réduit à l'ordre {n}",
+  "de": "μ auf Ordnung {n} reduziert",
+  "es": "μ reducido al orden {n}",
+  "pt": "μ reduzido à ordem {n}",
+  "ru": "μ, порядок понижен до {n}"
+ },
+ "Press Run the designs to make the designs one at a time (μ synthesis takes some tens of seconds)": {
+  "ja": "「設計を実行」を押すと，設計を 1 つずつ行う（μ 設計は数十秒かかる）",
+  "zh": "按“运行设计”逐个进行设计（μ 综合需数十秒）",
+  "ko": "「설계 실행」을 누르면 설계를 하나씩 한다 (μ 설계는 수십 초 걸린다)",
+  "th": "กด “เริ่มการออกแบบ” เพื่อออกแบบทีละแบบ (การสังเคราะห์ μ ใช้เวลาหลายสิบวินาที)",
+  "fr": "Appuyez sur Lancer les conceptions pour faire les conceptions une à une (la synthèse μ prend quelques dizaines de secondes)",
+  "de": "Drücken Sie Entwürfe berechnen, um die Entwürfe nacheinander zu berechnen (die μ-Synthese dauert einige zehn Sekunden)",
+  "es": "Pulse Ejecutar los diseños para hacer los diseños uno a uno (la síntesis μ tarda unas decenas de segundos)",
+  "pt": "Pressione Executar os projetos para fazer os projetos um a um (a síntese μ leva algumas dezenas de segundos)",
+  "ru": "Нажмите «Выполнить синтез», чтобы выполнить синтезы по одному (μ-синтез занимает несколько десятков секунд)"
+ },
+ "Making the designs: {k} of {n}": {
+  "ja": "設計中：{n} 個のうち {k} 個",
+  "zh": "设计中：{n} 个中的 {k} 个",
+  "ko": "설계 중: {n}개 중 {k}개",
+  "th": "กำลังออกแบบ: {k} จาก {n}",
+  "fr": "Conceptions en cours : {k} sur {n}",
+  "de": "Entwürfe in Arbeit: {k} von {n}",
+  "es": "Diseñando: {k} de {n}",
+  "pt": "Projetando: {k} de {n}",
+  "ru": "Синтез: {k} из {n}"
+ },
+ "Order": {
+  "ja": "次数",
+  "zh": "阶数",
+  "ko": "차수",
+  "th": "อันดับ",
+  "fr": "Ordre",
+  "de": "Ordnung",
+  "es": "Orden",
+  "pt": "Ordem",
+  "ru": "Порядок"
+ },
+ "Margin k_m": {
+  "ja": "余裕 k_m",
+  "zh": "裕度 k_m",
+  "ko": "여유 k_m",
+  "th": "ส่วนเผื่อ k_m",
+  "fr": "Marge k_m",
+  "de": "Reserve k_m",
+  "es": "Margen k_m",
+  "pt": "Margem k_m",
+  "ru": "Запас k_m"
+ },
+ "Largest period, Tustin (s)": {
+  "ja": "最大の周期（Tustin，s）",
+  "zh": "最大周期（Tustin，s）",
+  "ko": "최대 주기 (Tustin, s)",
+  "th": "คาบสูงสุด (Tustin, s)",
+  "fr": "Période maximale, Tustin (s)",
+  "de": "Größte Periode, Tustin (s)",
+  "es": "Periodo máximo, Tustin (s)",
+  "pt": "Período máximo, Tustin (s)",
+  "ru": "Наибольший период, Тастин (с)"
+ },
+ "Time of the design (ms)": {
+  "ja": "設計の時間（ms）",
+  "zh": "设计时间（ms）",
+  "ko": "설계 시간 (ms)",
+  "th": "เวลาออกแบบ (ms)",
+  "fr": "Durée de la conception (ms)",
+  "de": "Dauer des Entwurfs (ms)",
+  "es": "Tiempo del diseño (ms)",
+  "pt": "Tempo do projeto (ms)",
+  "ru": "Время синтеза (мс)"
+ },
+ "Robust digital control of a two-inertia system": {
+  "ja": "2 慣性系のロバストなディジタル制御",
+  "zh": "双惯性系统的鲁棒数字控制",
+  "ko": "2관성계의 강인 디지털 제어",
+  "th": "การควบคุมดิจิทัลแบบคงทนของระบบสองความเฉื่อย",
+  "fr": "Commande numérique robuste d'un système à deux inerties",
+  "de": "Robuste digitale Regelung eines Zwei-Massen-Systems",
+  "es": "Control digital robusto de un sistema de dos inercias",
+  "pt": "Controle digital robusto de um sistema de duas inércias",
+  "ru": "Робастное цифровое управление двухмассовой системой"
+ },
+ "Sampled loops (Tustin, h = {h} s) stable": {
+  "ja": "サンプル点でのループ（Tustin，h = {h} s）が安定",
+  "zh": "采样回路（Tustin，h = {h} s）稳定",
+  "ko": "샘플 점에서의 루프 (Tustin, h = {h} s) 안정",
+  "th": "วงรอบชักตัวอย่าง (Tustin, h = {h} s) เสถียร",
+  "fr": "Boucles échantillonnées (Tustin, h = {h} s) stables",
+  "de": "Abgetastete Kreise (Tustin, h = {h} s) stabil",
+  "es": "Lazos muestreados (Tustin, h = {h} s) estables",
+  "pt": "Malhas amostradas (Tustin, h = {h} s) estáveis",
+  "ru": "Дискретные контуры (Тастин, h = {h} с) устойчивы"
+ },
+ "Make the motor speed of the two-inertia system follow a step reference for every plant of the set, with the load inertia J_L from {lo} to {hi} times the nominal one and the stiffness k within ±{kp} %, with a digital controller: its order at most {order} (reduce it if need be) and its loop, discretized by Tustin with the period {Ts} s, stable for every plant of the set. The overshoot, the settling time and the largest |u| of the worst plant must meet the specifications.": {
+  "ja": "2 慣性系のモーターの速度を，負荷の慣性 J_L が公称の {lo} 倍から {hi} 倍，ばね定数 k が ±{kp} % の範囲にある集合のすべての制御対象で，ステップの目標値に追従させよ．制御器はディジタルで，次数は {order} 以下（必要なら低次元化する），周期 {Ts} s の Tustin で離散化したループが集合のすべての制御対象で安定であること．最悪の制御対象のオーバーシュート，整定時間，|u| の最大が仕様を満たさなければならない．",
+  "zh": "使双惯性系统的电机速度在集合的所有被控对象上跟踪阶跃参考输入：负载惯量 J_L 为标称值的 {lo} 倍到 {hi} 倍，刚度 k 在 ±{kp} % 内。控制器为数字控制器：阶数不超过 {order}（必要时降阶），用周期 {Ts} s 的 Tustin 离散化后的回路对集合中所有被控对象稳定。最坏被控对象的超调量、调节时间和 |u| 的最大值必须满足指标。",
+  "ko": "2관성계의 모터 속도가, 부하 관성 J_L이 공칭의 {lo}배에서 {hi}배, 강성 k가 ±{kp} % 범위에 있는 집합의 모든 제어 대상에서 계단 목표값을 추종하게 하라. 제어기는 디지털이며 차수는 {order} 이하(필요하면 저차원화한다), 주기 {Ts} s의 Tustin으로 이산화한 루프가 집합의 모든 제어 대상에서 안정이어야 한다. 최악의 제어 대상의 오버슈트, 정정 시간, |u|의 최댓값이 사양을 만족해야 한다.",
+  "th": "ทำให้ความเร็วมอเตอร์ของระบบสองความเฉื่อยติดตามค่าอ้างอิงขั้นสำหรับทุกพลานต์ในเซต โดยความเฉื่อยโหลด J_L อยู่ระหว่าง {lo} ถึง {hi} เท่าของค่าปกติ และความแข็ง k อยู่ภายใน ±{kp} % ด้วยตัวควบคุมดิจิทัล: อันดับไม่เกิน {order} (ลดอันดับถ้าจำเป็น) และวงรอบที่แปลงด้วย Tustin ที่คาบ {Ts} s เสถียรสำหรับทุกพลานต์ในเซต ค่าพุ่งเกิน เวลาเข้าที่ และ |u| สูงสุดของพลานต์ที่แย่ที่สุดต้องเป็นไปตามข้อกำหนด",
+  "fr": "Faites suivre à la vitesse du moteur du système à deux inerties une consigne en échelon pour tous les procédés de l'ensemble, l'inertie de charge J_L allant de {lo} à {hi} fois la nominale et la raideur k à ±{kp} % près, avec un correcteur numérique : d'ordre au plus {order} (réduisez-le si besoin) et dont la boucle, discrétisée par Tustin avec la période {Ts} s, est stable pour tous les procédés de l'ensemble. Le dépassement, le temps d'établissement et le plus grand |u| du pire procédé doivent satisfaire les spécifications.",
+  "de": "Lassen Sie die Motordrehzahl des Zwei-Massen-Systems für jede Strecke der Menge einem Sollwertsprung folgen, mit dem Lastträgheitsmoment J_L vom {lo}- bis {hi}-fachen des Nennwerts und der Steifigkeit k innerhalb ±{kp} %, mit einem digitalen Regler: seine Ordnung höchstens {order} (reduzieren Sie ihn wenn nötig) und sein mit Tustin und der Periode {Ts} s diskretisierter Kreis für jede Strecke der Menge stabil. Überschwingen, Ausregelzeit und größtes |u| der schlechtesten Strecke müssen die Spezifikationen erfüllen.",
+  "es": "Haga que la velocidad del motor del sistema de dos inercias siga una referencia en escalón para todas las plantas del conjunto, con la inercia de carga J_L de {lo} a {hi} veces la nominal y la rigidez k dentro de ±{kp} %, con un controlador digital: de orden a lo sumo {order} (redúzcalo si es necesario) y con su lazo, discretizado por Tustin con el periodo {Ts} s, estable para todas las plantas del conjunto. El sobrepaso, el tiempo de establecimiento y el mayor |u| de la peor planta deben cumplir las especificaciones.",
+  "pt": "Faça a velocidade do motor do sistema de duas inércias seguir uma referência em degrau para todas as plantas do conjunto, com a inércia de carga J_L de {lo} a {hi} vezes a nominal e a rigidez k dentro de ±{kp} %, com um controlador digital: de ordem no máximo {order} (reduza-o se necessário) e com sua malha, discretizada por Tustin com o período {Ts} s, estável para todas as plantas do conjunto. O sobressinal, o tempo de acomodação e o maior |u| da pior planta devem atender às especificações.",
+  "ru": "Сделайте так, чтобы скорость двигателя двухмассовой системы отслеживала ступенчатый задающий сигнал для всех объектов множества, при моменте инерции нагрузки J_L от {lo} до {hi} номинального и жёсткости k в пределах ±{kp} %, с цифровым регулятором: порядок не выше {order} (при необходимости понизьте его), а его контур, дискретизированный по Тастину с периодом {Ts} с, устойчив для всех объектов множества. Перерегулирование, время установления и наибольшее |u| худшего объекта должны удовлетворять требованиям."
+ },
+ "Upper bound of μ (robust performance)": {
+  "ja": "μ の上界（ロバスト性能）",
+  "zh": "μ 的上界（鲁棒性能）",
+  "ko": "μ의 상계 (강인 성능)",
+  "th": "ขอบบนของ μ (สมรรถนะคงทน)",
+  "fr": "Borne supérieure de μ (performance robuste)",
+  "de": "Obere Schranke von μ (robuste Güte)",
+  "es": "Cota superior de μ (desempeño robusto)",
+  "pt": "Limitante superior de μ (desempenho robusto)",
+  "ru": "Верхняя граница μ (робастное качество)"
  }
 }

@@ -528,3 +528,17 @@ test('the panel Sampled-data control: the three controllers and the continuous l
   await page.press('#sdN', 'Enter');
   await expect.poll(async () => (await S(page)).sdata, { timeout: 30000 }).toMatchObject({ N: 2 });
 });
+
+test('the panel Comparison of the robust designs: nothing before Run the designs, then the designs one at a time', async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const sc = { format: 1, plant: 'twoMotor', ctrl: 'mixsyn', card: 'params', panels: ['robcomp'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#rcInfo table.variants tr');
+  await expect(rows).toHaveCount(0);
+  await page.click('#rcRun');
+  await expect(rows).toHaveCount(6, { timeout: 30000 });
+  // the mixed-sensitivity design: its order once made
+  await expect(rows.nth(1).locator('td').nth(1)).toHaveText(/^\d+$/, { timeout: 150000 });
+});

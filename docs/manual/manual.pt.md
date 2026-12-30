@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.71.2** (2026-12-30)
+**Versão 0.72.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -72,6 +72,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.16 Escalonamento de ganho e LPV](#716-escalonamento-de-ganho-e-lpv)
   - [7.17 Redução do controlador](#717-redução-do-controlador)
   - [7.18 Controle amostrado](#718-controle-amostrado)
+  - [7.19 Comparação dos projetos robustos](#719-comparação-dos-projetos-robustos)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -122,7 +123,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV**, **Redução do controlador**, **Controle amostrado** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV**, **Redução do controlador**, **Controle amostrado**, **Comparação dos projetos robustos** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -413,6 +414,12 @@ O primeiro gráfico mostra os ganhos de K, de K_r e de sua diferença; o segundo
 
 O primeiro gráfico mostra as respostas ao degrau das malhas entre as amostras (as amostras como pontos) com a malha contínua do controlador das configurações. Com **Varrer o período**, o segundo gráfico mostra as normas amostradas dos três controladores para períodos de h/2 a 3h, calculadas uma a uma. A tabela dá para cada controlador a norma nas amostras, a norma amostrada (elevação com 32 instantes), o raio espectral da malha nas amostras e os picos de y entre as amostras e nelas; a última linha dá a norma da malha contínua.
 
+### 7.19 Comparação dos projetos robustos
+
+**Comparação dos projetos robustos** faz os projetos dos dois livros para a malha dos parâmetros incertos das configurações (uma única malha de um sistema de exemplo) e os mede da mesma forma, um a um depois de pressionar **Executar os projetos**: **Sensibilidade mista H∞** e **Conformação de malha H∞** (com os pesos e a conformação das configurações), **LQG** (W, V e ρ de **Controle H2 e filtro de Kalman**; sem ação integral), **Síntese μ (D–K)** (duas iterações, ajustes de ordem 1, como **Iteração D–K**; algumas dezenas de segundos) e o controlador μ reduzido à ordem 4 pelos pesos da malha fechada.
+
+O primeiro gráfico mostra as respostas ao degrau nominais, o segundo as limitantes superiores de μ do desempenho robusto (log₁₀). A tabela dá para cada projeto a ordem, o pico de μ (em verde abaixo de 1), a margem k_m dos parâmetros incertos (a caixa pode crescer k_m vezes; em verde acima de 1), o sobressinal e o tempo de acomodação da resposta nominal e do pior vértice da caixa, o maior período até o qual a malha do controlador discretizado por Tustin é estável nas amostras, e o tempo do projeto.
+
 ## 8. Como escrever as entradas: resumo
 
 | Campo | Como se escreve | Exemplo |
@@ -447,7 +454,7 @@ Um exercício de autoavaliação é um problema pequeno resolvido à mão. Escol
 
 ### 9.2 Tarefas de projeto
 
-**Exercícios** lista os tipos de tarefa de projeto sob **Tarefas de projeto**: **Controle robusto de um sistema de primeira ordem com tempo morto** (seu ganho numa faixa e um tempo morto), **Estabilização robusta de um sistema de primeira ordem instável** (seu ganho numa faixa, um atraso do atuador), **Controle robusto de posição de um sistema massa-mola-amortecedor** (sua massa e seu amortecimento em faixas) e **Controle robusto de velocidade de um sistema de duas inércias** (a inércia da carga numa faixa). Escolher um mostra o painel **Tarefa de projeto** no topo, com apenas os painéis de que a tarefa precisa (**Resposta temporal da saída**, **Resposta temporal da entrada**, **Vereditos das especificações de projeto** e **Estabilidade robusta**; os demais são fechados); escolha um **Número** (cada número dá outros valores) e pressione **Iniciar a tarefa**. A planta, o conjunto de plantas, as especificações e o tempo final da tarefa são definidos, e o controlador passa a ser zero. Projete qualquer controlador; cada alteração é avaliada na pior planta do conjunto (sobressinal, tempo de acomodação, maior |u| e as malhas estáveis do conjunto), e o painel diz se a planta, o conjunto, as especificações e o tempo final ainda são os da tarefa. **Projeto de referência** mostra um projeto que cumpre a tarefa (um controlador PI; um controlador PID para o sistema massa-mola-amortecedor). Numa turma, cada estudante pode receber um número e mostrar o link do seu projeto (**Arquivo › Copiar link**).
+**Exercícios** lista os tipos de tarefa de projeto sob **Tarefas de projeto**: **Controle robusto de um sistema de primeira ordem com tempo morto** (seu ganho numa faixa e um tempo morto), **Estabilização robusta de um sistema de primeira ordem instável** (seu ganho numa faixa, um atraso do atuador), **Controle robusto de posição de um sistema massa-mola-amortecedor** (sua massa e seu amortecimento em faixas) e **Controle robusto de velocidade de um sistema de duas inércias** (a inércia da carga numa faixa). Escolher um mostra o painel **Tarefa de projeto** no topo, com apenas os painéis de que a tarefa precisa (**Resposta temporal da saída**, **Resposta temporal da entrada**, **Vereditos das especificações de projeto** e **Estabilidade robusta**; os demais são fechados); escolha um **Número** (cada número dá outros valores) e pressione **Iniciar a tarefa**. A planta, o conjunto de plantas, as especificações e o tempo final da tarefa são definidos, e o controlador passa a ser zero. Projete qualquer controlador; cada alteração é avaliada na pior planta do conjunto (sobressinal, tempo de acomodação, maior |u| e as malhas estáveis do conjunto), e o painel diz se a planta, o conjunto, as especificações e o tempo final ainda são os da tarefa. **Projeto de referência** mostra um projeto que cumpre a tarefa (um controlador PI; um controlador PID para o sistema massa-mola-amortecedor). Numa turma, cada estudante pode receber um número e mostrar o link do seu projeto (**Arquivo › Copiar link**). **Controle digital robusto de um sistema de duas inércias** (a inércia de carga e a rigidez em faixas) pede ainda um controlador de ordem no máximo dada (reduza-o em **Redução de modelos**) cuja malha, discretizada por Tustin com o período da tarefa, seja estável para todas as plantas do conjunto; abre também **Redução de modelos** e **Controle digital**.
 
 <!-- shot: task -->
 ![Uma tarefa de projeto cumprida pelo projeto de referência](img/task.pt.png)

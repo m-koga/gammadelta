@@ -89,6 +89,8 @@ export const CORE_API = {
     'sdPeriods',
     'c2d',
   ],
+  // the comparison of the robust designs (chapter 14)
+  robcomp: ['ROB_DESIGNS', 'ROB_REDUCED_ORDER', 'robFreqs', 'robustDesign', 'tustinLimit', 'designMetrics'],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [
