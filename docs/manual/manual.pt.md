@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.69.1** (2026-12-30)
+**Versão 0.70.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -70,6 +70,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.14 Controle H2 e filtro de Kalman](#714-controle-h2-e-filtro-de-kalman)
   - [7.15 LQG e recuperação da transferência da malha](#715-lqg-e-recuperação-da-transferência-da-malha)
   - [7.16 Escalonamento de ganho e LPV](#716-escalonamento-de-ganho-e-lpv)
+  - [7.17 Redução do controlador](#717-redução-do-controlador)
 - [8. Como escrever as entradas: resumo](#8-como-escrever-as-entradas-resumo)
 - [9. Exercícios](#9-exercícios)
   - [9.1 Exercícios de autoavaliação](#91-exercícios-de-autoavaliação)
@@ -120,7 +121,7 @@ O cabeçalho tem o nome, o idioma (日本語, English, 中文（简体）, 한�
 | **Arquivo** | **Abrir arquivo** (configurações salvas antes), **Salvar em arquivo** (as configurações num arquivo JSON), **Copiar link** (um link com as configurações no endereço), **Restaurar padrões** e **Exportar resultados** (10) |
 | **Gráficos** | Os painéis de gráficos e modelos, em cinco grupos: **Sistema de controle**, **Planta**, **Controlador**, **Sensibilidade e sensibilidade complementar** e **Malha aberta** (3.3). A lista fica aberta, e pode-se escolher quantos se quiser. Nos grupos Planta, Controlador e Sensibilidade e sensibilidade complementar, os itens omitem as palavras do título (**Modelo em espaço de estados**, **Função de transferência**, **Diagrama de Bode**, …); o título do painel e a dica do item dão o nome completo |
 | **Sistema** | A seção das configurações mostrada (3.2): **Planta**, **Incerteza da planta**, **Variações da planta (simulação)**, **Parâmetros incertos**, **Controlador**, **Referência**, **Perturbação**, **Ruído de medição**, **Saturação do atuador**, **Especificações de projeto**, **Polinômio intervalar** |
-| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV** |
+| **Análise e projeto** | Os painéis de análise e projeto: **Normas e valores singulares**, **Estabilidade robusta**, **Desempenho robusto e limites**, **Projeto H∞**, **Projeto de sensibilidade mista**, **Conformação de malha H∞**, **Vereditos das especificações de projeto**, **Avaliação de desempenho**, **Comparação de projetos**, **Redução de modelos**, **Controle digital**, **Polinômio intervalar e teorema de Kharitonov**, **Estrutura da incerteza**, **Plano dos parâmetros**, **Valor singular estruturado μ**, **Iteração D–K**, **Desigualdades matriciais lineares (LMI)**, **Análise com LMI**, **Projeto com LMI**, **Controle H2 e filtro de Kalman**, **LQG e recuperação da transferência da malha**, **Escalonamento de ganho e LPV**, **Redução do controlador** |
 | **Exercícios** | Os exercícios de autoavaliação e as tarefas de projeto, agrupados por tema na ordem dos capítulos do livro (9) |
 | **Exibição** | Os painéis em **1 coluna**, **2 colunas** ou **Lado a lado**; **Redefinir o layout** (3.4); **Reabrir as janelas separadas** (quando havia alguma aberta) |
 | **Ajuda** | Este manual (**⧉** o abre numa janela separada) |
@@ -398,6 +399,12 @@ O diagrama de Nyquist mostra as malhas perto de −1 com o círculo |1 + L| = 1,
 **Escalonamento de ganho e LPV** faz variar um parâmetro de um sistema de exemplo, o **Parâmetro θ** (por padrão a inércia da carga do sistema de duas inércias), em **Faixa ± (%)** em torno de seu valor nas configurações. As plantas nas duas extremidades são os vértices de um politopo que contém todas as plantas intermediárias quando a matriz do sistema é afim em θ ou em 1/θ (a tabela dá a distância); as matrizes de entrada e de saída não podem mudar com θ. O desempenho é a norma H∞ da perturbação w (que entra conforme **Entrada da perturbação w**: com u, ou como derivada de um estado) para z = [y; ρu], com o **Peso de u ρ**. Projetam-se duas realimentações de estado por LMI: o ganho robusto fixo, com uma única matriz de Lyapunov para as duas extremidades, válido por mais rápido que θ varie; e o ganho LPV K(θ) de uma matriz de Lyapunov que depende de θ, para a maior taxa de uma variação senoidal de θ com o **Período da variação T (s)** (Wu; Apkarian e Adams).
 
 O primeiro gráfico mostra as normas H∞ das duas malhas fechadas com θ congelado na faixa, com as cotas das LMIs e a cota com θ congelado (taxa 0). O segundo mostra suas respostas a um degrau unitário de w enquanto θ varia como no terceiro (dois períodos). A tabela dá a taxa, as três cotas, as maiores normas com θ congelado, os ganhos, os picos das respostas e a distância das plantas ao politopo.
+
+### 7.17 Redução do controlador
+
+**Redução do controlador** reduz o controlador de uma malha de uma entrada e uma saída a cada ordem abaixo da sua, pelo **Método** escolhido: **Truncamento balanceado** (a limitante 2 Σ σᵢ de ‖K − K_r‖∞); **Aproximação na norma de Hankel** (a aproximação ótima na norma de Hankel de Glover: ‖K − K_r‖_H = σᵣ₊₁, e ‖K − K_r‖∞ é no máximo Σ σᵢ, metade da limitante do truncamento balanceado); **Fatores coprimos** (truncamento balanceado dos fatores coprimos normalizados de K, que pode ser instável; a malha permanece estável enquanto o erro dos fatores for menor que a margem de estabilidade b(G, K)); e **Ponderado pela malha fechada** (o truncamento balanceado ponderado em frequência de Enns com o peso de entrada S e o peso de saída S G, pois T − T_r ≈ S G (K − K_r) S; não se garantem nem a estabilidade nem uma limitante). Os outros três métodos mantêm como está a parte instável de K (um integrador). **Controlador** escolhe o controlador: **O das configurações**, ou **O melhor da iteração D–K**, o melhor controlador da execução da **Iteração D–K** (execute-a antes em seu painel). **Ordem r** define a ordem mostrada nos gráficos.
+
+O primeiro gráfico mostra os ganhos de K, de K_r e de sua diferença; o segundo, as respostas ao degrau das malhas com K e com K_r; o terceiro, com parâmetros incertos, o pico de μ do desempenho robusto (como na **Iteração D–K**) em função da ordem, com o de K, calculado uma ordem de cada vez depois de a página ser desenhada (sem parâmetros incertos, ‖T − T_r‖∞). A tabela dá para cada ordem o valor truncado, a limitante, ‖K − K_r‖∞ (para os fatores coprimos, o erro dos fatores, em verde abaixo de b(G, K)), ‖S G (K − K_r)‖∞ (em verde abaixo de 1: a malha permanece estável com certeza pelo teorema do pequeno ganho), ‖T − T_r‖∞ e o pico de μ; abaixo vêm a ordem de K, os estados de sua parte instável, μ de K e a norma de Hankel do erro da ordem mostrada.
 
 ## 8. Como escrever as entradas: resumo
 

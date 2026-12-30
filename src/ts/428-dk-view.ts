@@ -69,6 +69,13 @@ function step(all: boolean) {
   }, 30);
 }
 
+/** The step of the least peak of μ of the run of D–K for the page's settings (null before a run): the controller
+ *  that the panel Controller reduction reduces */
+export function dkBest(r: Result, st: State): DKStep | null {
+  if (!run || run.key !== keyOf(r, st) || !run.steps.length) return null;
+  return run.steps.reduce((a, b) => (b.muPeak < a.muPeak ? b : a));
+}
+
 // T: Press Run D–K iteration (each iteration takes some seconds)
 // T: Iteration {n}…
 // T: The first controller does not stabilize the loop

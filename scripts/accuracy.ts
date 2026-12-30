@@ -32,6 +32,8 @@ import { hinfLmi } from '../src/ts/048-hinflmi.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { h2Control, kalmanFilter, lqrGain, samePoles } from '../src/ts/102-h2-kalman.ts';
 import { lqgGeneral, ltrLoops } from '../src/ts/103-lqg-ltr.ts';
+import { hankelApprox, hankelNorm, leftCoprime, stabilityMargin } from '../src/ts/105-reduction.ts';
+import { parallel } from '../src/ts/034-ss.ts';
 
 const ja = process.argv.includes('--lang=ja');
 const tr = (en: string, j: string) => (ja ? j : en);
@@ -647,6 +649,76 @@ table(
           pass(samePoles(h.poles, h.reg.poles, h.kal.poles)),
         ],
       ]),
+    ],
+  );
+}
+// 12. model reduction: the optimal Hankel norm approximation, the normalized coprime factors, the stability margin
+{
+  const conv = (...ps: number[][]) =>
+      ps.reduce((a, b) => {
+        const r = new Array<number>(a.length + b.length - 1).fill(0);
+        a.forEach((x, i) => b.forEach((y, j) => (r[i + j] += x * y)));
+        return r;
+      }),
+    G5 = tf([1, 3, 10, 4, 2], conv([1, 0.5], [1, 2], [1, 5], [1, 1, 4])),
+    hsv = hankelSV(G5),
+    Gu = tf([1, 2], [1, -1, 3]),
+    F = leftCoprime(Gu)!,
+    w = Array.from({ length: 200 }, (_, i) => 10 ** (-3 + (6 * i) / 199)),
+    norm1 = Math.max(
+      ...w.map(om => {
+        const f = freq(F, om);
+        return Math.abs(f.re[0][0] ** 2 + f.im[0][0] ** 2 + f.re[0][1] ** 2 + f.im[0][1] ** 2 - 1);
+      }),
+    ),
+    b = stabilityMargin(tf([1], [1, 0]), tf([1], [1]));
+  table(
+    tr('Model reduction', 'モデルの低次元化'),
+    [
+      tr('Computation', '計算'),
+      tr('Result', '結果'),
+      tr('Reference', '参照'),
+      tr('Relative error or check', '相対誤差または確認'),
+    ],
+    [
+      ...[1, 2, 3, 4].flatMap((r): string[][] => {
+        const h = hankelApprox(G5, r),
+          E = parallel(G5, scaled(h.sys, -1)),
+          hn = hankelNorm(E),
+          inf = hinfnorm(E).norm;
+        return [
+          [
+            tr(
+              `Hankel norm approximation of a fifth-order system, r = ${r}: ‖G − G_r‖_H`,
+              `5 次の系のハンケルノルム近似（r = ${r}）：‖G − G_r‖_H`,
+            ),
+            hn.toPrecision(10),
+            `${hsv[r].toPrecision(10)} = σ${r + 1}`,
+            e(rel(hn, hsv[r])),
+          ],
+          [
+            tr(`the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ`, `同じ系，‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ`),
+            inf.toPrecision(6),
+            h.bound.toPrecision(6),
+            pass(inf <= h.bound * (1 + 1e-6)),
+          ],
+        ];
+      }),
+      [
+        tr(
+          'normalized coprime factors of (s + 2)/(s² − s + 3): max ∣|Ñ|² + |M̃|² − 1∣ on 200 frequencies',
+          '(s + 2)/(s² − s + 3) の正規化既約分解：200 個の周波数での ∣|Ñ|² + |M̃|² − 1∣ の最大',
+        ),
+        norm1.toExponential(1),
+        '0',
+        pass(norm1 < 1e-10),
+      ],
+      [
+        tr('stability margin b(G, K) of G = 1/s, K = 1', 'G = 1/s，K = 1 の安定余裕 b(G, K)'),
+        b.toPrecision(10),
+        `${Math.SQRT1_2.toPrecision(10)} = 1/√2`,
+        e(rel(b, Math.SQRT1_2)),
+      ],
     ],
   );
 }

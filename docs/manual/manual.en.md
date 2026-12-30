@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.69.1** (2026-12-30)
+**Version 0.70.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -70,6 +70,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.14 H2 control and the Kalman filter](#714-h2-control-and-the-kalman-filter)
   - [7.15 LQG and loop transfer recovery](#715-lqg-and-loop-transfer-recovery)
   - [7.16 Gain scheduling and LPV](#716-gain-scheduling-and-lpv)
+  - [7.17 Controller reduction](#717-controller-reduction)
 - [8. Writing the inputs: a summary](#8-writing-the-inputs-a-summary)
 - [9. Exercises](#9-exercises)
   - [9.1 Self-check exercises](#91-self-check-exercises)
@@ -120,7 +121,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV** |
+| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
@@ -398,6 +399,12 @@ The Nyquist plot shows the loops near −1 with the circle |1 + L| = 1, which th
 **Gain scheduling and LPV** lets one parameter of an example system, the **Parameter θ** (by default the load inertia of the two-inertia system), vary over **Range ± (%)** around its value in the settings. The plants at the two ends are the vertices of a polytope that holds every plant in between when the system matrix is affine in θ or in 1/θ (the table gives the distance); the input and output matrices must not change with θ. The performance is the H∞ norm from the disturbance w (entering as set in **Disturbance w enters**: with u, or as the derivative of one state) to z = [y; ρu], with the **Weight of u ρ**. Two state feedbacks are designed by LMIs: the fixed robust gain, with one Lyapunov matrix for both ends, which holds however fast θ varies; and the LPV gain K(θ) of a Lyapunov matrix that depends on θ, for the largest rate of a sinusoidal variation of θ with the **Period of the variation T (s)** (Wu; Apkarian and Adams).
 
 The first plot shows the H∞ norms of the two closed loops with θ frozen over the range, with the bounds of the LMIs and the bound with θ frozen (rate 0). The second shows their responses to a unit step of w while θ varies as in the third plot (two periods). The table gives the rate, the three bounds, the largest norms with θ frozen, the gains, the peaks of the responses and the distance of the plants from the polytope.
+
+### 7.17 Controller reduction
+
+**Controller reduction** reduces a controller of a single loop to each order below its own by the **Method** chosen: **Balanced truncation** (the bound 2 Σ σᵢ of ‖K − K_r‖∞); **Hankel norm approximation** (the optimal Hankel norm approximation of Glover: ‖K − K_r‖_H = σᵣ₊₁, and ‖K − K_r‖∞ is at most Σ σᵢ, half the bound of balanced truncation); **Coprime factors** (balanced truncation of the normalized coprime factors of K, which may be unstable; the loop stays stable while the error of the factors is below the stability margin b(G, K)); and **Weighted by the closed loop** (the frequency-weighted balanced truncation of Enns with the input weight S and the output weight S G, as T − T_r ≈ S G (K − K_r) S; neither stability nor a bound is assured). The other three methods keep the unstable part of K (an integrator) as it is. **Controller** chooses the controller: **Of the settings**, or **Best of D–K iteration**, the best controller of the run of **D–K iteration** (run it in its panel first). **Order r** sets the order shown in the plots.
+
+The first plot shows the gains of K, of K_r and of their difference; the second the step responses of the loops with K and with K_r; the third, with uncertain parameters, the peak of μ of robust performance (as in **D–K iteration**) against the order, with that of K, computed one order at a time after the page is drawn (without uncertain parameters, ‖T − T_r‖∞). The table gives for each order the value truncated, the bound, ‖K − K_r‖∞ (for the coprime factors the error of the factors, green below b(G, K)), ‖S G (K − K_r)‖∞ (green below 1: the loop stays stable for sure by the small-gain theorem), ‖T − T_r‖∞ and the peak of μ; below it come the order of K, the states of its unstable part, μ of K and the Hankel norm of the error of the order shown.
 
 ## 8. Writing the inputs: a summary
 

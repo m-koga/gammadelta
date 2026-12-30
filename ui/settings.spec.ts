@@ -498,3 +498,18 @@ test('the panel Gain scheduling and LPV: the bounds of the fixed and LPV gains a
   await expect.poll(async () => (await S(page)).lpv, { timeout: 30000 }).toMatchObject({ key: 'k', period: 5 });
   await expect(rows).toHaveCount(9, { timeout: 30000 });
 });
+
+test('the panel Controller reduction: a row for each order, and the method of the coprime factors', async ({
+  page,
+}) => {
+  const sc = { format: 1, plant: 'twoMotor', panels: ['kred'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  const rows = page.locator('#kredInfo table.variants tr');
+  await expect(rows).toHaveCount(5, { timeout: 30000 });
+  await expect(page.locator('#kredMethod option')).toHaveCount(4);
+  await page.selectOption('#kredMethod', 'coprime');
+  await expect.poll(async () => (await S(page)).kred, { timeout: 30000 }).toMatchObject({ method: 'coprime' });
+  await expect(page.locator('#kredInfo table.variants th').nth(3)).toContainText('Ñ', { timeout: 30000 });
+  await page.selectOption('#kredSource', 'dk');
+  await expect(page.locator('#kredInfo')).toBeEmpty({ timeout: 30000 });
+});

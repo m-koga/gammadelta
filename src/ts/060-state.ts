@@ -22,6 +22,10 @@ import { QUIZ_KINDS, type QuizKind } from './052-quiz-kinds.ts';
 import { DIST_NAMES, REF_NAMES, type DistKind, type RefKind, type Signals } from './056-signal-kinds.ts';
 import { LMI_RANGES, type LmiSettings } from './055-lmi-plane.ts';
 
+/** The methods of controller reduction (105-reduction.ts) */
+export const RED_METHODS = ['balanced', 'hankel', 'coprime', 'weighted'] as const;
+export type RedMethod = (typeof RED_METHODS)[number];
+
 export interface State {
   /** the plant: an example (050) or one entered as a state-space model or as transfer functions (051) */
   plant: PlantKey;
@@ -82,6 +86,9 @@ export interface State {
   h2kf: { W: number; V: number; rho: number; loop: 'est' | 'lqg'; state: number; seed: number };
   lqg: { W: number; V: number; rho: number; q: number[] };
   lpv: { key: string; r: number; rho: number; w: number; period: number };
+  /** controller reduction: the controller reduced (the best of D–K iteration, or that of the settings), the method
+   *  and the order shown */
+  kred: { source: 'dk' | 'ctrl'; method: RedMethod; order: number };
   /** the design specifications (086): limits on the overshoot (%), the settling time (s) and the largest |u| of the
    *  step response (0: not required), the verdicts of nominal performance, robust stability and robust performance,
    *  and whether the limits of the response apply to every plant of the set too */
@@ -187,6 +194,7 @@ export function defaultState(): State {
     h2kf: { W: 0.01, V: 0.01, rho: 0.1, loop: 'est', state: 1, seed: 1 },
     lqg: { W: 0.01, V: 0.01, rho: 0.1, q: [0, 100, 10000] },
     lpv: { key: 'JL', r: 80, rho: 1, w: 1, period: 1 },
+    kred: { source: 'ctrl', method: 'balanced', order: 3 },
     spec: { os: 0, ts: 0, umax: 0, np: false, rs: false, rp: false, set: false },
     gerr: { on: false, where: 'input', e: [0.2, -0.2] },
     kh: { lo: [1, 3, 2, 1], hi: [2, 5, 4, 1], wmax: 3 },
@@ -349,6 +357,13 @@ function readLpv(o: Record<string, unknown>, st: State) {
   if (within(o.w, -1, 20) && Number.isInteger(o.w)) d.w = o.w;
   if (within(o.period, 1e-3, 1e4)) d.period = o.period;
 }
+// controller reduction: the controller, the method and the order
+function readKred(o: Record<string, unknown>, st: State) {
+  const d = st.kred;
+  if (o.source === 'dk' || o.source === 'ctrl') d.source = o.source;
+  if (RED_METHODS.includes(o.method as RedMethod)) d.method = o.method as RedMethod;
+  if (within(o.order, 1, 100) && Number.isInteger(o.order)) d.order = o.order;
+}
 // the design specifications
 function readSpec(sp: Record<string, unknown>, st: State) {
   for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
@@ -436,6 +451,7 @@ const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => v
   ['h2kf', readH2kf],
   ['lqg', readLqg],
   ['lpv', readLpv],
+  ['kred', readKred],
   [
     'lmian',
     (o, st) => {

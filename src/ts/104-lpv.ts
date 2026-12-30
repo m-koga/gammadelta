@@ -7,7 +7,8 @@
    in 1/θ, as for an inertia); B and C must not change. The disturbance w enters with u or as the derivative of one
    state (B_w a unit column); the performance output is z = [y; ρu]. Two H∞ state feedbacks u = Kx:
    - the fixed robust gain: one K and one Lyapunov matrix X for both vertices (101-lmi-design.ts), which holds however
-     fast θ varies (quadratic stability). With B constant, a gain scheduled on the same X is no better;
+     fast θ varies (quadratic stability). For the example systems (B constant), a gain scheduled on the same X
+     did no better;
    - the LPV gain of a parameter-dependent Lyapunov matrix for a bound ν on the rate |dl/dt| (Wu; Apkarian and Adams):
      Q(l) = Q₀ + lQ₁, Y(l) = Y₀ + lY₁, He(A(l)Q(l) + BY(l)) − (dl/dt)Q₁ in the H∞ LMI on a grid of l and both signs of
      the rate, Q(l) ≻ 0, and K(l) = Y(l)Q(l)⁻¹. ν = 0 gives the limit with θ frozen; a large ν the quadratic design.

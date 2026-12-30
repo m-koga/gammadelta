@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.69.1** (2026-12-30)
+**Versión 0.70.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -70,6 +70,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.14 Control H2 y filtro de Kalman](#714-control-h2-y-filtro-de-kalman)
   - [7.15 LQG y recuperación de la transferencia del lazo](#715-lqg-y-recuperación-de-la-transferencia-del-lazo)
   - [7.16 Programación de ganancia y LPV](#716-programación-de-ganancia-y-lpv)
+  - [7.17 Reducción del controlador](#717-reducción-del-controlador)
 - [8. Cómo escribir las entradas: resumen](#8-cómo-escribir-las-entradas-resumen)
 - [9. Ejercicios](#9-ejercicios)
   - [9.1 Ejercicios de autoevaluación](#91-ejercicios-de-autoevaluación)
@@ -120,7 +121,7 @@ La cabecera tiene el nombre, el idioma (日本語, English, 中文（简体）, 
 | **Archivo** | **Abrir archivo** (ajustes guardados antes), **Guardar en archivo** (los ajustes en un archivo JSON), **Copiar enlace** (un enlace con los ajustes en su dirección), **Restablecer valores predeterminados** y **Exportar resultados** (10) |
 | **Gráficas** | Los paneles de gráficas y modelos, en cinco grupos: **Sistema de control**, **Planta**, **Controlador**, **Sensibilidad y sensibilidad complementaria** y **Lazo abierto** (3.3). La lista queda abierta y se pueden elegir cuantos se quiera. En los grupos Planta, Controlador y Sensibilidad y sensibilidad complementaria, los elementos omiten las palabras del encabezado (**Modelo en espacio de estados**, **Función de transferencia**, **Diagrama de Bode**, …); el encabezado del panel y la información emergente del elemento dan su nombre completo |
 | **Sistema** | La sección de los ajustes mostrada (3.2): **Planta**, **Incertidumbre de la planta**, **Variaciones de la planta (simulación)**, **Parámetros inciertos**, **Controlador**, **Referencia**, **Perturbación**, **Ruido de medición**, **Saturación del actuador**, **Especificaciones de diseño**, **Polinomio de intervalo** |
-| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI**, **Control H2 y filtro de Kalman**, **LQG y recuperación de la transferencia del lazo**, **Programación de ganancia y LPV** |
+| **Análisis y diseño** | Los paneles de análisis y diseño: **Normas y valores singulares**, **Estabilidad robusta**, **Desempeño robusto y límites**, **Diseño H∞**, **Diseño de sensibilidad mixta**, **Conformación de lazo H∞**, **Veredictos de las especificaciones de diseño**, **Evaluación del desempeño**, **Comparación de diseños**, **Reducción de modelos**, **Control digital**, **Polinomio de intervalo y teorema de Kharitonov**, **Estructura de la incertidumbre**, **Plano de parámetros**, **Valor singular estructurado μ**, **Iteración D–K**, **Desigualdades matriciales lineales (LMI)**, **Análisis con LMI**, **Diseño con LMI**, **Control H2 y filtro de Kalman**, **LQG y recuperación de la transferencia del lazo**, **Programación de ganancia y LPV**, **Reducción del controlador** |
 | **Ejercicios** | Los ejercicios de autoevaluación y las tareas de diseño, agrupados por tema en el orden de los capítulos del libro (9) |
 | **Visualización** | Los paneles en **1 columna**, **2 columnas** o **Lado a lado**; **Restablecer la disposición** (3.4); **Volver a abrir las ventanas aparte** (si había alguna abierta) |
 | **Ayuda** | Este manual (**⧉** lo abre en una ventana aparte) |
@@ -398,6 +399,12 @@ El diagrama de Nyquist muestra los lazos cerca de −1 con el círculo |1 + L| =
 **Programación de ganancia y LPV** hace variar un parámetro de un sistema de ejemplo, el **Parámetro θ** (por defecto la inercia de la carga del sistema de dos inercias), en **Rango ± (%)** alrededor de su valor en los ajustes. Las plantas de los dos extremos son los vértices de un politopo que contiene todas las plantas intermedias cuando la matriz del sistema es afín en θ o en 1/θ (la tabla da la distancia); las matrices de entrada y de salida no deben cambiar con θ. El desempeño es la norma H∞ de la perturbación w (que entra según **Entrada de la perturbación w**: con u, o como derivada de un estado) a z = [y; ρu], con el **Peso de u ρ**. Se diseñan dos realimentaciones de estado con LMI: la ganancia robusta fija, con una sola matriz de Lyapunov para ambos extremos, válida por rápido que varíe θ; y la ganancia LPV K(θ) de una matriz de Lyapunov que depende de θ, para la mayor velocidad de una variación sinusoidal de θ con el **Periodo de la variación T (s)** (Wu; Apkarian y Adams).
 
 La primera gráfica muestra las normas H∞ de los dos lazos cerrados con θ congelado en el rango, con las cotas de las LMI y la cota con θ congelado (velocidad 0). La segunda muestra sus respuestas a un escalón unitario de w mientras θ varía como en la tercera (dos periodos). La tabla da la velocidad, las tres cotas, las mayores normas con θ congelado, las ganancias, los picos de las respuestas y la distancia de las plantas al politopo.
+
+### 7.17 Reducción del controlador
+
+**Reducción del controlador** reduce el controlador de un lazo de una entrada y una salida a cada orden por debajo del suyo, con el **Método** elegido: **Truncamiento balanceado** (la cota 2 Σ σᵢ de ‖K − K_r‖∞); **Aproximación en norma de Hankel** (la aproximación óptima en norma de Hankel de Glover: ‖K − K_r‖_H = σᵣ₊₁, y ‖K − K_r‖∞ es a lo sumo Σ σᵢ, la mitad de la cota del truncamiento balanceado); **Factores coprimos** (truncamiento balanceado de los factores coprimos normalizados de K, que puede ser inestable; el lazo sigue estable mientras el error de los factores sea menor que el margen de estabilidad b(G, K)); y **Ponderado por el lazo cerrado** (el truncamiento balanceado ponderado en frecuencia de Enns con el peso de entrada S y el peso de salida S G, ya que T − T_r ≈ S G (K − K_r) S; no se asegura ni la estabilidad ni una cota). Los otros tres métodos conservan tal cual la parte inestable de K (un integrador). **Controlador** elige el controlador: **El de la configuración**, o **El mejor de la iteración D–K**, el mejor controlador de la ejecución de la **Iteración D–K** (ejecútela antes en su panel). **Orden r** fija el orden que se muestra en las gráficas.
+
+La primera gráfica muestra las ganancias de K, de K_r y de su diferencia; la segunda, las respuestas al escalón de los lazos con K y con K_r; la tercera, con parámetros inciertos, el pico de μ del desempeño robusto (como en la **Iteración D–K**) frente al orden, con el de K, calculado un orden cada vez después de dibujar la página (sin parámetros inciertos, ‖T − T_r‖∞). La tabla da para cada orden el valor truncado, la cota, ‖K − K_r‖∞ (para los factores coprimos, el error de los factores, en verde por debajo de b(G, K)), ‖S G (K − K_r)‖∞ (en verde por debajo de 1: el lazo sigue estable con seguridad por el teorema de la pequeña ganancia), ‖T − T_r‖∞ y el pico de μ; debajo vienen el orden de K, los estados de su parte inestable, μ de K y la norma de Hankel del error del orden mostrado.
 
 ## 8. Cómo escribir las entradas: resumen
 

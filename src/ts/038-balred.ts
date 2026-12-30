@@ -71,7 +71,7 @@ export function balanceDiag(A0: Mat): number[] {
 
 /** The realization balanced by the diagonal similarity of balanceDiag: the Gramians of a system with poles far apart
  *  are then computed accurately; the transfer function and the Hankel singular values do not change */
-function scaleRealization(G: SS): SS {
+export function scaleRealization(G: SS): SS {
   const d = balanceDiag(G.A),
     A = G.A.map((r, i) => r.map((x, j) => (x * d[j]) / d[i]));
   return ss(
@@ -114,17 +114,13 @@ export function hankelSV(G0: SS): number[] {
   return svd(mul(transpose(cholPsd(obsvGramian(G.A, G.C))), cholPsd(ctrbGramian(G.A, G.B)))).s.slice();
 }
 
-/** The balanced truncation of a stable system to r states, with the Hankel singular values and the bound
- *  2 Σ_{i>r} σᵢ of the H∞ norm of the error */
-export function balred(G0: SS, r: number): { sys: SS; hsv: number[]; bound: number } {
-  if (!isStable(G0)) throw new Error('balanced truncation: the system must be stable');
-  const G = scaleRealization(G0);
-  const n = G.n;
-  if (r >= n) return { sys: G, hsv: hankelSV(G), bound: 0 };
-  const Lp = cholPsd(ctrbGramian(G.A, G.B)),
-    Lq = cholPsd(obsvGramian(G.A, G.C)),
+/** The truncation to r states of the realization of G balanced for the Gramians P and Q (equal and diagonal after
+ *  the change of coordinates), with the values σᵢ = √λᵢ(PQ), decreasing */
+export function truncateBalanced(G: SS, P: Mat, Q: Mat, r: number): { sys: SS; sv: number[] } {
+  const Lp = cholPsd(P),
+    Lq = cholPsd(Q),
     d = svd(mul(transpose(Lq), Lp)),
-    k = Math.max(0, r);
+    k = Math.max(0, Math.min(r, G.n));
   const isq = d.s.slice(0, k).map(s => 1 / Math.sqrt(s)),
     T = mul(
       Lp,
@@ -136,13 +132,19 @@ export function balred(G0: SS, r: number): { sys: SS; hsv: number[]; bound: numb
         .map((row, i) => row.map(x => x * isq[i])),
       transpose(Lq),
     );
-  const Ar = mul(mul(Ti, G.A), T),
-    Br = mul(Ti, G.B),
-    Cr = mul(G.C, T);
-  const bound = 2 * d.s.slice(k).reduce((s, x) => s + x, 0);
   return {
-    sys: k ? ss(Ar, Br, Cr, G.D) : ss([], [], zeros(G.p, 0), G.D),
-    hsv: d.s,
-    bound,
+    sys: k ? ss(mul(mul(Ti, G.A), T), mul(Ti, G.B), mul(G.C, T), G.D) : ss([], [], zeros(G.p, 0), G.D),
+    sv: d.s,
   };
+}
+
+/** The balanced truncation of a stable system to r states, with the Hankel singular values and the bound
+ *  2 Σ_{i>r} σᵢ of the H∞ norm of the error */
+export function balred(G0: SS, r: number): { sys: SS; hsv: number[]; bound: number } {
+  if (!isStable(G0)) throw new Error('balanced truncation: the system must be stable');
+  const G = scaleRealization(G0);
+  if (r >= G.n) return { sys: G, hsv: hankelSV(G), bound: 0 };
+  const k = Math.max(0, r),
+    t = truncateBalanced(G, ctrbGramian(G.A, G.B), obsvGramian(G.A, G.C), k);
+  return { sys: t.sys, hsv: t.sv, bound: 2 * t.sv.slice(k).reduce((s, x) => s + x, 0) };
 }

@@ -474,6 +474,18 @@ window.MathJax = {
       <canvas id="lpvTheta" class="short"></canvas>
       <div id="lpvInfo" class="results"></div>
     </section>
+    <section class="panel card" id="panel-kred">
+      <h3></h3>
+      <div class="panel-controls">
+        <label><span data-i18n>Controller</span> <select id="kredSource"><option value="ctrl" data-i18n>Of the settings</option><option value="dk" data-i18n>Best of D–K iteration</option></select></label>
+        <label><span data-i18n>Method</span> <select id="kredMethod"></select></label>
+        <label><span data-i18n>Order r</span> <input type="number" id="kredOrder" step="1" min="1" max="100"></label>
+      </div>
+      <canvas id="kredGain" class="short"></canvas>
+      <canvas id="kredStep" class="short"></canvas>
+      <canvas id="kredMu" class="short"></canvas>
+      <div id="kredInfo" class="results"></div>
+    </section>
     <section class="panel card" id="panel-specs">
       <h3></h3>
       <div id="specInfo" class="results"></div>

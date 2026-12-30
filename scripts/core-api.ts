@@ -60,6 +60,18 @@ export const CORE_API = {
   lqg: ['lqgGeneral', 'loopMargins', 'ltrLoops'],
   // gain scheduling and LPV (chapter 11)
   lpv: ['lpvPolytope', 'pdlfDesign', 'rateOf', 'lpvDesign', 'lpvRun'],
+  // model and controller reduction (chapter 12)
+  reduction: [
+    'stableSplit',
+    'hankelApprox',
+    'leftCoprime',
+    'loopWeights',
+    'reduceController',
+    'reductionError',
+    'hankelNorm',
+    'stabilityMargin',
+    'RED_METHODS',
+  ],
   mu: ['mu', 'muFreq', 'specRadius', 'paramMargin', 'dfit', 'hinfLmi', 'dkIteration'],
   // the loop M–Δ of the uncertain parameters of the settings (the panels of version 0.60)
   structured: [

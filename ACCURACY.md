@@ -21,6 +21,7 @@ GammaDelta does every computation in the browser with its own TypeScript code (t
 | Structured singular value μ (upper and lower bounds), stability margin of real parameters | cases where μ is known (rank one, one block, three complex scalars, a margin found by hand) | the bounds meet μ within 4 × 10⁻¹³ |
 | D–K iteration: the fit of the scalings, H∞ control by LMIs | an exact D(s); the Riccati design | 2 × 10⁻¹⁶; γ_opt within 6 × 10⁻⁵ of the Riccati bisection (stopped at 10⁻⁴), also for the mixed-sensitivity plants of the examples; every controller reaches its γ |
 | H2 control: the Kalman filter, the LQR, the LQG loop | closed forms for a first-order plant and Doyle's example; tr(CᵀCP) + tr(XLVLᵀ) | 3 × 10⁻¹⁵ or less; the closed-loop poles are those of the regulator and the filter; the LQR loop has its guaranteed margins |
+| Model reduction: the optimal Hankel norm approximation, the normalized coprime factors, the stability margin | σᵣ₊₁ (the Hankel error is σᵣ₊₁ exactly), the identity ∣Ñ∣² + ∣M̃∣² = 1, the closed form 1/√2 | 1.2 × 10⁻¹³ or less; every H∞ error within its bound Σ σᵢ |
 
 The errors are far below the digits shown in the textbook and the exercises (3 to 6). Only the H∞ norm is stopped at a relative accuracy of 10⁻⁹, to keep it fast (see [Limits](#limits)).
 
@@ -273,6 +274,21 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | closed-loop poles of msd = those of A − BK and A − LC | 4 | the separation | passes |
 | H2 norm² of the LQG loop of lag (W = V = 0.01, ρ = 0.1) | 0.004297406942 | 0.004297406942 = tr(CᵀCP) + tr(XLVLᵀ) | 0 |
 | closed-loop poles of lag = those of A − BK and A − LC | 2 | the separation | passes |
+
+### Model reduction
+
+| Computation | Result | Reference | Relative error or check |
+|---|---|---|---|
+| Hankel norm approximation of a fifth-order system, r = 1: ‖G − G_r‖_H | 0.1919280200 | 0.1919280200 = σ2 | 1.2e-13 |
+| the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ | 0.208646 | 0.269280 | passes |
+| Hankel norm approximation of a fifth-order system, r = 2: ‖G − G_r‖_H | 0.03301989844 | 0.03301989844 = σ3 | 4.5e-14 |
+| the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ | 0.0353587 | 0.0773521 | passes |
+| Hankel norm approximation of a fifth-order system, r = 3: ‖G − G_r‖_H | 0.02631819857 | 0.02631819857 = σ4 | 3.4e-15 |
+| the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ | 0.0263205 | 0.0443322 | passes |
+| Hankel norm approximation of a fifth-order system, r = 4: ‖G − G_r‖_H | 0.01801403828 | 0.01801403828 = σ5 | 6.4e-14 |
+| the same, ‖G − G_r‖∞ ≤ Σ_{i>r} σᵢ | 0.0180140 | 0.0180140 | passes |
+| normalized coprime factors of (s + 2)/(s² − s + 3): max ∣|Ñ|² + |M̃|² − 1∣ on 200 frequencies | 1.1e-15 | 0 | passes |
+| stability margin b(G, K) of G = 1/s, K = 1 | 0.7071067812 | 0.7071067812 = 1/√2 | 3.1e-16 |
 
 Reference: python-control 0.10.2 with slycot (SLICOT).
 

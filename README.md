@@ -93,6 +93,9 @@ the sources in `src/`.
 - **Gain scheduling and LPV**: one parameter of an example system varies; the fixed robust H∞ state feedback against
   the LPV gain of a parameter-dependent Lyapunov matrix for the rate of variation, with their norms with the
   parameter frozen and their responses while it varies.
+- **Controller reduction**: the controller of the settings or the best of D–K iteration reduced to each order by
+  balanced truncation, the optimal Hankel norm approximation, the normalized coprime factors or the weights of the
+  closed loop, with the bounds, the errors, the step responses and the peak of μ against the order.
 - **Analysis with LMIs**: the H∞ norm by the bounded real lemma and the H2 norm by its LMI against the Hamiltonian
   bisection and the Gramian; quadratic stability and a parameter-dependent Lyapunov matrix at the vertices of the box of
   the uncertain parameters, each as the largest scaling of the box, against the exact margin.
@@ -270,6 +273,7 @@ They check the following (`tests/` folder).
 | `h2-kalman.test.ts` | H2 control and the Kalman filter: the filter and the LQR of a first-order plant against their closed forms, the H2 norm of the LQG loop against its two parts, the separation of the poles, the simulation against the steady covariance |
 | `lqg-ltr.test.ts` | LQG and loop transfer recovery: the margins of a known loop, Doyle's example against its closed form and its vanishing margins, the guaranteed margins of the LQR, the recovery as q grows |
 | `lpv.test.ts` | Gain scheduling and LPV: the polytope of the load inertia, the bounds of the LPV gain against the rate (from the frozen limit to the quadratic design), the frozen norms within the bounds, a bounded simulation |
+| `reduction.test.ts` | Model and controller reduction: the stable part, the optimal Hankel norm approximation (its Hankel error σᵣ₊₁ and the bound Σ σᵢ), the normalized coprime factors, the stability margin of 1/s with K = 1, and a controller with an integrator reduced by the four methods |
 | `lmi-analysis.test.ts` | Analysis with LMIs: the bounded real lemma and the H2 LMI against the Hamiltonian bisection and the Gramian, the residualization of a fast mode, quadratic stability of a pair with no common Lyapunov matrix, and the scalings k_Q < 1 < k_P ≤ k_m of the mass-spring-damper with a PI controller |
 | `lmi-plane.test.ts` | LMIs of two variables: the feasible sets, the solutions of the Schur complement, the Lyapunov inequality and a disk against their closed forms, the dual cost and the path, the errors of the entered matrices, the settings read back |
 | `dk.test.ts` | The fit of the scalings (an exact D(s) found again), H∞ control by LMIs against the Riccati design and with D₁₁ ≠ 0, and D–K iteration lowering the peak of μ of a robust performance problem |

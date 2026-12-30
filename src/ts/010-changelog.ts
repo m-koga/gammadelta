@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.70.0',
+    d: '2026-12-30',
+    en: [
+      'The panel Controller reduction (menu Analysis and design; the second textbook, chapter 12): the controller of the settings, or the best controller of the run of D–K iteration, reduced to each order below its own by balanced truncation, the optimal Hankel norm approximation (Glover; ‖K − K_r‖_H = σᵣ₊₁ and ‖K − K_r‖∞ ≤ Σ σᵢ), balanced truncation of the normalized coprime factors (for an unstable controller; the loop stays stable while their error is below the stability margin b(G, K)) or the frequency-weighted balanced truncation with the weights of the closed loop (Enns; input weight S, output weight S G). The unstable part of the controller is kept by the other three methods. Its plots show the gains of K and K_r of a chosen order, the step responses of the two loops, and the peak of μ of robust performance against the order (or ‖T − T_r‖∞); the table gives for each order the value truncated, the bound, ‖K − K_r‖∞, ‖S G (K − K_r)‖∞ (below 1: stable for sure), ‖T − T_r‖∞ and μ.',
+      'Development: stableSplit, hankelApprox, leftCoprime, loopWeights, reduceController, reductionError, hankelNorm, stabilityMargin and RED_METHODS are in the public API of the core; balanced truncation shares its truncation with the weighted method (truncateBalanced, the same results).',
+    ],
+    ja: [
+      'パネル「制御器の低次元化」（メニュー「解析・設計」；2 冊目の教科書の第 12 章）：設定の制御器，または D–K 反復の実行の最良の制御器を，その次数より低いそれぞれの次数に，平衡打ち切り，最適ハンケルノルム近似（Glover；‖K − K_r‖_H = σᵣ₊₁，‖K − K_r‖∞ ≤ Σ σᵢ），正規化既約分解の平衡打ち切り（不安定な制御器にも．分解の誤差が安定余裕 b(G, K) より小さい間はループは安定），または閉ループの重みによる周波数重み付き平衡打ち切り（Enns；入力の重み S，出力の重み S G）で低次元化する．ほかの 3 つの方法は制御器の不安定な部分を残す．図は選んだ次数の K と K_r のゲイン，2 つのループのステップ応答，次数に対するロバスト性能の μ のピーク（または ‖T − T_r‖∞）を示し，表は次数ごとに打ち切る値，上界，‖K − K_r‖∞，‖S G (K − K_r)‖∞（1 より小さければ必ず安定），‖T − T_r‖∞，μ を示す．',
+      '開発：stableSplit，hankelApprox，leftCoprime，loopWeights，reduceController，reductionError，hankelNorm，stabilityMargin，RED_METHODS をコアの公開 API に加えた．平衡打ち切りは打ち切りの部分を重み付きの方法と共有する（truncateBalanced．結果は同じ）．',
+    ],
+  },
+  {
     v: '0.69.1',
     d: '2026-12-30',
     en: [

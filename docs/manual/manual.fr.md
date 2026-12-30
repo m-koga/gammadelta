@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.69.1** (2026-12-30)
+**Version 0.70.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -70,6 +70,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.14 Commande H2 et filtre de Kalman](#714-commande-h2-et-filtre-de-kalman)
   - [7.15 LQG et recouvrement du transfert de boucle](#715-lqg-et-recouvrement-du-transfert-de-boucle)
   - [7.16 Séquencement de gain et LPV](#716-séquencement-de-gain-et-lpv)
+  - [7.17 Réduction du correcteur](#717-réduction-du-correcteur)
 - [8. Écrire les entrées : résumé](#8-écrire-les-entrées--résumé)
 - [9. Exercices](#9-exercices)
   - [9.1 Exercices d’autoévaluation](#91-exercices-dautoévaluation)
@@ -120,7 +121,7 @@ L’en-tête contient le nom, la langue (日本語, English, 中文（简体）,
 | **Fichier** | **Ouvrir un fichier** (réglages enregistrés auparavant), **Enregistrer dans un fichier** (les réglages dans un fichier JSON), **Copier le lien** (un lien avec les réglages dans son adresse), **Valeurs par défaut** et **Exporter les résultats** (10) |
 | **Graphiques** | Les panneaux de graphiques et de modèles, en cinq groupes : **Système de commande**, **Procédé**, **Correcteur**, **Sensibilité et sensibilité complémentaire** et **Boucle ouverte** (3.3). La liste reste ouverte et l’on peut en choisir autant que l’on veut. Dans les groupes Procédé, Correcteur et Sensibilité et sensibilité complémentaire, les éléments omettent les mots du titre (**Représentation d’état**, **Fonction de transfert**, **Diagramme de Bode**, …) ; le titre du panneau et l’infobulle de l’élément donnent son nom complet |
 | **Système** | La section des réglages affichée (3.2) : **Procédé**, **Incertitude du procédé**, **Variations du procédé (simulation)**, **Paramètres incertains**, **Correcteur**, **Consigne**, **Perturbation**, **Bruit de mesure**, **Saturation de l’actionneur**, **Cahier des charges**, **Polynôme intervalle** |
-| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI**, **Commande H2 et filtre de Kalman**, **LQG et recouvrement du transfert de boucle**, **Séquencement de gain et LPV** |
+| **Analyse et conception** | Les panneaux d’analyse et de conception : **Normes et valeurs singulières**, **Stabilité robuste**, **Performance robuste et limites**, **Conception H∞**, **Conception par sensibilité mixte**, **Façonnage de boucle H∞**, **Verdicts du cahier des charges**, **Évaluation des performances**, **Comparaison des conceptions**, **Réduction de modèle**, **Commande numérique**, **Polynôme intervalle et théorème de Kharitonov**, **Structure de l’incertitude**, **Plan des paramètres**, **Valeur singulière structurée μ**, **Itération D–K**, **Inégalités matricielles linéaires (LMI)**, **Analyse par LMI**, **Conception par LMI**, **Commande H2 et filtre de Kalman**, **LQG et recouvrement du transfert de boucle**, **Séquencement de gain et LPV**, **Réduction du correcteur** |
 | **Exercices** | Les exercices d’autoévaluation et les exercices de conception, groupés par thème dans l’ordre des chapitres du livre (9) |
 | **Affichage** | Les panneaux en **1 colonne**, **2 colonnes** ou **Côte à côte** ; **Réinitialiser la disposition** (3.4) ; **Rouvrir les fenêtres séparées** (si certaines étaient ouvertes) |
 | **Aide** | Ce manuel (**⧉** l’ouvre dans une fenêtre séparée) |
@@ -398,6 +399,12 @@ Le diagramme de Nyquist montre les boucles près de −1 avec le cercle |1 + L| 
 **Séquencement de gain et LPV** fait varier un paramètre d’un système d’exemple, le **Paramètre θ** (par défaut l’inertie de la charge du système à deux inerties), sur **Plage ± (%)** autour de sa valeur dans les réglages. Les systèmes aux deux extrémités sont les sommets d’un polytope qui contient tous les systèmes intermédiaires quand la matrice d’état est affine en θ ou en 1/θ (le tableau donne la distance) ; les matrices d’entrée et de sortie ne doivent pas changer avec θ. La performance est la norme H∞ de la perturbation w (qui entre comme indiqué dans **Entrée de la perturbation w** : avec u, ou comme dérivée d’un état) vers z = [y; ρu], avec le **Poids de u ρ**. Deux retours d’état sont conçus par LMI : le gain robuste fixe, avec une seule matrice de Lyapunov pour les deux extrémités, valable quelle que soit la vitesse de variation de θ ; et le gain LPV K(θ) d’une matrice de Lyapunov dépendant de θ, pour la plus grande vitesse d’une variation sinusoïdale de θ de **Période de la variation T (s)** (Wu ; Apkarian et Adams).
 
 Le premier graphique montre les normes H∞ des deux boucles fermées avec θ figé sur la plage, avec les bornes des LMI et la borne avec θ figé (vitesse 0). Le deuxième montre leurs réponses à un échelon unité de w pendant que θ varie comme dans le troisième (deux périodes). Le tableau donne la vitesse, les trois bornes, les plus grandes normes avec θ figé, les gains, les pics des réponses et la distance des systèmes au polytope.
+
+### 7.17 Réduction du correcteur
+
+**Réduction du correcteur** réduit le correcteur d'une boucle à une entrée et une sortie à chaque ordre inférieur au sien, par la **Méthode** choisie : **Troncature équilibrée** (la borne 2 Σ σᵢ de ‖K − K_r‖∞) ; **Approximation en norme de Hankel** (l'approximation optimale en norme de Hankel de Glover : ‖K − K_r‖_H = σᵣ₊₁, et ‖K − K_r‖∞ vaut au plus Σ σᵢ, la moitié de la borne de la troncature équilibrée) ; **Facteurs premiers entre eux** (troncature équilibrée des facteurs premiers entre eux normalisés de K, qui peut être instable ; la boucle reste stable tant que l'erreur des facteurs est inférieure à la marge de stabilité b(G, K)) ; et **Pondérée par la boucle fermée** (la troncature équilibrée pondérée en fréquence d'Enns avec le poids d'entrée S et le poids de sortie S G, car T − T_r ≈ S G (K − K_r) S ; ni la stabilité ni une borne ne sont assurées). Les trois autres méthodes gardent telle quelle la partie instable de K (un intégrateur). **Correcteur** choisit le correcteur : **Celui des réglages**, ou **Le meilleur de l'itération D–K**, le meilleur correcteur de l'exécution de l'**Itération D–K** (lancez-la d'abord dans son panneau). **Ordre r** fixe l'ordre montré dans les graphiques.
+
+Le premier graphique montre les gains de K, de K_r et de leur différence ; le deuxième les réponses indicielles des boucles avec K et avec K_r ; le troisième, avec des paramètres incertains, le pic de μ de la performance robuste (comme dans l'**Itération D–K**) en fonction de l'ordre, avec celui de K, calculé un ordre à la fois après le tracé de la page (sans paramètres incertains, ‖T − T_r‖∞). Le tableau donne pour chaque ordre la valeur tronquée, la borne, ‖K − K_r‖∞ (pour les facteurs premiers entre eux, l'erreur des facteurs, en vert sous b(G, K)), ‖S G (K − K_r)‖∞ (en vert sous 1 : la boucle reste stable à coup sûr par le théorème du petit gain), ‖T − T_r‖∞ et le pic de μ ; en dessous viennent l'ordre de K, les états de sa partie instable, μ de K et la norme de Hankel de l'erreur de l'ordre montré.
 
 ## 8. Écrire les entrées : résumé
 

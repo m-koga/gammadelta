@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.69.1** (2026-12-30)
+**Version 0.70.0** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -70,6 +70,7 @@ Masanobu Koga, Kyushu Institute of Technology
   - [7.14 H2-Regelung und Kalman-Filter](#714-h2-regelung-und-kalman-filter)
   - [7.15 LQG und Wiederherstellung der Schleifenübertragung](#715-lqg-und-wiederherstellung-der-schleifenübertragung)
   - [7.16 Gain-Scheduling und LPV](#716-gain-scheduling-und-lpv)
+  - [7.17 Reglerreduktion](#717-reglerreduktion)
 - [8. Die Eingaben schreiben: Übersicht](#8-die-eingaben-schreiben-übersicht)
 - [9. Übungen](#9-übungen)
   - [9.1 Selbsttest-Übungen](#91-selbsttest-übungen)
@@ -120,7 +121,7 @@ Die Kopfzeile enthält den Namen, die Sprache (日本語, English, 中文（简�
 | **Datei** | **Datei öffnen** (früher gespeicherte Einstellungen), **In Datei speichern** (die Einstellungen in einer JSON-Datei), **Link kopieren** (ein Link mit den Einstellungen in seiner Adresse), **Auf Standardwerte zurücksetzen** und **Ergebnisse exportieren** (10) |
 | **Diagramme** | Die Bereiche der Diagramme und Modelle, in fünf Gruppen: **Regelkreis**, **Strecke**, **Regler**, **Empfindlichkeit und komplementäre Empfindlichkeit** und **Offener Kreis** (3.3). Die Liste bleibt offen, und beliebig viele können gewählt werden. In den Gruppen Strecke, Regler sowie Empfindlichkeit und komplementäre Empfindlichkeit lassen die Elemente die Wörter der Überschrift weg (**Zustandsraummodell**, **Übertragungsfunktion**, **Bode-Diagramm**, …); die Überschrift des Bereichs und der Tooltip des Elements nennen den vollen Namen |
 | **Systemaufbau** | Der gezeigte Abschnitt der Einstellungen (3.2): **Strecke**, **Unsicherheit der Strecke**, **Streckenänderungen (Simulation)**, **Unsichere Parameter**, **Regler**, **Führungsgröße**, **Störung**, **Messrauschen**, **Stellgrößenbegrenzung**, **Entwurfsvorgaben**, **Intervallpolynom** |
-| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV** |
+| **Analyse und Entwurf** | Die Bereiche für Analyse und Entwurf: **Normen und Singulärwerte**, **Robuste Stabilität**, **Robuste Güte und Grenzen**, **H∞-Entwurf**, **Entwurf mit gemischter Empfindlichkeit**, **H∞-Loop-Shaping**, **Urteile der Entwurfsvorgaben**, **Gütebewertung**, **Vergleich der Entwürfe**, **Modellreduktion**, **Digitale Regelung**, **Intervallpolynom und Satz von Kharitonov**, **Struktur der Unsicherheit**, **Parameterebene**, **Strukturierter Singulärwert μ**, **D–K-Iteration**, **Lineare Matrixungleichungen (LMI)**, **Analyse mit LMIs**, **Entwurf mit LMIs**, **H2-Regelung und Kalman-Filter**, **LQG und Wiederherstellung der Schleifenübertragung**, **Gain-Scheduling und LPV**, **Reglerreduktion** |
 | **Übungen** | Die Selbsttest-Übungen und die Entwurfsaufgaben, nach Themen in der Reihenfolge der Kapitel des Lehrbuchs gruppiert (9) |
 | **Ansicht** | Die Bereiche in **1 Spalte**, **2 Spalten** oder **Nebeneinander**; **Anordnung zurücksetzen** (3.4); **Eigene Fenster wieder öffnen** (wenn welche offen waren) |
 | **Hilfe** | Dieses Handbuch (**⧉** öffnet es in einem eigenen Fenster) |
@@ -398,6 +399,12 @@ Die Nyquist-Ortskurve zeigt die Schleifen nahe −1 mit dem Kreis |1 + L| = 1, d
 **Gain-Scheduling und LPV** lässt einen Parameter eines Beispielsystems, den **Parameter θ** (vorgegeben die Lastträgheit des Zweimassensystems), um **Bereich ± (%)** um seinen Wert in den Einstellungen variieren. Die Strecken an beiden Enden sind die Ecken eines Polytops, das alle Strecken dazwischen enthält, wenn die Systemmatrix affin in θ oder in 1/θ ist (die Tabelle gibt den Abstand); Eingangs- und Ausgangsmatrix dürfen sich mit θ nicht ändern. Die Güte ist die H∞-Norm von der Störung w (die eintritt wie in **Eingang der Störung w** gewählt: mit u oder als Ableitung eines Zustands) nach z = [y; ρu] mit dem **Gewicht von u ρ**. Zwei Zustandsrückführungen werden mit LMIs entworfen: die feste robuste Verstärkung mit einer Ljapunow-Matrix für beide Enden, die gilt, wie schnell θ sich auch ändert; und die LPV-Verstärkung K(θ) einer von θ abhängigen Ljapunow-Matrix für die größte Rate einer sinusförmigen Änderung von θ mit der **Periode der Änderung T (s)** (Wu; Apkarian und Adams).
 
 Das erste Diagramm zeigt die H∞-Normen der beiden geschlossenen Kreise bei festgehaltenem θ über den Bereich mit den Schranken der LMIs und der Schranke bei festem θ (Rate 0). Das zweite zeigt ihre Antworten auf einen Einheitssprung von w, während θ sich wie im dritten ändert (zwei Perioden). Die Tabelle gibt die Rate, die drei Schranken, die größten Normen bei festem θ, die Verstärkungen, die Spitzen der Antworten und den Abstand der Strecken vom Polytop.
+
+### 7.17 Reglerreduktion
+
+**Reglerreduktion** reduziert den Regler eines Kreises mit einem Eingang und einem Ausgang auf jede Ordnung unter seiner eigenen, mit dem gewählten **Verfahren**: **Balancierte Abschneidung** (die Schranke 2 Σ σᵢ von ‖K − K_r‖∞); **Hankel-Norm-Approximation** (die optimale Hankel-Norm-Approximation nach Glover: ‖K − K_r‖_H = σᵣ₊₁, und ‖K − K_r‖∞ ist höchstens Σ σᵢ, die Hälfte der Schranke der balancierten Abschneidung); **Teilerfremde Faktoren** (balancierte Abschneidung der normierten teilerfremden Faktoren von K, das instabil sein darf; der Kreis bleibt stabil, solange der Fehler der Faktoren unter der Stabilitätsreserve b(G, K) liegt); und **Gewichtet mit dem geschlossenen Kreis** (die frequenzgewichtete balancierte Abschneidung nach Enns mit dem Eingangsgewicht S und dem Ausgangsgewicht S G, da T − T_r ≈ S G (K − K_r) S; weder Stabilität noch eine Schranke ist gesichert). Die drei anderen Verfahren behalten den instabilen Teil von K (einen Integrator) unverändert. **Regler** wählt den Regler: **Der Einstellungen** oder **Bester der D–K-Iteration**, den besten Regler des Laufs der **D–K-Iteration** (zuerst in ihrem Bereich ausführen). **Ordnung r** legt die in den Diagrammen gezeigte Ordnung fest.
+
+Das erste Diagramm zeigt die Verstärkungen von K, von K_r und ihrer Differenz; das zweite die Sprungantworten der Kreise mit K und mit K_r; das dritte, mit unsicheren Parametern, die Spitze von μ der robusten Güte (wie bei der **D–K-Iteration**) über der Ordnung, mit der von K, eine Ordnung nach der anderen berechnet, nachdem die Seite gezeichnet ist (ohne unsichere Parameter ‖T − T_r‖∞). Die Tabelle gibt für jede Ordnung den abgeschnittenen Wert, die Schranke, ‖K − K_r‖∞ (bei den teilerfremden Faktoren den Fehler der Faktoren, grün unter b(G, K)), ‖S G (K − K_r)‖∞ (grün unter 1: der Kreis bleibt nach dem Small-Gain-Theorem sicher stabil), ‖T − T_r‖∞ und die Spitze von μ; darunter folgen die Ordnung von K, die Zustände seines instabilen Teils, μ von K und die Hankel-Norm des Fehlers der gezeigten Ordnung.
 
 ## 8. Die Eingaben schreiben: Übersicht
 
