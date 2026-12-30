@@ -118,7 +118,7 @@ function drawRobcomp(r: Result, st: State) {
       ylabel: T('Upper bound of μ (robust performance)') + ' (log₁₀)',
       series: [
         ...withMu.map(d => ({
-          x: w,
+          x: c.rows[d]!.m!.muFreqs,
           y: c.rows[d]!.m!.muCurve.map(v => Math.log10(Math.max(v, 1e-6))),
           color: colors(d),
           label: nameOf(d),

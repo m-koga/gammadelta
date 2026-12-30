@@ -6,7 +6,8 @@
    - The designs: H∞ mixed sensitivity and H∞ loop shaping (with the weights and the shaping of the settings), LQG
      (W, V, ρ of the panel H2 control and the Kalman filter; no integral action), μ synthesis (D–K iteration as its
      panel, fits of order 1, two iterations) and the μ controller reduced to order 4 by the weights of the closed loop.
-   - The measures: the order, the peak of μ of robust performance (the weights W_S and W_u, as D–K iteration), the
+   - The measures: the order, the peak of μ of robust performance (the weights W_S and W_u, as D–K iteration, on its
+     frequencies and those near the pole the worst parameters put on the axis, where μ peaks between them), the
      margin k_m of the uncertain parameters (robust stability: the box can grow k_m times), the overshoot and the
      settling time of the nominal step response and of the worst vertex of the box, and the largest period of a
      digital implementation by Tustin whose loop at the samples is stable (a grid of periods). */
@@ -72,22 +73,27 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     stable = Number.isFinite(nom.overshoot);
   let muRP = NaN,
     muCurve: number[] = [],
+    muFreqs = w,
     km = NaN,
     worst = { overshoot: NaN, settling: NaN };
   if (us && stable) {
+    const uk = ustructure(st, K);
+    if (!('why' in uk)) {
+      // the frequencies of μ with those near the pole that the worst parameters put on the axis, where μ of real
+      // parameters peaks sharply between the points of a grid (as muAnalysis)
+      const ma = muAnalysis(uk, w);
+      km = ma.margin.margin;
+      muFreqs = ma.w;
+      const v = vertexSteps(st, uk, K, null, 600),
+        ms = v.steps.map(s => ('m' in s ? s.m : { overshoot: Infinity, settling: Infinity, umax: Infinity }));
+      worst = worstOf(ms);
+    }
     try {
-      const a = rpAnalysis(us, weightS(st.w), st.w.wu, K, w);
+      const a = rpAnalysis(us, weightS(st.w), st.w.wu, K, muFreqs);
       muRP = a.peak.value;
       muCurve = a.upper;
     } catch {
       muRP = NaN;
-    }
-    const uk = ustructure(st, K);
-    if (!('why' in uk)) {
-      km = muAnalysis(uk, w).margin.margin;
-      const v = vertexSteps(st, uk, K, null, 600),
-        ms = v.steps.map(s => ('m' in s ? s.m : { overshoot: Infinity, settling: Infinity, umax: Infinity }));
-      worst = worstOf(ms);
     }
   }
   return {
@@ -102,6 +108,7 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     hmax: stable ? tustinLimit(G, K) : 0,
     step: { t: step.t, y: step.y },
     muCurve,
+    muFreqs,
   };
 }
 export type DesignMetrics = ReturnType<typeof designMetrics>;

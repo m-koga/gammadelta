@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.1',
+    d: '2026-12-30',
+    en: [
+      'Fix: in the panel Comparison of the robust designs the peak of μ of robust performance is computed also at the frequencies near the pole that the worst parameters put on the axis, as in the panel Structured singular value μ: μ of real parameters peaks sharply there, between the points of the grid, and the peak of the mixed-sensitivity controller was 0.26 instead of 1.04.',
+    ],
+    ja: [
+      '修正：パネル「ロバスト設計の比較」で，ロバスト性能の μ のピークを，パネル「構造化特異値 μ」と同じく，最悪のパラメータが虚軸上に置く極の近くの周波数でも計算するようにした．実数パラメータの μ はそこで格子の点の間に鋭いピークをもち，混合感度の制御器のピークが 1.04 ではなく 0.26 になっていた．',
+    ],
+  },
+  {
     v: '0.72.0',
     d: '2026-12-30',
     en: [
