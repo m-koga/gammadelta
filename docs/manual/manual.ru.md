@@ -5,7 +5,7 @@
 Симулятор робастного управления
 
 <!-- BEGIN:version -->
-**Версия 0.66.0** (2026-12-30)
+**Версия 0.66.1** (2026-12-30)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
