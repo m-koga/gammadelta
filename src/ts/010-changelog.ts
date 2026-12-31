@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.6',
+    d: '2026-12-31',
+    en: [
+      'Development: the operations on complex matrices that μ used (conjugate transpose, sum, scaling, eigenvalues, the Cholesky factor, the inverse of a triangular matrix) are in the file of complex matrices (031-complex.ts), so that 045-mu.ts keeps the bounds of μ (550 lines before, 479 now).',
+      'Development: the next longest functions are split into named parts: the elimination and the back substitution of the complex linear systems (031), the drawing of the parameter plane and its table (426), and the double QR step of the eigenvalues, its start and its reflections (030-matrix.ts, the same file as in LambdaPhi). No function is longer than 69 lines.',
+    ],
+    ja: [
+      '開発：μ が使っていた複素行列の演算（共役転置、和、スカラー倍、固有値、コレスキー分解、三角行列の逆行列）を複素行列のファイル（031-complex.ts）に移し、045-mu.ts は μ の上界と下界だけを持つようにした（550 行から 479 行）。',
+      '開発：次に長い関数を名前のある部分に分けた：複素数の連立方程式の消去と後退代入（031）、パラメータ平面の描画とその表（426）、固有値の 2 重 QR ステップのはじめと鏡映（030-matrix.ts、LambdaPhi と同じファイル）。最も長い関数は 69 行になった。',
+    ],
+  },
+  {
     v: '0.72.5',
     d: '2026-12-31',
     en: [

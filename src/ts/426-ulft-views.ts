@@ -135,16 +135,30 @@ function drawUplane(r: Result, st: State) {
     y = names.includes(st.upar.y) && st.upar.y !== x ? st.upar.y : names.find(n => n !== x)!,
     key = JSON.stringify([st.plant, st.p[st.plant], st.upar.pct[st.plant], r.K, x, y]);
   if (plane?.key !== key) plane = { key, us, grid: paramPlane(us, x, y, 61, 2), ...boxBounds(us) };
-  const bx = us.blocks.find(b => b.name === x)!,
-    by = us.blocks.find(b => b.name === y)!,
+  drawPlane(cv, st, plane, x, y);
+  info.replaceChildren(
+    table([
+      [T('Closed loop of the nominal plant'), us.stable ? T('stable') : T('unstable'), us.stable ? 'ok' : 'err'],
+      [T('Stability margin k_m of the real parameters'), Number.isFinite(plane.km) ? num(plane.km) : '∞'],
+      [T('Small-gain bound 1/‖M‖∞ (one full block)'), num(plane.sg)],
+      [T('Every plant of the box has a stable loop'), ...yesNo(plane.km > 1)],
+    ]),
+    el('p', 'note', T('The other parameters are at their nominal values; the plane spans twice the ranges.')),
+  );
+}
+// the plane of the parameters x and y: the stable and unstable points of the grid, the box of the ranges and the boxes
+// of k_m and of the small-gain theorem
+function drawPlane(cv: HTMLCanvasElement, st: State, pl: NonNullable<typeof plane>, x: string, y: string) {
+  const bx = pl.us.blocks.find(b => b.name === x)!,
+    by = pl.us.blocks.find(b => b.name === y)!,
     px = (d: number) => bx.nominal! + bx.weight! * d,
     py = (d: number) => by.nominal! + by.weight! * d,
     pts = (want: boolean) => {
       const xs: number[] = [],
         ys: number[] = [];
-      plane!.grid.vals.forEach((dx, i) =>
-        plane!.grid.vals.forEach((dy, j) => {
-          if (plane!.grid.stable[i][j] === want) {
+      pl.grid.vals.forEach((dx, i) =>
+        pl.grid.vals.forEach((dy, j) => {
+          if (pl.grid.stable[i][j] === want) {
             xs.push(px(dx));
             ys.push(py(dy));
           }
@@ -170,24 +184,15 @@ function drawUplane(r: Result, st: State) {
       { ...pts(true), color: '#b9dcc6', label: T('stable'), dots: true },
       { ...pts(false), color: '#e8a397', label: T('unstable'), dots: true },
       rect(1, '#1f1a2b', T('box of the ranges')),
-      ...(plane.km > 0 && plane.km < 2
-        ? [rect(plane.km, '#2a6fdb', T('largest box with every loop stable (k_m)'), [6, 4])]
+      ...(pl.km > 0 && pl.km < 2
+        ? [rect(pl.km, '#2a6fdb', T('largest box with every loop stable (k_m)'), [6, 4])]
         : []),
-      ...(plane.sg > 0 && plane.sg < 2
-        ? [rect(plane.sg, '#d9452b', T('guaranteed by the small-gain theorem (1/‖M‖∞)'), [2, 3])]
+      ...(pl.sg > 0 && pl.sg < 2
+        ? [rect(pl.sg, '#d9452b', T('guaranteed by the small-gain theorem (1/‖M‖∞)'), [2, 3])]
         : []),
       { x: [px(0)], y: [py(0)], color: '#1f1a2b', label: '', dots: true },
     ],
   });
-  info.replaceChildren(
-    table([
-      [T('Closed loop of the nominal plant'), us.stable ? T('stable') : T('unstable'), us.stable ? 'ok' : 'err'],
-      [T('Stability margin k_m of the real parameters'), Number.isFinite(plane.km) ? num(plane.km) : '∞'],
-      [T('Small-gain bound 1/‖M‖∞ (one full block)'), num(plane.sg)],
-      [T('Every plant of the box has a stable loop'), ...yesNo(plane.km > 1)],
-    ]),
-    el('p', 'note', T('The other parameters are at their nominal values; the plane spans twice the ranges.')),
-  );
 }
 /** The selects of the parameters of the plane, from the uncertain parameters of the plant */
 function buildUplane() {

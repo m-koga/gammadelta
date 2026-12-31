@@ -2,9 +2,10 @@
 // Copyright 2026 Masanobu Koga
 /* ================= Complex matrices =================
    A complex matrix is the pair of its real and imaginary parts, { re, im }, each an array of rows. The frequency
-   responses G(jω) are such matrices. A linear system with a complex matrix is solved by Gaussian elimination in complex
-   arithmetic (csolve). */
-import { add, cols, type Mat, mul, rows, sub, zeros } from './030-matrix.ts';
+   responses G(jω) are such matrices. Their sums, products, conjugate transposes and eigenvalues, the Cholesky factor of
+   a Hermitian positive definite one and the inverse of a triangular one (for μ, 045-mu.ts), and a linear system
+   solved by Gaussian elimination in complex arithmetic (csolve). */
+import { add, cols, eig, type Mat, mul, rows, sub, zeros } from './030-matrix.ts';
 
 /** A complex matrix: its real and imaginary parts, of the same size */
 export interface CMat {
@@ -25,6 +26,78 @@ export const realForm = (A: CMat): Mat => [
   ...A.re.map((r, i) => [...r, ...A.im[i].map(x => -x)]),
   ...A.im.map((r, i) => [...r, ...A.re[i]]),
 ];
+
+/** The conjugate transpose A* */
+export const cH = (A: CMat): CMat => ({
+  re: A.re[0] ? A.re[0].map((_, j) => A.re.map(r => r[j])) : [],
+  im: A.im[0] ? A.im[0].map((_, j) => A.im.map(r => -r[j])) : [],
+});
+/** A + kB */
+export const cadd = (A: CMat, B: CMat, k = 1): CMat => ({
+  re: A.re.map((r, i) => r.map((x, j) => x + k * B.re[i][j])),
+  im: A.im.map((r, i) => r.map((x, j) => x + k * B.im[i][j])),
+});
+/** kA for a real k */
+export const cscale = (A: CMat, k: number): CMat => ({
+  re: A.re.map(r => r.map(x => x * k)),
+  im: A.im.map(r => r.map(x => x * k)),
+});
+/** jA */
+export const cj = (A: CMat): CMat => ({ re: A.im.map(r => r.map(x => -x)), im: A.re });
+/** The complex zero matrix r × c */
+export const czeros = (r: number, c: number): CMat => cmat(zeros(r, c));
+/** The eigenvalues of a complex square matrix (each twice from its real form; enough for |λ| and for real λ) */
+export const ceigs = (A: CMat) => eig(realForm(A));
+/** The lower Cholesky factor of a Hermitian positive definite matrix (A = LL*), or null */
+export function cchol(A: CMat): CMat | null {
+  const n = A.re.length,
+    L = czeros(n, n);
+  for (let j = 0; j < n; j++) {
+    let d = A.re[j][j];
+    for (let k = 0; k < j; k++) d -= L.re[j][k] ** 2 + L.im[j][k] ** 2;
+    if (!(d > 0)) return null;
+    const ljj = Math.sqrt(d);
+    L.re[j][j] = ljj;
+    for (let i = j + 1; i < n; i++) {
+      // L_ij = (A_ij − Σ_k L_ik conj(L_jk)) / L_jj
+      let sr = A.re[i][j],
+        si = A.im[i][j];
+      for (let k = 0; k < j; k++) {
+        sr -= L.re[i][k] * L.re[j][k] + L.im[i][k] * L.im[j][k];
+        si -= L.im[i][k] * L.re[j][k] - L.re[i][k] * L.im[j][k];
+      }
+      L.re[i][j] = sr / ljj;
+      L.im[i][j] = si / ljj;
+    }
+  }
+  return L;
+}
+/** The inverse of a complex lower triangular matrix */
+export function clowerInv(L: CMat): CMat {
+  const n = L.re.length,
+    X = czeros(n, n);
+  for (let j = 0; j < n; j++) {
+    const dr = L.re[j][j],
+      di = L.im[j][j],
+      dd = dr * dr + di * di;
+    X.re[j][j] = dr / dd;
+    X.im[j][j] = -di / dd;
+    for (let i = j + 1; i < n; i++) {
+      let sr = 0,
+        si = 0;
+      for (let k = j; k < i; k++) {
+        sr -= L.re[i][k] * X.re[k][j] - L.im[i][k] * X.im[k][j];
+        si -= L.re[i][k] * X.im[k][j] + L.im[i][k] * X.re[k][j];
+      }
+      const ar = L.re[i][i],
+        ai = L.im[i][i],
+        aa = ar * ar + ai * ai;
+      X.re[i][j] = (sr * ar + si * ai) / aa;
+      X.im[i][j] = (si * ar - sr * ai) / aa;
+    }
+  }
+  return X;
+}
 
 /** X with A X = B (A square and nonsingular), by Gaussian elimination in complex arithmetic with partial pivoting
  *  (csolveFlat). Throws if A is singular. */
@@ -77,8 +150,9 @@ function csolveFlat(n: number, m: number, ar: Float64Array, ai: Float64Array, xr
   let big = 0;
   for (let j = 0; j < n; j++) big = Math.max(big, colSum[j]);
   eliminate(n, m, ar, ai, xr, xi, 1e-14 * (big || 1));
+  backSubstitute(n, m, ar, ai, xr, xi);
 }
-// the elimination and back substitution of csolve, in place (row-major n × n and n × m)
+// the elimination of csolve with partial pivoting, in place (row-major n × n and n × m): A becomes upper triangular
 function eliminate(
   n: number,
   m: number,
@@ -134,6 +208,9 @@ function eliminate(
       }
     }
   }
+}
+// the back substitution of csolve on the upper triangular A, in place: X is left in xr, xi
+function backSubstitute(n: number, m: number, ar: Float64Array, ai: Float64Array, xr: Float64Array, xi: Float64Array) {
   for (let k = n - 1; k >= 0; k--) {
     const pr = ar[k * n + k],
       pi = ai[k * n + k],

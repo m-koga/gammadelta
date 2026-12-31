@@ -18,37 +18,31 @@
      that I − MΔ is singular.
    - For a full block alone μ = σ̄(M); for one repeated complex scalar μ = ρ(M); with at most three complex blocks
      (no repeated scalars) the upper bound equals μ (Doyle, 1982). */
-import { eig, rows, zeros } from './030-matrix.ts';
-import { cmat, type CMat, cmul, realForm } from './031-complex.ts';
+import { eye, rows } from './030-matrix.ts';
+import {
+  cadd,
+  ceigs,
+  cchol,
+  cH,
+  cj,
+  clowerInv,
+  cmat,
+  type CMat,
+  cmul,
+  cscale,
+  czeros,
+  realForm,
+} from './031-complex.ts';
 import { freq, type SS } from './034-ss.ts';
 import type { UBlock } from './043-ulft.ts';
 import { lmi, maxGenEig, sdp, symEigs } from './044-sdp.ts';
 
-/* ---- complex matrices ---- */
-const cH = (A: CMat): CMat => ({
-  re: A.re[0] ? A.re[0].map((_, j) => A.re.map(r => r[j])) : [],
-  im: A.im[0] ? A.im[0].map((_, j) => A.im.map(r => -r[j])) : [],
-});
-const cadd = (A: CMat, B: CMat, k = 1): CMat => ({
-  re: A.re.map((r, i) => r.map((x, j) => x + k * B.re[i][j])),
-  im: A.im.map((r, i) => r.map((x, j) => x + k * B.im[i][j])),
-});
-const cscale = (A: CMat, k: number): CMat => ({
-  re: A.re.map(r => r.map(x => x * k)),
-  im: A.im.map(r => r.map(x => x * k)),
-});
-// j A
-const cj = (A: CMat): CMat => ({ re: A.im.map(r => r.map(x => -x)), im: A.re });
-const czeros = (r: number, c: number): CMat => cmat(zeros(r, c));
 const sizes = (blocks: UBlock[]) => ({
   nz: blocks.reduce((s, b) => s + b.cols, 0),
   nw: blocks.reduce((s, b) => s + b.rows, 0),
 });
 const isScalar = (b: UBlock) => b.kind !== 'full';
 const vecNorm = (v: { re: number[]; im: number[] }) => Math.hypot(...v.re, ...v.im);
-
-/** The eigenvalues of a complex square matrix (each twice from its real form; enough for |λ| and for real λ) */
-const ceigs = (A: CMat) => eig(realForm(A));
 
 /** The value that Δ shows: ρ(MΔ) when every block is complex, else the largest |λ| of a real eigenvalue */
 function valueOf(M: CMat, D: CMat, blocks: UBlock[]): number {
@@ -235,58 +229,6 @@ function balancedStep(M: CMat, sc: ReturnType<typeof scalings>, beta: number, R:
     scal: t && { Dz: cmul(cmul(Lz, t.Dz), cH(Lz)), Dw: cmul(cmul(Lw, t.Dw), cH(Lw)), G: cmul(cmul(Lw, t.G), cH(Lz)) },
   };
 }
-const eyeN = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
-/** The lower Cholesky factor of a Hermitian positive definite matrix (A = LL*), or null */
-function cchol(A: CMat): CMat | null {
-  const n = A.re.length,
-    L = czeros(n, n);
-  for (let j = 0; j < n; j++) {
-    let d = A.re[j][j];
-    for (let k = 0; k < j; k++) d -= L.re[j][k] ** 2 + L.im[j][k] ** 2;
-    if (!(d > 0)) return null;
-    const ljj = Math.sqrt(d);
-    L.re[j][j] = ljj;
-    for (let i = j + 1; i < n; i++) {
-      // L_ij = (A_ij − Σ_k L_ik conj(L_jk)) / L_jj
-      let sr = A.re[i][j],
-        si = A.im[i][j];
-      for (let k = 0; k < j; k++) {
-        sr -= L.re[i][k] * L.re[j][k] + L.im[i][k] * L.im[j][k];
-        si -= L.im[i][k] * L.re[j][k] - L.re[i][k] * L.im[j][k];
-      }
-      L.re[i][j] = sr / ljj;
-      L.im[i][j] = si / ljj;
-    }
-  }
-  return L;
-}
-/** The inverse of a complex lower triangular matrix */
-function clowerInv(L: CMat): CMat {
-  const n = L.re.length,
-    X = czeros(n, n);
-  for (let j = 0; j < n; j++) {
-    const dr = L.re[j][j],
-      di = L.im[j][j],
-      dd = dr * dr + di * di;
-    X.re[j][j] = dr / dd;
-    X.im[j][j] = -di / dd;
-    for (let i = j + 1; i < n; i++) {
-      let sr = 0,
-        si = 0;
-      for (let k = j; k < i; k++) {
-        sr -= L.re[i][k] * X.re[k][j] - L.im[i][k] * X.im[k][j];
-        si -= L.re[i][k] * X.im[k][j] + L.im[i][k] * X.re[k][j];
-      }
-      const ar = L.re[i][i],
-        ai = L.im[i][i],
-        aa = ar * ar + ai * ai;
-      X.re[i][j] = (sr * ar + si * ai) / aa;
-      X.im[i][j] = (si * ar - sr * ai) / aa;
-    }
-  }
-  return X;
-}
-
 /** The LMI of level β (on M balanced by balancedStep): maximize s with β²D_w − M*D_z M − j(GM − M*G*) ⪰ sI and,
  *  block by block, D_i ⪰ sI, D_i ⪯ I, −βI ⪯ G_i ⪯ βI (D and G of about unit size). s > 0 shows the level feasible,
  *  s clearly negative infeasible. Returns the scalings found (when D_w ≻ 0) and whether the level was shown
@@ -295,7 +237,7 @@ function feasible(M: CMat, sc: ReturnType<typeof scalings>, beta: number) {
   const n = sc.count,
     MH = cH(M),
     nw = M.re[0]?.length ?? 0,
-    I = cmat(eyeN(nw)),
+    I = cmat(eye(nw)),
     // the constraints on each block's scalings, block by block (small LMIs rather than one of the size of M)
     perBlock: ((x: number[]) => number[][])[] = [],
     herm = (x: number[], o: number, k: number) => (k === 1 ? [[x[o]]] : realForm(hermOf(x, o, k))),

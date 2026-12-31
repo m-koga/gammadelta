@@ -42,7 +42,7 @@ flowchart TD
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 45 files |
 | `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 42 files |
-| `031-complex.ts` | Complex matrices | 030 | 6 | 032 034 035 045 071 083 089 |
+| `031-complex.ts` | Complex matrices | 030 | 14 | 032 034 035 045 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 048 082 083 084 090 099 105 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 100 102 103 105 |
 | `034-ss.ts` | Systems in state space and their connections | 030 031 | 16 | 44 files |

@@ -194,16 +194,16 @@ function hessenberg(a: number[][], n: number) {
 
 const sign = (a: number, b: number) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
 
-// one double QR step with the Francis shifts x, y, w (the trailing 2 × 2 block) on rows l…nn of an upper Hessenberg
-// matrix: first look for two consecutive small subdiagonal elements (the start m of the step)
-function francisStep(a: number[][], l: number, nn: number, x: number, y: number, w: number) {
+// the start of a double QR step with the Francis shifts x, y, w (the trailing 2 × 2 block) on rows l…nn of an upper
+// Hessenberg matrix: the row m after two consecutive small subdiagonal elements, and the first column (p, q, r) of the
+// shifted matrix there
+function francisStart(a: number[][], l: number, nn: number, x: number, y: number, w: number) {
   let m: number,
     p = 0,
     q = 0,
-    r = 0,
-    z: number;
+    r = 0;
   for (m = nn - 2; m >= l; m--) {
-    z = a[m][m];
+    const z = a[m][m];
     r = x - z;
     const s0 = y - z;
     p = (r * s0 - w) / a[m + 1][m] + a[m][m + 1];
@@ -218,11 +218,20 @@ function francisStep(a: number[][], l: number, nn: number, x: number, y: number,
       v = Math.abs(p) * (Math.abs(a[m - 1][m - 1]) + Math.abs(z) + Math.abs(a[m + 1][m + 1]));
     if (u + v === v) break;
   }
+  return { m, p, q, r };
+}
+
+// one double QR step with the Francis shifts x, y, w on rows l…nn of an upper Hessenberg matrix, from its start
+// (francisStart): the bulge chased down by Householder reflections of size 3 on rows l…nn and columns m…nn
+function francisStep(a: number[][], l: number, nn: number, x: number, y: number, w: number) {
+  const start = francisStart(a, l, nn, x, y, w),
+    m = start.m;
+  let { p, q, r } = start,
+    z: number;
   for (let i = m + 2; i <= nn; i++) {
     a[i][i - 2] = 0;
     if (i !== m + 2) a[i][i - 3] = 0;
   }
-  // the double QR step on rows l…nn and columns m…nn
   for (let k = m; k <= nn - 1; k++) {
     if (k !== m) {
       p = a[k][k - 1];
@@ -236,36 +245,53 @@ function francisStep(a: number[][], l: number, nn: number, x: number, y: number,
       }
     }
     const s = sign(Math.sqrt(p * p + q * q + r * r), p);
-    if (s !== 0) {
-      if (k === m) {
-        if (l !== m) a[k][k - 1] = -a[k][k - 1];
-      } else a[k][k - 1] = -s * x;
-      p += s;
-      x = p / s;
-      y = q / s;
-      z = r / s;
-      q /= p;
-      r /= p;
-      for (let j = k; j <= nn; j++) {
-        p = a[k][j] + q * a[k + 1][j];
-        if (k !== nn - 1) {
-          p += r * a[k + 2][j];
-          a[k + 2][j] -= p * z;
-        }
-        a[k + 1][j] -= p * y;
-        a[k][j] -= p * x;
-      }
-      const mmin = nn < k + 3 ? nn : k + 3;
-      for (let i = l; i <= mmin; i++) {
-        p = x * a[i][k] + y * a[i][k + 1];
-        if (k !== nn - 1) {
-          p += z * a[i][k + 2];
-          a[i][k + 2] -= p * r;
-        }
-        a[i][k + 1] -= p * q;
-        a[i][k] -= p;
-      }
+    if (s === 0) continue;
+    if (k === m) {
+      if (l !== m) a[k][k - 1] = -a[k][k - 1];
+    } else a[k][k - 1] = -s * x;
+    p += s;
+    x = p / s;
+    y = q / s;
+    z = r / s;
+    q /= p;
+    r /= p;
+    reflectRows(a, k, nn, q, r, x, y, z);
+    reflectColumns(a, k, l, nn, q, r, x, y, z);
+  }
+}
+// the reflection of the step on the rows k…k + 2 (columns k…nn)
+function reflectRows(a: number[][], k: number, nn: number, q: number, r: number, x: number, y: number, z: number) {
+  for (let j = k; j <= nn; j++) {
+    let p = a[k][j] + q * a[k + 1][j];
+    if (k !== nn - 1) {
+      p += r * a[k + 2][j];
+      a[k + 2][j] -= p * z;
     }
+    a[k + 1][j] -= p * y;
+    a[k][j] -= p * x;
+  }
+}
+// the reflection of the step on the columns k…k + 2 (rows l…min(nn, k + 3))
+function reflectColumns(
+  a: number[][],
+  k: number,
+  l: number,
+  nn: number,
+  q: number,
+  r: number,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const mmin = nn < k + 3 ? nn : k + 3;
+  for (let i = l; i <= mmin; i++) {
+    let p = x * a[i][k] + y * a[i][k + 1];
+    if (k !== nn - 1) {
+      p += z * a[i][k + 2];
+      a[i][k + 2] -= p * r;
+    }
+    a[i][k + 1] -= p * q;
+    a[i][k] -= p;
   }
 }
 
