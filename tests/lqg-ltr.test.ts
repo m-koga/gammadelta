@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { series, ss, tf } from '../src/ts/034-ss.ts';
 import { plantSys } from '../src/ts/051-entered-plant.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { lqgGeneral, loopMargins, ltrLoops } from '../src/ts/103-lqg-ltr.ts';
 
 test('the margins of L = 2/(s + 1)³: gains up to 4, the phase margin and the least |1 + L|', () => {

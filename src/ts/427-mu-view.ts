@@ -16,24 +16,19 @@ import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num } from './412-view-kit.ts';
+import { clearPlot, later, num } from './412-view-kit.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 import { onChange } from './422-settings-events.ts';
 
 /** The number of frequencies of μ */
 const MU_POINTS = 40;
 interface Done {
-  key: string;
   us: UStructure;
   mu: MuAnalysis;
   steps: ReturnType<typeof vertexSteps>;
   /** μ of robust performance (when asked for) */
   rp: ReturnType<typeof rpAnalysis> | null;
 }
-// the last result of μ, and the key of the one being computed
-let done: Done | null = null,
-  pending = '';
-
 /** The inputs μ depends on */
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([
@@ -46,6 +41,8 @@ const keyOf = (r: Result, st: State) =>
     st.tEnd,
     st.upar.rp && st.w,
   ]);
+// μ for the inputs of the page, computed after the page is drawn (it takes a few seconds)
+const result = later<Done>(keyOf);
 
 // T: Computing μ…
 // T: The nominal closed loop is unstable: μ needs a stable loop
@@ -62,29 +59,27 @@ function drawMu(r: Result, st: State) {
     info.replaceChildren();
     return;
   }
-  const key = keyOf(r, st);
-  if (done?.key === key) return show(r, st, done);
+  const d = result.get(r, st);
+  if (d) return show(st, d);
   clearPlot(cv, T('Computing μ…'));
   clearPlot(cs, '');
   info.replaceChildren();
-  if (pending === key) return;
-  pending = key;
-  // after the page is drawn; a later change of the inputs computes its own
-  setTimeout(() => {
-    if (pending !== key) return;
-    const w = logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), MU_POINTS),
-      mu = muAnalysis(us, w),
-      worst = Number.isFinite(mu.margin.margin) ? mu.margin.values : null;
-    done = {
-      key,
-      us,
-      mu,
-      steps: vertexSteps(st, us, r.K, worst, 600),
-      rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, r.K, mu.w) : null,
-    };
-    pending = '';
-    show(r, st, done);
-  }, 20);
+  result.run(
+    r,
+    st,
+    () => {
+      const w = logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), MU_POINTS),
+        mu = muAnalysis(us, w),
+        worst = Number.isFinite(mu.margin.margin) ? mu.margin.values : null;
+      return {
+        us,
+        mu,
+        steps: vertexSteps(st, us, r.K, worst, 600),
+        rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, r.K, mu.w) : null,
+      };
+    },
+    v => show(st, v),
+  );
 }
 
 // T: upper bound of μ
@@ -101,9 +96,8 @@ function drawMu(r: Result, st: State) {
 // T: vertices of the box
 // T: worst vertex
 const at = (v: number, w: number) => `${num(v)} (ω = ${Number.isFinite(w) ? num(w) : '∞'})`;
-/** Draws a result of μ (if its inputs are still those of the page) */
-function show(r: Result, st: State, d: Done) {
-  if (keyOf(r, st) !== d.key) return;
+/** Draws a result of μ */
+function show(st: State, d: Done) {
   const m = d.mu,
     cv = $<HTMLCanvasElement>('muPlot'),
     top = Math.max(1.2, ...m.upper, ...m.sigma.filter(Number.isFinite)) * 1.08;

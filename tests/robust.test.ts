@@ -8,7 +8,7 @@ import { weightIGain, pade2, weightISS } from '../src/ts/087-uncertainty.ts';
 import { robustStability } from '../src/ts/088-robust.ts';
 import { logspace } from '../src/ts/082-controller.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { intervalPolynomial, roots } from '../src/ts/039-kharitonov.ts';
 
 const w = logspace(-2, 3, 300),

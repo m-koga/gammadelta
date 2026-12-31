@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= update(): the results of S on the page =================
-   Computes the results, draws the panels (each registered by its view: 408-panel-views.ts), shows or hides them, and saves the settings (localStorage). */
+   Computes the results, draws the panels (each registered by its view: 408-panel-views.ts), shows or hides them, and saves the settings
+   (localStorage), which loadSaved() reads back at start-up. */
 import { analyze, type Result } from './090-analysis.ts';
 import { PANEL_IDS } from './057-panels.ts';
-import { S } from './060-state.ts';
+import { S, setState } from './060-state.ts';
+import { readState } from './061-read-state.ts';
 import { $, hooks } from './400-dom.ts';
 import { on } from './401-hooks.ts';
 import { showCard } from './424-settings-cards.ts';
 import { drawViews } from './408-panel-views.ts';
 
-/** The key under which the page keeps the settings */
-export const STATE_KEY = 'gammadelta-settings';
+// the key under which the page keeps the settings
+const STATE_KEY = 'gammadelta-settings';
 /** The last results (null before the first) */
 export let lastResult: Result | null = null;
 
@@ -24,6 +26,13 @@ function applyPanels() {
 function save() {
   try {
     localStorage.setItem(STATE_KEY, JSON.stringify(S));
+  } catch (e) {}
+}
+/** Puts the settings kept in the browser (their valid values) into S, if there are any */
+export function loadSaved() {
+  try {
+    const sv = localStorage.getItem(STATE_KEY);
+    if (sv) setState(readState(JSON.parse(sv)));
   } catch (e) {}
 }
 /** Computes and shows the results of S */

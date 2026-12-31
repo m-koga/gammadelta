@@ -8,7 +8,8 @@ import { hinfnorm } from '../src/ts/035-norms.ts';
 import { dkSteps } from '../src/ts/049-dk.ts';
 import { weightS, weightU } from '../src/ts/050-models.ts';
 import { hasUModel, uplant } from '../src/ts/054-umodels.ts';
-import { defaultState, readState, type State } from '../src/ts/060-state.ts';
+import { defaultState, type State } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { logspace } from '../src/ts/082-controller.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import {

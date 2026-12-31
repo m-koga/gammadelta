@@ -12,7 +12,8 @@ import { saturatedStep } from '../src/ts/070-response.ts';
 import { controllerOf, prefilter } from '../src/ts/082-controller.ts';
 import { loopStep } from '../src/ts/086-specs.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { designOf, readState } from '../src/ts/060-state.ts';
+import { designOf } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const unc = { on: true, mode: 'mult', ranges: [{ key: 'JL', lo: 0.5, hi: 2 }], n: 5, delay: 0 };
 

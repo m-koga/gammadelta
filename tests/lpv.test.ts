@@ -5,7 +5,7 @@
 // bounds, and a bounded simulation while the parameter varies
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { lpvDesign, lpvPolytope, lpvRun, pdlfDesign, rateOf } from '../src/ts/104-lpv.ts';
 
 const st = readState({ plant: 'twoMotor' }),

@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { InputError } from '../src/ts/040-parser.ts';
 import { LMI_RANGES, type LmiSettings, lmiPlane, lmiSolve } from '../src/ts/055-lmi-plane.ts';
-import { defaultState, readState } from '../src/ts/060-state.ts';
+import { defaultState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const settings = (o: Partial<LmiSettings>): LmiSettings => ({ ...defaultState().lmi, ...o });
 const near = (a: number, b: number, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);

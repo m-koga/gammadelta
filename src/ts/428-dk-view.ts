@@ -18,14 +18,14 @@ import { rpPlant, ustructure, vertexSteps } from './099-structured.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 
 /** The frequencies of μ and of the scalings */
 const DK_POINTS = 30;
-// the run of the settings of its key: its steps, the iterations still to come, and whether one is being computed
-let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean; busy: boolean } | null = null;
+// the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
+let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean } | null = null;
 
 /** The settings D–K iteration depends on */
 const keyOf = (r: Result, st: State) =>
@@ -42,7 +42,6 @@ function start(r: Result, st: State) {
     gen: dkSteps(rp.P, rp.blocks, { w, order: st.upar.dk.order, maxIter: st.upar.dk.iter }),
     steps: [],
     over: false,
-    busy: false,
   };
 }
 /** Runs the next iteration (all the rest when all is true), one after the page is drawn */
@@ -50,23 +49,23 @@ function step(all: boolean) {
   const r = hooks.result();
   if (!r) return;
   if (!run || run.key !== keyOf(r, S) || run.over) run = start(r, S);
-  if (!run || run.busy) return;
+  if (!run || isRunning(run)) return;
   const cur = run;
-  cur.busy = true;
+  stepLater(
+    cur,
+    () => {
+      try {
+        const n = cur.gen.next();
+        if (n.done) cur.over = true;
+        else cur.steps.push(n.value);
+      } catch {
+        cur.over = true;
+      }
+      return all && !cur.over;
+    },
+    () => run,
+  );
   hooks.update();
-  setTimeout(() => {
-    try {
-      const n = cur.gen.next();
-      if (n.done) cur.over = true;
-      else cur.steps.push(n.value);
-    } catch {
-      cur.over = true;
-    }
-    cur.busy = false;
-    if (run !== cur) return;
-    if (all && !cur.over) step(true);
-    else hooks.update();
-  }, 30);
 }
 
 /** The step of the least peak of μ of the run of D–K for the page's settings (null before a run): the controller
@@ -97,7 +96,7 @@ function drawDk(r: Result, st: State) {
   if (typeof us === 'string') return note(us);
   if (!fresh || !fresh.steps.length)
     return note(
-      fresh?.busy
+      fresh && isRunning(fresh)
         ? T('Iteration {n}…').replace('{n}', '1')
         : fresh?.over
           ? T('The first controller does not stabilize the loop')
@@ -233,7 +232,7 @@ function recordTable(steps: DKStep[], best: DKStep) {
 function status(cur: NonNullable<typeof run>) {
   return [
     el('p', 'note', T('★ the iteration with the least peak of μ; the first iteration is the H∞ design with D = I.')),
-    ...(cur.busy ? [el('p', 'note', T('Iteration {n}…').replace('{n}', String(cur.steps.length + 1)))] : []),
+    ...(isRunning(cur) ? [el('p', 'note', T('Iteration {n}…').replace('{n}', String(cur.steps.length + 1)))] : []),
     ...(cur.over
       ? [
           el(

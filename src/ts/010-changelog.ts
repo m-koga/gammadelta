@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.4',
+    d: '2026-12-30',
+    en: [
+      'Development: the panels that compute after the page is drawn (μ, LMI analysis and design, LQG, D–K iteration, controller reduction, sampled-data control, comparison of designs) share one helper for it (later and stepLater of 412-view-kit.ts) in place of eight hand-written timers and busy flags.',
+      'Development: the reading of a saved or linked state is a module of its own (061-read-state.ts), and the page reads the settings kept in the browser where it saves them (loadSaved of 440-update.ts).',
+    ],
+    ja: [
+      '開発：ページを描いた後に計算するパネル（構造化特異値 μ、LMI による解析と設計、LQG、D–K 反復、制御器の低次元化、サンプル値制御、ロバスト設計の比較）が、手書きの 8 つのタイマーと実行中の印に代えて、1 つの道具（412-view-kit.ts の later と stepLater）を使うようにした。',
+      '開発：保存やリンクの設定の読み込みを独立したモジュール（061-read-state.ts）にし、ブラウザに保存した設定は保存する場所（440-update.ts の loadSaved）で読むようにした。',
+    ],
+  },
+  {
     v: '0.72.3',
     d: '2026-12-30',
     en: [

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const DIST = { plant: 'distill', tEnd: 60, norm: { sys: 'G', w0: 1e-4, theta: 0 } },
   INV = { ...DIST, ctrl: 'decouple', pid: { kp: 52.5, ki: 0.7, kd: 0, tau: 0.001 } },

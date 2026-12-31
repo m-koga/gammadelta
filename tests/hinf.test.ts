@@ -108,7 +108,7 @@ test('Kharitonov: interval polynomials', () => {
 
 test('the record of the bisection and the test of a level below γ_opt (the results of the page)', async () => {
   const { analyze } = await import('../src/ts/090-analysis.ts');
-  const { readState } = await import('../src/ts/060-state.ts');
+  const { readState } = await import('../src/ts/061-read-state.ts');
   const r = analyze(readState({}));
   assert.ok(r.hinf && r.hinf.levels.length === r.hinf.steps && r.hinf.at.ok);
   // every level that passes is above every level that fails

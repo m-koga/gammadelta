@@ -7,7 +7,7 @@ import { tf } from '../src/ts/034-ss.ts';
 import { fitWeightI, setPoints, uncertainty, weightIGain } from '../src/ts/087-uncertainty.ts';
 import { logspace } from '../src/ts/082-controller.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const w = logspace(-2, 2, 300),
   lag = (K: number, T = 1) => tf([K], [T, 1]);

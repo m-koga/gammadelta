@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { gradeTask, referenceDesign, startTask, taskOf, TASKS, type TaskType } from '../src/ts/092-task.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 test('every kind: the reference designs of the first numbers meet their tasks, the start does not', () => {
   for (const kind of Object.keys(TASKS) as TaskType[])

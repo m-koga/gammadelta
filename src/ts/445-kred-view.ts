@@ -13,11 +13,11 @@ import { RED_METHODS, S, type RedMethod, type State } from './060-state.ts';
 import { loopStep } from './086-specs.ts';
 import type { Result } from './090-analysis.ts';
 import { type Reduced, reduceController, reducedMu, reductionError } from './105-reduction.ts';
-import { $, el, hooks } from './400-dom.ts';
+import { $, el } from './400-dom.ts';
 import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, COLORS, num } from './412-view-kit.ts';
+import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
 import { structureOrNote } from './426-ulft-views.ts';
 import { dkBest } from './428-dk-view.ts';
@@ -55,7 +55,6 @@ let cache: {
   us: Exclude<ReturnType<typeof structureOrNote>, string> | null;
   w: number[];
 } | null = null;
-let busy = '';
 
 /** The controller the panel reduces, or the note that says why there is none */
 function controllerOf(r: Result, st: State): SS | string {
@@ -84,18 +83,19 @@ function rowsOf(G: SS, K: SS, method: RedMethod): OrderRow[] {
 // computes μ of the next order not yet computed after the page is drawn, then draws the page again
 function muNext() {
   const c = cache;
-  if (!c || busy === c.key || !c.us) return;
+  if (!c || !c.us) return;
   const todo = c.muFull === undefined ? null : c.rows.find(x => x.mu === undefined);
   if (c.muFull !== undefined && !todo) return;
-  busy = c.key;
-  setTimeout(() => {
-    busy = '';
-    if (cache !== c) return;
-    const mu = (K: SS) => (c.us ? reducedMu(c.us, S.w, K, c.w) : NaN);
-    if (!todo) c.muFull = mu(c.K);
-    else todo.mu = todo.err?.stable && todo.red ? mu(todo.red.K) : NaN;
-    hooks.update();
-  }, 20);
+  stepLater(
+    c,
+    () => {
+      const mu = (K: SS) => (c.us ? reducedMu(c.us, S.w, K, c.w) : NaN);
+      if (!todo) c.muFull = mu(c.K);
+      else todo.mu = todo.err?.stable && todo.red ? mu(todo.red.K) : NaN;
+      return false;
+    },
+    () => cache,
+  );
 }
 
 // T: Gain |K(jω)| (dB)

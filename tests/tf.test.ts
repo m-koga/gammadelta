@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freq, gain, tf, tfMatrix } from '../src/ts/034-ss.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { tfEntries, tfEntry, type TfEntry } from '../src/ts/091-tf.ts';
 

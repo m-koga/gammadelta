@@ -4,7 +4,8 @@
    A scenario is the settings as JSON; a link carries it after '#' as lang=…&s=<base64url of the JSON>, which the
    textbook's links use too. */
 import { isLang, type Lang } from './020-i18n.ts';
-import { readState, type State } from './060-state.ts';
+import { type State } from './060-state.ts';
+import { readState } from './061-read-state.ts';
 
 const toB64url = (s: string) => {
   const bytes = new TextEncoder().encode(s);

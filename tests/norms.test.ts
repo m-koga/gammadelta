@@ -7,7 +7,8 @@ import { tf } from '../src/ts/034-ss.ts';
 import { logspace } from '../src/ts/082-controller.ts';
 import { normInfo } from '../src/ts/083-norm-info.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { defaultState, readState } from '../src/ts/060-state.ts';
+import { defaultState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { MODELS } from '../src/ts/050-models.ts';
 
 const w = logspace(-3, 3, 200);

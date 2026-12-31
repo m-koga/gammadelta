@@ -3,7 +3,8 @@
 /* ================= The menu File: links and files (the settings in the address of the page or in a JSON file) =================
    As LambdaPhi: Open file, Save to file, Copy link, Reset to defaults, and the exports (448-export.ts). */
 import { LANG, T } from './020-i18n.ts';
-import { defaultState, readState, S, setState } from './060-state.ts';
+import { defaultState, S, setState } from './060-state.ts';
+import { readState } from './061-read-state.ts';
 import { linkHash } from './080-scenario.ts';
 import { $, toast } from './400-dom.ts';
 import { dropdown } from './405-menu.ts';

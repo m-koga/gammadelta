@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { gain, tf } from '../src/ts/034-ss.ts';
 import { checkSpecs, loopMeasures, stepMeasures, worstOf } from '../src/ts/086-specs.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 test('the measures of known responses: a first-order lag and a second-order system with ζ = 0.5', () => {
   const t = Array.from({ length: 20001 }, (_, i) => i * 0.001),

@@ -16,26 +16,24 @@ import { $, hooks } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num } from './412-view-kit.ts';
+import { clearPlot, isRunning, later, num, stepLater } from './412-view-kit.ts';
 import { options } from './420-settings.ts';
 import { onChange } from './422-settings-events.ts';
 
 type Box = NonNullable<ReturnType<typeof boxLmi>>;
 interface Done {
-  key: string;
   loop: ReturnType<typeof lmiLoop>;
   norms: { brl: ReturnType<typeof brlNorm>; h2: ReturnType<typeof h2Lmi> } | null;
   box: Box | null;
   /** the parameter-dependent test: its verdict at the box, the bracket of its scaling, and whether it is over */
   pd: { at1: boolean; lo: number; hi: number; over: boolean } | null;
 }
-let done: Done | null = null,
-  pending = '',
-  busy = false;
 
 /** The settings the panel depends on */
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([st.plant, st.p[st.plant], st.upar.pct[st.plant], r.G, r.K, st.lmian.sys]);
+// the LMIs for the page's settings, computed after the page is drawn
+const result = later<Done>(keyOf);
 const sysOf = (loop: ReturnType<typeof lmiLoop>['loop'], k: string): SS => loop[k as 'T'];
 
 // T: Computing the LMIs…
@@ -45,8 +43,8 @@ function drawLmian(r: Result, st: State) {
   if (!st.panels.includes('lmian')) return;
   const cv = $<HTMLCanvasElement>('lmianPlot'),
     info = $('lmianInfo'),
-    key = keyOf(r, st);
-  if (done?.key === key) return show(done);
+    d = result.get(r, st);
+  if (d) return show(d);
   if (!r.stable) {
     clearPlot(cv, T('The nominal closed loop is unstable: the LMIs need a stable loop'));
     info.replaceChildren();
@@ -54,34 +52,35 @@ function drawLmian(r: Result, st: State) {
   }
   clearPlot(cv, T('Computing the LMIs…'));
   info.replaceChildren();
-  if (pending === key) return;
-  pending = key;
-  setTimeout(() => {
-    // the result and settings of the page now (they may have changed since)
-    const r1 = hooks.result();
-    if (pending !== key || !r1 || keyOf(r1, S) !== key) return;
-    const loop = lmiLoop(S, r1),
-      G = sysOf(loop.loop, S.lmian.sys);
-    done = {
-      key,
-      loop,
-      norms: G.n ? { brl: brlNorm(G), h2: h2Lmi(G) } : null,
-      box: loop.us ? boxLmi(loop.us) : null,
-      pd: null,
-    };
-    pending = '';
-    show(done);
-  }, 20);
+  result.run(
+    r,
+    st,
+    () => {
+      const loop = lmiLoop(st, r),
+        G = sysOf(loop.loop, st.lmian.sys);
+      return {
+        loop,
+        norms: G.n ? { brl: brlNorm(G), h2: h2Lmi(G) } : null,
+        box: loop.us ? boxLmi(loop.us) : null,
+        pd: null,
+      };
+    },
+    show,
+  );
+}
+
+/** The result of the LMIs for the page's settings now (null while it is computed) */
+function current(): Done | null {
+  const r = hooks.result();
+  return (r && result.get(r, S)) ?? null;
 }
 
 /** The test with a parameter-dependent X: its verdict at the box, then one step of the bisection of its scaling at
  *  a time (from k_Q, proven by quadratic stability, which it includes, to the exact margin) */
 function stepPd() {
-  const d = done;
-  if (!d?.box || !d.loop.us || busy || d.pd?.over) return;
-  busy = true;
-  hooks.update();
-  setTimeout(() => {
+  const d = current();
+  if (!d?.box || !d.loop.us || isRunning(d) || d.pd?.over) return;
+  const job = () => {
     const us = d.loop.us!,
       box = d.box!,
       proven = (f: number) => provenAt(us, pdStab, f);
@@ -93,11 +92,10 @@ function stepPd() {
       else d.pd.hi = mid;
     }
     d.pd.over = d.pd.hi - d.pd.lo <= 0.01 * d.pd.hi;
-    busy = false;
-    if (done !== d) return;
-    if (!d.pd.over) stepPd();
-    else hooks.update();
-  }, 20);
+    return !d.pd.over;
+  };
+  stepLater(d, job, current);
+  hooks.update();
 }
 
 // T: quadratic stability (one X)
@@ -185,7 +183,7 @@ function rowsOf(d: Done): Row[] {
         ? [T('Stable over the box with a parameter-dependent X'), ...yesNo(d.pd.at1)]
         : [
             T('Stable over the box with a parameter-dependent X'),
-            busy ? T('computing…') : T('Press the button (each LMI takes up to some seconds)'),
+            isRunning(d) ? T('computing…') : T('Press the button (each LMI takes up to some seconds)'),
           ],
       [
         T('Largest scaling with a parameter-dependent X k_P'),

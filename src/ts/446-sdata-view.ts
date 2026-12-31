@@ -17,7 +17,7 @@ import { sdContinuous, sdDesign, sdEvaluate, sdPeriods, sdProblem } from './106-
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, COLORS, num } from './412-view-kit.ts';
+import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
 
 type Design = { K: SS } | null;
@@ -30,7 +30,6 @@ interface Run {
   sweep: { h: number; v: (number | undefined)[] }[];
 }
 let run: Run | null = null,
-  busy = '',
   // the designs are computed only after Run the designs is pressed (each takes some seconds of the page), then for
   // every change of the settings
   wanted = false;
@@ -48,7 +47,7 @@ const designOf = (P: ReturnType<typeof sdProblem>, h: number, N: number): Design
 // computes the next design or point of the sweep after the page is drawn, then draws the page again
 function next(r: Result, st: State) {
   const c = run;
-  if (!c || busy === c.key || !wanted) return;
+  if (!c || !wanted) return;
   const P = sdProblem(r.G, st.w, st.sdata.wr),
     { h, N } = st.sdata;
   let job: (() => void) | null = null;
@@ -66,14 +65,15 @@ function next(r: Result, st: State) {
     }
   }
   if (!job) return;
-  busy = c.key;
   const run1 = job;
-  setTimeout(() => {
-    busy = '';
-    if (run !== c) return;
-    run1();
-    hooks.update();
-  }, 20);
+  stepLater(
+    c,
+    () => {
+      run1();
+      return false;
+    },
+    () => run,
+  );
 }
 
 // T: Continuous design, Tustin

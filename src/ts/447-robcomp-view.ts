@@ -22,7 +22,7 @@ import {
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { clearPlot, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
 import { structureOrNote } from './426-ulft-views.ts';
 
 // T: H∞ mixed sensitivity
@@ -45,7 +45,6 @@ interface Row {
   m: DesignMetrics | null;
 }
 let run: { key: string; rows: Partial<Record<RobDesign, Row>> } | null = null,
-  busy = '',
   wanted = false;
 
 const keyOf = (r: Result, st: State) =>
@@ -54,13 +53,10 @@ const keyOf = (r: Result, st: State) =>
 // makes and measures the next design after the page is drawn, then draws the page again
 function next(r: Result, st: State, w: number[]) {
   const c = run;
-  if (!c || !wanted || busy === c.key) return;
+  if (!c || !wanted) return;
   const d = ROB_DESIGNS.find(x => !c.rows[x]);
   if (!d) return;
-  busy = c.key;
-  setTimeout(() => {
-    busy = '';
-    if (run !== c) return;
+  const job = () => {
     const t0 = performance.now(),
       K = robustDesign(d, st, r.G, w, c.rows.mu?.K ?? null),
       ms = performance.now() - t0,
@@ -72,8 +68,9 @@ function next(r: Result, st: State, w: number[]) {
       m = null;
     }
     c.rows[d] = { K, ms, m };
-    hooks.update();
-  }, 20);
+    return false;
+  };
+  stepLater(c, job, () => run);
 }
 
 // T: Press Run the designs to make the designs one at a time (μ synthesis takes some tens of seconds)

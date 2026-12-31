@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ss } from '../src/ts/034-ss.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { plantSys } from '../src/ts/051-entered-plant.ts';
 import {
   errorRms,

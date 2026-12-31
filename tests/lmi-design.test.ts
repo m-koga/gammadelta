@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { mul, scale, transpose } from '../src/ts/030-matrix.ts';
 import { care } from '../src/ts/033-riccati.ts';
 import { MODELS } from '../src/ts/050-models.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { lmiDesign, ofbCompare, sfClosedLoop, sfDesign, sfPlants } from '../src/ts/101-lmi-design.ts';
 

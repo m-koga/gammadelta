@@ -8,7 +8,7 @@ import { freq, lft, series } from '../src/ts/034-ss.ts';
 import { mixsynPlant } from '../src/ts/036-hinf.ts';
 import { ncfPlant } from '../src/ts/037-loopshaping.ts';
 import { weightS, weightT, weightU } from '../src/ts/050-models.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 import { genPlantOf, mixedPlant } from '../src/ts/093-genplant.ts';
 import { weightISS } from '../src/ts/087-uncertainty.ts';

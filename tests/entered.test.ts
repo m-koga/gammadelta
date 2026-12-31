@@ -9,7 +9,8 @@ import { evalRational, lowestTerms, type Rational } from '../src/ts/041-rational
 import { MODELS } from '../src/ts/050-models.ts';
 import { ENTERED_DEFAULTS, enteredPlant, MAX_CHANNELS, MAX_STATES, plantSys } from '../src/ts/051-entered-plant.ts';
 import { CTRL_KINDS } from '../src/ts/059-kinds.ts';
-import { defaultState, readState } from '../src/ts/060-state.ts';
+import { defaultState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
 
 const ratio = (t: string): Rational => lowestTerms(evalRational(t));

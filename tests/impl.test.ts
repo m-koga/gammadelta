@@ -10,7 +10,7 @@ import { c2d, dfreq, dmargins, dstep, spectralRadius } from '../src/ts/071-discr
 import { margins } from '../src/ts/085-margins.ts';
 import { series } from '../src/ts/034-ss.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const near = (a: number, b: number, rel = 1e-9) => Math.abs(a - b) <= rel * Math.max(1, Math.abs(b));
 

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { partsOf } from '../src/ts/094-block-diagram.ts';
 import { diagramOf } from '../src/ts/098-diagram.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 // the inputs of the settings the parts of a drawing go to
 const goes = (svg: string) => [...svg.matchAll(/data-go="(\w+)"/g)].map(m => m[1]);

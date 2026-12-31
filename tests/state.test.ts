@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MODELS } from '../src/ts/050-models.ts';
-import { defaultState, readState } from '../src/ts/060-state.ts';
+import { defaultState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 import { stepResponse } from '../src/ts/070-response.ts';
 import { linkHash, readHash } from '../src/ts/080-scenario.ts';
 import { analyze } from '../src/ts/090-analysis.ts';

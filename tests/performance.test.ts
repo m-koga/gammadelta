@@ -7,7 +7,7 @@ import { freq, tf } from '../src/ts/034-ss.ts';
 import { MODELS } from '../src/ts/050-models.ts';
 import { evalAt, polyFromRoots, zerosSISO } from '../src/ts/089-performance.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const near = (a: number, b: number, tol: number) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
 

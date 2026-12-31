@@ -11,47 +11,41 @@ import { stepResponse } from './070-response.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { lmiDesign, ofbCompare } from './101-lmi-design.ts';
-import { $, hooks } from './400-dom.ts';
+import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { clearPlot, later, num, VARY_COLORS } from './412-view-kit.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
 
-type Done = { key: string; d: NonNullable<ReturnType<typeof lmiDesign>> };
-let done: Done | null = null,
-  pending = '',
-  // the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
-  ofb: { key: string; v: ReturnType<typeof ofbCompare> } | null = null;
+type Design = NonNullable<ReturnType<typeof lmiDesign>>;
+// the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
+let ofb: { key: string; v: ReturnType<typeof ofbCompare> } | null = null;
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar.pct[st.plant], st.w, st.lmides]);
+// the design for the inputs of the page (null for a plant that is not a single loop), computed after the page is drawn
+const result = later<Design | null>(keyOf);
 
 // T: Computing the LMIs…
 // T: For a single loop only (one input and one output)
 /** The panel Design with LMIs */
 function drawLmides(r: Result, st: State) {
   if (!st.panels.includes('lmides')) return;
-  const key = keyOf(r, st);
-  if (done?.key === key) return show(done);
+  const d = result.get(r, st);
+  if (d !== undefined) return show(d);
   clearPlot($<HTMLCanvasElement>('ldPoles'), T('Computing the LMIs…'));
   clearPlot($<HTMLCanvasElement>('ldStep'), '');
   $('ldInfo').replaceChildren();
-  if (pending === key) return;
-  pending = key;
-  setTimeout(() => {
-    const r1 = hooks.result();
-    if (pending !== key || !r1 || keyOf(r1, S) !== key) return;
-    pending = '';
-    const d = lmiDesign(S, r1.G),
-      okey = JSON.stringify([r1.G, S.w]);
-    if (ofb?.key !== okey) ofb = { key: okey, v: ofbCompare(r1.G, S.w) };
-    if (!d) {
-      clearPlot($<HTMLCanvasElement>('ldPoles'), T('For a single loop only (one input and one output)'));
-      return;
-    }
-    done = { key, d };
-    show(done);
-  }, 20);
+  result.run(
+    r,
+    st,
+    () => {
+      const okey = JSON.stringify([r.G, st.w]);
+      if (ofb?.key !== okey) ofb = { key: okey, v: ofbCompare(r.G, st.w) };
+      return lmiDesign(st, r.G);
+    },
+    show,
+  );
 }
 
 // T: The LMIs could not be solved (no K meets them, or the solver failed)
@@ -59,10 +53,16 @@ function drawLmides(r: Result, st: State) {
 // T: vertices of the box
 // T: boundary of the region
 // T: Output y for a unit step of the input disturbance
-/** Draws a design */
-function show({ d }: Done) {
+/** Draws a design (null: the note that the design needs a single loop) */
+function show(d: Design | null) {
   const cp = $<HTMLCanvasElement>('ldPoles'),
     cs = $<HTMLCanvasElement>('ldStep');
+  if (!d) {
+    clearPlot(cp, T('For a single loop only (one input and one output)'));
+    clearPlot(cs, '');
+    $('ldInfo').replaceChildren();
+    return;
+  }
   if (!d.design || !d.nominal) {
     clearPlot(cp, T('The LMIs could not be solved (no K meets them, or the solver failed)'));
     clearPlot(cs, '');
@@ -141,7 +141,7 @@ function show({ d }: Done) {
 // T: Real part of the fastest pole
 // T: Poles in the region (nominal and vertices)
 /** The rows of the state feedback */
-function designRows(d: Done['d']): Row[] {
+function designRows(d: Design): Row[] {
   const s = d.design!,
     nom = d.nominal!,
     all = [nom, ...d.vertices],

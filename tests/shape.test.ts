@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { freq } from '../src/ts/034-ss.ts';
 import { shapeCompensator } from '../src/ts/050-models.ts';
 import { analyze } from '../src/ts/090-analysis.ts';
-import { readState } from '../src/ts/060-state.ts';
+import { readState } from '../src/ts/061-read-state.ts';
 
 const at = (p: Record<string, number>, w: number) => {
   const F = freq(shapeCompensator({ k: 1, wi: 0, wm: 0, alpha: 4, wn: 0, zz: 0.05, zp: 0.7, wf: 0, ...p }), w);

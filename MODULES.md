@@ -19,12 +19,12 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|10| basics
   computing -->|101| basics
-  computing -->|45| model
+  computing -->|46| model
   pagebasics -->|7| basics
-  pagebasics -->|3| computing
-  pagebasics -->|2| model
+  pagebasics -->|4| computing
+  pagebasics -->|3| model
   page -->|47| basics
-  page -->|61| model
+  page -->|63| model
   page -->|138| pagebasics
   page -->|58| computing
   startup -->|1| basics
@@ -66,16 +66,17 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 18 files |
-| `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 088 090 092 094 101 420 422 426 442 443 |
-| `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 074 075 076 429 492 |
+| `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 19 files |
+| `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 061 088 090 092 094 101 420 422 426 442 443 |
+| `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 061 074 075 076 429 492 |
 | `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
 | `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 6 | 060 425 |
-| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 072 088 420 422 |
-| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 073 076 408 440 487 490 492 494 |
+| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 420 422 |
+| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 076 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
-| `059-kinds.ts` | The kinds of the settings | 052 | 15 | 16 files |
-| `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 11 | 46 files |
+| `059-kinds.ts` | The kinds of the settings | 052 | 15 | 17 files |
+| `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 10 | 48 files |
+| `061-read-state.ts` | Reading a saved or linked state | 050 051 052 056 057 059 060 | 1 | 080 440 450 |
 
 ## computing (070–399)
 
@@ -88,7 +89,7 @@ flowchart TD
 | `074-quiz-loops.ts` | Self-check exercises: sensitivity, margins, norms, uncertainty and robust stability | 020 052 073 | 1 | 076 |
 | `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 076 |
 | `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 4 | 429 |
-| `080-scenario.ts` | Scenarios and links | 020 060 | 2 | 450 990 |
+| `080-scenario.ts` | Scenarios and links | 020 060 061 | 2 | 450 990 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 107 427 428 443 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
@@ -97,7 +98,7 @@ flowchart TD
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 9 | 088 090 093 099 422 432 |
 | `088-robust.ts` | Robust stability and the plants of the set | 030 034 035 051 056 060 072 087 | 7 | 090 092 |
 | `089-performance.ts` | Robust performance and the limits of performance | 030 031 034 035 039 | 5 | 090 091 |
-| `090-analysis.ts` | The results of the settings | 030 032 034 035 039 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 29 files |
+| `090-analysis.ts` | The results of the settings | 030 032 034 035 039 050 051 059 060 071 072 082 083 084 085 086 087 088 089 | 3 | 30 files |
 | `091-tf.ts` | Transfer functions of a state-space system | 030 034 039 089 | 3 | 432 |
 | `092-task.ts` | Design tasks | 034 050 051 059 060 072 086 088 090 | 6 | 434 492 |
 | `093-genplant.ts` | The generalized plant of the settings, in state space | 030 034 037 050 060 082 087 090 | 3 | 432 448 |
@@ -120,7 +121,7 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 8 | 41 files |
+| `400-dom.ts` | The page: elements, translation of the page, messages | 020 090 | 8 | 42 files |
 | `401-hooks.ts` | Hooks: the named moments where a later file adds what it does |  | 3 | 440 460 489 490 492 494 |
 | `402-tables.ts` | The tables of the panels | 020 400 | 4 | 15 files |
 | `405-menu.ts` | A menu of the toolbar: a list opened under its button | 400 | 2 | 424 450 460 492 990 |
@@ -128,7 +129,7 @@ flowchart TD
 | `407-tex.ts` | Formulas typeset in TeX (MathJax), as in LambdaPhi | 042 094 400 | 4 | 420 426 432 |
 | `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 26 files |
 | `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 20 files |
-| `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB and empty plots | 042 410 | 8 | 21 files |
+| `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB, empty plots, work after drawing | 042 060 090 400 410 | 11 | 21 files |
 | `415-plant-sketch.ts` | The sketch of the plant in the card Plant | 020 | 1 | 420 |
 | `418-ctrl-tabs.ts` | The tabs of the card Controller | 400 | 2 | 420 422 |
 
@@ -155,7 +156,7 @@ flowchart TD
 | `437-hinf-views.ts` | The panel H∞ design | 020 090 400 402 408 410 412 | 0 |  |
 | `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 402 408 410 412 | 0 |  |
 | `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 402 408 410 412 420 422 | 0 |  |
-| `440-update.ts` | update(): the results of S on the page | 057 060 090 400 401 408 424 | 4 | 450 460 990 |
+| `440-update.ts` | update(): the results of S on the page | 057 060 061 090 400 401 408 424 | 4 | 450 460 990 |
 | `441-lmi-design-view.ts` | The panel Design with LMIs | 020 060 070 090 101 400 402 408 410 412 422 | 0 |  |
 | `442-h2-kalman-view.ts` | The panel H2 control and the Kalman filter | 020 030 050 051 060 090 102 400 402 408 410 412 422 | 0 |  |
 | `443-lqg-view.ts` | The panel LQG and loop transfer recovery | 020 034 051 060 082 090 099 103 400 408 410 412 420 422 | 0 |  |
@@ -164,7 +165,7 @@ flowchart TD
 | `446-sdata-view.ts` | The panel Sampled-data control | 020 034 060 071 090 106 400 408 410 412 422 | 0 |  |
 | `447-robcomp-view.ts` | The panel Comparison of the robust designs | 020 034 060 090 107 400 408 410 412 426 | 0 |  |
 | `448-export.ts` | Saving files, and the export of the results | 020 060 090 093 094 095 098 400 | 3 | 450 |
-| `450-files.ts` | The menu File: links and files (the settings in the address of the page or in a JSON file) | 020 060 080 400 405 420 440 448 | 1 | 990 |
+| `450-files.ts` | The menu File: links and files (the settings in the address of the page or in a JSON file) | 020 060 061 080 400 405 420 440 448 | 1 | 990 |
 | `460-language.ts` | The language of the page | 015 020 400 401 405 420 440 | 2 | 990 |
 | `480-manual.ts` | The user manual | 020 400 406 | 4 | 494 990 |
 | `482-change-log.ts` | The change log (the version button of the header) | 010 020 400 | 1 | 990 |

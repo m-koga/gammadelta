@@ -3,11 +3,11 @@
 /* ================= Start-up =================
    The settings come from the link (#lang=…&s=…), else from the storage, else the defaults. */
 import { LANG } from './020-i18n.ts';
-import { readState, setState } from './060-state.ts';
+import { setState } from './060-state.ts';
 import { readHash } from './080-scenario.ts';
 import { buildSettings } from './420-settings.ts';
 import { initSettings } from './422-settings-events.ts';
-import { redraw, STATE_KEY, update } from './440-update.ts';
+import { loadSaved, redraw, update } from './440-update.ts';
 import { initFiles } from './450-files.ts';
 import { initLanguage, setLang } from './460-language.ts';
 import { fitMenubar } from './405-menu.ts';
@@ -40,11 +40,7 @@ if (typeof document !== 'undefined' && document.getElementById('settings')) {
   initLayout();
   initPanelMenus();
   initPanelWindows();
-  if (!loadScenarioFromURL())
-    try {
-      const sv = localStorage.getItem(STATE_KEY);
-      if (sv) setState(readState(JSON.parse(sv)));
-    } catch (e) {}
+  if (!loadScenarioFromURL()) loadSaved();
   setLang(LANG, false);
   update();
   fitMenubar();

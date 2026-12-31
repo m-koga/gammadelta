@@ -19,14 +19,13 @@ import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { ctrlName } from './420-settings.ts';
-import { clearPlot, dB, num, VARY_COLORS } from './412-view-kit.ts';
+import { clearPlot, dB, later, num, VARY_COLORS } from './412-view-kit.ts';
 import { numberInput } from './422-settings-events.ts';
 
 type Loops = NonNullable<ReturnType<typeof ltrLoops>>;
-// the margins k_m of the controllers, by the inputs that make them (computed after the page is drawn)
-let kms: { key: string; v: (number | null)[] } | null = null,
-  pending = '';
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar, st.lqg, st.ctrl]);
+// the margins k_m of the controllers for the inputs of the page (computed after the page is drawn)
+const kms = later<(number | null)[]>(keyOf);
 const W = logspace(-1, 4, 600);
 
 // T: For a single loop only (one input and one output)
@@ -104,22 +103,24 @@ function drawLqg(r: Result, st: State) {
 
 // the table of the margins, with k_m when computed (else computed after the page is drawn)
 function showTable(r: Result, st: State, d: Loops) {
-  const key = keyOf(r, st);
-  $('lqgInfo').replaceChildren(marginTable(r, d, kms?.key === key ? kms.v : null));
-  if (kms?.key === key || pending === key) return;
-  pending = key;
-  setTimeout(() => {
-    const r1 = hooks.result();
-    if (pending !== key || !r1 || keyOf(r1, S) !== key) return;
-    pending = '';
-    const km = (K: Parameters<typeof ustructure>[1] | null) => {
-      if (!K) return null;
-      const us = ustructure(S, K);
-      return 'M' in us && us.stable ? muAnalysis(us, logspace(-1, 4, 30)).margin.margin : null;
-    };
-    kms = { key, v: [...d.lqg.map(l => km(l.ctrl)), km(r1.K)] };
-    if (S.panels.includes('lqg')) $('lqgInfo').replaceChildren(marginTable(r1, d, kms.v));
-  }, 20);
+  const v = kms.get(r, st);
+  $('lqgInfo').replaceChildren(marginTable(r, d, v ?? null));
+  if (v) return;
+  kms.run(
+    r,
+    st,
+    () => {
+      const km = (K: Parameters<typeof ustructure>[1] | null) => {
+        if (!K) return null;
+        const us = ustructure(st, K);
+        return 'M' in us && us.stable ? muAnalysis(us, logspace(-1, 4, 30)).margin.margin : null;
+      };
+      return [...d.lqg.map(l => km(l.ctrl)), km(r.K)];
+    },
+    v1 => {
+      if (S.panels.includes('lqg')) $('lqgInfo').replaceChildren(marginTable(r, d, v1));
+    },
+  );
 }
 
 // T: LQR (state feedback)
