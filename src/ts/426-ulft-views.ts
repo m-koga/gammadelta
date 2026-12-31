@@ -17,7 +17,7 @@ import { texSpan } from './407-tex.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, num } from './412-view-kit.ts';
-import { onChange } from './422-settings-events.ts';
+import { fieldSelect } from './422-settings-events.ts';
 import { options } from './420-settings.ts';
 
 // T: Set some parameters uncertain in the card Uncertain parameters
@@ -209,8 +209,8 @@ function buildUplane() {
   );
 }
 function initUplane() {
-  onChange<HTMLSelectElement>('uplaneX', s => (S.upar.x = s.value));
-  onChange<HTMLSelectElement>('uplaneY', s => (S.upar.y = s.value));
+  fieldSelect('uplaneX', 'upar.x');
+  fieldSelect('uplaneY', 'upar.y');
 }
 
 addView('ulft', { draw: drawUlft });

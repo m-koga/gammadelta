@@ -10,7 +10,7 @@ import { diagramOf } from './098-diagram.ts';
 import { $ } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
 import { addView } from './408-panel-views.ts';
-import { onChange } from './422-settings-events.ts';
+import { fieldSelect } from './422-settings-events.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus (if it is shown)
@@ -47,5 +47,5 @@ function drawBlock(st: State) {
 addView('block', {
   draw: (_r, st) => drawBlock(st),
   build: () => ($<HTMLSelectElement>('blockMode').value = S.block.mode),
-  init: () => onChange<HTMLSelectElement>('blockMode', s => (S.block.mode = s.value === 'plant' ? 'plant' : 'loop')),
+  init: () => fieldSelect('blockMode', 'block.mode'),
 });

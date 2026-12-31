@@ -16,7 +16,7 @@ import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 
 // the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
@@ -247,8 +247,8 @@ addView('dk', {
     $<HTMLInputElement>('dkIter').value = String(S.upar.dk.iter);
   },
   init: () => {
-    onChange<HTMLSelectElement>('dkOrder', s => (S.upar.dk.order = Number(s.value)));
-    numberInput('dkIter', 1, 8, v => (S.upar.dk.iter = Math.round(v)));
+    fieldSelect('dkOrder', 'upar.dk.order');
+    fieldNumber('dkIter', 'upar.dk.iter');
     $('dkNext').addEventListener('click', () => step(false));
     $('dkAll').addEventListener('click', () => step(true));
   },

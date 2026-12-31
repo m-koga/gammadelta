@@ -18,7 +18,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { ctrlName } from './420-settings.ts';
 import { clearPlot, dB, later, num, VARY_COLORS } from './412-view-kit.ts';
-import { numberInput } from './422-settings-events.ts';
+import { fieldNumber } from './422-settings-events.ts';
 
 type Loops = NonNullable<ReturnType<typeof ltrLoops>>;
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar, st.lqg, st.ctrl]);
@@ -174,9 +174,9 @@ addView('lqg', {
     $<HTMLInputElement>('lqgQ').value = d.q.join(', ');
   },
   init: () => {
-    numberInput('lqgW', 1e-12, 1e12, v => (S.lqg.W = v));
-    numberInput('lqgV', 1e-12, 1e12, v => (S.lqg.V = v));
-    numberInput('lqgRho', 1e-9, 1e9, v => (S.lqg.rho = v));
+    fieldNumber('lqgW', 'lqg.W');
+    fieldNumber('lqgV', 'lqg.V');
+    fieldNumber('lqgRho', 'lqg.rho');
     $<HTMLInputElement>('lqgQ').addEventListener('change', e => {
       const inp = e.target as HTMLInputElement,
         v = parseQ(inp.value);

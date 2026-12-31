@@ -18,7 +18,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, later, num, stepLater } from './412-view-kit.ts';
 import { options } from './420-settings.ts';
-import { onChange } from './422-settings-events.ts';
+import { fieldSelect } from './422-settings-events.ts';
 
 type Box = NonNullable<ReturnType<typeof boxLmi>>;
 interface Done {
@@ -212,7 +212,7 @@ addView('lmian', {
       S.lmian.sys,
     ),
   init: () => {
-    onChange<HTMLSelectElement>('lmianSys', s => (S.lmian.sys = s.value as State['lmian']['sys']));
+    fieldSelect('lmianSys', 'lmian.sys');
     $('lmianPd').addEventListener('click', stepPd);
   },
 });

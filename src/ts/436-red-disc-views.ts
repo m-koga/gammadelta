@@ -14,7 +14,7 @@ import { table } from './402-tables.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 
 // a matrix as text, one row per line
 const matText = (name: string, M: number[][]) =>
@@ -110,7 +110,7 @@ function drawDisc(r: Result) {
 addView('red', {
   draw: drawRed,
   build: () => ($<HTMLInputElement>('redOrder').value = String(S.red.order)),
-  init: () => numberInput('redOrder', 0, 100, v => (S.red.order = Math.round(v))),
+  init: () => fieldNumber('redOrder', 'red.order'),
 });
 addView('disc', {
   draw: drawDisc,
@@ -119,7 +119,7 @@ addView('disc', {
     $<HTMLSelectElement>('discMethod').value = S.disc.method;
   },
   init: () => {
-    numberInput('discTs', 0, 1e4, v => (S.disc.Ts = v));
-    onChange<HTMLSelectElement>('discMethod', s => (S.disc.method = s.value === 'zoh' ? 'zoh' : 'tustin'));
+    fieldNumber('discTs', 'disc.Ts');
+    fieldSelect('discMethod', 'disc.method');
   },
 });

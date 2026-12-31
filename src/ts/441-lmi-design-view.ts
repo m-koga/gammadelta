@@ -16,7 +16,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, later, num, VARY_COLORS } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldCheck, fieldNumber, fieldSelect } from './422-settings-events.ts';
 
 type Design = NonNullable<ReturnType<typeof lmiDesign>>;
 // the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
@@ -186,10 +186,10 @@ addView('lmides', {
     $<HTMLInputElement>('ldRobust').checked = d.robust;
   },
   init: () => {
-    onChange<HTMLSelectElement>('ldObj', s => (S.lmides.obj = s.value as 'h2' | 'hinf'));
-    numberInput('ldRho', 1e-6, 1e6, v => (S.lmides.rho = v));
-    numberInput('ldAlpha', 0, 1e6, v => (S.lmides.alpha = v));
-    numberInput('ldZeta', 0, 0.99, v => (S.lmides.zeta = v));
-    onChange<HTMLInputElement>('ldRobust', c => (S.lmides.robust = c.checked));
+    fieldSelect('ldObj', 'lmides.obj');
+    fieldNumber('ldRho', 'lmides.rho');
+    fieldNumber('ldAlpha', 'lmides.alpha');
+    fieldNumber('ldZeta', 'lmides.zeta');
+    fieldCheck('ldRobust', 'lmides.robust');
   },
 });

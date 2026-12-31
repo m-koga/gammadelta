@@ -20,7 +20,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 
 const list = (v: number[]) => `[${v.map(x => num(x)).join(', ')}]`,
   // a matrix as its rows (a column vector as one list)
@@ -159,11 +159,11 @@ addView('h2kf', {
     $<HTMLInputElement>('h2Seed').value = String(d.seed);
   },
   init: () => {
-    numberInput('h2W', 1e-12, 1e12, v => (S.h2kf.W = v));
-    numberInput('h2V', 1e-12, 1e12, v => (S.h2kf.V = v));
-    numberInput('h2Rho', 1e-9, 1e9, v => (S.h2kf.rho = v));
-    numberInput('h2Seed', 0, 1e9, v => (S.h2kf.seed = Math.round(v)));
-    onChange<HTMLSelectElement>('h2Loop', s => (S.h2kf.loop = s.value as 'est' | 'lqg'));
-    onChange<HTMLSelectElement>('h2State', s => (S.h2kf.state = Number(s.value)));
+    fieldNumber('h2W', 'h2kf.W');
+    fieldNumber('h2V', 'h2kf.V');
+    fieldNumber('h2Rho', 'h2kf.rho');
+    fieldNumber('h2Seed', 'h2kf.seed');
+    fieldSelect('h2Loop', 'h2kf.loop');
+    fieldSelect('h2State', 'h2kf.state');
   },
 });

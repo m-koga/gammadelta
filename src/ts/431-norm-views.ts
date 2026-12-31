@@ -14,7 +14,7 @@ import { keyValueTable } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { options } from './420-settings.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { COLORS, num, VARY_COLORS } from './412-view-kit.ts';
 
 // T: Plant G
@@ -137,10 +137,8 @@ addView('norms', {
     $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   },
   init: () => {
-    onChange<HTMLSelectElement>('normSys', s => {
-      if (NORM_SYSTEMS.includes(s.value as NormSys)) S.norm.sys = s.value as NormSys;
-    });
-    numberInput('normW0', 1e-6, 1e7, v => (S.norm.w0 = v));
-    numberInput('normTheta', -360, 360, v => (S.norm.theta = v));
+    fieldSelect('normSys', 'norm.sys');
+    fieldNumber('normW0', 'norm.w0');
+    fieldNumber('normTheta', 'norm.theta');
   },
 });

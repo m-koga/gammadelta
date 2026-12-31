@@ -16,7 +16,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './412-view-kit.ts';
 import { options } from './420-settings.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldSelect, numberInput, onChange } from './422-settings-events.ts';
 
 // T: Schur complement [[x₁, 1], [1, x₂]] ⪰ 0
 // T: Lyapunov inequality of A (X₂₂ = 1)
@@ -200,11 +200,10 @@ function buildLmi() {
   showRows(S.lmi.ex);
 }
 function initLmi() {
-  onChange<HTMLSelectElement>('lmiEx', s => {
-    const ex = s.value as LmiExample;
-    S.lmi.ex = ex;
-    S.lmi.range = LMI_RANGES[ex].slice();
-    S.lmi.c = ex === 'lyap' ? [1, 0] : [1, 1];
+  // a new example: its range of the plane and its cost
+  fieldSelect('lmiEx', 'lmi.ex', () => {
+    S.lmi.range = LMI_RANGES[S.lmi.ex].slice();
+    S.lmi.c = S.lmi.ex === 'lyap' ? [1, 0] : [1, 1];
     buildLmi();
   });
   onChange<HTMLInputElement>('lmiA', i => (S.lmi.A = i.value));

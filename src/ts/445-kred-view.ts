@@ -18,7 +18,7 @@ import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { dkBest } from './428-dk-view.ts';
 
 // T: Balanced truncation
@@ -273,10 +273,8 @@ addView('kred', {
     const m = $<HTMLSelectElement>('kredMethod');
     if (!m.options.length)
       m.replaceChildren(...RED_METHODS.map(k => Object.assign(el('option', '', T(METHOD_NAMES[k])), { value: k })));
-    onChange<HTMLSelectElement>('kredSource', e => (S.kred.source = e.value === 'dk' ? 'dk' : 'ctrl'));
-    onChange<HTMLSelectElement>('kredMethod', e => {
-      if (RED_METHODS.includes(e.value as RedMethod)) S.kred.method = e.value as RedMethod;
-    });
-    numberInput('kredOrder', 1, 100, v => (S.kred.order = Math.round(v)));
+    fieldSelect('kredSource', 'kred.source');
+    fieldSelect('kredMethod', 'kred.method');
+    fieldNumber('kredOrder', 'kred.order');
   },
 });

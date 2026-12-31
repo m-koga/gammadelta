@@ -18,7 +18,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, later, num } from './412-view-kit.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
-import { onChange } from './422-settings-events.ts';
+import { fieldCheck } from './422-settings-events.ts';
 
 /** The number of frequencies of μ */
 const MU_POINTS = 40;
@@ -186,5 +186,5 @@ function drawSteps(st: State, d: Done) {
 addView('mu', {
   draw: drawMu,
   build: () => ($<HTMLInputElement>('muRp').checked = S.upar.rp),
-  init: () => onChange<HTMLInputElement>('muRp', c => (S.upar.rp = c.checked)),
+  init: () => fieldCheck('muRp', 'upar.rp'),
 });

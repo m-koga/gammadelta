@@ -18,7 +18,7 @@ import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, num } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 
 const list = (K: Mat) => `[${K[0].map(v => num(v)).join(', ')}]`;
 
@@ -161,10 +161,10 @@ addView('lpv', {
     $<HTMLInputElement>('lpvT').value = String(d.period);
   },
   init: () => {
-    onChange<HTMLSelectElement>('lpvKey', s => (S.lpv.key = s.value));
-    onChange<HTMLSelectElement>('lpvW', s => (S.lpv.w = Number(s.value)));
-    numberInput('lpvR', 1, 95, v => (S.lpv.r = v));
-    numberInput('lpvRho', 1e-6, 1e6, v => (S.lpv.rho = v));
-    numberInput('lpvT', 1e-3, 1e4, v => (S.lpv.period = v));
+    fieldSelect('lpvKey', 'lpv.key');
+    fieldSelect('lpvW', 'lpv.w');
+    fieldNumber('lpvR', 'lpv.r');
+    fieldNumber('lpvRho', 'lpv.rho');
+    fieldNumber('lpvT', 'lpv.period');
   },
 });

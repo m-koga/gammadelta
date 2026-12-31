@@ -71,12 +71,12 @@ flowchart TD
 | `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 061 074 075 076 429 492 |
 | `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
 | `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 6 | 060 425 |
-| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 420 422 |
+| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 420 |
 | `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 076 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings | 052 | 15 | 17 files |
 | `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 10 | 50 files |
-| `061-read-state.ts` | Reading a saved or linked state | 050 051 052 056 057 059 060 | 1 | 080 440 450 |
+| `061-read-state.ts` | The fields of the settings, and reading a saved or linked state | 050 051 052 056 057 059 060 | 8 | 080 422 440 450 |
 
 ## computing (070–399)
 
@@ -138,7 +138,7 @@ flowchart TD
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
 | `420-settings.ts` | The settings panel | 020 050 051 054 056 059 060 400 407 408 415 418 | 7 | 422 423 425 426 429 431 434 439 443 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 056 059 060 087 400 408 418 420 | 3 | 17 files |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 059 060 061 087 400 408 418 420 | 6 | 17 files |
 | `423-lmi-analysis-view.ts` | The panel Analysis with LMIs | 020 034 060 090 100 400 402 408 410 412 420 422 | 0 |  |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
 | `425-lmi-view.ts` | The panel Linear matrix inequalities | 020 040 055 060 090 400 402 408 410 412 420 422 | 0 |  |

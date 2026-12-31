@@ -1,36 +1,208 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= Reading a saved or linked state =================
-   readState() makes the settings from an object saved in the browser, opened from a file or given by a link: over the
-   defaults (060-state.ts) it keeps every value that is valid (of the right type, within its range, a known kind) and
-   leaves out the rest, section by section (SECTIONS), so that an old, edited or broken file still opens. */
+/* ================= The fields of the settings, and reading a saved or linked state =================
+   SETTING_FIELDS is the one table of the plain settings: each by its path in State ('tEnd', 'lmides.rho') with its
+   kind and the values it takes (a number or a whole number within its limits, on/off, one of a list of values, a
+   name or a text). readState() makes the settings from an object saved in the browser, opened from a file or given
+   by a link: over the defaults (060-state.ts) it keeps every field of the right kind within its limits and leaves out
+   the rest, so that an old, edited or broken file still opens; the settings that are more than a value (the plant
+   and its parameters, lists, the designs kept, the panels: SPECIAL_SETTINGS) are read below it. The inputs of the
+   page take their limits and values from the same table (fieldNumber, fieldSelect and fieldCheck of
+   422-settings-events.ts). A new setting: its field in State, its default (060-state.ts) and its entry here
+   (tests/settings-read.test.ts checks that every setting has one). */
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { enteredPlant, isPlant } from './051-entered-plant.ts';
 import { PANEL_IDS, renamedPanels } from './057-panels.ts';
-import {
-  CARD_KEYS,
-  CTRL_KINDS,
-  MAX_FACTORS,
-  MAX_RANGES,
-  NORM_SYSTEMS,
-  TASK_KINDS,
-  type CardKey,
-  type CtrlKind,
-  type NormSys,
-  type TaskKind,
-} from './059-kinds.ts';
-import { QUIZ_KINDS, type QuizKind } from './052-quiz-kinds.ts';
-import { DIST_NAMES, REF_NAMES, type DistKind, type RefKind } from './056-signal-kinds.ts';
-import {
-  defaultState,
-  type Design,
-  designOf,
-  MAX_COEFFS,
-  MAX_DESIGNS,
-  RED_METHODS,
-  type RedMethod,
-  type State,
-} from './060-state.ts';
+import { CARD_KEYS, CTRL_KINDS, MAX_FACTORS, MAX_RANGES, NORM_SYSTEMS, TASK_KINDS } from './059-kinds.ts';
+import { QUIZ_KINDS } from './052-quiz-kinds.ts';
+import { DIST_NAMES, REF_NAMES } from './056-signal-kinds.ts';
+import { defaultState, type Design, designOf, MAX_COEFFS, MAX_DESIGNS, RED_METHODS, type State } from './060-state.ts';
+
+/** The kind of a field and the values it takes: a number within [lo, hi] (above: greater than lo), a whole number,
+ *  on/off, one of a list of values, a name (letters, digits and _; empty when empty is true) or a text */
+export type FieldKind =
+  | { kind: 'number'; lo: number; hi: number; above?: boolean }
+  | { kind: 'whole'; lo: number; hi: number }
+  | { kind: 'flag' }
+  | { kind: 'choice'; values: readonly string[] }
+  | { kind: 'name'; empty?: boolean }
+  | { kind: 'text'; max: number };
+const flag: FieldKind = { kind: 'flag' },
+  num = (lo: number, hi: number): FieldKind => ({ kind: 'number', lo, hi }),
+  // a positive number up to hi
+  positive = (hi = 1e6): FieldKind => ({ kind: 'number', lo: 0, hi, above: true }),
+  whole = (lo: number, hi: number): FieldKind => ({ kind: 'whole', lo, hi }),
+  choice = (values: readonly string[]): FieldKind => ({ kind: 'choice', values }),
+  name: FieldKind = { kind: 'name' },
+  // the intensity of a noise and the weight of u
+  intensity = num(1e-12, 1e12),
+  weightU = num(1e-9, 1e9),
+  // the number of an exercise or a design task
+  serial = whole(1, 9999);
+
+/** The plain settings, by their paths in State */
+export const SETTING_FIELDS = {
+  // the controller and the time
+  ctrl: choice(CTRL_KINDS),
+  align: flag,
+  gammaFactor: num(0.5, 100),
+  tEnd: positive(1e4),
+  'pre.wf': num(0, 1e6),
+  'pre.order': whole(1, 2),
+  'red.order': whole(0, 100),
+  'disc.Ts': num(0, 1e4),
+  'disc.method': choice(['zoh', 'tustin']),
+  // a parameter varied by factors
+  'vary.on': flag,
+  'vary.key': name,
+  // the panel Norms and singular values
+  'norm.sys': choice(NORM_SYSTEMS),
+  'norm.w0': positive(1e7),
+  'norm.theta': num(-360, 360),
+  // the set of plants and its weight
+  'unc.on': flag,
+  'unc.mode': choice(['mult', 'add']),
+  'unc.n': whole(2, 9),
+  'unc.delay': num(0, 1e4),
+  'unc.wI.r0': positive(),
+  'unc.wI.rinf': positive(),
+  'unc.wI.tau': positive(),
+  // the uncertain real parameters: the plane, robust performance, the unmodelled dynamics, D–K iteration
+  'upar.x': { kind: 'name', empty: true },
+  'upar.y': { kind: 'name', empty: true },
+  'upar.rp': flag,
+  'upar.unmod': flag,
+  'upar.dk.order': whole(0, 4),
+  'upar.dk.iter': whole(1, 8),
+  // the LMI of two variables, the analysis and the design with LMIs
+  'lmi.ex': choice(['schur', 'lyap', 'custom']),
+  'lmi.A': { kind: 'text', max: 400 },
+  'lmian.sys': choice(['T', 'S', 'KS']),
+  'lmides.obj': choice(['hinf', 'h2']),
+  'lmides.rho': num(1e-6, 1e6),
+  'lmides.alpha': num(0, 1e6),
+  'lmides.zeta': num(0, 0.99),
+  'lmides.robust': flag,
+  // H2 control and the Kalman filter, LQG and loop transfer recovery
+  'h2kf.W': intensity,
+  'h2kf.V': intensity,
+  'h2kf.rho': weightU,
+  'h2kf.loop': choice(['est', 'lqg']),
+  'h2kf.state': whole(0, 20),
+  'h2kf.seed': whole(0, 1e9),
+  'lqg.W': intensity,
+  'lqg.V': intensity,
+  'lqg.rho': weightU,
+  // gain scheduling and LPV (w: the input of the disturbance, −1 with u)
+  'lpv.key': name,
+  'lpv.r': num(1, 95),
+  'lpv.rho': num(1e-6, 1e6),
+  'lpv.w': whole(-1, 20),
+  'lpv.period': num(1e-3, 1e4),
+  // controller reduction and sampled-data control
+  'kred.source': choice(['dk', 'ctrl']),
+  'kred.method': choice(RED_METHODS),
+  'kred.order': whole(1, 100),
+  'sdata.h': num(1e-4, 10),
+  'sdata.N': whole(1, 16),
+  'sdata.wr': num(1e-3, 1e4),
+  'sdata.sweep': flag,
+  // the design specifications
+  'spec.os': num(0, 1e6),
+  'spec.ts': num(0, 1e6),
+  'spec.umax': num(0, 1e6),
+  'spec.np': flag,
+  'spec.rs': flag,
+  'spec.rp': flag,
+  'spec.set': flag,
+  // the gain errors, the interval polynomial, the comparison
+  'gerr.on': flag,
+  'gerr.where': choice(['input', 'output']),
+  'kh.wmax': positive(),
+  'compare.sat': num(0, 1e6),
+  // the reference, the disturbance, the noise and the saturation
+  'ref.kind': choice(Object.keys(REF_NAMES)),
+  'ref.amp': num(-1e6, 1e6),
+  'ref.freq': num(1e-6, 1e6),
+  'dist.kind': choice(Object.keys(DIST_NAMES)),
+  'dist.where': choice(['input', 'output']),
+  'dist.ch': whole(0, 3),
+  'dist.amp': num(-1e6, 1e6),
+  'dist.t0': num(0, 1e4),
+  'dist.freq': num(1e-6, 1e6),
+  noise: num(0, 1e6),
+  'sat.on': flag,
+  'sat.max': num(1e-9, 1e9),
+  // the design task, the exercise, the section of the settings, the mode of the block diagram
+  'task.kind': choice(TASK_KINDS),
+  'task.n': serial,
+  'quiz.kind': choice(QUIZ_KINDS),
+  'quiz.n': serial,
+  card: choice(CARD_KEYS),
+  'block.mode': choice(['loop', 'plant']),
+} satisfies Record<string, FieldKind>;
+export type SettingPath = keyof typeof SETTING_FIELDS;
+/** The settings that are more than a value, read by readState itself (tests/settings-read.test.ts) */
+export const SPECIAL_SETTINGS = [
+  'plant',
+  'entered',
+  'p',
+  'pid',
+  'shape',
+  'w',
+  'vary.factors',
+  'x0',
+  'unc.ranges',
+  'upar.pct',
+  'lmi.F',
+  'lmi.c',
+  'lmi.range',
+  'lqg.q',
+  'gerr.e',
+  'kh.lo',
+  'kh.hi',
+  'compare.items',
+  'panels',
+] as const;
+
+/** Whether a field takes a value */
+export function takes(f: FieldKind, v: unknown): boolean {
+  switch (f.kind) {
+    case 'number':
+      return typeof v === 'number' && Number.isFinite(v) && (f.above ? v > f.lo : v >= f.lo) && v <= f.hi;
+    case 'whole':
+      return Number.isInteger(v) && (v as number) >= f.lo && (v as number) <= f.hi;
+    case 'flag':
+      return typeof v === 'boolean';
+    case 'choice':
+      return typeof v === 'string' && f.values.includes(v);
+    case 'name':
+      return typeof v === 'string' && (f.empty ? /^\w{0,20}$/ : /^\w{1,20}$/).test(v);
+    case 'text':
+      return typeof v === 'string' && v.length <= f.max;
+  }
+}
+/** The value at a path of an object (undefined when it has none) */
+export function valueAt(o: unknown, path: string): unknown {
+  let v = o;
+  for (const k of path.split('.')) v = v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined;
+  return v;
+}
+/** Puts a value at a path of the settings */
+export function putAt(st: object, path: string, v: unknown) {
+  const ks = path.split('.'),
+    last = ks.pop()!;
+  let o = st as Record<string, unknown>;
+  for (const k of ks) o = o[k] as Record<string, unknown>;
+  o[last] = v;
+}
+// puts every field of the object that its field takes into st (those whose paths pass the filter)
+function readFields(o: Record<string, unknown>, st: object, keep: (path: string) => boolean = () => true) {
+  for (const [path, f] of Object.entries(SETTING_FIELDS) as [string, FieldKind][]) {
+    const v = valueAt(o, path);
+    if (keep(path) && takes(f, v)) putAt(st, path, v);
+  }
+}
 
 // a number of a parameter, if valid
 const valid = (p: Param, x: unknown): x is number =>
@@ -41,14 +213,6 @@ function readParams(ps: Param[], src: unknown, into: Record<string, number>) {
   for (const p of ps) if (valid(p, o[p.key])) into[p.key] = o[p.key] as number;
 }
 
-// the prefilter of a saved or linked object, if valid
-function readPre(src: unknown, into: { wf: number; order: number }) {
-  if (!src || typeof src !== 'object') return;
-  const q = src as Record<string, unknown>;
-  if (typeof q.wf === 'number' && Number.isFinite(q.wf) && q.wf >= 0 && q.wf <= 1e6) into.wf = q.wf;
-  if (q.order === 1 || q.order === 2) into.order = q.order;
-}
-
 // an object of a saved or linked state, or null
 const objectOf = (x: unknown): Record<string, unknown> | null =>
   x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
@@ -56,18 +220,37 @@ const objectOf = (x: unknown): Record<string, unknown> | null =>
 const within = (x: unknown, lo: number, hi: number): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi;
 // a positive finite number up to max
-const positive = (x: unknown, max = 1e6): x is number =>
+const positiveNum = (x: unknown, max = 1e6): x is number =>
   typeof x === 'number' && Number.isFinite(x) && x > 0 && x <= max;
-// an integer within [lo, hi]
-const integer = (x: unknown, lo: number, hi: number): x is number => Number.isInteger(x) && within(x, lo, hi);
 
-// the parameter varied by factors
-function readVary(v: Record<string, unknown>, st: State) {
-  if (typeof v.on === 'boolean') st.vary.on = v.on;
-  if (typeof v.key === 'string' && /^\w{1,20}$/.test(v.key)) st.vary.key = v.key;
-  if (Array.isArray(v.factors)) {
-    const f = v.factors.filter(x => positive(x)).slice(0, MAX_FACTORS);
+// the lists and the tables of the sections: the factors of the varied parameter, the initial states of the physical
+// models, the ranges of the set of plants, the percentages of the uncertain parameters, the matrices of the LMI of
+// two variables, the recovery parameters q, the gain errors and the interval polynomial
+function readLists(o: Record<string, unknown>, st: State) {
+  const vary = objectOf(o.vary);
+  if (vary && Array.isArray(vary.factors)) {
+    const f = vary.factors.filter(x => positiveNum(x)).slice(0, MAX_FACTORS);
     if (f.length) st.vary.factors = f as number[];
+  }
+  const x0 = objectOf(o.x0);
+  if (x0) readX0(x0, st);
+  const unc = objectOf(o.unc);
+  if (unc && Array.isArray(unc.ranges)) st.unc.ranges = readRanges(unc.ranges);
+  const pct = objectOf(objectOf(o.upar)?.pct);
+  if (pct) readPct(pct, st);
+  const lmi = objectOf(o.lmi);
+  if (lmi) readLmi(lmi, st);
+  const q = objectOf(o.lqg)?.q;
+  if (Array.isArray(q) && q.length >= 1 && q.length <= 5 && q.every(x => within(x, 0, 1e8))) st.lqg.q = q.slice();
+  const e = objectOf(o.gerr)?.e;
+  if (Array.isArray(e) && e.length >= 1 && e.length <= 4 && e.every(x => within(x, -1, 100) && x > -1))
+    st.gerr.e = e.slice();
+  const kh = objectOf(o.kh);
+  const coeffs = (a: unknown): a is number[] =>
+    Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every(x => within(x, -1e9, 1e9));
+  if (kh && coeffs(kh.lo) && coeffs(kh.hi) && kh.lo.length === kh.hi.length) {
+    st.kh.lo = kh.lo.slice();
+    st.kh.hi = kh.hi.slice();
   }
 }
 // the initial states of the physical models: x1, x2, … of each, finite numbers
@@ -79,56 +262,32 @@ function readX0(v: Record<string, unknown>, st: State) {
     if (Object.keys(kept).length) st.x0[plant] = kept as Record<string, number>;
   }
 }
-// the system of the panel Norms and singular values
-function readNorm(n: Record<string, unknown>, st: State) {
-  if (NORM_SYSTEMS.includes(n.sys as NormSys)) st.norm.sys = n.sys as NormSys;
-  if (typeof n.w0 === 'number' && n.w0 > 0 && n.w0 <= 1e7) st.norm.w0 = n.w0;
-  if (within(n.theta, -360, 360)) st.norm.theta = n.theta;
+// the ranges of factors of the set of plants (up to MAX_RANGES, each low to high)
+const readRanges = (ranges: unknown[]) =>
+  ranges
+    .filter(
+      (r): r is { key: string; lo: number; hi: number } =>
+        !!r &&
+        typeof r === 'object' &&
+        typeof (r as { key: unknown }).key === 'string' &&
+        /^\w{1,20}$/.test((r as { key: string }).key) &&
+        positiveNum((r as { lo: unknown }).lo) &&
+        positiveNum((r as { hi: unknown }).hi),
+    )
+    .slice(0, MAX_RANGES)
+    .map(r => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
+// the percentages of the uncertain parameters of each plant (0 to 99)
+function readPct(pct: Record<string, unknown>, st: State) {
+  for (const [plant, x] of Object.entries(pct)) {
+    const o = objectOf(x);
+    if (!/^\w{1,20}$/.test(plant) || !o) continue;
+    st.upar.pct[plant] = Object.fromEntries(
+      Object.entries(o).filter(([k, y]) => /^\w{1,20}$/.test(k) && within(y, 0, 99)),
+    ) as Record<string, number>;
+  }
 }
-// the set of plants and its weight
-function readUnc(u: Record<string, unknown>, st: State) {
-  if (typeof u.on === 'boolean') st.unc.on = u.on;
-  if (u.mode === 'mult' || u.mode === 'add') st.unc.mode = u.mode;
-  if (Array.isArray(u.ranges))
-    st.unc.ranges = u.ranges
-      .filter(
-        (r): r is { key: string; lo: number; hi: number } =>
-          !!r &&
-          typeof r === 'object' &&
-          typeof r.key === 'string' &&
-          /^\w{1,20}$/.test(r.key) &&
-          positive(r.lo) &&
-          positive(r.hi),
-      )
-      .slice(0, MAX_RANGES)
-      .map(r => ({ key: r.key, lo: Math.min(r.lo, r.hi), hi: Math.max(r.lo, r.hi) }));
-  if (integer(u.n, 2, 9)) st.unc.n = u.n;
-  if (typeof u.delay === 'number' && u.delay >= 0 && u.delay <= 1e4) st.unc.delay = u.delay;
-  const wi = objectOf(u.wI);
-  if (wi) for (const k of ['r0', 'rinf', 'tau'] as const) if (positive(wi[k])) st.unc.wI[k] = wi[k];
-}
-// the uncertain real parameters: the percentages of each plant (0 to 99), the parameters of the plane
-function readUpar(u: Record<string, unknown>, st: State) {
-  const pct = objectOf(u.pct);
-  if (pct)
-    for (const [plant, x] of Object.entries(pct)) {
-      const o = objectOf(x);
-      if (!/^\w{1,20}$/.test(plant) || !o) continue;
-      st.upar.pct[plant] = Object.fromEntries(
-        Object.entries(o).filter(([k, y]) => /^\w{1,20}$/.test(k) && within(y, 0, 99)),
-      ) as Record<string, number>;
-    }
-  for (const k of ['x', 'y'] as const) if (typeof u[k] === 'string' && /^\w{0,20}$/.test(u[k])) st.upar[k] = u[k];
-  if (typeof u.rp === 'boolean') st.upar.rp = u.rp;
-  if (typeof u.unmod === 'boolean') st.upar.unmod = u.unmod;
-  const dk = objectOf(u.dk);
-  if (dk && integer(dk.order, 0, 4)) st.upar.dk.order = dk.order;
-  if (dk && integer(dk.iter, 1, 8)) st.upar.dk.iter = dk.iter;
-}
-// the LMI of two variables: the example, the texts of its matrices, the cost and the range of the plane
+// the matrices F₀, F₁, F₂ of the custom LMI, its cost and the range of the plane
 function readLmi(o: Record<string, unknown>, st: State) {
-  if (o.ex === 'schur' || o.ex === 'lyap' || o.ex === 'custom') st.lmi.ex = o.ex;
-  if (typeof o.A === 'string' && o.A.length <= 400) st.lmi.A = o.A;
   if (Array.isArray(o.F) && o.F.length === 3 && o.F.every(t => typeof t === 'string' && t.length <= 1000))
     st.lmi.F = (o.F as string[]).slice();
   const nums = (a: unknown, n: number): a is number[] =>
@@ -136,159 +295,26 @@ function readLmi(o: Record<string, unknown>, st: State) {
   if (nums(o.c, 2)) st.lmi.c = o.c.slice();
   if (nums(o.range, 4) && o.range[0] < o.range[1] && o.range[2] < o.range[3]) st.lmi.range = o.range.slice();
 }
-// the design with LMIs: the objective, ρ, the region of the poles, and the robust design
-function readLmides(o: Record<string, unknown>, st: State) {
-  const d = st.lmides;
-  if (o.obj === 'hinf' || o.obj === 'h2') d.obj = o.obj;
-  if (within(o.rho, 1e-6, 1e6)) d.rho = o.rho;
-  if (within(o.alpha, 0, 1e6)) d.alpha = o.alpha;
-  if (within(o.zeta, 0, 0.99)) d.zeta = o.zeta;
-  if (typeof o.robust === 'boolean') d.robust = o.robust;
+// the settings of a controller (those of a design kept for comparison), with its parameters
+const DESIGN_FIELD = /^(ctrl|align|gammaFactor|pre\.|red\.)/;
+function readController(o: Record<string, unknown>, x: Design | State) {
+  readFields(o, x, path => DESIGN_FIELD.test(path));
+  readParams(PID_PARAMS, o.pid, x.pid);
+  readParams(SHAPE_PARAMS, o.shape, x.shape);
+  readParams(WEIGHT_PARAMS, o.w, x.w);
 }
-// H2 control and the Kalman filter: the intensities of the noises, ρ, the loop, the state shown and the seed
-function readH2kf(o: Record<string, unknown>, st: State) {
-  const d = st.h2kf;
-  if (within(o.W, 1e-12, 1e12)) d.W = o.W;
-  if (within(o.V, 1e-12, 1e12)) d.V = o.V;
-  if (within(o.rho, 1e-9, 1e9)) d.rho = o.rho;
-  if (o.loop === 'est' || o.loop === 'lqg') d.loop = o.loop;
-  if (within(o.state, 0, 20) && Number.isInteger(o.state)) d.state = o.state;
-  if (within(o.seed, 0, 1e9) && Number.isInteger(o.seed)) d.seed = o.seed;
+// the designs kept for comparison
+function readDesigns(items: unknown[]): Design[] {
+  return items
+    .map(objectOf)
+    .filter((d): d is Record<string, unknown> => !!d)
+    .slice(0, MAX_DESIGNS)
+    .map(d => {
+      const x = designOf(defaultState(), typeof d.name === 'string' ? d.name.slice(0, 40) : '');
+      readController(d, x);
+      return x;
+    });
 }
-// LQG and loop transfer recovery: the intensities, ρ and the recovery parameters q (one to five, ≥ 0)
-function readLqg(o: Record<string, unknown>, st: State) {
-  const d = st.lqg;
-  if (within(o.W, 1e-12, 1e12)) d.W = o.W;
-  if (within(o.V, 1e-12, 1e12)) d.V = o.V;
-  if (within(o.rho, 1e-9, 1e9)) d.rho = o.rho;
-  if (Array.isArray(o.q) && o.q.length >= 1 && o.q.length <= 5 && o.q.every(x => within(x, 0, 1e8)))
-    d.q = (o.q as number[]).slice();
-}
-// gain scheduling and LPV: the parameter, its range (%), ρ, the input of the disturbance (−1: with u) and the period
-function readLpv(o: Record<string, unknown>, st: State) {
-  const d = st.lpv;
-  if (typeof o.key === 'string' && /^\w{1,20}$/.test(o.key)) d.key = o.key;
-  if (within(o.r, 1, 95)) d.r = o.r;
-  if (within(o.rho, 1e-6, 1e6)) d.rho = o.rho;
-  if (within(o.w, -1, 20) && Number.isInteger(o.w)) d.w = o.w;
-  if (within(o.period, 1e-3, 1e4)) d.period = o.period;
-}
-// controller reduction: the controller, the method and the order
-function readKred(o: Record<string, unknown>, st: State) {
-  const d = st.kred;
-  if (o.source === 'dk' || o.source === 'ctrl') d.source = o.source;
-  if (RED_METHODS.includes(o.method as RedMethod)) d.method = o.method as RedMethod;
-  if (within(o.order, 1, 100) && Number.isInteger(o.order)) d.order = o.order;
-}
-// sampled-data control: the period, the fast samples, the bandwidth of the reference and the sweep
-function readSdata(o: Record<string, unknown>, st: State) {
-  const d = st.sdata;
-  if (within(o.h, 1e-4, 10)) d.h = o.h;
-  if (within(o.N, 1, 16) && Number.isInteger(o.N)) d.N = o.N;
-  if (within(o.wr, 1e-3, 1e4)) d.wr = o.wr;
-  if (typeof o.sweep === 'boolean') d.sweep = o.sweep;
-}
-// the design specifications
-function readSpec(sp: Record<string, unknown>, st: State) {
-  for (const k of ['os', 'ts', 'umax'] as const) if (within(sp[k], 0, 1e6)) st.spec[k] = sp[k] as number;
-  for (const k of ['np', 'rs', 'rp', 'set'] as const) if (typeof sp[k] === 'boolean') st.spec[k] = sp[k] as boolean;
-}
-// the gain errors of the simulation
-function readGerr(g: Record<string, unknown>, st: State) {
-  if (typeof g.on === 'boolean') st.gerr.on = g.on;
-  if (g.where === 'input' || g.where === 'output') st.gerr.where = g.where;
-  if (
-    Array.isArray(g.e) &&
-    g.e.length >= 1 &&
-    g.e.length <= 4 &&
-    g.e.every(x => typeof x === 'number' && Number.isFinite(x) && x > -1 && x <= 100)
-  )
-    st.gerr.e = g.e.slice();
-}
-// the interval polynomial
-function readKh(k: Record<string, unknown>, st: State) {
-  const coeffs = (a: unknown): a is number[] =>
-    Array.isArray(a) && a.length >= 2 && a.length <= MAX_COEFFS && a.every(x => within(x, -1e9, 1e9));
-  if (coeffs(k.lo) && coeffs(k.hi) && k.lo.length === k.hi.length) {
-    st.kh.lo = k.lo.slice();
-    st.kh.hi = k.hi.slice();
-  }
-  if (typeof k.wmax === 'number' && k.wmax > 0 && k.wmax <= 1e6) st.kh.wmax = k.wmax;
-}
-// a design kept for comparison
-function readDesign(d: Record<string, unknown>): Design {
-  const x: Design = designOf(defaultState(), typeof d.name === 'string' ? d.name.slice(0, 40) : '');
-  if (CTRL_KINDS.includes(d.ctrl as CtrlKind)) x.ctrl = d.ctrl as CtrlKind;
-  readParams(PID_PARAMS, d.pid, x.pid);
-  readParams(SHAPE_PARAMS, d.shape, x.shape);
-  if (typeof d.align === 'boolean') x.align = d.align;
-  readParams(WEIGHT_PARAMS, d.w, x.w);
-  if (typeof d.gammaFactor === 'number' && d.gammaFactor >= 0.5 && d.gammaFactor <= 100) x.gammaFactor = d.gammaFactor;
-  readPre(d.pre, x.pre);
-  const ro = objectOf(d.red)?.order;
-  if (integer(ro, 0, 100)) x.red.order = ro;
-  return x;
-}
-// the designs kept for comparison and the limit of |u|
-function readCompare(c: Record<string, unknown>, st: State) {
-  if (within(c.sat, 0, 1e6)) st.compare.sat = c.sat;
-  if (Array.isArray(c.items))
-    st.compare.items = c.items
-      .map(objectOf)
-      .filter((d): d is Record<string, unknown> => !!d)
-      .slice(0, MAX_DESIGNS)
-      .map(readDesign);
-}
-// the reduction and the digital implementation
-function readImpl(o: Record<string, unknown>, st: State) {
-  const r = objectOf(o.red)?.order;
-  if (integer(r, 0, 100)) st.red.order = r;
-  const d = objectOf(o.disc);
-  if (d && within(d.Ts, 0, 1e4)) st.disc.Ts = d.Ts;
-  if (d && (d.method === 'zoh' || d.method === 'tustin')) st.disc.method = d.method;
-}
-// the design task, the self-check exercise, the panels shown (a list of them, or 'all' as the links of the textbook give), the section of the
-// settings and the mode of the block diagram
-function readView(o: Record<string, unknown>, st: State) {
-  const t = objectOf(o.task);
-  if (t && TASK_KINDS.includes(t.kind as TaskKind)) st.task.kind = t.kind as TaskKind;
-  if (t && integer(t.n, 1, 9999)) st.task.n = t.n;
-  const q = objectOf(o.quiz);
-  if (q && QUIZ_KINDS.includes(q.kind as QuizKind)) st.quiz.kind = q.kind as QuizKind;
-  if (q && integer(q.n, 1, 9999)) st.quiz.n = q.n;
-  if (o.panels === 'all') st.panels = [...PANEL_IDS];
-  else if (Array.isArray(o.panels))
-    st.panels = PANEL_IDS.filter(id => renamedPanels(o.panels as unknown[]).includes(id));
-  if (CARD_KEYS.includes(o.card as CardKey)) st.card = o.card as CardKey;
-  const bm = objectOf(o.block)?.mode;
-  if (bm === 'loop' || bm === 'plant') st.block.mode = bm;
-}
-// the sections of a state read by their readers
-const SECTIONS: [key: string, read: (x: Record<string, unknown>, st: State) => void][] = [
-  ['vary', readVary],
-  ['x0', readX0],
-  ['norm', readNorm],
-  ['unc', readUnc],
-  ['upar', readUpar],
-  ['lmi', readLmi],
-  ['lmides', readLmides],
-  ['h2kf', readH2kf],
-  ['lqg', readLqg],
-  ['lpv', readLpv],
-  ['kred', readKred],
-  ['sdata', readSdata],
-  [
-    'lmian',
-    (o, st) => {
-      if (o.sys === 'T' || o.sys === 'S' || o.sys === 'KS') st.lmian.sys = o.sys;
-    },
-  ],
-  ['spec', readSpec],
-  ['gerr', readGerr],
-  ['kh', readKh],
-  ['compare', readCompare],
-];
-
 // the texts of the entered plants: those of each form kept when they make a plant together (else its defaults)
 function readEntered(src: unknown, st: State) {
   const e = objectOf(src);
@@ -300,31 +326,6 @@ function readEntered(src: unknown, st: State) {
   if (ok('ss')) Object.assign(st.entered, { A: t.A, B: t.B, C: t.C, D: t.D });
   if (ok('tf')) st.entered.G = t.G;
 }
-// the reference, the disturbance, the noise and the saturation: each value kept when valid
-function readSignals(o: Record<string, unknown>, st: State) {
-  const r = objectOf(o.ref),
-    d = objectOf(o.dist),
-    finite = (x: unknown, lo: number, hi: number): x is number => typeof x === 'number' && x >= lo && x <= hi;
-  if (r) {
-    if (typeof r.kind === 'string' && r.kind in REF_NAMES) st.ref.kind = r.kind as RefKind;
-    if (finite(r.amp, -1e6, 1e6)) st.ref.amp = r.amp;
-    if (finite(r.freq, 1e-6, 1e6)) st.ref.freq = r.freq;
-  }
-  if (d) {
-    if (typeof d.kind === 'string' && d.kind in DIST_NAMES) st.dist.kind = d.kind as DistKind;
-    if (d.where === 'input' || d.where === 'output') st.dist.where = d.where;
-    if (finite(d.ch, 0, 3) && Number.isInteger(d.ch)) st.dist.ch = d.ch;
-    if (finite(d.amp, -1e6, 1e6)) st.dist.amp = d.amp;
-    if (finite(d.t0, 0, 1e4)) st.dist.t0 = d.t0;
-    if (finite(d.freq, 1e-6, 1e6)) st.dist.freq = d.freq;
-  }
-  if (finite(o.noise, 0, 1e6)) st.noise = o.noise;
-  const sat = objectOf(o.sat);
-  if (sat) {
-    if (typeof sat.on === 'boolean') st.sat.on = sat.on;
-    if (finite(sat.max, 1e-9, 1e9)) st.sat.max = sat.max;
-  }
-}
 /** A state from a saved or linked object: every valid value of it over the defaults */
 export function readState(src: unknown): State {
   const st = defaultState(),
@@ -334,20 +335,14 @@ export function readState(src: unknown): State {
   readEntered(o.entered, st);
   const ps = objectOf(o.p);
   if (ps) for (const [k, m] of Object.entries(MODELS)) readParams(m.params, ps[k], st.p[k]);
-  if (CTRL_KINDS.includes(o.ctrl as CtrlKind)) st.ctrl = o.ctrl as CtrlKind;
-  readParams(PID_PARAMS, o.pid, st.pid);
-  readParams(SHAPE_PARAMS, o.shape, st.shape);
-  if (typeof o.align === 'boolean') st.align = o.align;
-  readParams(WEIGHT_PARAMS, o.w, st.w);
-  if (typeof o.gammaFactor === 'number' && o.gammaFactor >= 0.5 && o.gammaFactor <= 100) st.gammaFactor = o.gammaFactor;
-  if (typeof o.tEnd === 'number' && o.tEnd > 0 && o.tEnd <= 1e4) st.tEnd = o.tEnd;
-  readPre(o.pre, st.pre);
-  for (const [key, read] of SECTIONS) {
-    const x = objectOf(o[key]);
-    if (x) read(x, st);
-  }
-  readImpl(o, st);
-  readView(o, st);
-  readSignals(o, st);
+  readFields(o, st);
+  readController(o, st);
+  readLists(o, st);
+  const items = objectOf(o.compare)?.items;
+  if (Array.isArray(items)) st.compare.items = readDesigns(items);
+  // the panels shown: a list of them (names of earlier versions renamed), or 'all' as the links of the textbook give
+  if (o.panels === 'all') st.panels = [...PANEL_IDS];
+  else if (Array.isArray(o.panels))
+    st.panels = PANEL_IDS.filter(id => renamedPanels(o.panels as unknown[]).includes(id));
   return st;
 }

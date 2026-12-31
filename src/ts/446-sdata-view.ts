@@ -18,7 +18,7 @@ import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
-import { numberInput, onChange } from './422-settings-events.ts';
+import { fieldCheck, fieldNumber } from './422-settings-events.ts';
 
 type Design = { K: SS } | null;
 interface Run {
@@ -238,10 +238,10 @@ addView('sdata', {
     $<HTMLInputElement>('sdSweep').checked = S.sdata.sweep;
   },
   init: () => {
-    numberInput('sdH', 1e-4, 10, v => (S.sdata.h = v));
-    numberInput('sdN', 1, 16, v => (S.sdata.N = Math.round(v)));
-    numberInput('sdWr', 1e-3, 1e4, v => (S.sdata.wr = v));
-    onChange<HTMLInputElement>('sdSweep', e => (S.sdata.sweep = e.checked));
+    fieldNumber('sdH', 'sdata.h');
+    fieldNumber('sdN', 'sdata.N');
+    fieldNumber('sdWr', 'sdata.wr');
+    fieldCheck('sdSweep', 'sdata.sweep');
     $('sdRun').addEventListener('click', () => {
       wanted = true;
       hooks.update();

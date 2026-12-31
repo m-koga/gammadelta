@@ -474,6 +474,7 @@ checker and the tests name what is missing.
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
 | a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts` or `075-quiz-design.ts`, and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
 | a kind of design task | `TASK_KINDS` (`059-kinds.ts`) and its entry of `TASKS` (`092-task.ts`) |
+| a setting | its field in `State` and its default (`060-state.ts`), and its entry of `SETTING_FIELDS` (`061-read-state.ts`: its kind and limits, or the values it takes; a saved state and a link are read by it); its input on the page `fieldNumber`, `fieldSelect` or `fieldCheck` (`422-settings-events.ts`) with its path, which takes the limits from the same entry (`tests/settings-read.test.ts` checks that every setting has one) |
 | an export | an entry of `EXPORTS` (`448-export.ts`); a text made from the results in `095-export.ts` |
 | a language | an entry of `LANGUAGES` (`015-languages.ts`) and its text of every entry of `src/i18n.json` |
 

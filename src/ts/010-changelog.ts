@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.7',
+    d: '2026-12-31',
+    en: [
+      'Development: one table of the settings, SETTING_FIELDS (061-read-state.ts, as LambdaPhi): each setting by its path with its kind and limits or the values it takes. A saved state and a link are read by it, and the inputs of the page take their limits from it (fieldNumber, fieldSelect, fieldCheck of 422-settings-events.ts) in place of limits written twice (some differed: an input could take a value the reading of a link refused). A new setting is one entry; tests/settings-read.test.ts checks that every setting has one, that each default is valid and that each field reads what it takes and keeps its default otherwise.',
+      'Fix: a saved state or a link with a kind of reference or disturbance named as a property of every object (such as toString) was read as a kind.',
+    ],
+    ja: [
+      '開発：設定の 1 つの表 SETTING_FIELDS（061-read-state.ts、LambdaPhi と同じ考え方）。各設定をその道筋で、種類と範囲または取る値とともに書く。保存した設定とリンクはこの表で読み、ページの入力も範囲をこの表から取る（422-settings-events.ts の fieldNumber・fieldSelect・fieldCheck）。範囲を 2 か所に書かなくなった（以前は一部が食い違い、入力では受け付ける値をリンクの読み込みが捨てることがあった）。新しい設定は 1 項目でよく、tests/settings-read.test.ts が全設定に項目があること、既定値が正しいこと、各項目が受け付ける値を読み、それ以外では既定値を保つことを確かめる。',
+      '修正：保存した設定やリンクの目標値・外乱の種類が、どのオブジェクトにもある名前（toString など）のとき、種類として読んでいた。',
+    ],
+  },
+  {
     v: '0.72.6',
     d: '2026-12-31',
     en: [

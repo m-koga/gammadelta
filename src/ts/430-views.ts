@@ -10,7 +10,7 @@ import { S, type State } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num, VARY_COLORS } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
-import { numberInput } from './422-settings-events.ts';
+import { fieldNumber } from './422-settings-events.ts';
 
 // the phase of L at a frequency, read from the unwrapped phase on the grid (linear in log ω)
 function phaseAt(r: Result, w: number): number {
@@ -367,8 +367,7 @@ addView('nyquist', { draw: drawNyquist });
 const endTime = (id: string) => ({
   build: () => ($<HTMLInputElement>(id).value = String(S.tEnd)),
   init: () =>
-    numberInput(id, 1e-3, 1e4, v => {
-      S.tEnd = v;
+    fieldNumber(id, 'tEnd', v => {
       for (const other of ['tEnd', 'tEndIn']) if (other !== id) $<HTMLInputElement>(other).value = String(v);
     }),
 });
