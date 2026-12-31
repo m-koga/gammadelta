@@ -105,6 +105,22 @@ export function ltrLoops(G: SS, spec: LtrSpec) {
   return { K: reg.K, lqr: { L: lqrLoop, m: loopMargins(lqrLoop) }, lqg };
 }
 
+/** The frequency responses of the loops of the panel (LQR, then the LQG loop of each q; null for a loop that could
+ *  not be made) on 600 frequencies from 0.1 to 10⁴ rad/s: their real and imaginary parts and their gains */
+export function ltrCurves(d: NonNullable<ReturnType<typeof ltrLoops>>) {
+  const w = logspace(-1, 4, 600),
+    curve = (L: SS | null) => {
+      if (!L) return null;
+      const F = w.map(x => freq(L, x));
+      return {
+        re: F.map(f => f.re[0][0]),
+        im: F.map(f => f.im[0][0]),
+        mag: F.map(f => Math.hypot(f.re[0][0], f.im[0][0])),
+      };
+    };
+  return { w, lqr: curve(d.lqr.L), lqg: d.lqg.map(l => curve(l.L)) };
+}
+
 /** The loops of the panel for the plant of the settings (null as ltrLoops, or when a computation fails) */
 export function settingsLoops(st: State) {
   try {

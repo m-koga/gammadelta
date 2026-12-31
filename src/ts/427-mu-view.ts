@@ -7,28 +7,18 @@
    the worst direction in bold. μ takes a few seconds: it is computed after the page is drawn (a note says so
    meanwhile), only when the panel is shown, and kept while its inputs stay the same. */
 import { T } from './020-i18n.ts';
-import { logspace } from './082-controller.ts';
-import { weightS } from './050-models.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { muAnalysis, paramsAt, rpAnalysis, type UStructure, vertexSteps } from './099-structured.ts';
+import { muPanel } from './099-structured.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, later, num } from './412-view-kit.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
-import { fieldCheck } from './422-settings-events.ts';
+import { fieldCheck } from './419-setting-inputs.ts';
 
-/** The number of frequencies of μ */
-const MU_POINTS = 40;
-interface Done {
-  us: UStructure;
-  mu: ReturnType<typeof muAnalysis>;
-  steps: ReturnType<typeof vertexSteps>;
-  /** μ of robust performance (when asked for) */
-  rp: ReturnType<typeof rpAnalysis> | null;
-}
+type Done = ReturnType<typeof muPanel>;
 /** The inputs μ depends on */
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([
@@ -67,17 +57,7 @@ function drawMu(r: Result, st: State) {
   result.run(
     r,
     st,
-    () => {
-      const w = logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), MU_POINTS),
-        mu = muAnalysis(us, w),
-        worst = Number.isFinite(mu.margin.margin) ? mu.margin.values : null;
-      return {
-        us,
-        mu,
-        steps: vertexSteps(st, us, r.K, worst, 600),
-        rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, r.K, mu.w) : null,
-      };
-    },
+    () => muPanel(st, us, r.K, r.w[0], r.w[r.w.length - 1]),
     v => show(st, v),
   );
 }
@@ -116,7 +96,7 @@ function show(st: State, d: Done) {
   });
   drawSteps(st, d);
   const km = m.margin.margin,
-    worst = paramsAt(st, d.us.blocks, m.margin.values),
+    worst = d.worst,
     rows: Row[] = [
       [T('Peak of μ (upper bound)'), at(m.peakUpper.value, m.peakUpper.freq)],
       [T('Peak of the lower bound of μ'), num(Math.max(m.peakLower, m.margin.muLower))],

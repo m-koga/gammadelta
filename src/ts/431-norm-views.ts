@@ -12,9 +12,8 @@ import { $ } from './400-dom.ts';
 import { keyValueTable } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { fieldOptions } from './420-settings.ts';
-import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { COLORS, num, VARY_COLORS } from './412-view-kit.ts';
+import { fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 /** The panel Norms and singular values: the singular values of the chosen system over frequency (dB), its H∞ norm
  *  at its frequency and the frequency of the SVD; the table of the norms, the SVD and the gain in a direction */

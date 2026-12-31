@@ -8,7 +8,7 @@
    the rest, so that an old, edited or broken file still opens; the settings that are more than a value (the plant
    and its parameters, the tables of each plant, the designs kept, the panels: SPECIAL_SETTINGS) are read below it.
    The inputs of the page take their limits, values and the names of their choices from the same table (fieldNumber,
-   fieldSelect, fieldCheck and fieldList of 422-settings-events.ts, fieldOptions of 420-settings.ts). A new setting: its field in State, its default (060-state.ts) and its entry here
+   fieldSelect, fieldCheck, fieldList, fieldItem and fieldOptions of 419-setting-inputs.ts). A new setting: its field in State, its default (060-state.ts) and its entry here
    (tests/settings-read.test.ts checks that every setting has one). */
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { enteredPlant, isPlant } from './051-entered-plant.ts';

@@ -7,11 +7,13 @@
    z₂ = u_s and the measurement e = −y_s; 037-loopshaping.ts); for the other controllers the plant of mixed
    sensitivity (inputs w = r and u; outputs z₁ = W_S e, z₂ = W_u u, z₃ = W_T G u and y = e) with, for a single loop
    with a set of plants, the channel of its uncertainty (input w_Δ added to the output of G, output z_Δ = W_I G u).
-   Each block of states, inputs and outputs is named, so that the page can label the rows and columns. */
+   Each block of states, inputs and outputs is named, so that the page can label the rows and columns. The weights of
+   the settings themselves (weightsOf) are what the panel Transfer functions of the weights shows. */
 import { eye, mul, zeros, type Mat } from './030-matrix.ts';
 import type { Plant, SS } from './034-ss.ts';
 import { ncfPlant } from './037-loopshaping.ts';
-import { weightS, weightT, weightU } from './050-models.ts';
+import { shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
+import { ctrlDef } from './059-kinds.ts';
 import type { State } from './060-state.ts';
 import { diag } from './082-controller.ts';
 import type { Result } from './090-analysis.ts';
@@ -98,6 +100,19 @@ export function mixedPlant(G: SS, WS: SS, Wu: SS, WT: SS, WI: SS | null): Plant 
     nu: m,
     ny: p,
   };
+}
+
+/** The weights of the settings (each of one channel): W_S, W_T and W_u, W_I of the set of plants (a single loop with a
+ *  set), W₁ of the controllers that shape the loop; by their names W_S, W_T, W_u, W_I, W_1 */
+export function weightsOf(st: State, G: SS): { name: string; sys: SS }[] {
+  const set = st.unc.on && G.m === 1 && G.p === 1;
+  return [
+    { name: 'W_S', sys: weightS(st.w) },
+    { name: 'W_T', sys: weightT(st.w) },
+    { name: 'W_u', sys: weightU(st.w) },
+    ...(set ? [{ name: 'W_I', sys: weightISS(st.unc.wI) }] : []),
+    ...(ctrlDef(st.ctrl).w1 ? [{ name: 'W_1', sys: shapeCompensator(st.shape) }] : []),
+  ];
 }
 
 /** The generalized plant of the settings st with its results r (null without one: no H∞ loop shaping design) */

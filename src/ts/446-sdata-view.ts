@@ -11,21 +11,19 @@
 import { T } from './020-i18n.ts';
 import { type SS } from './034-ss.ts';
 import { S, type State } from './060-state.ts';
-import { c2d } from './071-discrete.ts';
 import type { Result } from './090-analysis.ts';
-import { sdContinuous, sdDesign, sdEvaluate, sdPeriods, sdProblem } from './106-sampled.ts';
+import { sdContinuous, sdController, sdEvaluate, sdPeriods, sdProblem } from './106-sampled.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
-import { fieldCheck, fieldNumber } from './422-settings-events.ts';
+import { fieldCheck, fieldNumber } from './419-setting-inputs.ts';
 
-type Design = { K: SS } | null;
 interface Run {
   key: string;
   // the two designs at h (undefined: not yet computed, null: failed)
-  B?: Design;
-  C?: Design;
+  B?: SS | null;
+  C?: SS | null;
   // the sweep: for each period the sampled-data norms of the three controllers (undefined: not yet computed)
   sweep: { h: number; v: (number | undefined)[] }[];
 }
@@ -35,14 +33,8 @@ let run: Run | null = null,
   wanted = false;
 
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, r.K, st.w, st.sdata.h, st.sdata.N, st.sdata.wr, st.tEnd]);
-const designOf = (P: ReturnType<typeof sdProblem>, h: number, N: number): Design => {
-  try {
-    const d = sdDesign(P, h, N);
-    return Number.isFinite(d.achieved) ? { K: d.K } : null;
-  } catch {
-    return null;
-  }
-};
+// the controllers compared, in the order of the table and of the sweep
+const KINDS = ['tustin', 'discrete', 'sampled'] as const;
 
 // computes the next design or point of the sweep after the page is drawn, then draws the page again
 function next(r: Result, st: State) {
@@ -51,13 +43,13 @@ function next(r: Result, st: State) {
   const P = sdProblem(r.G, st.w, st.sdata.wr),
     { h, N } = st.sdata;
   let job: (() => void) | null = null;
-  if (c.B === undefined) job = () => (c.B = designOf(P, h, 1));
-  else if (c.C === undefined) job = () => (c.C = designOf(P, h, N));
+  if (c.B === undefined) job = () => (c.B = sdController(P, r.K, h, 'discrete', N));
+  else if (c.C === undefined) job = () => (c.C = sdController(P, r.K, h, 'sampled', N));
   else if (st.sdata.sweep) {
     const pt = c.sweep.find(x => x.v.some(v => v === undefined));
     if (pt) {
       const i = pt.v.findIndex(v => v === undefined),
-        K = () => (i === 0 ? c2d(r.K, pt.h, 'tustin') : (designOf(P, pt.h, i === 1 ? 1 : N)?.K ?? null));
+        K = () => sdController(P, r.K, pt.h, KINDS[i], N);
       job = () => {
         const Ki = K();
         pt.v[i] = Ki ? sdEvaluate(P, r.G, Ki, pt.h, 0).sd : NaN;
@@ -126,11 +118,7 @@ function drawSdata(r: Result, st: State) {
     ],
     // the short names of the legends
     short = [T('Tustin'), T('discrete'), T('sampled-data, N = {N}', { N })],
-    Ks: (SS | null | undefined)[] = [
-      c2d(r.K, h, 'tustin'),
-      c.B === undefined ? undefined : (c.B?.K ?? null),
-      c.C === undefined ? undefined : (c.C?.K ?? null),
-    ],
+    Ks: (SS | null | undefined)[] = [sdController(P, r.K, h, 'tustin', N), c.B, c.C],
     ev = Ks.map(K => (K ? sdEvaluate(P, r.G, K, h, st.tEnd) : null)),
     colors = [COLORS.L, COLORS.T, COLORS.S];
   const top = Math.max(1.2, ...ev.map(e => (e && e.stable && e.peak < 5 ? e.peak : 0))) * 1.25;

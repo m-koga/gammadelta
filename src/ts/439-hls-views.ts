@@ -13,7 +13,7 @@ import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 import { ctrlName } from './420-settings.ts';
-import { fieldNumber } from './422-settings-events.ts';
+import { fieldNumber } from './419-setting-inputs.ts';
 
 /** The colours of the kept designs */
 const DESIGN_COLORS = ['#2a6fdb', '#d9452b', '#2e9d6a', '#b0368f'];

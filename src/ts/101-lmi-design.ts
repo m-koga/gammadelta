@@ -23,6 +23,7 @@ import { hinfLmi } from './048-hinflmi.ts';
 import { isModel, weightS, weightT, weightU } from './050-models.ts';
 import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
+import { stepResponse } from './070-response.ts';
 
 /** The settings of the design: the objective, the weight ρ of u in z, the decay rate α and the damping ζ of the poles
  *  (0: none), and whether K must serve every vertex of the box */
@@ -228,6 +229,16 @@ export function lmiDesign(st: State, G: SS) {
     nominal: design ? sfClosedLoop(P.nominal, design.K, spec) : null,
     vertices: design && P.keys.length ? P.vertices.map(v => sfClosedLoop(v, design.K, spec)) : [],
   };
+}
+
+/** The responses of y to a unit step of the disturbance w of the closed loops of a design (the nominal one first, then
+ *  those at the vertices), over a time of about eight time constants of the nominal loop (0.5 to 50 s) */
+export function lmiDesignSteps(nominal: ReturnType<typeof sfClosedLoop>, vertices: ReturnType<typeof sfClosedLoop>[]) {
+  const tEnd = Math.min(50, Math.max(0.5, 8 / Math.max(1e-3, -nominal.abscissa)));
+  return [nominal, ...vertices].map(c => {
+    const s = stepResponse(c.T, tEnd, 400);
+    return { t: s.t, y: s.y[0] };
+  });
 }
 
 /** The H∞ output feedback of the mixed-sensitivity weights w by the Riccati equations and by LMIs: γ_opt of each,

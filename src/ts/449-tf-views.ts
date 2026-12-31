@@ -7,16 +7,15 @@
 import { T } from './020-i18n.ts';
 import type { Complex } from './030-matrix.ts';
 import { type SS } from './034-ss.ts';
-import { shapeCompensator, weightS, weightT, weightU } from './050-models.ts';
 import { ctrlDef } from './059-kinds.ts';
 import { type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
+import { weightsOf } from './093-genplant.ts';
 import { tfEntries, type TfEntry } from './091-tf.ts';
 import { $, el } from './400-dom.ts';
 import { noteLine, num, subscripts } from './412-view-kit.ts';
 import { fracSpan, texSpan } from './407-tex.ts';
 import { addView } from './408-panel-views.ts';
-import { weightISS } from './087-uncertainty.ts';
 
 // a formula displayed on a line of its own (TeX, and its HTML until it is typeset)
 const display = (tex: string, html: string) => {
@@ -132,16 +131,9 @@ function drawTfST(r: Result) {
  *  the performance of every controller), W_I of the set of plants when it is on, and the shaping weight W₁ of the H∞
  *  loop shaping; with what each is used for */
 function drawTfWeights(r: Result, st: State) {
-  const one = (name: string, sys: SS) => ({ name, e: tfEntries(sys)[0][0] }),
-    kind = ctrlDef(st.ctrl),
+  const kind = ctrlDef(st.ctrl),
     set = st.unc.on && r.G.m === 1 && r.G.p === 1,
-    rows = [
-      one('W<sub>S</sub>', weightS(st.w)),
-      one('W<sub>T</sub>', weightT(st.w)),
-      one('W<sub>u</sub>', weightU(st.w)),
-      ...(set ? [one('W<sub>I</sub>', weightISS(st.unc.wI))] : []),
-      ...(kind.w1 ? [one('W<sub>1</sub>', shapeCompensator(st.shape))] : []),
-    ],
+    rows = weightsOf(st, r.G).map(x => ({ name: subscripts(x.name), e: tfEntries(x.sys)[0][0] })),
     notes = [
       // T: W_S, W_T and W_u design the H∞ controller of mixed sensitivity:
       // T: W_S, W_T and W_u evaluate the performance of the controller (‖W_S S‖∞, ‖W_T T‖∞, ‖W_u KS‖∞); they design only the H∞ controller of mixed sensitivity.

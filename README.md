@@ -439,7 +439,10 @@ layout (058, 487–494: rows, widths, heights, folding, windows) ──▶ the p
 ```
 
 The files are in layers, each using only the ones below it (`tests/structure.test.ts` checks this; [MODULES.md](MODULES.md)
-shows the imports between the layers and what each file holds):
+shows the imports between the layers and what each file holds). The page draws what the computing layer computes: what
+a panel shows is a function below 400 (as `muPanel`, `lmiDesignSteps`, `ltrCurves`, `sdController`, `weightsOf`), and the
+page takes from the toolkits below 050 only types, the errors of the parser and the writing of numbers (checked by the
+same test):
 
 | Files | Layer | What it holds |
 | --- | --- | --- |
@@ -474,7 +477,7 @@ checker and the tests name what is missing.
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
 | a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts` or `075-quiz-design.ts`, and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
 | a kind of design task | `TASK_KINDS` (`059-kinds.ts`) and its entry of `TASKS` (`092-task.ts`) |
-| a setting | its field in `State` and its default (`060-state.ts`), and its entry of `SETTING_FIELDS` (`061-read-state.ts`: its kind and limits, the values of a choice with their names, or a list of items; a saved state and a link are read by it); its input on the page `fieldNumber`, `fieldSelect`, `fieldCheck`, `fieldList` or `fieldItem` (`422-settings-events.ts`) and the options of a select `fieldOptions` (`420-settings.ts`) with its path, which take the limits, the values and their names from the same entry (`tests/settings-read.test.ts` checks that every setting has one) |
+| a setting | its field in `State` and its default (`060-state.ts`), and its entry of `SETTING_FIELDS` (`061-read-state.ts`: its kind and limits, the values of a choice with their names, or a list of items; a saved state and a link are read by it); its input on the page `fieldNumber`, `fieldSelect`, `fieldCheck`, `fieldList` or `fieldItem` and the options of a select `fieldOptions` (`419-setting-inputs.ts`) with its path, which take the limits, the values and their names from the same entry (`tests/settings-read.test.ts` checks that every setting has one) |
 | an export | an entry of `EXPORTS` (`448-export.ts`); a text made from the results in `095-export.ts` |
 | a language | an entry of `LANGUAGES` (`015-languages.ts`) and its text of every entry of `src/i18n.json` |
 

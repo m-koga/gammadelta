@@ -9,12 +9,13 @@ import { T } from './020-i18n.ts';
 import { enteredPlant, type EnteredTexts, isPlant } from './051-entered-plant.ts';
 import { MAX_RANGES } from './059-kinds.ts';
 import { S } from './060-state.ts';
-import { type FieldKind, putAt, SETTING_FIELDS, type SettingPath, takes, valueAt } from './061-read-state.ts';
+import { type SettingPath } from './061-read-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
-import { $, hooks, liveNumber } from './400-dom.ts';
+import { $, hooks } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
 import { initCtrlTabs } from './418-ctrl-tabs.ts';
 import { buildEntered, buildSettings, buildSignals, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
+import { fieldCheck, fieldList, fieldNumber, fieldSelect, listOf, onChange } from './419-setting-inputs.ts';
 
 // the ranges of the card Uncertainty as written (a row with no parameter or with a wrong factor is left out)
 function readRanges() {
@@ -43,85 +44,6 @@ const NUMBERS: [id: string, path: SettingPath][] = [
   ['specTs', 'spec.ts'],
   ['specU', 'spec.umax'],
 ];
-/** A select or a checkbox: its element given to set, then the results updated (also for the inputs of the panels) */
-export function onChange<E extends HTMLInputElement | HTMLSelectElement>(id: string, set: (el: E) => void) {
-  $<E>(id).addEventListener('change', e => {
-    set(e.target as E);
-    hooks.update();
-  });
-}
-/** A number input of a setting (SETTING_FIELDS of 061-read-state.ts): written at its path when its field takes it (a
- *  whole number rounded), marked otherwise; then after (if given) with the value */
-export function fieldNumber(id: string, path: SettingPath, after?: (v: number) => void) {
-  const f: FieldKind = SETTING_FIELDS[path],
-    value = (v: number) => (f.kind === 'whole' ? Math.round(v) : v);
-  liveNumber(
-    $<HTMLInputElement>(id),
-    v => takes(f, value(v)),
-    v => {
-      putAt(S, path, value(v));
-      after?.(value(v));
-    },
-  );
-}
-/** A select of a setting: its value (a number for a field of numbers) written at its path when its field takes it,
- *  then after (if given) */
-export function fieldSelect(id: string, path: SettingPath, after?: () => void) {
-  const f: FieldKind = SETTING_FIELDS[path];
-  onChange<HTMLSelectElement>(id, s => {
-    const v = f.kind === 'whole' || f.kind === 'number' ? Number(s.value) : s.value;
-    if (takes(f, v)) putAt(S, path, v);
-    after?.();
-  });
-}
-/** A number input of the item i of a list setting: written when the kind of its items takes it (what the whole list
- *  must meet, as the order of a range, is shown where it is used) */
-export function fieldItem(id: string, path: SettingPath, i: number) {
-  const f: FieldKind = SETTING_FIELDS[path];
-  if (f.kind !== 'list') throw new Error(`${path} is not a list`);
-  liveNumber(
-    $<HTMLInputElement>(id),
-    v => takes(f.item, v),
-    v => ((valueAt(S, path) as number[])[i] = v),
-  );
-}
-// the numbers written in an input (separated by commas or spaces) when the field of a list setting takes them, or null
-function listOf(id: string, path: SettingPath): number[] | null {
-  const a = $<HTMLInputElement>(id)
-    .value.split(/[\s,]+/)
-    .filter(Boolean)
-    .map(Number);
-  return takes(SETTING_FIELDS[path], a) ? a : null;
-}
-/** A text input of a list setting of numbers (separated by commas or spaces): written when its field takes them, marked
- *  otherwise */
-export function fieldList(id: string, path: SettingPath) {
-  listInput(
-    id,
-    () => listOf(id, path),
-    v => putAt(S, path, v),
-  );
-}
-/** A checkbox of a setting (on/off), then after (if given) */
-export function fieldCheck(id: string, path: SettingPath, after?: () => void) {
-  onChange<HTMLInputElement>(id, c => {
-    putAt(S, path, c.checked);
-    after?.();
-  });
-}
-// a list written as text: its numbers given to set when parse accepts them, the input marked otherwise
-function listInput(id: string, parse: (text: string) => number[] | null, set: (v: number[]) => void) {
-  $<HTMLInputElement>(id).addEventListener('change', e => {
-    const inp = e.target as HTMLInputElement,
-      v = parse(inp.value);
-    inp.classList.toggle('bad', !v);
-    if (v) {
-      set(v);
-      hooks.update();
-    }
-  });
-}
-
 // the cards Reference, Disturbance, Measurement noise and Actuator saturation: a kind or the place built again (the inputs it shows, its channels)
 function initSignals() {
   fieldSelect('refKind', 'ref.kind', buildSignals);

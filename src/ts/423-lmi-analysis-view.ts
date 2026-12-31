@@ -17,8 +17,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, later, num, stepLater } from './412-view-kit.ts';
-import { fieldOptions } from './420-settings.ts';
-import { fieldSelect } from './422-settings-events.ts';
+import { fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 type Box = NonNullable<ReturnType<typeof boxLmi>>;
 interface Done {

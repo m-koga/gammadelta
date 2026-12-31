@@ -7,17 +7,15 @@
    the bound of the LMIs, the actual norms and the poles; and the H∞ output feedback of the mixed-sensitivity weights by
    the Riccati equations and by LMIs. Computed after the page is drawn, and kept while its inputs stay the same. */
 import { T } from './020-i18n.ts';
-import { stepResponse } from './070-response.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { lmiDesign, ofbCompare } from './101-lmi-design.ts';
+import { lmiDesign, lmiDesignSteps, ofbCompare } from './101-lmi-design.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, later, num, VARY_COLORS } from './412-view-kit.ts';
-import { fieldCheck, fieldNumber, fieldSelect } from './422-settings-events.ts';
-import { fieldOptions } from './420-settings.ts';
+import { fieldCheck, fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 type Design = NonNullable<ReturnType<typeof lmiDesign>>;
 // the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
@@ -72,7 +70,7 @@ function show(d: Design | null) {
   }
   const all = [d.nominal, ...d.vertices];
   drawPoles(cp, d, all);
-  drawSteps(cs, d.nominal, all);
+  drawSteps(cs, lmiDesignSteps(d.nominal, d.vertices));
   $('ldInfo').replaceChildren(table([...designRows(d), ...ofbRows()]));
 }
 
@@ -118,15 +116,13 @@ function drawPoles(cp: HTMLCanvasElement, d: Design, all: Loop[]) {
 }
 
 // the responses of y to a unit step of w (the first output of the closed loop, from its input)
-function drawSteps(cs: HTMLCanvasElement, nominal: Loop, all: Loop[]) {
-  const tEnd = Math.min(50, Math.max(0.5, 8 / Math.max(1e-3, -nominal.abscissa))),
-    resp = all.map(c => stepResponse(c.T, tEnd, 400));
+function drawSteps(cs: HTMLCanvasElement, resp: ReturnType<typeof lmiDesignSteps>) {
   drawPlot(cs, {
     xlabel: T('Time t (s)'),
     ylabel: T('Output y for a unit step of the input disturbance'),
     series: resp.map((s, i) => ({
       x: s.t,
-      y: s.y[0],
+      y: s.y,
       color: i ? VARY_COLORS[(i - 1) % VARY_COLORS.length] : '#1f1a2b',
       label: i ? (i === 1 ? T('vertices of the box') : '') : T('nominal'),
       width: i ? 1 : 2.2,

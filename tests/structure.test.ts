@@ -23,6 +23,27 @@ test('each module imports only modules with a lower number; the computing layer 
   }
 });
 
+/* The page draws what the computing layer computes: the toolkits below 050 (matrices, systems, norms, the solvers of
+   H∞, LMIs and μ) are reached through the modules that compute the results and the panels (050 and above), so that
+   what a panel shows can be tested and used by the textbook without the page. From the toolkits the page takes only
+   types, the errors of the parser (040) and the writing of numbers and TeX (042). */
+const PAGE_MAY_TAKE: Record<string, readonly string[]> = { '040': ['asError'], '042': ['fmtNum', 'texFrac'] };
+test('the page takes from the toolkits below 050 only types, the errors of the parser and the writing of numbers', () => {
+  const bad: string[] = [];
+  for (const f of scriptFiles().filter(f => Number(f.slice(0, 3)) >= PAGE_LAYER)) {
+    const src = read(`src/ts/${f}`);
+    for (const m of src.matchAll(/^import (type )?\{([^}]*)\} from '\.\/(0[34]\d)-[\w-]+\.ts';/gm)) {
+      if (m[1]) continue;
+      const names = m[2]
+        .split(',')
+        .map(x => x.trim())
+        .filter(x => x && !x.startsWith('type '));
+      for (const n of names) if (!(PAGE_MAY_TAKE[m[3]] ?? []).includes(n)) bad.push(`${f}: ${n} of ${m[3]}`);
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+
 test('every source file starts with the two license lines', () => {
   const files = [
     ...fs.readdirSync(path.join(ROOT, 'src/ts')).map(f => `src/ts/${f}`),

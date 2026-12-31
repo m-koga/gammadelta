@@ -9,13 +9,13 @@ import { MODELS, PID_PARAMS, SHAPE_PARAMS, statesOf, WEIGHT_PARAMS, type Param }
 import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plant.ts';
 import { ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
-import { type FieldKind, SETTING_FIELDS, type SettingPath, valueAt } from './061-read-state.ts';
 import { hasUModel } from './054-umodels.ts';
 import { plantSketch } from './415-plant-sketch.ts';
 import { buildCtrlTabs } from './418-ctrl-tabs.ts';
 import { texSpan } from './407-tex.ts';
 import { $, el, liveNumber } from './400-dom.ts';
 import { buildViews } from './408-panel-views.ts';
+import { fieldOptions, options } from './419-setting-inputs.ts';
 
 /** The name of a kind of controller, in the language of the page */
 export const ctrlName = (k: CtrlKind): string => T(ctrlDef(k).name);
@@ -126,30 +126,6 @@ function buildStates() {
   box.replaceChildren(el('h4', '', T('States')), table, el('h4', '', T('Initial state')), rows);
 }
 
-/** The options of a select (value, text) and its value (also for the selects of the panels) */
-export function options(id: string, items: [string, string][], value: string) {
-  const sel = $<HTMLSelectElement>(id);
-  sel.replaceChildren(
-    ...items.map(([k, text]) => {
-      const o = el('option', '', text);
-      o.value = k;
-      return o;
-    }),
-  );
-  sel.value = value;
-}
-/** The options of a select of a setting from its field (SETTING_FIELDS of 061-read-state.ts): the values of a choice
- *  with their names (translated), or the whole numbers of its range; the setting's value chosen */
-export function fieldOptions(id: string, path: SettingPath) {
-  const f: FieldKind = SETTING_FIELDS[path],
-    items: [string, string][] =
-      f.kind === 'choice'
-        ? Object.entries(f.names).map(([k, n]) => [k, T(n)])
-        : f.kind === 'whole'
-          ? Array.from({ length: f.hi - f.lo + 1 }, (_, i) => [String(f.lo + i), String(f.lo + i)])
-          : [];
-  options(id, items, String(valueAt(S, path)));
-}
 // the frame H∞ design of the card Controller: after the weights for mixed sensitivity, which they define, else after
 // the compensator; its γ and the norm γ bounds, as a displayed formula under its sentence
 function buildHinfBox(kind: ReturnType<typeof ctrlDef>) {

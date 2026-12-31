@@ -20,8 +20,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './412-view-kit.ts';
-import { fieldNumber, fieldSelect } from './422-settings-events.ts';
-import { fieldOptions } from './420-settings.ts';
+import { fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 const list = (v: number[]) => `[${v.map(x => num(x)).join(', ')}]`,
   // a matrix as its rows (a column vector as one list)

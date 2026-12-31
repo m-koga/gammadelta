@@ -7,7 +7,7 @@
    belong to, with the names and sizes of the blocks under it. The panels of the transfer functions are in
    449-tf-views.ts. */
 import { T } from './020-i18n.ts';
-import { blocks, type SS } from './034-ss.ts';
+import { type SS } from './034-ss.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { genPlantOf, type Part } from './093-genplant.ts';
@@ -91,7 +91,9 @@ function drawSsGen(r: Result) {
     box.replaceChildren(noteLine(T('No generalized plant: the loop-shaping weight W₁ could not be made.')));
     return;
   }
-  const b = blocks(g.P),
+  // the sizes of the blocks: the states, the inputs w and u, the outputs z and y
+  const { n, m, p } = g.P.sys,
+    b = { n, nw: m - g.P.nu, nu: g.P.nu, nz: p - g.P.ny, ny: g.P.ny },
     dims =
       `A ${size(b.n, b.n)}, B_1 ${size(b.n, b.nw)}, B_2 ${size(b.n, b.nu)}, C_1 ${size(b.nz, b.n)}, ` +
       `C_2 ${size(b.ny, b.n)}, D_11 ${size(b.nz, b.nw)}, D_12 ${size(b.nz, b.nu)}, D_21 ${size(b.ny, b.nw)}, ` +

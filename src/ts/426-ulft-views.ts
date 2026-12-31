@@ -17,8 +17,7 @@ import { texSpan } from './407-tex.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, num } from './412-view-kit.ts';
-import { fieldSelect } from './422-settings-events.ts';
-import { options } from './420-settings.ts';
+import { fieldSelect, options } from './419-setting-inputs.ts';
 
 // T: Set some parameters uncertain in the card Uncertain parameters
 // T: For the two-inertia systems, the mass-spring-damper and the first-order lag only

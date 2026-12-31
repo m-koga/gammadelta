@@ -12,6 +12,20 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.9',
+    d: '2026-12-31',
+    en: [
+      'Development: what the panels computed themselves is in the computing layer, where it is tested (tests/panel-computations.test.ts) and can be used by the textbook: μ, the responses at the vertices and robust performance of the panel Structured singular value μ (muPanel of 099-structured.ts), the responses of an LMI design (lmiDesignSteps of 101-lmi-design.ts), the frequency responses of the LQR and LQG loops (ltrCurves of 103-lqg-ltr.ts), the three controllers of sampled-data control (sdController of 106-sampled.ts), the weights of the settings (weightsOf of 093-genplant.ts), and the D–K iteration of the settings with the gains of its fits (108-dk-run.ts).',
+      'Development: the inputs of the settings (fieldNumber, fieldSelect, fieldOptions, fieldCheck, fieldList, fieldItem, with options and onChange) are one file, 419-setting-inputs.ts, which the panels import alone; the shorter function closeAt (099-structured.ts) closes the channels of the blocks.',
+      'Development: the page takes from the toolkits below 050 (matrices, systems, norms, the solvers of H∞, LMIs and μ) only types, the errors of the parser and the writing of numbers (tests/structure.test.ts).',
+    ],
+    ja: [
+      '開発：パネルが自分で計算していたものを計算の層に移し、そこでテストし（tests/panel-computations.test.ts）、教科書からも使えるようにした：パネル「構造化特異値 μ」の μ・頂点の応答・ロバスト性能（099-structured.ts の muPanel）、LMI による設計の応答（101-lmi-design.ts の lmiDesignSteps）、LQR と LQG のループの周波数応答（103-lqg-ltr.ts の ltrCurves）、サンプル値制御の 3 つの制御器（106-sampled.ts の sdController）、設定の重み（093-genplant.ts の weightsOf）、設定の D–K 反復とその当てはめのゲイン（108-dk-run.ts）。',
+      '開発：設定の入力（fieldNumber・fieldSelect・fieldOptions・fieldCheck・fieldList・fieldItem と options・onChange）を 1 つのファイル 419-setting-inputs.ts にまとめ、パネルはこれだけを import するようにした。ブロックの通り道を閉じる closeAt（099-structured.ts）を 1 つの関数にした。',
+      '開発：ページが 050 未満の道具（行列、系、ノルム、H∞・LMI・μ のソルバー）から取るのは、型、構文解析のエラー、数の書き方だけにした（tests/structure.test.ts）。',
+    ],
+  },
+  {
     v: '0.72.8',
     d: '2026-12-31',
     en: [

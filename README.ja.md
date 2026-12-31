@@ -299,7 +299,7 @@ npm run pages       # GitHub Pages のサイトを site/ に書く
 配置（058、487–494：行、幅、高さ、たたみ、ウィンドウ）──▶ パネルを置き、描き直す
 ```
 
-ファイルは層になっていて、それぞれ下の層だけを使います（`tests/structure.test.ts` が確かめます。[MODULES.md](MODULES.md) に層の間の import と各ファイルの内容があります）。
+ファイルは層になっていて、それぞれ下の層だけを使います（`tests/structure.test.ts` が確かめます。[MODULES.md](MODULES.md) に層の間の import と各ファイルの内容があります）。ページは計算の層が計算したものを描くだけです。パネルが示すものは 400 未満の関数（`muPanel`、`lmiDesignSteps`、`ltrCurves`、`sdController`、`weightsOf` など）で、ページが 050 未満の道具から取るのは型、構文解析のエラー、数の書き方だけです（同じテストが確かめます）。
 
 | ファイル | 層 | 内容 |
 | --- | --- | --- |
@@ -328,7 +328,7 @@ GammaDelta の多くは表でできています。新しい種類は表の 1 項
 | 自己採点の演習の種類 | `QUIZ_NAMES`（`052-quiz-kinds.ts`）、`074-quiz-loops.ts` か `075-quiz-design.ts` の項目、`EXER_TOPICS`（`059-kinds.ts`）の話題 |
 | 設計課題の種類 | `TASK_KINDS`（`059-kinds.ts`）と `TASKS`（`092-task.ts`）の項目 |
 | 書き出し | `EXPORTS`（`448-export.ts`）の項目。結果から作る文字列は `095-export.ts` |
-| 設定 | `State` の欄とその既定値（`060-state.ts`）、`SETTING_FIELDS`（`061-read-state.ts`：種類と範囲、選択肢の値とその名前、または項目のリスト。保存した設定とリンクはこれで読む）の項目。ページの入力は道筋を渡した `fieldNumber`・`fieldSelect`・`fieldCheck`・`fieldList`・`fieldItem`（`422-settings-events.ts`）と選択肢の `fieldOptions`（`420-settings.ts`）で、範囲・値・名前は同じ項目から取る（`tests/settings-read.test.ts` が全設定にあることを確かめる） |
+| 設定 | `State` の欄とその既定値（`060-state.ts`）、`SETTING_FIELDS`（`061-read-state.ts`：種類と範囲、選択肢の値とその名前、または項目のリスト。保存した設定とリンクはこれで読む）の項目。ページの入力は道筋を渡した `fieldNumber`・`fieldSelect`・`fieldCheck`・`fieldList`・`fieldItem` と選択肢の `fieldOptions`（`419-setting-inputs.ts`）で、範囲・値・名前は同じ項目から取る（`tests/settings-read.test.ts` が全設定にあることを確かめる） |
 | 言語 | `LANGUAGES`（`015-languages.ts`）の項目と、`src/i18n.json` のすべての項目の訳 |
 
 ### コードの書き方

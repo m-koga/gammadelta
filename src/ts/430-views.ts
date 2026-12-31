@@ -10,7 +10,7 @@ import { S, type State } from './060-state.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, complexText, dB, dbRange, num, VARY_COLORS } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
-import { fieldNumber } from './422-settings-events.ts';
+import { fieldNumber } from './419-setting-inputs.ts';
 
 // the phase of L at a frequency, read from the unwrapped phase on the grid (linear in log ω)
 function phaseAt(r: Result, w: number): number {

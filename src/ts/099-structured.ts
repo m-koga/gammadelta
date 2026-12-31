@@ -108,13 +108,13 @@ export function lftCheck(st: State, us: UStructure, w: number[]): number {
   return worst;
 }
 
-/** Δ = diag(δ_i I) of the blocks (each repeated as often as its channels) */
-export function deltaMat(blocks: UBlock[], d: Record<string, number>): Mat {
+// Δ = diag(δ_i I) of the blocks (each repeated as often as its channels)
+function deltaMat(blocks: UBlock[], d: Record<string, number>): Mat {
   const v = blocks.flatMap(b => new Array<number>(b.rows).fill(d[b.name] ?? 0));
   return v.map((x, i) => v.map((_, j) => (i === j ? x : 0)));
 }
-/** The system with its first q inputs and outputs closed by w = Δz (constant Δ), or null when not well posed */
-export function closeDelta(P: SS, D: Mat, q: number): SS | null {
+// the system with its first q inputs and outputs closed by w = Δz (constant Δ), or null when not well posed
+function closeDelta(P: SS, D: Mat, q: number): SS | null {
   const cut = (M: Mat, r0: number, r1: number, c0: number, c1: number) => M.slice(r0, r1).map(r => r.slice(c0, c1)),
     { A, B, C, n, m, p } = P,
     Bw = cut(B, 0, n, 0, q),
@@ -145,10 +145,18 @@ export function closeDelta(P: SS, D: Mat, q: number): SS | null {
   };
 }
 
+/** The system P with the channels of the blocks (its first inputs and outputs) closed by constant values δ of the
+ *  blocks, w = Δz with Δ = diag(δ_i I); null when not well posed */
+export const closeAt = (P: SS, blocks: UBlock[], d: Record<string, number>): SS | null =>
+  closeDelta(
+    P,
+    deltaMat(blocks, d),
+    blocks.reduce((s, b) => s + b.rows, 0),
+  );
+
 /** The largest real part of the poles of the loop M–Δ for values δ of the blocks (Infinity when not well posed) */
 function loopAbscissa(us: UStructure, d: Record<string, number>): number {
-  const q = us.blocks.reduce((s, b) => s + b.rows, 0),
-    cl = closeDelta(us.M, deltaMat(us.blocks, d), q);
+  const cl = closeAt(us.M, us.blocks, d);
   if (!cl) return Infinity;
   return cl.n ? Math.max(...eig(cl.A).map(z => z.re)) : -Infinity;
 }
@@ -215,6 +223,22 @@ export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<stri
     worst: k,
     nominal: step({}),
     unstable: abs.filter(a => !(a < 0)).length,
+  };
+}
+
+/** What the panel Structured singular value μ shows for the loop us of the controller K: μ on 40 frequencies over
+ *  [lo, hi], the step responses at the vertices of the box (with the worst combination of the parameters), and μ of
+ *  robust performance with the weights of the settings when st.upar.rp is on */
+export function muPanel(st: State, us: UStructure, K: SS, lo: number, hi: number) {
+  const mu = muAnalysis(us, logspace(Math.log10(lo), Math.log10(hi), 40)),
+    worst = Number.isFinite(mu.margin.margin) ? mu.margin.values : null;
+  return {
+    us,
+    mu,
+    steps: vertexSteps(st, us, K, worst, 600),
+    rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, K, mu.w) : null,
+    /** the worst combination of the parameters, as their values */
+    worst: paramsAt(st, us.blocks, mu.margin.values),
   };
 }
 

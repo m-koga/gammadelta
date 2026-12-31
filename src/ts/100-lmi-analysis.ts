@@ -19,7 +19,7 @@ import { lmi, sdp, symEigs, symVar } from './044-sdp.ts';
 import { paramMargin } from './046-param-margin.ts';
 import type { State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { closeDelta, deltaMat, realPart, ustructure, type UStructure } from './099-structured.ts';
+import { closeAt, realPart, ustructure, type UStructure } from './099-structured.ts';
 
 const block = (rowsOf: Mat[][]): Mat => rowsOf.flatMap(r => r[0].map((_, i) => r.flatMap(M => M[i])));
 const neg = (M: Mat) => scale(M, -1);
@@ -177,8 +177,7 @@ export function h2Lmi(G0: SS) {
 export function vertexMatrices(us: UStructure, f: number): Mat[] | null {
   const rp = realPart(us);
   if (!rp || !us.stable || !rp.M.n) return null;
-  const q = rp.blocks.reduce((t, b) => t + b.rows, 0),
-    d = balanceDiag(rp.M.A),
+  const d = balanceDiag(rp.M.A),
     bal = (A: Mat) => A.map((r, i) => r.map((x, j) => (x * d[j]) / d[i])),
     sigma = Math.min(...eig(bal(rp.M.A)).map(z => -z.re)),
     R = chol(lyap(scale(bal(rp.M.A), 1 / sigma), eye(rp.M.n)));
@@ -188,7 +187,7 @@ export function vertexMatrices(us: UStructure, f: number): Mat[] | null {
     out: Mat[] = [];
   for (let mask = 0; mask < 1 << rp.blocks.length; mask++) {
     const dl = Object.fromEntries(rp.blocks.map((b, i) => [b.name, mask & (1 << i) ? f : -f])),
-      cl = closeDelta(rp.M, deltaMat(rp.blocks, dl), q);
+      cl = closeAt(rp.M, rp.blocks, dl);
     if (!cl) return null;
     out.push(mul(mul(Rt, scale(bal(cl.A), 1 / sigma)), Rti));
   }

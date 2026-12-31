@@ -8,17 +8,17 @@
    D step with their fits, the record of the iterations, and the step responses of the best controller at the
    vertices of the box with the nominal response of the controller of the settings. */
 import { T } from './020-i18n.ts';
-import { dkSteps, type DKStep, fitLog10 } from './049-dk.ts';
+import type { DKStep } from './049-dk.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { muFreqs, rpOfSettings, ustructure, vertexSteps } from './099-structured.ts';
+import { ustructure, vertexSteps } from './099-structured.ts';
+import { dkRun, fitLog10 } from './108-dk-run.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
-import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
-import { fieldOptions } from './420-settings.ts';
+import { fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 // the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
 let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean } | null = null;
@@ -31,11 +31,9 @@ const keyOf = (r: Result, st: State) =>
 function start(r: Result, st: State) {
   const us = structureOrNote(r, st);
   if (typeof us === 'string') return null;
-  const rp = rpOfSettings(us, st),
-    w = muFreqs(r.w[0], r.w[r.w.length - 1]);
   return {
     key: keyOf(r, st),
-    gen: dkSteps(rp.P, rp.blocks, { w, order: st.upar.dk.order, maxIter: st.upar.dk.iter }),
+    gen: dkRun(st, us, r.w[0], r.w[r.w.length - 1]),
     steps: [],
     over: false,
   };

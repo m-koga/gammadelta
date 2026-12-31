@@ -12,7 +12,8 @@ import { gradeTask, referenceDesign, startTask, TASKS, type TaskType } from './0
 import { $, el, hooks } from './400-dom.ts';
 import { num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
-import { buildSettings, options } from './420-settings.ts';
+import { buildSettings } from './420-settings.ts';
+import { options } from './419-setting-inputs.ts';
 
 // T: Overshoot (%)
 // T: Settling time (s)

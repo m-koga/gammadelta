@@ -23,7 +23,7 @@ import { hinfnorm } from './035-norms.ts';
 import { mixsynPlant } from './036-hinf.ts';
 import { hinfLmi } from './048-hinflmi.ts';
 import { weightS, weightT, weightU } from './050-models.ts';
-import { spectralRadius } from './071-discrete.ts';
+import { c2d, spectralRadius } from './071-discrete.ts';
 import { loopStep } from './086-specs.ts';
 
 /** The generalized plant of mixed sensitivity (one input and output) whose reference r = W_r w comes through the
@@ -234,4 +234,22 @@ export function sdContinuous(P: Plant, G: SS, K: SS, tEnd: number) {
 }
 
 /** The periods of the sweep about h */
+/** The discrete controllers the panel compares at the period h: the continuous K discretized by Tustin ('tustin'),
+ *  the H∞ design at the samples ('discrete', N = 1) and the sampled-data design with N fast samples ('sampled');
+ *  null when a design fails */
+export function sdController(
+  P: Plant,
+  K: SS,
+  h: number,
+  kind: 'tustin' | 'discrete' | 'sampled',
+  N: number,
+): SS | null {
+  if (kind === 'tustin') return c2d(K, h, 'tustin');
+  try {
+    const d = sdDesign(P, h, kind === 'discrete' ? 1 : N);
+    return Number.isFinite(d.achieved) ? d.K : null;
+  } catch {
+    return null;
+  }
+}
 export const sdPeriods = (h: number): number[] => [0.5, 0.75, 1, 1.5, 2, 3].map(f => f * h);

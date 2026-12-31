@@ -80,13 +80,6 @@ function hinfController(P: Plant, factor: number) {
   return { K: r.K, gamma: r.gamma, achieved: r.achieved, method: 'lmi' as const };
 }
 
-/** The gains of the fit of the uncertainty block k of a step, log₁₀|D_k(jω)|, at the frequencies of its μ */
-export const fitLog10 = (s: DKStep, k: number): number[] =>
-  s.mu.w.map(om => {
-    const F = freq(s.fits[k].sys, om);
-    return Math.log10(Math.hypot(F.re[0][0], F.im[0][0]));
-  });
-
 /** The iterations of D–K one at a time (see the head of the file): each yields its step; the generator ends after
  *  maxIter iterations, when the peak of μ falls by less than 1 %, or when a controller does not stabilize the loop */
 export function* dkSteps(

@@ -15,8 +15,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './412-view-kit.ts';
-import { fieldOptions } from './420-settings.ts';
-import { fieldItem, fieldSelect, onChange } from './422-settings-events.ts';
+import { fieldItem, fieldOptions, fieldSelect, onChange } from './419-setting-inputs.ts';
 
 // the solution and the plane of the settings of the last drawing
 let kept: { key: string; sol: ReturnType<typeof lmiSolve>; plane: ReturnType<typeof lmiPlane> } | null = null;

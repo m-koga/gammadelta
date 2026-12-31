@@ -18,7 +18,7 @@ import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, num } from './412-view-kit.ts';
-import { fieldNumber, fieldSelect } from './422-settings-events.ts';
+import { fieldNumber, fieldSelect } from './419-setting-inputs.ts';
 
 const list = (K: Mat) => `[${K[0].map(v => num(v)).join(', ')}]`;
 

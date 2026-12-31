@@ -8,23 +8,20 @@
    uncertain parameters for each controller and for the controller of the settings (H2 against H∞). The margins k_m
    are computed after the page is drawn, and kept while the inputs stay the same. */
 import { T } from './020-i18n.ts';
-import { freq } from './034-ss.ts';
-import { logspace } from './082-controller.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { loopMargins, ltrLoops, paramMarginOf, settingsLoops } from './103-lqg-ltr.ts';
+import { loopMargins, ltrCurves, ltrLoops, paramMarginOf, settingsLoops } from './103-lqg-ltr.ts';
 import { $, el } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { ctrlName } from './420-settings.ts';
 import { clearPlot, dB, later, num, VARY_COLORS } from './412-view-kit.ts';
-import { fieldList, fieldNumber } from './422-settings-events.ts';
+import { fieldList, fieldNumber } from './419-setting-inputs.ts';
 
 type Loops = NonNullable<ReturnType<typeof ltrLoops>>;
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar, st.lqg, st.ctrl]);
 // the margins k_m of the controllers for the inputs of the page (computed after the page is drawn)
 const kms = later<(number | null)[]>(keyOf);
-const W = logspace(-1, 4, 600);
 
 // T: For a single loop only (one input and one output)
 /** The panel LQG and loop transfer recovery */
@@ -39,18 +36,18 @@ function drawLqg(r: Result, st: State) {
     $('lqgInfo').replaceChildren();
     return;
   }
-  const loops = [
+  const c = ltrCurves(d),
+    loops = [
       // the short names of the legends (the table gives the full ones)
-      { name: 'LQR', L: d.lqr.L, color: '#1f1a2b', width: 2.2, dash: [6, 3] },
+      { name: 'LQR', curve: c.lqr, color: '#1f1a2b', width: 2.2, dash: [6, 3] },
       ...d.lqg.map((l, i) => ({
         name: `q = ${l.q}`,
-        L: l.L,
+        curve: c.lqg[i],
         color: VARY_COLORS[i % VARY_COLORS.length],
         width: 1.5,
         dash: undefined,
       })),
-    ].filter(l => l.L !== null),
-    pts = loops.map(l => W.map(w => freq(l.L!, w))),
+    ].flatMap(l => (l.curve ? [{ ...l, curve: l.curve }] : [])),
     circle = Array.from({ length: 121 }, (_, i) => (2 * Math.PI * i) / 120);
   drawPlot(cn, {
     xlabel: 'Re L',
@@ -67,9 +64,9 @@ function drawLqg(r: Result, st: State) {
         dash: [4, 3],
       },
       { x: [-1], y: [0], color: '#d9452b', label: '', dots: true },
-      ...loops.map((l, i) => ({
-        x: pts[i].map(F => F.re[0][0]),
-        y: pts[i].map(F => F.im[0][0]),
+      ...loops.map(l => ({
+        x: l.curve.re,
+        y: l.curve.im,
         color: l.color,
         label: l.name,
         width: l.width,
@@ -82,9 +79,9 @@ function drawLqg(r: Result, st: State) {
     xlabel: T('Angular frequency ω (rad/s)'),
     // T: Gain of the loop |L(jω)| (dB)
     ylabel: T('Gain of the loop |L(jω)| (dB)'),
-    series: loops.map((l, i) => ({
-      x: W,
-      y: dB(pts[i].map(F => Math.hypot(F.re[0][0], F.im[0][0]))),
+    series: loops.map(l => ({
+      x: c.w,
+      y: dB(l.curve.mag),
       color: l.color,
       label: l.name,
       width: l.width,

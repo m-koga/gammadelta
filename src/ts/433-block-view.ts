@@ -10,8 +10,7 @@ import { diagramOf } from './098-diagram.ts';
 import { $ } from './400-dom.ts';
 import { openCardOf } from './424-settings-cards.ts';
 import { addView } from './408-panel-views.ts';
-import { fieldSelect } from './422-settings-events.ts';
-import { fieldOptions } from './420-settings.ts';
+import { fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 let key = '';
 // the input of the settings a part names: shown in the middle of the screen, with the focus (if it is shown)
