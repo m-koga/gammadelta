@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.74.0',
+    d: '2026-12-31',
+    en: [
+      'The menu Analysis and design lists its 25 panels under seven numbered topics side by side, as the menu Exercises: robustness analysis, H∞ control, structured uncertainty and μ, linear matrix inequalities, H2 control, LQG and LPV, model reduction and digital control, evaluation and comparison (a narrow screen shows them one under another, scrolling).',
+      'Development: the topic of each panel of the menu is its entry analysis in PANELS (057-panels.ts), one of ANALYSIS_TOPICS; the manuals name every topic (tests/manual.test.ts).',
+    ],
+    ja: [
+      'メニュー「解析・設計」の 25 のパネルを、「演習」と同じく番号つきの 7 つの話題の下に横に並べた：ロバスト性の解析、H∞ 制御、構造化された不確かさと μ、線形行列不等式、H2 制御・LQG・LPV、低次元化とディジタル制御、評価と比較（狭い画面では縦に並び、スクロールする）。',
+      '開発：メニューでの各パネルの話題は PANELS（057-panels.ts）の項目 analysis で、ANALYSIS_TOPICS のどれかにする。マニュアルがすべての話題を挙げることを tests/manual.test.ts が確かめる。',
+    ],
+  },
+  {
     v: '0.73.0',
     d: '2026-12-31',
     en: [

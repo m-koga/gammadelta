@@ -2,7 +2,7 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The menus of the panels: Plots to show, Analysis and design, Exercises, View settings =================
    As LambdaPhi: Plots to show and Analysis and design choose the panels shown (S.panels: kept in links and files),
-   each item checked when its panel is shown; Exercises chooses a self-check exercise (its panel shown) or a kind of
+   each item checked when its panel is shown, Analysis and design by topic in columns as Exercises; Exercises chooses a self-check exercise (its panel shown) or a kind of
    design task, which starts it (with the number of the panel Design task), grouped by topic, and shows the panel of
    the exercise at the top of the views. View settings holds Reset the layout and the
    presets (their actions: 490-panel-layout.ts). Each panel has a button × that hides it, and its name in PANELS as its
@@ -10,6 +10,8 @@
 import { T } from './020-i18n.ts';
 import {
   ANALYSIS_PANELS,
+  ANALYSIS_TOPICS,
+  analysisTopic,
   menuName,
   panelName,
   PANEL_IDS,
@@ -38,38 +40,63 @@ function setPanel(id: PanelId, on: boolean) {
 const choices = (list: HTMLElement) => [
   ...list.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"], [role="menuitemradio"], [role="menuitem"]'),
 ];
-// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown, under the
-// heading of its group (Plots to show); the list stays open while several are chosen
-function panelMenu(menu: 'plotMenu' | 'analysisMenu', ids: PanelId[]) {
+// a heading of a menu (a group, a topic)
+function menuHead(text: string): HTMLElement {
+  const h = Object.assign(document.createElement('div'), { className: 'menu-head', textContent: text });
+  h.dataset.i18n = '';
+  return h;
+}
+// the item of a panel in its menu: checked when the panel is shown
+function panelItem(id: PanelId, check: () => void): HTMLButtonElement {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'menuitemcheckbox');
+  b.dataset.panel = id;
+  b.dataset.i18n = '';
+  b.textContent = menuName(id);
+  // the full name (the heading of the panel) as its tooltip when the item is shortened
+  if (menuName(id) !== panelName(id)) b.dataset.i18nTitle = panelName(id);
+  b.addEventListener('click', () => {
+    const on = !S.panels.includes(id);
+    setPanel(id, on);
+    check();
+    emit('viewsChanged');
+    if (on) viewsOnPhone();
+  });
+  return b;
+}
+// the items of Plots to show: one list, a heading above the first panel of each group
+function plotItems(list: HTMLElement, check: () => void) {
+  let group: string | undefined;
+  for (const id of PLOT_PANELS) {
+    const g = plotGroup(id);
+    if (g && g !== group) list.append(menuHead(PLOT_GROUPS[g]));
+    group = g;
+    list.append(panelItem(id, check));
+  }
+}
+// the items of Analysis and design: the panels under the headings of their topics (numbered, in the order of
+// ANALYSIS_TOPICS), the topics side by side in columns, as the menu Exercises
+function analysisItems(list: HTMLElement, check: () => void) {
+  const cols = Object.assign(document.createElement('div'), { className: 'menu-cols' });
+  for (const [t, name] of Object.entries(ANALYSIS_TOPICS)) {
+    const group = Object.assign(document.createElement('div'), { className: 'menu-group' });
+    group.setAttribute('role', 'group');
+    group.append(
+      menuHead(name),
+      ...ANALYSIS_PANELS.filter(id => analysisTopic(id) === t).map(id => panelItem(id, check)),
+    );
+    cols.append(group);
+  }
+  list.append(cols);
+}
+// a menu of panels to show (Plots to show, Analysis and design): an item checked for each panel shown; the list stays
+// open while several are chosen
+function panelMenu(menu: 'plotMenu' | 'analysisMenu') {
   const list = $(`${menu}List`),
     check = () =>
       choices(list).forEach(b => b.setAttribute('aria-checked', String(S.panels.includes(b.dataset.panel as PanelId))));
-  let group: string | undefined;
-  for (const id of ids) {
-    const g = plotGroup(id);
-    if (g && g !== group) {
-      const h = Object.assign(document.createElement('div'), { className: 'menu-head', textContent: PLOT_GROUPS[g] });
-      h.dataset.i18n = '';
-      list.append(h);
-    }
-    group = g;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('role', 'menuitemcheckbox');
-    b.dataset.panel = id;
-    b.dataset.i18n = '';
-    b.textContent = menuName(id);
-    // the full name (the heading of the panel) as its tooltip when the item is shortened
-    if (menuName(id) !== panelName(id)) b.dataset.i18nTitle = panelName(id);
-    b.addEventListener('click', () => {
-      const on = !S.panels.includes(id);
-      setPanel(id, on);
-      check();
-      emit('viewsChanged');
-      if (on) viewsOnPhone();
-    });
-    list.append(b);
-  }
+  (menu === 'plotMenu' ? plotItems : analysisItems)(list, check);
   translatePage(list);
   dropdown(menu, `${menu}Btn`, `${menu}List`, () => choices(list), undefined, true);
   $(`${menu}Btn`).addEventListener('click', check);
@@ -170,8 +197,8 @@ function headings() {
 /** Builds the headings and menus of the panels and the buttons × (once, at start-up) */
 export function initPanelMenus() {
   headings();
-  panelMenu('plotMenu', PLOT_PANELS);
-  panelMenu('analysisMenu', ANALYSIS_PANELS);
+  panelMenu('plotMenu');
+  panelMenu('analysisMenu');
   buildExerciseMenu();
   // (built again before the menu opens: the kind of the settings checked)
   $('designMenuBtn').addEventListener('click', buildExerciseMenu);

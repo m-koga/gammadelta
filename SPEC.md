@@ -46,7 +46,7 @@ The plan:
 | File | Open file, Save to file, Copy link, Name and task of the scenario, Compare & reset, Reset to defaults, Export results (time response, frequency response and singular values as CSV; block diagram as PNG and SVG; matrices of the controller and the generalized plant for MATLAB/Octave and Python) |
 | Plots to show | Time response, Animation (two-inertia system and others), Block diagram, Bode plot, Nyquist plot, Singular values, Transfer function, State equation |
 | System setup | Sections of the settings panel: Plant, Uncertainty, Controller, Weights (design specifications), Reference (input), Disturbance, Measurement noise, Actuator saturation |
-| Analysis and design | The panels of analysis and design (section 4) |
+| Analysis and design | The panels of analysis and design (section 4), under numbered topics side by side as Exercises (version 0.74.0: robustness analysis, H∞ control, structured uncertainty and μ, linear matrix inequalities, H2 control, LQG and LPV, model reduction and digital control, evaluation and comparison; `ANALYSIS_TOPICS` of 057-panels.ts) |
 | Exercises | Self-check exercises and design tasks, under topics numbered in the order of the textbook's chapters |
 | View settings | Arrangement of the panels, Reset the layout |
 | Help | The user manual |

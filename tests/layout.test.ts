@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import { CARD_KEYS } from '../src/ts/059-kinds.ts';
 import {
   ANALYSIS_PANELS,
+  ANALYSIS_TOPICS,
+  analysisTopic,
   FIRST_PANELS,
   menuName,
   PANEL_IDS,
@@ -75,6 +77,13 @@ test('the table of the panels: every panel in one menu (or the exercises), the b
     ],
   );
   assert.ok(ANALYSIS_PANELS.every(id => !plotGroup(id)));
+  // every panel of Analysis and design under a topic, and every topic with panels
+  assert.ok(ANALYSIS_PANELS.every(id => analysisTopic(id) && !plotGroup(id)));
+  for (const t of Object.keys(ANALYSIS_TOPICS))
+    assert.ok(
+      ANALYSIS_PANELS.some(id => analysisTopic(id) === t),
+      t,
+    );
   // the items of Plots to show without the words of the heading of their group
   assert.deepEqual(
     ['ssplant', 'tfplant', 'unc', 'ssgen', 'ssctrl', 'sens', 'tfst', 'tfweights', 'loop'].map(id =>

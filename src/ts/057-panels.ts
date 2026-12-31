@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panels of the views: one table =================
    As LambdaPhi: every panel of the page is one entry of PANELS, in the order of the page (its section in src/index.html
-   is #panel-<id>): its heading (the name its menu gives it), the menu that shows it (Plots to show or Analysis and
-   design; the design task is shown by the menu Exercises), its smallest width, whether it is shown at first, and
+   is #panel-<id>): its heading (the name its menu gives it), the menu that shows it (Plots to show with its group, or
+   Analysis and design with its topic; the design task is shown by the menu Exercises), its smallest width, whether it is shown at first, and
    whether it is at the top of the first layout. The menus, the layout, the settings (S.panels) and the tests follow
    from the table. */
 
@@ -11,8 +11,8 @@
 interface PanelDef {
   /** its heading, and the name of its item in its menu */
   name: string;
-  /** in the menu Analysis and design (else in Plots to show) */
-  analysis?: true;
+  /** its topic in the menu Analysis and design (else in Plots to show) */
+  analysis?: AnalysisTopic;
   /** the panels of the exercises (a design task, a self-check exercise): in neither menu, shown by the menu Exercises */
   exercise?: true;
   /** its item in the menu Plots to show, without the words its group heads (else its name) */
@@ -40,6 +40,25 @@ export const PLOT_GROUPS = {
   open: 'Open loop',
 } as const;
 type PlotGroup = keyof typeof PLOT_GROUPS;
+// T: Robustness analysis
+// T: H∞ control
+// T: Structured uncertainty and μ
+// T: Linear matrix inequalities
+// T: H2 control, LQG and LPV
+// T: Model reduction and digital control
+// T: Evaluation and comparison
+/** The topics of the menu Analysis and design, in its order (their headings, numbered as those of Exercises): the
+ *  analyses and designs of the first textbook, then those of the second, then the evaluation of the designs */
+export const ANALYSIS_TOPICS = {
+  robust: 'Robustness analysis',
+  hinf: 'H∞ control',
+  mu: 'Structured uncertainty and μ',
+  lmi: 'Linear matrix inequalities',
+  h2: 'H2 control, LQG and LPV',
+  impl: 'Model reduction and digital control',
+  eval: 'Evaluation and comparison',
+} as const;
+type AnalysisTopic = keyof typeof ANALYSIS_TOPICS;
 // T: State-space model
 // T: Transfer function
 // T: Set and weight
@@ -109,31 +128,31 @@ const PANELS = {
   tfweights: { name: 'Transfer functions of the weights', group: 'st', min: 300 },
   loop: { name: 'Bode diagram of the open loop', group: 'open', min: 260, first: true },
   nyquist: { name: 'Nyquist plot', group: 'open', min: 240 },
-  norms: { name: 'Norms and singular values', analysis: true, min: 300 },
-  robust: { name: 'Robust stability', analysis: true, min: 260 },
-  perf: { name: 'Robust performance and the limits', analysis: true, min: 260 },
-  hinf: { name: 'H∞ design', analysis: true, min: 260 },
-  mix: { name: 'Mixed-sensitivity design', analysis: true, min: 260 },
-  hls: { name: 'H∞ loop shaping', analysis: true, min: 260 },
-  specs: { name: 'Verdicts of the design specifications', analysis: true, min: 260 },
-  results: { name: 'Performance evaluation', analysis: true, min: 240, first: true },
-  compare: { name: 'Comparison of designs', analysis: true, min: 320 },
-  red: { name: 'Model reduction', analysis: true, min: 300 },
-  disc: { name: 'Digital control', analysis: true, min: 300 },
-  interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: true, min: 260 },
-  ulft: { name: 'Structure of the uncertainty', analysis: true, min: 300 },
-  uplane: { name: 'Parameter plane', analysis: true, min: 280 },
-  mu: { name: 'Structured singular value μ', analysis: true, min: 300 },
-  dk: { name: 'D–K iteration', analysis: true, min: 320 },
-  lmi: { name: 'Linear matrix inequalities (LMI)', analysis: true, min: 320 },
-  lmian: { name: 'Analysis with LMIs', analysis: true, min: 320 },
-  lmides: { name: 'Design with LMIs', analysis: true, min: 320 },
-  h2kf: { name: 'H2 control and the Kalman filter', analysis: true, min: 320 },
-  lqg: { name: 'LQG and loop transfer recovery', analysis: true, min: 320 },
-  lpv: { name: 'Gain scheduling and LPV', analysis: true, min: 320 },
-  kred: { name: 'Controller reduction', analysis: true, min: 320 },
-  sdata: { name: 'Sampled-data control', analysis: true, min: 320 },
-  robcomp: { name: 'Comparison of the robust designs', analysis: true, min: 320 },
+  norms: { name: 'Norms and singular values', analysis: 'robust', min: 300 },
+  robust: { name: 'Robust stability', analysis: 'robust', min: 260 },
+  perf: { name: 'Robust performance and the limits', analysis: 'robust', min: 260 },
+  hinf: { name: 'H∞ design', analysis: 'hinf', min: 260 },
+  mix: { name: 'Mixed-sensitivity design', analysis: 'hinf', min: 260 },
+  hls: { name: 'H∞ loop shaping', analysis: 'hinf', min: 260 },
+  specs: { name: 'Verdicts of the design specifications', analysis: 'eval', min: 260 },
+  results: { name: 'Performance evaluation', analysis: 'eval', min: 240, first: true },
+  compare: { name: 'Comparison of designs', analysis: 'eval', min: 320 },
+  red: { name: 'Model reduction', analysis: 'impl', min: 300 },
+  disc: { name: 'Digital control', analysis: 'impl', min: 300 },
+  interval: { name: "Interval polynomial and Kharitonov's theorem", analysis: 'robust', min: 260 },
+  ulft: { name: 'Structure of the uncertainty', analysis: 'mu', min: 300 },
+  uplane: { name: 'Parameter plane', analysis: 'mu', min: 280 },
+  mu: { name: 'Structured singular value μ', analysis: 'mu', min: 300 },
+  dk: { name: 'D–K iteration', analysis: 'mu', min: 320 },
+  lmi: { name: 'Linear matrix inequalities (LMI)', analysis: 'lmi', min: 320 },
+  lmian: { name: 'Analysis with LMIs', analysis: 'lmi', min: 320 },
+  lmides: { name: 'Design with LMIs', analysis: 'lmi', min: 320 },
+  h2kf: { name: 'H2 control and the Kalman filter', analysis: 'h2', min: 320 },
+  lqg: { name: 'LQG and loop transfer recovery', analysis: 'h2', min: 320 },
+  lpv: { name: 'Gain scheduling and LPV', analysis: 'h2', min: 320 },
+  kred: { name: 'Controller reduction', analysis: 'impl', min: 320 },
+  sdata: { name: 'Sampled-data control', analysis: 'impl', min: 320 },
+  robcomp: { name: 'Comparison of the robust designs', analysis: 'eval', min: 320 },
 } satisfies Record<string, PanelDef>;
 export type PanelId = keyof typeof PANELS;
 const def = (id: PanelId): PanelDef => PANELS[id];
@@ -153,6 +172,8 @@ export const renamedPanels = (list: unknown[]): unknown[] =>
   list.flatMap(x => (typeof x === 'string' && Object.hasOwn(OLD_PANELS, x) ? OLD_PANELS[x] : [x]));
 /** The item of a panel in its menu: its name without the words of the heading of its group */
 export const menuName = (id: PanelId) => def(id).short ?? def(id).name;
+/** The topic of a panel in the menu Analysis and design */
+export const analysisTopic = (id: PanelId) => def(id).analysis;
 /** The group of a panel in the menu Plots to show */
 export const plotGroup = (id: PanelId) => def(id).group;
 /** The name of a panel (its heading and its item in its menu) */

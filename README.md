@@ -164,7 +164,9 @@ gives the same problem).
 - **Menu bar** (as in LambdaPhi): File, Plots to show, System setup, Analysis and design, Exercises, View settings,
   Help.
 - **Panels**: "Plots to show" chooses the panels of plots and models (in groups: control system, plant, controller,
-  sensitivity and complementary sensitivity, open loop), "Analysis and design" those of the analysis and the design; a
+  sensitivity and complementary sensitivity, open loop), "Analysis and design" those of the analysis and the design
+  (under seven numbered topics side by side: robustness analysis, H∞ control, structured uncertainty and μ, linear
+  matrix inequalities, H2 control with LQG and LPV, model reduction and digital control, evaluation and comparison); a
   × on each panel closes it.
 - **Layout** (as in LambdaPhi): the panels are moved by ⠿ (side by side in a row), the bottom edge of a panel sets the
   height of its drawing, the border between two panels their widths and the right edge of the settings their width; ≪
@@ -474,7 +476,7 @@ checker and the tests name what is missing.
 | --- | --- |
 | an example plant | an entry of `MODELS` (`050-models.ts`: its name, parameters with their units, its states, its system); its sketch in `SKETCHES` (`415-plant-sketch.ts`); its name and the names of its parameters in `src/i18n.json` (`tests/kinds.test.ts` runs every kind of controller on it) |
 | a kind of controller | an entry of `CONTROLLERS` (`059-kinds.ts`: its name and what it uses) and of `DESIGNS` (`082-controller.ts`: how it is made); a new frame of the card Controller is a `.ctrl-box` with `data-tab` and `data-label` in `src/index.html` (`418-ctrl-tabs.ts` makes its tab) |
-| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`423`–`449`); `tests/panels.test.ts` checks the three |
+| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or its topic `analysis` in Analysis and design, one of `ANALYSIS_TOPICS`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`423`–`449`); `tests/panels.test.ts` checks the three |
 | a section of the settings | an entry of `CARD_NAMES` (`059-kinds.ts`, in the order of the menu System setup) and its card `<section class="scard" data-card="<key>">` with an empty `<h2></h2>` in `src/index.html`; its numbers in `NUMBERS` (`422-settings-events.ts`) |
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
 | a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts`, `075-quiz-design.ts` or `076-quiz-robust2.ts` (the second textbook), and its topic in `EXER_TOPICS` (`059-kinds.ts`) |

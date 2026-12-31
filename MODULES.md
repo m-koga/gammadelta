@@ -72,7 +72,7 @@ flowchart TD
 | `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
 | `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 7 | 060 061 425 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 |
-| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 077 408 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 14 | 058 060 061 073 077 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings | 052 | 15 | 17 files |
 | `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 11 | 52 files |

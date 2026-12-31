@@ -10767,5 +10767,49 @@
   "es": "Control H2 y LQG",
   "pt": "Controle H2 e LQG",
   "ru": "H2-управление и LQG"
+ },
+ "Robustness analysis": {
+  "ja": "ロバスト性の解析",
+  "zh": "鲁棒性分析",
+  "ko": "강인성 해석",
+  "th": "การวิเคราะห์ความทนทาน",
+  "fr": "Analyse de la robustesse",
+  "de": "Robustheitsanalyse",
+  "es": "Análisis de la robustez",
+  "pt": "Análise da robustez",
+  "ru": "Анализ робастности"
+ },
+ "H∞ control": {
+  "ja": "H∞ 制御",
+  "zh": "H∞ 控制",
+  "ko": "H∞ 제어",
+  "th": "การควบคุม H∞",
+  "fr": "Commande H∞",
+  "de": "H∞-Regelung",
+  "es": "Control H∞",
+  "pt": "Controle H∞",
+  "ru": "H∞-управление"
+ },
+ "H2 control, LQG and LPV": {
+  "ja": "H2 制御・LQG・LPV",
+  "zh": "H2 控制、LQG 与 LPV",
+  "ko": "H2 제어, LQG, LPV",
+  "th": "การควบคุม H2, LQG และ LPV",
+  "fr": "Commande H2, LQG et LPV",
+  "de": "H2-Regelung, LQG und LPV",
+  "es": "Control H2, LQG y LPV",
+  "pt": "Controle H2, LQG e LPV",
+  "ru": "H2-управление, LQG и LPV"
+ },
+ "Evaluation and comparison": {
+  "ja": "評価と比較",
+  "zh": "评价与比较",
+  "ko": "평가와 비교",
+  "th": "การประเมินและการเปรียบเทียบ",
+  "fr": "Évaluation et comparaison",
+  "de": "Bewertung und Vergleich",
+  "es": "Evaluación y comparación",
+  "pt": "Avaliação e comparação",
+  "ru": "Оценка и сравнение"
  }
 }

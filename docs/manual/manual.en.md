@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.73.0** (2026-12-31)
+**Version 0.74.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -123,7 +123,7 @@ The header has the name, the language (日本語, English, 中文（简体）, �
 | **File** | **Open file** (settings saved before), **Save to file** (the settings in a JSON file), **Copy link** (a link with the settings in its address), **Reset to defaults**, and **Export results** (10) |
 | **Plots to show** | The panels of plots and models, in five groups: **Control system**, **Plant**, **Controller**, **Sensitivity and complementary sensitivity** and **Open loop** (3.3). The list stays open, and any number can be chosen. In the groups Plant, Controller and Sensitivity and complementary sensitivity the items leave out the words of the heading (**State-space model**, **Transfer function**, **Bode diagram**, …); the heading of the panel, and the tooltip of the item, give its full name |
 | **System setup** | The section of the settings shown (3.2): **Plant**, **Uncertainty of the plant**, **Variations of the plant (simulation)**, **Uncertain parameters**, **Controller**, **Reference**, **Disturbance**, **Measurement noise**, **Actuator saturation**, **Design specifications**, **Interval polynomial** |
-| **Analysis and design** | The panels of analysis and design: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**, **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Model reduction**, **Digital control**, **Interval polynomial and Kharitonov's theorem**, **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**, **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**, **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**, **Controller reduction**, **Sampled-data control**, **Comparison of the robust designs** |
+| **Analysis and design** | The panels of analysis and design, under numbered topics side by side: 1. Robustness analysis: **Norms and singular values**, **Robust stability**, **Robust performance and the limits**, **Interval polynomial and Kharitonov's theorem**; 2. H∞ control: **H∞ design**, **Mixed-sensitivity design**, **H∞ loop shaping**; 3. Structured uncertainty and μ: **Structure of the uncertainty**, **Parameter plane**, **Structured singular value μ**, **D–K iteration**; 4. Linear matrix inequalities: **Linear matrix inequalities (LMI)**, **Analysis with LMIs**, **Design with LMIs**; 5. H2 control, LQG and LPV: **H2 control and the Kalman filter**, **LQG and loop transfer recovery**, **Gain scheduling and LPV**; 6. Model reduction and digital control: **Model reduction**, **Digital control**, **Controller reduction**, **Sampled-data control**; 7. Evaluation and comparison: **Verdicts of the design specifications**, **Performance evaluation**, **Comparison of designs**, **Comparison of the robust designs** |
 | **Exercises** | The self-check exercises and the design tasks, grouped by topic in the order of the chapters of the textbook (9) |
 | **View settings** | The panels in **1 column**, **2 columns** or **Side by side**; **Reset the layout** (3.4); **Reopen the separate windows** (when some were open) |
 | **Help** | This manual (**⧉** opens it in a separate window) |
