@@ -6,11 +6,16 @@
    whose margins vanish; the margins of a loop (the interval of gains, the phase margin, the least |1 + L|); and the
    loop transfer recovery at the input of the plant (Doyle and Stein): the filter designed with the process noise
    W + q² entering with u, so that the loop K(s)G(s), broken at the input, tends to the loop K(sI − A)⁻¹B of the LQR
-   as q grows when the plant is minimum phase. The LQR is that of J = E[yᵀy + ρ²uᵀu] (102-h2-kalman.ts). */
+   as q grows when the plant is minimum phase. The LQR is that of J = E[yᵀy + ρ²uᵀu] (102-h2-kalman.ts). For the panel:
+   the loops of the plant of the settings, and the margin k_m of a controller with the uncertain parameters. */
 import { eig, inv, type Mat, mul, sub, transpose } from './030-matrix.ts';
 import { care } from './033-riccati.ts';
 import { freq, series, ss, type SS } from './034-ss.ts';
 import { margins } from './085-margins.ts';
+import { plantSys } from './051-entered-plant.ts';
+import type { State } from './060-state.ts';
+import { logspace } from './082-controller.ts';
+import { muAnalysis, ustructure } from './099-structured.ts';
 import { h2Control, lqrGain } from './102-h2-kalman.ts';
 
 /** The LQG controller of (A, B, C) for the LQR weights Q, R and the noises B_w w (intensity W) and v (intensity V):
@@ -98,4 +103,20 @@ export function ltrLoops(G: SS, spec: LtrSpec) {
       return { q, ctrl: h.ctrl, L, m: loopMargins(L), filtPoles: h.kal.poles };
     });
   return { K: reg.K, lqr: { L: lqrLoop, m: loopMargins(lqrLoop) }, lqg };
+}
+
+/** The loops of the panel for the plant of the settings (null as ltrLoops, or when a computation fails) */
+export function settingsLoops(st: State) {
+  try {
+    return ltrLoops(plantSys(st), st.lqg);
+  } catch {
+    return null;
+  }
+}
+
+/** The margin k_m of the uncertain parameters of the settings with the controller K (null: none, or an unstable loop) */
+export function paramMarginOf(st: State, K: SS | null): number | null {
+  if (!K) return null;
+  const us = ustructure(st, K);
+  return 'M' in us && us.stable ? muAnalysis(us, logspace(-1, 4, 30)).margin.margin : null;
 }

@@ -30,81 +30,112 @@ const FUNCS: Record<string, (x: number) => number> = {
 };
 const CONSTS: Record<string, number> = { pi: Math.PI };
 
-/** The value of an expression; vars gives the values of the parameters */
-export function evalExpr(text: string, vars: Record<string, number> = {}): number {
-  const src = text.trim();
-  let i = 0;
-  const peek = () => {
-    while (src[i] === ' ' || src[i] === '\t') i++;
-    return src[i];
-  };
-  const fail = (): never => {
-    throw new InputError('Cannot read "{text}"', { text: src });
-  };
-  function primary(): number {
-    const c = peek();
-    if (c === '(') {
-      i++;
-      const v = expr();
-      if (peek() !== ')') fail();
-      i++;
+/** A reader of a text from its start, on which the readers of expressions are made (here and in the files that read
+ *  other kinds of expressions): the next character after spaces, a number, a name */
+export class TextReader {
+  private i = 0;
+  readonly src: string;
+  constructor(src: string) {
+    this.src = src;
+  }
+  /** The next character after spaces and tabs (undefined at the end) */
+  peek(): string | undefined {
+    while (this.src[this.i] === ' ' || this.src[this.i] === '\t') this.i++;
+    return this.src[this.i];
+  }
+  /** Takes the next character */
+  skip() {
+    this.i++;
+  }
+  /** Fails: the text cannot be read */
+  fail(): never {
+    throw new InputError('Cannot read "{text}"', { text: this.src });
+  }
+  /** The number written next (taken), or null */
+  number(): number | null {
+    this.peek();
+    const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(this.src.slice(this.i));
+    if (!m) return null;
+    this.i += m[0].length;
+    return Number(m[0]);
+  }
+  /** The name written next (taken); fails when there is none */
+  name(): string {
+    this.peek();
+    const n = /^[A-Za-z_]\w*/.exec(this.src.slice(this.i))?.[0] ?? this.fail();
+    this.i += n.length;
+    return n;
+  }
+}
+
+// a reader of an expression of numbers, one method for each level of its grammar: a sum of terms, a term of factors
+// joined by * and /, a factor with its sign, a power, and a primary (a number, a name, a function of a primary, or an
+// expression in parentheses)
+class ExprReader extends TextReader {
+  private readonly vars: Record<string, number>;
+  constructor(src: string, vars: Record<string, number>) {
+    super(src);
+    this.vars = vars;
+  }
+  private primary(): number {
+    if (this.peek() === '(') {
+      this.skip();
+      const v = this.expr();
+      if (this.peek() !== ')') this.fail();
+      this.skip();
       return v;
     }
-    const num = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
-    if (num) {
-      i += num[0].length;
-      return Number(num[0]);
-    }
-    const name = /^[A-Za-z_]\w*/.exec(src.slice(i));
-    if (!name) fail();
-    const n = name![0];
-    i += n.length;
+    const num = this.number();
+    if (num !== null) return num;
+    const n = this.name();
     if (n in FUNCS) {
-      if (peek() !== '(') fail();
-      return FUNCS[n](primary());
+      if (this.peek() !== '(') this.fail();
+      return FUNCS[n](this.primary());
     }
-    if (Object.prototype.hasOwnProperty.call(vars, n)) return vars[n];
+    if (Object.prototype.hasOwnProperty.call(this.vars, n)) return this.vars[n];
     if (n in CONSTS) return CONSTS[n];
     throw new InputError('Unknown name "{name}"', { name: n });
   }
-  function power(): number {
-    const b = primary();
-    if (peek() === '^') {
-      i++;
-      return b ** unary();
-    }
-    return b;
+  private power(): number {
+    const b = this.primary();
+    if (this.peek() !== '^') return b;
+    this.skip();
+    return b ** this.unary();
   }
-  function unary(): number {
-    const c = peek();
-    if (c === '-' || c === '+') {
-      i++;
-      const v = unary();
-      return c === '-' ? -v : v;
-    }
-    return power();
+  private unary(): number {
+    const c = this.peek();
+    if (c !== '-' && c !== '+') return this.power();
+    this.skip();
+    const v = this.unary();
+    return c === '-' ? -v : v;
   }
-  function term(): number {
-    let v = unary();
-    for (let c = peek(); c === '*' || c === '/'; c = peek()) {
-      i++;
-      const w = unary();
+  private term(): number {
+    let v = this.unary();
+    for (let c = this.peek(); c === '*' || c === '/'; c = this.peek()) {
+      this.skip();
+      const w = this.unary();
       v = c === '*' ? v * w : v / w;
     }
     return v;
   }
-  function expr(): number {
-    let v = term();
-    for (let c = peek(); c === '+' || c === '-'; c = peek()) {
-      i++;
-      const w = term();
+  expr(): number {
+    let v = this.term();
+    for (let c = this.peek(); c === '+' || c === '-'; c = this.peek()) {
+      this.skip();
+      const w = this.term();
       v = c === '+' ? v + w : v - w;
     }
     return v;
   }
+}
+
+/** The value of an expression; vars gives the values of the parameters */
+export function evalExpr(text: string, vars: Record<string, number> = {}): number {
+  const src = text.trim();
   if (!src) throw new InputError('Enter a value');
-  const v = expr();
-  if (peek() !== undefined) fail();
+  const r = new ExprReader(src, vars),
+    v = r.expr();
+  if (r.peek() !== undefined) r.fail();
   if (!Number.isFinite(v)) throw new InputError('"{text}" is not a finite number', { text: src });
   return v;
 }

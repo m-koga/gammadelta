@@ -37,7 +37,7 @@ the public API, change the textbook in the same step.
 ## The files shared with LambdaPhi
 
 The files listed in `SHARED` (`scripts/shared.ts`) are the same file in GammaDelta and LambdaPhi: the matrices and the
-parser of numbers (`030`, `040`), the menus, the separate windows and the bar of a phone (`405`, `406`, `489`), and the
+parser of numbers (`030`, `040`, with the test of the parser), the menus, the separate windows and the bar of a phone (`405`, `406`, `489`), and the
 build of the core with its test (which LambdaPhi also shares with SigmaOmega). What is particular to an app is in its
 own files (`scripts/app.ts`: its names, its sister, how its core is made), never in a shared file, which names neither
 app (`tests/shared.test.ts`).

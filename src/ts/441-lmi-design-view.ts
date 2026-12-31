@@ -69,8 +69,16 @@ function show(d: Design | null) {
     $('ldInfo').replaceChildren(table(ofbRows()));
     return;
   }
-  const all = [d.nominal, ...d.vertices],
-    re = all.flatMap(c => c.poles.map(z => z.re)),
+  const all = [d.nominal, ...d.vertices];
+  drawPoles(cp, d, all);
+  drawSteps(cs, d.nominal, all);
+  $('ldInfo').replaceChildren(table([...designRows(d), ...ofbRows()]));
+}
+
+type Loop = NonNullable<Design['nominal']>;
+// the poles of the nominal loop and of those at the vertices of the box, with the boundary of the region
+function drawPoles(cp: HTMLCanvasElement, d: Design, all: Loop[]) {
+  const re = all.flatMap(c => c.poles.map(z => z.re)),
     im = all.flatMap(c => c.poles.map(z => Math.abs(z.im))),
     top = Math.max(1, ...im) * 1.15,
     // the plot shows the poles near the axes and the region; a much faster real pole is left out (the table gives
@@ -81,7 +89,14 @@ function show(d: Design | null) {
     region = [
       ...(d.spec.alpha > 0 ? [{ x: [-d.spec.alpha, -d.spec.alpha], y: [-top, top] }] : []),
       ...(d.spec.zeta > 0 ? [1, -1].map(sg => ({ x: [0, xr], y: [0, sg * Math.abs(xr) * Math.tan(th)] })) : []),
-    ];
+    ],
+    dots = (cs: Loop[], color: string, label: string) => ({
+      x: cs.flatMap(c => c.poles.map(z => z.re)),
+      y: cs.flatMap(c => c.poles.map(z => z.im)),
+      color,
+      label,
+      dots: true,
+    });
   drawPlot(cp, {
     xlabel: 'Re s',
     ylabel: 'Im s',
@@ -95,28 +110,15 @@ function show(d: Design | null) {
         dash: [6, 4],
         width: 1.4,
       })),
-      ...(d.vertices.length
-        ? [
-            {
-              x: d.vertices.flatMap(c => c.poles.map(z => z.re)),
-              y: d.vertices.flatMap(c => c.poles.map(z => z.im)),
-              color: '#9aa4b5',
-              label: T('vertices of the box'),
-              dots: true,
-            },
-          ]
-        : []),
-      {
-        x: d.nominal.poles.map(z => z.re),
-        y: d.nominal.poles.map(z => z.im),
-        color: '#1f1a2b',
-        label: T('nominal'),
-        dots: true,
-      },
+      ...(d.vertices.length ? [dots(d.vertices, '#9aa4b5', T('vertices of the box'))] : []),
+      dots([d.nominal!], '#1f1a2b', T('nominal')),
     ],
   });
-  // the responses of y to a unit step of w (the first output of the closed loop, from its input)
-  const tEnd = Math.min(50, Math.max(0.5, 8 / Math.max(1e-3, -d.nominal.abscissa))),
+}
+
+// the responses of y to a unit step of w (the first output of the closed loop, from its input)
+function drawSteps(cs: HTMLCanvasElement, nominal: Loop, all: Loop[]) {
+  const tEnd = Math.min(50, Math.max(0.5, 8 / Math.max(1e-3, -nominal.abscissa))),
     resp = all.map(c => stepResponse(c.T, tEnd, 400));
   drawPlot(cs, {
     xlabel: T('Time t (s)'),
@@ -129,7 +131,6 @@ function show(d: Design | null) {
       width: i ? 1 : 2.2,
     })),
   });
-  $('ldInfo').replaceChildren(table([...designRows(d), ...ofbRows()]));
 }
 
 // T: State feedback K

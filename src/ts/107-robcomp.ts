@@ -19,7 +19,15 @@ import type { State } from './060-state.ts';
 import { c2d, spectralRadius } from './071-discrete.ts';
 import { controllerOf, logspace } from './082-controller.ts';
 import { loopStep, worstOf } from './086-specs.ts';
-import { muAnalysis, rpAnalysis, rpPlant, ustructure, vertexSteps, type UStructure } from './099-structured.ts';
+import {
+  muAnalysis,
+  muFreqs,
+  rpAnalysis,
+  rpOfSettings,
+  ustructure,
+  vertexSteps,
+  type UStructure,
+} from './099-structured.ts';
 import { h2Control } from './102-h2-kalman.ts';
 import { reduceController } from './105-reduction.ts';
 
@@ -29,8 +37,8 @@ export type RobDesign = (typeof ROB_DESIGNS)[number];
 /** The order of the reduced μ controller */
 export const ROB_REDUCED_ORDER = 4;
 
-/** The frequencies of μ (30 over the range of the results, as D–K iteration) */
-export const robFreqs = (lo: number, hi: number) => logspace(Math.log10(lo), Math.log10(hi), 30);
+/** The frequencies of μ of the comparison (muFreqs of 099-structured.ts: 30 over the range of the results) */
+export const robFreqs = muFreqs;
 
 /** The controller of a design for the plant G of the settings (null when it cannot be made); the reduced μ controller
  *  needs the μ controller */
@@ -44,7 +52,7 @@ export function robustDesign(kind: RobDesign, st: State, G: SS, w: number[], muK
     if (kind === 'mu') {
       const us = ustructure(st, controllerOf({ ...st, ctrl: 'mixsyn', red: { order: 0 } }, G).K);
       if ('why' in us) return null;
-      const rp = rpPlant(us, weightS(st.w), st.w.wu);
+      const rp = rpOfSettings(us, st);
       return dkIteration(rp.P, rp.blocks, { w, order: 1, maxIter: 2 }).best.K;
     }
     return muK ? (reduceController(G, muK, 'weighted', ROB_REDUCED_ORDER)?.K ?? null) : null;

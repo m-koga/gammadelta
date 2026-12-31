@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= The toolkit of the views: colours, numbers, ranges of dB, empty plots, work after drawing =================
-   What every file of the views (423–447) shares: the colours of the curves, how the panels write a number and a
+   What every file of the views (423–449) shares: the colours of the curves, how the panels write a number and a
    complex number, gains in dB and their range, a plot cleared with a short note (a panel with nothing to draw), and
-   the heavy computations of a panel, run after the page is drawn so that the page answers at once: a result kept
+   the notes under a panel, and the heavy computations of a panel, run after the page is drawn so that the page answers at once: a result kept
    for the settings it was computed for (later), and a long computation run one step at a time (stepLater). */
 import { fmtNum } from './042-tex.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { hooks } from './400-dom.ts';
+import { el, hooks } from './400-dom.ts';
 import { fitCanvas } from './410-plot.ts';
 
 export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
@@ -26,6 +26,18 @@ export const COLORS = {
 };
 /** The number as the panels write it (042-tex.ts) */
 export const num = fmtNum;
+/** A name written with _ for its subscripts (x_G) in HTML, as x with the subscript G */
+export const subscripts = (s: string) =>
+  s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/_([A-Za-zΔ0-9]+)/g, '<sub>$1</sub>');
+/** A note of a panel: a paragraph of the HTML given */
+export function noteLine(html: string): HTMLElement {
+  const p = el('p', 'note');
+  p.innerHTML = html;
+  return p;
+}
 
 // a range of dB for the data in steps of 10 dB: at most top dB, and at most span dB from the bottom to the top
 export function dbRangeTo(top: number, span: number, ...vs: number[][]): [number, number] {

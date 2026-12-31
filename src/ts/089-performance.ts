@@ -78,39 +78,28 @@ export interface PerformanceResult {
   boundT: number | null;
 }
 
-/** Robust performance and the limits of the loop of G and K for the weights W_S and W, on the frequencies w */
-export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): PerformanceResult {
-  const { S, T } = loopFunctions(G, K),
-    L = series(K, G),
-    stable = isStable(T),
-    [gWS, gS, gW, gT] = [WS, S, W, T].map(gainFn),
-    ws = w.map(x => gWS(x) * gS(x)),
-    wt = w.map(x => gW(x) * gT(x)),
-    norm = (H: SS) => (stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }),
-    np = norm(series(S, WS)),
-    rs = norm(series(T, W)),
-    sumAt = (x: number) => gWS(x) * gS(x) + gW(x) * gT(x);
-  // the peak of the sum: on a grid of 2000 points, then refined by golden section between the neighbours
-  let rp = Infinity,
-    rpFreq = NaN;
-  if (stable) {
-    const g = Array.from({ length: 2000 }, (_, i) => w[0] * (w[w.length - 1] / w[0]) ** (i / 1999)),
-      v = g.map(sumAt);
-    const k = v.indexOf(Math.max(...v));
-    let a = Math.log(g[Math.max(0, k - 1)]),
-      b = Math.log(g[Math.min(g.length - 1, k + 1)]);
-    const phi = (Math.sqrt(5) - 1) / 2;
-    for (let it = 0; it < 60; it++) {
-      const c = b - phi * (b - a),
-        d = a + phi * (b - a);
-      if (sumAt(Math.exp(c)) > sumAt(Math.exp(d))) b = d;
-      else a = c;
-    }
-    rpFreq = Math.exp((a + b) / 2);
-    rp = Math.max(v[k], sumAt(rpFreq));
+// the peak of f over [w₀, w_end]: on a grid of 2000 points, then refined by golden section between the neighbours
+function peakOf(f: (x: number) => number, w: number[]): { value: number; freq: number } {
+  const g = Array.from({ length: 2000 }, (_, i) => w[0] * (w[w.length - 1] / w[0]) ** (i / 1999)),
+    v = g.map(f),
+    k = v.indexOf(Math.max(...v)),
+    phi = (Math.sqrt(5) - 1) / 2;
+  let a = Math.log(g[Math.max(0, k - 1)]),
+    b = Math.log(g[Math.min(g.length - 1, k + 1)]);
+  for (let it = 0; it < 60; it++) {
+    const c = b - phi * (b - a),
+      d = a + phi * (b - a);
+    if (f(Math.exp(c)) > f(Math.exp(d))) b = d;
+    else a = c;
   }
-  // the sensitivity integral from 10⁻³ ω_min to 10⁶ ω_max (sensitivityIntegral), ln|S| = −½ ln(1 + 2 Re L + |L|²)
-  // computed from L so that it keeps its accuracy where |S| is close to 1
+  const freq = Math.exp((a + b) / 2);
+  return { value: Math.max(v[k], f(freq)), freq };
+}
+
+// Bode's sensitivity integral of the loop L from 10⁻³ ω_min to 10⁶ ω_max (sensitivityIntegral), with the value of the
+// formula and ln|S| on a linear grid for the plot (|S| from its gain function gS)
+function integralOf(L: SS, gS: (x: number) => number, stable: boolean, w: number[]): PerformanceResult['integral'] {
+  // ln|S| = −½ ln(1 + 2 Re L + |L|²) computed from L so that it keeps its accuracy where |S| is close to 1
   const fL = freqFn(L.A, L.B, L.C, L.D),
     lnS1 = (x: number) => {
       const F = fL(x),
@@ -118,13 +107,11 @@ export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Per
         im = F.im[0][0];
       return -0.5 * Math.log1p(2 * re + re * re + im * im);
     },
-    lo = w[0] * 1e-3,
     hi = w[w.length - 1] * 1e6,
-    { value, samples } = sensitivityIntegral(lnS1, lo, hi),
+    { value, samples } = sensitivityIntegral(lnS1, w[0] * 1e-3, hi),
     big = samples.map(q => q[0]),
     ln = samples.map(q => q[1]);
-  const polesL = L.n ? eig(L.A) : [],
-    unstableL = polesL.filter(z => z.re > 0).reduce((acc, z) => acc + z.re, 0),
+  const unstableL = (L.n ? eig(L.A) : []).filter(z => z.re > 0).reduce((acc, z) => acc + z.re, 0),
     proper = L.D[0][0] === 0,
     // lim s L(s) = C B for D = 0
     cb = L.n ? mul(L.C, L.B)[0][0] : 0,
@@ -133,14 +120,37 @@ export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Per
   const lnMax = Math.max(...ln.map(Math.abs)),
     last = ln.reduce((m, v, i) => (Math.abs(v) > 0.01 * lnMax ? i : m), 0),
     top = Math.min(hi, big[last] * 1.5),
-    lw = Array.from({ length: 600 }, (_, i) => (top * i) / 599),
-    lnS = lw.map(x => Math.log(gS(x)));
+    lw = Array.from({ length: 600 }, (_, i) => (top * i) / 599);
+  return { value: stable ? value : NaN, formula, w: lw, lnS: lw.map(x => Math.log(gS(x))) };
+}
+
+// the unstable zeros and poles of G, and the lower bounds max |W_S(z)| and max |W(p)| (null without them)
+function rhpBounds(G: SS, WS: SS, W: SS) {
   const rz = zerosSISO(G).filter(z => z.re > 1e-9),
     rpG = (G.n ? eig(G.A) : []).filter(z => z.re > 1e-9),
     mag = (H: SS, s: Complex) => {
       const v = evalAt(H, s);
       return Math.hypot(v.re, v.im);
     };
+  return {
+    rhpZeros: rz,
+    rhpPoles: rpG,
+    boundS: rz.length ? Math.max(...rz.map(z => mag(WS, z))) : null,
+    boundT: rpG.length ? Math.max(...rpG.map(p => mag(W, p))) : null,
+  };
+}
+
+/** Robust performance and the limits of the loop of G and K for the weights W_S and W, on the frequencies w */
+export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): PerformanceResult {
+  const { S, T } = loopFunctions(G, K),
+    stable = isStable(T),
+    [gWS, gS, gW, gT] = [WS, S, W, T].map(gainFn),
+    ws = w.map(x => gWS(x) * gS(x)),
+    wt = w.map(x => gW(x) * gT(x)),
+    norm = (H: SS) => (stable ? hinfnorm(H) : { norm: Infinity, freq: NaN }),
+    np = norm(series(S, WS)),
+    rs = norm(series(T, W)),
+    rp = stable ? peakOf(x => gWS(x) * gS(x) + gW(x) * gT(x), w) : { value: Infinity, freq: NaN };
   return {
     WS: ws,
     WT: wt,
@@ -149,13 +159,10 @@ export function robustPerformance(G: SS, K: SS, WS: SS, W: SS, w: number[]): Per
     npFreq: np.freq,
     rs: rs.norm,
     rsFreq: rs.freq,
-    rp,
-    rpFreq,
-    integral: { value: stable ? value : NaN, formula, w: lw, lnS },
-    rhpZeros: rz,
-    rhpPoles: rpG,
-    boundS: rz.length ? Math.max(...rz.map(z => mag(WS, z))) : null,
-    boundT: rpG.length ? Math.max(...rpG.map(p => mag(W, p))) : null,
+    rp: rp.value,
+    rpFreq: rp.freq,
+    integral: integralOf(series(K, G), gS, stable, w),
+    ...rhpBounds(G, WS, W),
   };
 }
 

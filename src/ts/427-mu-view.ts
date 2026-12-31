@@ -11,7 +11,7 @@ import { logspace } from './082-controller.ts';
 import { weightS } from './050-models.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { muAnalysis, type MuAnalysis, paramsAt, rpAnalysis, type UStructure, vertexSteps } from './099-structured.ts';
+import { muAnalysis, paramsAt, rpAnalysis, type UStructure, vertexSteps } from './099-structured.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
@@ -24,7 +24,7 @@ import { onChange } from './422-settings-events.ts';
 const MU_POINTS = 40;
 interface Done {
   us: UStructure;
-  mu: MuAnalysis;
+  mu: ReturnType<typeof muAnalysis>;
   steps: ReturnType<typeof vertexSteps>;
   /** μ of robust performance (when asked for) */
   rp: ReturnType<typeof rpAnalysis> | null;

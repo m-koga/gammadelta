@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.5',
+    d: '2026-12-31',
+    en: [
+      'Development: the files and functions at the limits of tests/modules.test.ts are split by topic. The panels of the transfer functions have a file of their own (449-tf-views.ts); the panels of D–K iteration, LQG and controller reduction take what they compute from the computing layer (muFreqs and rpOfSettings of 099-structured.ts, fitLog10 of 049-dk.ts, settingsLoops and paramMarginOf of 103-lqg-ltr.ts, reductionCurves of 105-reduction.ts), and import from at most 13 files.',
+      'Development: the longest functions are split into named parts: the readers of expressions are classes on one reader of a text (TextReader of 040-parser.ts, the same file as in LambdaPhi, with its test tests/parser.test.ts), and robust performance (peak, sensitivity integral, bounds of the unstable zeros and poles), the steps of the SDP solver (measure, direction), the margins (gain, phase, vector) and the panel LMI design (poles, steps) are made of parts. No function is longer than 73 lines.',
+    ],
+    ja: [
+      '開発：tests/modules.test.ts の上限ぎりぎりのファイルと関数を話題ごとに分けた。伝達関数のパネルを独立したファイル（449-tf-views.ts）にし、D–K 反復・LQG・制御器の低次元化のパネルは計算を計算の層から受け取るようにした（099-structured.ts の muFreqs と rpOfSettings、049-dk.ts の fitLog10、103-lqg-ltr.ts の settingsLoops と paramMarginOf、105-reduction.ts の reductionCurves）。どれも import するファイルは 13 個以下になった。',
+      '開発：長い関数を名前のある部分に分けた。式の読み取りは、テキストを読む 1 つの道具（040-parser.ts の TextReader。LambdaPhi と同じファイルで、テスト tests/parser.test.ts も共有）の上のクラスにした。ロバスト性能（ピーク、感度積分、不安定零点と不安定極による下界）、SDP ソルバーの反復（評価、方向）、安定余裕（ゲイン、位相、ベクトル）、パネル「LMI による設計」（極、応答）もそれぞれ部分に分けた。最も長い関数は 73 行になった。',
+    ],
+  },
+  {
     v: '0.72.4',
     d: '2026-12-30',
     en: [

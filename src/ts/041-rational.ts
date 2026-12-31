@@ -9,7 +9,7 @@
    of numbers (040-parser.ts), but with its entries separated by commas only (a space belongs to the expression):
    [12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]. */
 import { eig, zeros, type Complex } from './030-matrix.ts';
-import { InputError } from './040-parser.ts';
+import { InputError, TextReader } from './040-parser.ts';
 
 /** A ratio of polynomials num(s)/den(s), coefficients by decreasing powers */
 export interface Rational {
@@ -50,83 +50,76 @@ function pow(x: Rational, k: number): Rational {
 }
 const constant = (c: number): Rational => ({ num: [c], den: [1] });
 
-/** The value of an expression in s, as a ratio of polynomials (not yet in its lowest terms) */
-export function evalRational(text: string): Rational {
-  const src = text.trim();
-  let i = 0;
-  const peek = () => {
-    while (src[i] === ' ' || src[i] === '\t') i++;
-    return src[i];
-  };
-  const fail = (): never => {
-    throw new InputError('Cannot read "{text}"', { text: src });
-  };
+/** A reader of an expression in s (on the reader of 040-parser.ts), one method for each level of its grammar: a sum of
+ *  terms, a term of products joined by * and /, a product of powers written side by side, a power of a primary, and
+ *  a primary (a number, s, or an expression in parentheses) */
+class RationalReader extends TextReader {
   // a primary may follow another without * (a product)
-  const startsPrimary = (c: string | undefined) => c !== undefined && /[0-9.(s]/.test(c);
-  function primary(): Rational {
-    const c = peek();
-    if (c === '(') {
-      i++;
-      const v = expr();
-      if (peek() !== ')') fail();
-      i++;
+  private startsPrimary(c: string | undefined) {
+    return c !== undefined && /[0-9.(s]/.test(c);
+  }
+  private primary(): Rational {
+    if (this.peek() === '(') {
+      this.skip();
+      const v = this.expr();
+      if (this.peek() !== ')') this.fail();
+      this.skip();
       return v;
     }
-    const num = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(src.slice(i));
-    if (num) {
-      i += num[0].length;
-      return constant(Number(num[0]));
-    }
-    const name = /^[A-Za-z_]\w*/.exec(src.slice(i));
-    if (!name) fail();
-    i += name![0].length;
-    if (name![0] === 's') return { num: [1, 0], den: [1] };
-    throw new InputError('Unknown name "{name}" (write the transfer function in s)', { name: name![0] });
+    const num = this.number();
+    if (num !== null) return constant(num);
+    const name = this.name();
+    if (name === 's') return { num: [1, 0], den: [1] };
+    throw new InputError('Unknown name "{name}" (write the transfer function in s)', { name });
   }
-  function power(): Rational {
-    const b = primary();
-    if (peek() !== '^') return b;
-    i++;
-    const e = unary(),
+  private power(): Rational {
+    const b = this.primary();
+    if (this.peek() !== '^') return b;
+    this.skip();
+    const e = this.unary(),
       k = trim(e.num).length === 1 && trim(e.den).length === 1 ? e.num.at(-1)! / e.den.at(-1)! : NaN;
     if (!Number.isInteger(k) || Math.abs(k) > 20) throw new InputError('A power must be an integer from −20 to 20');
     return pow(b, k);
   }
-  function unary(): Rational {
-    const c = peek();
-    if (c === '-' || c === '+') {
-      i++;
-      const v = unary();
-      return c === '-' ? mul(constant(-1), v) : v;
-    }
-    return power();
+  private unary(): Rational {
+    const c = this.peek();
+    if (c !== '-' && c !== '+') return this.power();
+    this.skip();
+    const v = this.unary();
+    return c === '-' ? mul(constant(-1), v) : v;
   }
   // a product written without *: it binds closer than * and / (1/(s + 1)(s + 2) is 1/((s + 1)(s + 2)))
-  function product(): Rational {
-    let v = unary();
-    while (startsPrimary(peek())) v = mul(v, power());
+  private product(): Rational {
+    let v = this.unary();
+    while (this.startsPrimary(this.peek())) v = mul(v, this.power());
     return v;
   }
-  function term(): Rational {
-    let v = product();
-    for (let c = peek(); c === '*' || c === '/'; c = peek()) {
-      i++;
-      const w = product();
+  private term(): Rational {
+    let v = this.product();
+    for (let c = this.peek(); c === '*' || c === '/'; c = this.peek()) {
+      this.skip();
+      const w = this.product();
       v = c === '/' ? div(v, w) : mul(v, w);
     }
     return v;
   }
-  function expr(): Rational {
-    let v = term();
-    for (let c = peek(); c === '+' || c === '-'; c = peek()) {
-      i++;
-      v = add(v, term(), c === '+' ? 1 : -1);
+  expr(): Rational {
+    let v = this.term();
+    for (let c = this.peek(); c === '+' || c === '-'; c = this.peek()) {
+      this.skip();
+      v = add(v, this.term(), c === '+' ? 1 : -1);
     }
     return v;
   }
+}
+
+/** The value of an expression in s, as a ratio of polynomials (not yet in its lowest terms) */
+export function evalRational(text: string): Rational {
+  const src = text.trim();
   if (!src) throw new InputError('Enter a transfer function');
-  const v = expr();
-  if (peek() !== undefined) fail();
+  const r = new RationalReader(src),
+    v = r.expr();
+  if (r.peek() !== undefined) r.fail();
   if (![...v.num, ...v.den].every(Number.isFinite)) throw new InputError('"{text}" is not finite', { text: src });
   return v;
 }

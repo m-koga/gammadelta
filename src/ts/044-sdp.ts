@@ -279,62 +279,76 @@ function startScales(P: SDP, size: number, scaleData: number): [number, number] 
   return [Math.max(10, sq, sq * Math.max(...ratio)), Math.max(10, sq, scaleData)];
 }
 
+// the residuals of the point (x, X, Z) and how far it is from the solution: the gap, the residual (primal and dual,
+// relative to the data) and their larger value, the measure the steps stop at
+function measureOf(
+  P: SDP,
+  pt: { x: number[]; X: Mat[]; Z: Mat[] },
+  d: { size: number; nonzero: number[][]; scaleData: number; cnorm: number },
+) {
+  const F = evalBlocks(P, pt.x, d.nonzero),
+    Rp = F.map((Fb, b) => sub(Fb, pt.X[b])),
+    rd = P.c.slice(),
+    mu = pt.X.reduce((s, Xb, b) => s + trSym(Xb, pt.Z[b]), 0) / d.size,
+    cost = P.c.reduce((s, ci, i) => s + ci * pt.x[i], 0);
+  P.blocks.forEach((blk, b) => {
+    for (const i of d.nonzero[b]) rd[i] -= trSym(blk.F[i], pt.Z[b]);
+  });
+  const gap = mu * d.size,
+    residual = Math.max(
+      Math.max(0, ...Rp.map(norm)) / d.scaleData,
+      Math.sqrt(rd.reduce((s, v) => s + v * v, 0)) / d.cnorm,
+    );
+  return { Rp, rd, mu, cost, gap, residual, measure: Math.max(gap / (1 + Math.abs(cost)), residual) };
+}
+
+// the direction of Mehrotra's predictor–corrector step from (X, Z): the predictor (affine), then the corrector with
+// the centring σμ, σ = (μ_aff/μ)³ (throws when the Schur complement or X cannot be inverted)
+function stepDirection(
+  P: SDP,
+  X: Mat[],
+  Z: Mat[],
+  m: { Rp: Mat[]; rd: number[]; mu: number },
+  size: number,
+  nonzero: number[][],
+) {
+  const Xi = X.map(invPD),
+    st = { X, Z, Xi, Rp: m.Rp, rd: m.rd, H: schur(P, Xi, Z, nonzero), nonzero },
+    pred = direction(P, st, 0, null),
+    ap = Math.min(1, Math.min(...X.map((Xb, b) => maxStep(Xb, pred.dX[b])))),
+    ad = Math.min(1, Math.min(...Z.map((Zb, b) => maxStep(Zb, pred.dZ[b])))),
+    muAff =
+      X.reduce((s, Xb, b) => s + trProd(add(Xb, scale(pred.dX[b], ap)), add(Z[b], scale(pred.dZ[b], ad))), 0) / size,
+    sigma = Math.min(1, Math.pow(Math.max(muAff, 0) / m.mu, 3));
+  return direction(P, st, sigma * m.mu, { dX: pred.dX, dZ: pred.dZ });
+}
+
 // the interior-point steps on a scaled problem
 function solveScaled(P: SDP, opts: SDPOptions): SDPResult {
   const tol = opts.tol ?? 1e-8,
     maxIter = opts.maxIter ?? 80,
-    k = P.c.length,
     size = P.blocks.reduce((s, b) => s + rows(b.F0), 0),
     // the variables of each block whose matrices are not zero
     nonzero = P.blocks.map(b => b.F.flatMap((Fi, i) => (Fi.some(r => r.some(v => v !== 0)) ? [i] : []))),
     scaleData = 1 + Math.max(...P.blocks.map(b => norm(b.F0)), ...P.blocks.flatMap(b => b.F.map(norm))),
-    cnorm = 1 + Math.sqrt(P.c.reduce((s, v) => s + v * v, 0)),
+    data = { size, nonzero, scaleData, cnorm: 1 + Math.sqrt(P.c.reduce((s, v) => s + v * v, 0)) },
     [xi0, eta0] = startScales(P, size, scaleData);
-  let x = new Array<number>(k).fill(0),
+  let x = new Array<number>(P.c.length).fill(0),
     X = P.blocks.map(b => scale(eye(rows(b.F0)), xi0)),
     Z = P.blocks.map(b => scale(eye(rows(b.F0)), eta0)),
-    it = 0,
-    gap = Infinity,
-    residual = Infinity,
     failed = false;
   // the best point seen: near the solution the Schur complement is ill conditioned, and a last step may spoil it
-  let best = { x, Z, gap, residual, it, measure: Infinity };
+  let best = { x, Z, gap: Infinity, residual: Infinity, it: 0, measure: Infinity };
   // the iterates (the cost and the gap are the same in the scaled and the given problem)
   const path: SDPResult['path'] = opts.path ? [] : undefined;
-  for (; it < maxIter; it++) {
-    const F = evalBlocks(P, x, nonzero),
-      Rp = F.map((Fb, b) => sub(Fb, X[b])),
-      rd = P.c.slice(),
-      mu = X.reduce((s, Xb, b) => s + trSym(Xb, Z[b]), 0) / size,
-      cost = P.c.reduce((s, ci, i) => s + ci * x[i], 0);
-    P.blocks.forEach((blk, b) => {
-      for (const i of nonzero[b]) rd[i] -= trSym(blk.F[i], Z[b]);
-    });
-    gap = mu * size;
-    residual = Math.max(Math.max(0, ...Rp.map(norm)) / scaleData, Math.sqrt(rd.reduce((s, v) => s + v * v, 0)) / cnorm);
-    const measure = Math.max(gap / (1 + Math.abs(cost)), residual);
-    path?.push({ x, cost, gap, residual });
-    if (measure < best.measure) best = { x, Z, gap, residual, it, measure };
-    if (measure < tol) break;
-    let Xi: Mat[];
+  for (let it = 0; it < maxIter; it++) {
+    const m = measureOf(P, { x, X, Z }, data);
+    path?.push({ x, cost: m.cost, gap: m.gap, residual: m.residual });
+    if (m.measure < best.measure) best = { x, Z, gap: m.gap, residual: m.residual, it, measure: m.measure };
+    if (m.measure < tol) break;
+    let dir;
     try {
-      Xi = X.map(invPD);
-    } catch {
-      failed = true;
-      break;
-    }
-    const H = schur(P, Xi, Z, nonzero),
-      st = { X, Z, Xi, Rp, rd, H, nonzero };
-    let pred, dir;
-    try {
-      pred = direction(P, st, 0, null);
-      const ap = Math.min(1, Math.min(...X.map((Xb, b) => maxStep(Xb, pred!.dX[b])))),
-        ad = Math.min(1, Math.min(...Z.map((Zb, b) => maxStep(Zb, pred!.dZ[b])))),
-        muAff =
-          X.reduce((s, Xb, b) => s + trProd(add(Xb, scale(pred!.dX[b], ap)), add(Z[b], scale(pred!.dZ[b], ad))), 0) /
-          size,
-        sigma = Math.min(1, Math.pow(Math.max(muAff, 0) / mu, 3));
-      dir = direction(P, st, sigma * mu, { dX: pred.dX, dZ: pred.dZ });
+      dir = stepDirection(P, X, Z, m, size, nonzero);
     } catch {
       failed = true;
       break;

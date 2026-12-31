@@ -8,26 +8,19 @@
    of robust performance against the order (computed after the page is drawn, one order at a time), or without
    uncertain parameters ‖T − T_r‖∞. The table gives for each order the value truncated, the bound, the errors and μ. */
 import { T } from './020-i18n.ts';
-import { freq, type SS } from './034-ss.ts';
+import { type SS } from './034-ss.ts';
 import { RED_METHODS, S, type RedMethod, type State } from './060-state.ts';
-import { loopStep } from './086-specs.ts';
+import { muFreqs, ustructure, type UStructure } from './099-structured.ts';
 import type { Result } from './090-analysis.ts';
-import { type Reduced, reduceController, reducedMu, reductionError } from './105-reduction.ts';
+import { type Reduced, reduceController, reducedMu, reductionCurves, reductionError } from './105-reduction.ts';
 import { $, el } from './400-dom.ts';
 import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
 import { numberInput, onChange } from './422-settings-events.ts';
-import { structureOrNote } from './426-ulft-views.ts';
 import { dkBest } from './428-dk-view.ts';
 
-/** The frequencies of μ (as the panel D–K iteration: 30 over the range of the results) */
-const freqs = (lo: number, hi: number) => {
-  const a = Math.log10(lo),
-    b = Math.log10(hi);
-  return Array.from({ length: 30 }, (_, i) => 10 ** (a + ((b - a) * i) / 29));
-};
 // T: Balanced truncation
 // T: Hankel norm approximation
 // T: Coprime factors
@@ -52,7 +45,7 @@ let cache: {
   K: SS;
   rows: OrderRow[];
   muFull?: number;
-  us: Exclude<ReturnType<typeof structureOrNote>, string> | null;
+  us: UStructure | null;
   w: number[];
 } | null = null;
 
@@ -122,56 +115,41 @@ function drawKred(r: Result, st: State) {
     K = controllerOf(r, st);
   if (typeof K === 'string') return note(K);
   if (K.n < 2) return note(T('The controller has fewer than two states: nothing to reduce'));
-  const us = structureOrNote(r, st),
-    w = freqs(r.w[0], r.w[r.w.length - 1]),
+  // the structure of the uncertain parameters with the controller of the settings (null: none, so no μ)
+  const us = r.error ? null : ustructure(st, r.K),
+    w = muFreqs(r.w[0], r.w[r.w.length - 1]),
     key = JSON.stringify([st.kred.source, st.kred.method, K, r.G, st.upar.pct[st.plant], st.w]);
   if (!cache || cache.key !== key)
-    cache = { key, K, rows: rowsOf(r.G, K, st.kred.method), us: typeof us === 'string' ? null : us, w };
+    cache = { key, K, rows: rowsOf(r.G, K, st.kred.method), us: us && 'M' in us ? us : null, w };
   const c = cache,
     shown = c.rows.find(x => x.r === st.kred.order) ?? c.rows[c.rows.length - 1];
   if (!shown?.red) return note(T('The controller could not be reduced by this method'));
-  drawGains(cg, r, K, shown.red.K, shown.r);
-  drawSteps(cs, r, st, K, shown.red.K, shown.r);
+  drawCurves(cg, cs, r, st, K, shown.red.K, shown.r);
   drawOrders(cm, c);
   info.replaceChildren(orderTable(c, st.kred.method), table(summary(K, c, shown, st.kred.method)));
   muNext();
 }
 
-// the gains of K, K_r and K − K_r
-function drawGains(cv: HTMLCanvasElement, r: Result, K: SS, Kr: SS, order: number) {
-  const db = (x: number) => 20 * Math.log10(Math.max(x, 1e-12)),
-    at = (H: SS) => r.w.map(om => freq(H, om)),
-    fk = at(K),
-    fr = at(Kr),
-    abs = (f: ReturnType<typeof freq>) => Math.hypot(f.re[0][0], f.im[0][0]);
-  drawPlot(cv, {
+// the gains of K, K_r and K − K_r, and the step responses of their loops
+function drawCurves(cg: HTMLCanvasElement, cs: HTMLCanvasElement, r: Result, st: State, K: SS, Kr: SS, order: number) {
+  const c = reductionCurves(r.G, K, Kr, r.w, st.tEnd),
+    reduced = T('reduced, r = {r}', { r: order });
+  drawPlot(cg, {
     xlog: true,
     xlabel: T('Angular frequency ω (rad/s)'),
     ylabel: T('Gain |K(jω)| (dB)'),
     series: [
-      { x: r.w, y: fk.map(f => db(abs(f))), color: COLORS.L, label: T('full'), width: 2 },
-      { x: r.w, y: fr.map(f => db(abs(f))), color: COLORS.T, label: T('reduced, r = {r}', { r: order }), dash: [6, 3] },
-      {
-        x: r.w,
-        y: fk.map((f, i) => db(Math.hypot(f.re[0][0] - fr[i].re[0][0], f.im[0][0] - fr[i].im[0][0]))),
-        color: '#8a829a',
-        label: T('|K − K_r|'),
-        width: 1,
-      },
+      { x: r.w, y: c.K, color: COLORS.L, label: T('full'), width: 2 },
+      { x: r.w, y: c.Kr, color: COLORS.T, label: reduced, dash: [6, 3] },
+      { x: r.w, y: c.diff, color: '#8a829a', label: T('|K − K_r|'), width: 1 },
     ],
   });
-}
-
-// the step responses of the loops of K and of K_r
-function drawSteps(cv: HTMLCanvasElement, r: Result, st: State, K: SS, Kr: SS, order: number) {
-  const a = loopStep(r.G, K, null, st.tEnd, 400),
-    b = loopStep(r.G, Kr, null, st.tEnd, 400);
-  drawPlot(cv, {
+  drawPlot(cs, {
     xlabel: T('Time t (s)'),
     ylabel: T('Step response y'),
     series: [
-      { x: a.t, y: a.y, color: COLORS.L, label: T('full'), width: 2 },
-      { x: b.t, y: b.y, color: COLORS.T, label: T('reduced, r = {r}', { r: order }), dash: [6, 3] },
+      { x: c.step.t, y: c.step.y, color: COLORS.L, label: T('full'), width: 2 },
+      { x: c.stepR.t, y: c.stepR.y, color: COLORS.T, label: reduced, dash: [6, 3] },
     ],
   });
 }

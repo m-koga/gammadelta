@@ -16,9 +16,10 @@ import { hinfnorm, isStable } from './035-norms.ts';
 import type { UBlock } from './043-ulft.ts';
 import { muFreq } from './045-mu.ts';
 import { paramMargin } from './046-param-margin.ts';
-import { MODELS } from './050-models.ts';
+import { MODELS, weightS } from './050-models.ts';
 import { hasUModel, uplant } from './054-umodels.ts';
 import type { State } from './060-state.ts';
+import { logspace } from './082-controller.ts';
 import { loopStep } from './086-specs.ts';
 import { weightISS } from './087-uncertainty.ts';
 
@@ -177,7 +178,6 @@ export function muAnalysis(us: UStructure, w: number[]) {
     margin,
   };
 }
-export type MuAnalysis = ReturnType<typeof muAnalysis>;
 
 /** The stability of the loop on a grid of two parameters (n × n points over δ ∈ [−r, r] each, the others nominal):
  *  stable[i][j] for δ_x = the i-th value and δ_y = the j-th */
@@ -217,6 +217,9 @@ export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<stri
     unstable: abs.filter(a => !(a < 0)).length,
   };
 }
+
+/** The frequencies of μ in the panels of μ synthesis, reduction and comparison: 30 over [lo, hi] (μ takes seconds) */
+export const muFreqs = (lo: number, hi: number) => logspace(Math.log10(lo), Math.log10(hi), 30);
 
 /** The block of performance: a full complex block from the two outputs of performance (W_S e, W_u u) to the reference */
 const PERF: UBlock = { name: 'perf', kind: 'full', rows: 1, cols: 2 };
@@ -267,6 +270,9 @@ export function rpPlant(us: UStructure, WS: SS, wu: number): { P: Plant; blocks:
   rowE(q + 2, 1);
   return { P: { sys: { A, B, C, D, n: N, m: q + 2, p: q + 3 }, nu: 1, ny: 1 }, blocks: [...us.blocks, PERF] };
 }
+
+/** The generalized plant of robust performance with the weights W_S and W_u of the settings */
+export const rpOfSettings = (us: UStructure, st: State) => rpPlant(us, weightS(st.w), st.w.wu);
 
 /** μ of robust performance of the controller K (u = K e) over the frequencies w: its bounds and peak, and the
  *  nominal performance ‖[W_S S; W_u KS]‖∞ */

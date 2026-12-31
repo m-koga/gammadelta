@@ -10,11 +10,9 @@
 import { T } from './020-i18n.ts';
 import { freq } from './034-ss.ts';
 import { logspace } from './082-controller.ts';
-import { plantSys } from './051-entered-plant.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { muAnalysis, ustructure } from './099-structured.ts';
-import { loopMargins, ltrLoops } from './103-lqg-ltr.ts';
+import { loopMargins, ltrLoops, paramMarginOf, settingsLoops } from './103-lqg-ltr.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
@@ -34,12 +32,7 @@ function drawLqg(r: Result, st: State) {
   if (!st.panels.includes('lqg')) return;
   const cn = $<HTMLCanvasElement>('lqgNyq'),
     cb = $<HTMLCanvasElement>('lqgGain');
-  let d: Loops | null = null;
-  try {
-    d = ltrLoops(plantSys(st), st.lqg);
-  } catch {
-    d = null;
-  }
+  const d = settingsLoops(st);
   if (!d) {
     clearPlot(cn, T('For a single loop only (one input and one output)'));
     clearPlot(cb, '');
@@ -109,14 +102,7 @@ function showTable(r: Result, st: State, d: Loops) {
   kms.run(
     r,
     st,
-    () => {
-      const km = (K: Parameters<typeof ustructure>[1] | null) => {
-        if (!K) return null;
-        const us = ustructure(st, K);
-        return 'M' in us && us.stable ? muAnalysis(us, logspace(-1, 4, 30)).margin.margin : null;
-      };
-      return [...d.lqg.map(l => km(l.ctrl)), km(r.K)];
-    },
+    () => [...d.lqg.map(l => paramMarginOf(st, l.ctrl)), paramMarginOf(st, r.K)],
     v1 => {
       if (S.panels.includes('lqg')) $('lqgInfo').replaceChildren(marginTable(r, d, v1));
     },

@@ -24,6 +24,7 @@ import { chol } from './036-hinf.ts';
 import { balanceDiag, balancedRealization, balred, scaleRealization, truncateBalanced } from './038-balred.ts';
 import { weightS } from './050-models.ts';
 import type { RedMethod } from './060-state.ts';
+import { loopStep } from './086-specs.ts';
 import { rpAnalysis, type UStructure } from './099-structured.ts';
 
 const part = (M: Mat, r: number[], c: number[]): Mat => r.map(i => c.map(j => M[i][j]));
@@ -336,6 +337,21 @@ export function hankelNorm(G0: SS): number {
     P = lyap(transpose(G.A), mul(G.B, transpose(G.B))),
     Q = lyap(G.A, mul(transpose(G.C), G.C));
   return Math.sqrt(Math.max(0, ...eig(mul(P, Q)).map(z => z.re)));
+}
+
+/** The curves of the panel: the gains of K, of K_r and of K − K_r in dB at the frequencies w, and the step responses
+ *  of the loops of K and K_r on the plant G up to tEnd (single loops) */
+export function reductionCurves(G: SS, K: SS, Kr: SS, w: number[], tEnd: number) {
+  const db = (x: number) => 20 * Math.log10(Math.max(x, 1e-12)),
+    fk = w.map(om => freq(K, om)),
+    fr = w.map(om => freq(Kr, om));
+  return {
+    K: fk.map(f => db(Math.hypot(f.re[0][0], f.im[0][0]))),
+    Kr: fr.map(f => db(Math.hypot(f.re[0][0], f.im[0][0]))),
+    diff: fk.map((f, i) => db(Math.hypot(f.re[0][0] - fr[i].re[0][0], f.im[0][0] - fr[i].im[0][0]))),
+    step: loopStep(G, K, null, tEnd, 400),
+    stepR: loopStep(G, Kr, null, tEnd, 400),
+  };
 }
 
 /** The peak of μ of robust performance of the loop of the uncertain parameters us with the controller K (the weights

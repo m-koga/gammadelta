@@ -45,82 +45,81 @@ function refine(f: (w: number) => number, a: number, b: number): number {
   return Math.sqrt(a * b);
 }
 
+type Point = { re: number; im: number };
+
+// the gain margin: at each phase crossover (Im L changes sign on the negative real axis) 1/|L|, the one closest to 1
+// in dB
+function gainMargin(L: SS, ws: number[], vs: Point[]) {
+  let gm = Infinity,
+    gmDb = Infinity,
+    wpc = NaN;
+  for (let i = 1; i < ws.length; i++) {
+    const a = vs[i - 1],
+      b = vs[i];
+    if (!(a.im * b.im <= 0 && (a.re < 0 || b.re < 0) && !(a.im === 0 && b.im === 0))) continue;
+    const w = refine(x => value(L, x).im, ws[i - 1], ws[i]),
+      v = value(L, w);
+    if (v.re >= 0) continue;
+    const g = 1 / Math.hypot(v.re, v.im),
+      db = 20 * Math.log10(g);
+    if (Math.abs(db) < Math.abs(gmDb)) [gm, gmDb, wpc] = [g, db, w];
+  }
+  return { gm, gmDb, wpc };
+}
+
+// the phase margin: at each gain crossover (|L| − 1 changes sign) 180° − |∠L|, the smallest
+function phaseMargin(L: SS, ws: number[], vs: Point[]) {
+  let pm = Infinity,
+    wgc = NaN;
+  const mag = (w: number) => {
+    const v = value(L, w);
+    return Math.hypot(v.re, v.im);
+  };
+  for (let i = 1; i < ws.length; i++) {
+    const ma = Math.hypot(vs[i - 1].re, vs[i - 1].im) - 1,
+      mb = Math.hypot(vs[i].re, vs[i].im) - 1;
+    if (!(ma * mb <= 0 && !(ma === 0 && mb === 0))) continue;
+    const w = refine(x => mag(x) - 1, ws[i - 1], ws[i]),
+      v = value(L, w),
+      p = 180 - Math.abs((Math.atan2(v.im, v.re) * 180) / Math.PI);
+    if (p < pm) [pm, wgc] = [p, w];
+  }
+  return { pm, wgc };
+}
+
+// the vector margin min |1 + L|: the least on the grid (spaced by step in log₁₀ ω), refined around it by golden
+// section on log ω
+function vectorMargin(L: SS, ws: number[], vs: Point[], step: number) {
+  let vm = Infinity,
+    wvm = NaN;
+  vs.forEach((v, i) => {
+    const d = Math.hypot(1 + v.re, v.im);
+    if (d < vm) [vm, wvm] = [d, ws[i]];
+  });
+  if (!Number.isFinite(wvm)) return { vm, wvm };
+  const dist = (lw: number) => {
+    const v = value(L, 10 ** lw);
+    return Math.hypot(1 + v.re, v.im);
+  };
+  let a = Math.log10(wvm) - step,
+    b = Math.log10(wvm) + step;
+  const g = (Math.sqrt(5) - 1) / 2;
+  for (let k = 0; k < 60; k++) {
+    const c = b - g * (b - a),
+      d = a + g * (b - a);
+    if (dist(c) < dist(d)) b = d;
+    else a = c;
+  }
+  const lw = (a + b) / 2;
+  return dist(lw) < vm ? { vm: dist(lw), wvm: 10 ** lw } : { vm, wvm };
+}
+
 /** The margins of the loop L (SISO) over the frequencies 10^lo … 10^hi */
 export function margins(L: SS, lo = -4, hi = 6, n = 3000): Margins {
   if (L.m !== 1 || L.p !== 1) throw new Error('margins: the loop must be SISO');
   const ws = Array.from({ length: n }, (_, i) => 10 ** (lo + ((hi - lo) * i) / (n - 1))),
-    vs = ws.map(w => value(L, w)),
-    mag = (w: number) => {
-      const v = value(L, w);
-      return Math.hypot(v.re, v.im);
-    },
-    im = (w: number) => value(L, w).im;
-  let gm = Infinity,
-    gmDb = Infinity,
-    wpc = NaN,
-    pm = Infinity,
-    wgc = NaN,
-    vm = Infinity,
-    wvm = NaN;
-  for (let i = 0; i < n; i++) {
-    const d = Math.hypot(1 + vs[i].re, vs[i].im);
-    if (d < vm) {
-      vm = d;
-      wvm = ws[i];
-    }
-    if (i === 0) continue;
-    const a = vs[i - 1],
-      b = vs[i];
-    // a phase crossover: Im L changes sign on the negative real axis
-    if (a.im * b.im <= 0 && (a.re < 0 || b.re < 0) && !(a.im === 0 && b.im === 0)) {
-      const w = refine(im, ws[i - 1], ws[i]),
-        v = value(L, w);
-      if (v.re < 0) {
-        const g = 1 / Math.hypot(v.re, v.im),
-          db = 20 * Math.log10(g);
-        if (Math.abs(db) < Math.abs(gmDb)) {
-          gm = g;
-          gmDb = db;
-          wpc = w;
-        }
-      }
-    }
-    // a gain crossover: |L| − 1 changes sign
-    const ma = Math.hypot(a.re, a.im) - 1,
-      mb = Math.hypot(b.re, b.im) - 1;
-    if (ma * mb <= 0 && !(ma === 0 && mb === 0)) {
-      const w = refine(x => mag(x) - 1, ws[i - 1], ws[i]),
-        v = value(L, w),
-        p = 180 - Math.abs((Math.atan2(v.im, v.re) * 180) / Math.PI);
-      if (p < pm) {
-        pm = p;
-        wgc = w;
-      }
-    }
-  }
-  // the vector margin refined around its grid minimum (golden section on log ω)
-  if (Number.isFinite(wvm)) {
-    const dist = (lw: number) => {
-      const v = value(L, 10 ** lw);
-      return Math.hypot(1 + v.re, v.im);
-    };
-    const step = (hi - lo) / (n - 1);
-    let a = Math.log10(wvm) - step,
-      b = Math.log10(wvm) + step;
-    const g = (Math.sqrt(5) - 1) / 2;
-    for (let k = 0; k < 60; k++) {
-      const c = b - g * (b - a),
-        d = a + g * (b - a);
-      if (dist(c) < dist(d)) b = d;
-      else a = c;
-    }
-    const lw = (a + b) / 2;
-    if (dist(lw) < vm) {
-      vm = dist(lw);
-      wvm = 10 ** lw;
-    }
-  }
-  return { gm, gmDb, wpc, pm, wgc, vm, wvm };
+    vs = ws.map(w => value(L, w));
+  return { ...gainMargin(L, ws, vs), ...phaseMargin(L, ws, vs), ...vectorMargin(L, ws, vs, (hi - lo) / (n - 1)) };
 }
 
 /** The phase of L in degrees on the frequencies w, unwrapped (continuous from the first frequency) */

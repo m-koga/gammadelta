@@ -14,9 +14,10 @@ const ROOT = path.join(import.meta.dirname, '..');
 
 /** The shared files, by their path in the repository */
 export const SHARED = [
-  // the computing toolkits: matrices, and the parser of numbers and matrices
+  // the computing toolkits: matrices, and the parser of numbers and matrices (with its test)
   'src/ts/030-matrix.ts',
   'src/ts/040-parser.ts',
+  'tests/parser.test.ts',
   // the page: the menus, the separate windows, the bar of a phone
   'src/ts/405-menu.ts',
   'src/ts/406-windows.ts',

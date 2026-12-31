@@ -2,19 +2,16 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panel D–K iteration =================
    μ synthesis for robust performance (049-dk.ts) on the generalized plant of the uncertain parameters with the weights
-   W_S and W_u of the card Controller (099-structured.ts, rpPlant): each iteration is run on a press of a button, one
+   W_S and W_u of the card Controller (099-structured.ts, rpOfSettings): each iteration is run on a press of a button, one
    at a time or all of them, after the page is drawn (an iteration takes some seconds), and kept while the settings it
    depends on stay the same. The panel shows the upper bound of μ of each iteration, the scalings d_i(ω) of the last
    D step with their fits, the record of the iterations, and the step responses of the best controller at the
    vertices of the box with the nominal response of the controller of the settings. */
 import { T } from './020-i18n.ts';
-import { dkSteps, type DKStep } from './049-dk.ts';
-import { weightS } from './050-models.ts';
+import { dkSteps, type DKStep, fitLog10 } from './049-dk.ts';
 import { S, type State } from './060-state.ts';
-import { logspace } from './082-controller.ts';
 import type { Result } from './090-analysis.ts';
-import { freq } from './034-ss.ts';
-import { rpPlant, ustructure, vertexSteps } from './099-structured.ts';
+import { muFreqs, rpOfSettings, ustructure, vertexSteps } from './099-structured.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
@@ -22,8 +19,6 @@ import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-ki
 import { numberInput, onChange } from './422-settings-events.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 
-/** The frequencies of μ and of the scalings */
-const DK_POINTS = 30;
 // the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
 let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean } | null = null;
 
@@ -35,8 +30,8 @@ const keyOf = (r: Result, st: State) =>
 function start(r: Result, st: State) {
   const us = structureOrNote(r, st);
   if (typeof us === 'string') return null;
-  const rp = rpPlant(us, weightS(st.w), st.w.wu),
-    w = logspace(Math.log10(r.w[0]), Math.log10(r.w[r.w.length - 1]), DK_POINTS);
+  const rp = rpOfSettings(us, st),
+    w = muFreqs(r.w[0], r.w[r.w.length - 1]);
   return {
     key: keyOf(r, st),
     gen: dkSteps(rp.P, rp.blocks, { w, order: st.upar.dk.order, maxIter: st.upar.dk.iter }),
@@ -138,9 +133,7 @@ function drawMuSteps(cv: HTMLCanvasElement, steps: DKStep[]) {
 // T: Scaling d (log₁₀)
 /** The scalings d_i(ω) of the D step of the last iteration (dots) and their fits |D_i(jω)| (lines), in log₁₀ */
 function drawScalings(cv: HTMLCanvasElement, st: State, s: DKStep, names: string[]) {
-  const w = s.mu.w,
-    mag = (k: number) =>
-      w.map(om => Math.log10(Math.hypot(freq(s.fits[k].sys, om).re[0][0], freq(s.fits[k].sys, om).im[0][0])));
+  const w = s.mu.w;
   drawPlot(cv, {
     xlog: true,
     xlabel: T('Frequency ω (rad/s)'),
@@ -149,7 +142,7 @@ function drawScalings(cv: HTMLCanvasElement, st: State, s: DKStep, names: string
       const color = VARY_COLORS[k % VARY_COLORS.length];
       return [
         { x: w, y: d.map(v => Math.log10(v)), color, label: paramLabel(st, names[k]), dots: true },
-        { x: w, y: mag(k), color, label: '', width: 1.6 },
+        { x: w, y: fitLog10(s, k), color, label: '', width: 1.6 },
       ];
     }),
   });

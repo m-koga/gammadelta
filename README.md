@@ -434,7 +434,7 @@ matches the build of `src/` and that the type check passes.
 user input ──▶ 422 (change S) ──▶ update() (440) ──▶ analyze(S) (090): plant, controller, loop, analysis, design
                                                       │
                                                       ▼
-                                          each panel shown: its view draws the results (408, 430–439)
+                                          each panel shown: its view draws the results (408, 423–449)
 layout (058, 487–494: rows, widths, heights, folding, windows) ──▶ the panels placed and drawn again
 ```
 
@@ -447,7 +447,7 @@ shows the imports between the layers and what each file holds):
 | 050–069 | Model | the example plants and weights (`MODELS`), the entered plant, the kinds of the exercises, signals, panels (`PANELS`), layout and settings (`CONTROLLERS`, `CARD_NAMES`), the settings `S` and their reading (`readState`) |
 | 070–399 | Computing | responses, discrete time, signals, self-check exercises, scenarios, the controller of the settings, norms, mixed sensitivity, margins, specifications, uncertainty, robust stability and performance, the results `analyze()`, transfer functions, design tasks, the generalized plant, the block diagram, the texts of the exports. No access to the page |
 | 400–419 | Page basics | elements and translation of the page, hooks, tables, menus and windows (shared with LambdaPhi), the formulas typeset by MathJax (`407`), the views of the panels (`408`), plots, the sketches of the plants, the tabs of the card Controller |
-| 420–989 | Page | the settings panel and its events, the views of each panel (`430`–`439`), `update()`, export and files, language, the manual, the change log, the handles, the phone bar, the layout and the menus of the panels, separate windows |
+| 420–989 | Page | the settings panel and its events, the views of each panel (`423`–`449`), `update()`, export and files, language, the manual, the change log, the handles, the phone bar, the layout and the menus of the panels, separate windows |
 | 990 | Start-up | builds the page |
 
 - **The computing layers do not touch the page.** They take the settings and return results, so the unit tests and
@@ -469,7 +469,7 @@ checker and the tests name what is missing.
 | --- | --- |
 | an example plant | an entry of `MODELS` (`050-models.ts`: its name, parameters with their units, its states, its system); its sketch in `SKETCHES` (`415-plant-sketch.ts`); its name and the names of its parameters in `src/i18n.json` (`tests/kinds.test.ts` runs every kind of controller on it) |
 | a kind of controller | an entry of `CONTROLLERS` (`059-kinds.ts`: its name and what it uses) and of `DESIGNS` (`082-controller.ts`: how it is made); a new frame of the card Controller is a `.ctrl-box` with `data-tab` and `data-label` in `src/index.html` (`418-ctrl-tabs.ts` makes its tab) |
-| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`430`–`439`); `tests/panels.test.ts` checks the three |
+| a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`423`–`449`); `tests/panels.test.ts` checks the three |
 | a section of the settings | an entry of `CARD_NAMES` (`059-kinds.ts`, in the order of the menu System setup) and its card `<section class="scard" data-card="<key>">` with an empty `<h2></h2>` in `src/index.html`; its numbers in `NUMBERS` (`422-settings-events.ts`) |
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
 | a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts` or `075-quiz-design.ts`, and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
