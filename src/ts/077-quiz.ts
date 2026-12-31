@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 /* ================= Self-check exercises: the table of the kinds =================
-   Every kind of 052-quiz-kinds.ts with its definition (074-quiz-loops.ts, 075-quiz-design.ts): the problem of an
+   Every kind of 052-quiz-kinds.ts with its definition (074-quiz-loops.ts, 075-quiz-design.ts, 076-quiz-robust2.ts): the problem of an
    exercise from its number (the same number, the same problem), what is asked, the answers, the steps and the settings
-   that put the problem in the simulator. A new kind is an entry of QUIZ_NAMES and of one of the two tables; the type
+   that put the problem in the simulator. A new kind is an entry of QUIZ_NAMES and of one of the three tables; the type
    checker asks for it here. */
 import type { QuizType } from './052-quiz-kinds.ts';
 import { PANEL_IDS, type PanelId } from './057-panels.ts';
@@ -12,9 +12,10 @@ import { uniformOf } from './072-signals.ts';
 import type { QuizAnswer, QuizDef, QuizProblem } from './073-quiz-base.ts';
 import { LOOP_QUIZZES } from './074-quiz-loops.ts';
 import { DESIGN_QUIZZES } from './075-quiz-design.ts';
+import { ROBUST2_QUIZZES } from './076-quiz-robust2.ts';
 
 /** Every kind of self-check exercise with its definition */
-export const QUIZZES = { ...LOOP_QUIZZES, ...DESIGN_QUIZZES } as Record<QuizType, QuizDef>;
+export const QUIZZES = { ...LOOP_QUIZZES, ...DESIGN_QUIZZES, ...ROBUST2_QUIZZES } as Record<QuizType, QuizDef>;
 
 /** The problem of exercise n of a kind (the same number always gives the same problem) */
 export function quizProblem(kind: QuizType, n: number): QuizProblem {

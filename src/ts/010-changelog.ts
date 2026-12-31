@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.73.0',
+    d: '2026-12-31',
+    en: [
+      'Six self-check exercises for the second textbook, under four new topics of the menu Exercises: Stability margin of an uncertain gain (structured uncertainty and μ), An LMI of two variables (linear matrix inequalities), Kalman filter of a first-order plant and LQR of a first-order plant (H2 control and LQG), Discretization by the zero-order hold and Gain limit of a sampled loop (sampled-data control). Each is solved by hand with small numbers, shows its steps, and Try it in the simulator opens the panel where its answers can be read (Structured singular value μ, Linear matrix inequalities (LMI), H2 control and the Kalman filter, LQG and loop transfer recovery, Digital control).',
+      'Development: the kinds of the second textbook are in 076-quiz-robust2.ts, and the table of the kinds is 077-quiz.ts; tests/quiz.test.ts checks their answers against what those panels compute.',
+    ],
+    ja: [
+      '2 冊目の教科書のための自己採点の演習を 6 種類、メニュー「演習」の 4 つの新しい話題の下に加えた：不確かなゲインの安定余裕（構造化された不確かさと μ）、2 変数の LMI（線形行列不等式）、1 次の制御対象のカルマンフィルタと 1 次の制御対象の LQR（H2 制御と LQG）、0 次ホールドによる離散化とサンプル値のループのゲインの限界（サンプル値制御）。どれも小さな数で手で解け、途中の計算を示し、「シミュレーターで試す」で答えを読めるパネル（構造化特異値 μ、線形行列不等式（LMI）、H2 制御とカルマンフィルタ、LQG とループ伝達回復、ディジタル制御）を開く。',
+      '開発：2 冊目の演習の種類は 076-quiz-robust2.ts に、種類の表は 077-quiz.ts にした。tests/quiz.test.ts が、その答えをそれぞれのパネルの計算と照らし合わせる。',
+    ],
+  },
+  {
     v: '0.72.10',
     d: '2026-12-31',
     en: [

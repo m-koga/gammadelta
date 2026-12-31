@@ -9,7 +9,7 @@ import { LANG, T } from './020-i18n.ts';
 import { QUIZ_NAMES } from './052-quiz-kinds.ts';
 import { S, setState, type State } from './060-state.ts';
 import { n4, parseEntry, type QuizAnswer, type QuizLine, quizOk } from './073-quiz-base.ts';
-import { QUIZZES, quizAnswers, quizProblem, quizSettings } from './076-quiz.ts';
+import { QUIZZES, quizAnswers, quizProblem, quizSettings } from './077-quiz.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { buildSettings } from './420-settings.ts';

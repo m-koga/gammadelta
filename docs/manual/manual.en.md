@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.72.10** (2026-12-31)
+**Version 0.73.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -448,6 +448,10 @@ A self-check exercise is a small problem solved by hand. Choosing a kind shows o
 | Several inputs and outputs | **Relative gain array** |
 | Design | **Weight of the sensitivity** |
 | Model reduction and digital control | **Hankel singular value of a first-order controller**, **Discretization by Tustin's method** |
+| Structured uncertainty and μ | **Stability margin of an uncertain gain** |
+| Linear matrix inequalities | **An LMI of two variables** |
+| H2 control and LQG | **Kalman filter of a first-order plant**, **LQR of a first-order plant** |
+| Sampled-data control | **Discretization by the zero-order hold**, **Gain limit of a sampled loop** |
 
 <!-- shot: quiz -->
 ![A self-check exercise on the small-gain theorem, with its first steps](img/quiz.en.png)

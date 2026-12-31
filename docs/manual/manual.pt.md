@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.72.10** (2026-12-31)
+**Versão 0.73.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -448,6 +448,10 @@ Um exercício de autoavaliação é um problema pequeno resolvido à mão. Escol
 | Várias entradas e saídas | **Matriz de ganhos relativos** |
 | Projeto | **Ponderação da sensibilidade** |
 | Redução de modelos e controle digital | **Valor singular de Hankel de um controlador de primeira ordem**, **Discretização pelo método de Tustin** |
+| Incerteza estruturada e μ | **Margem de estabilidade de um ganho incerto** |
+| Desigualdades matriciais lineares | **Uma LMI de duas variáveis** |
+| Controle H2 e LQG | **Filtro de Kalman de uma planta de primeira ordem**, **LQR de uma planta de primeira ordem** |
+| Controle amostrado | **Discretização por segurador de ordem zero**, **Limite de ganho de uma malha amostrada** |
 
 <!-- shot: quiz -->
 ![Um exercício de autoavaliação sobre o teorema do pequeno ganho, com seus primeiros passos](img/quiz.pt.png)

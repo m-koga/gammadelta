@@ -139,12 +139,14 @@ The menu **Exercises** lists every kind of exercise by topic, in the order of th
 panel with the panels it needs and closes the others. Every exercise is made from an exercise number (the same number
 gives the same problem).
 
-- **Self-check exercises** (15 kinds): the sensitivity of a first-order loop, the gain crossover and the phase margin,
+- **Self-check exercises** (21 kinds): the sensitivity of a first-order loop, the gain crossover and the phase margin,
   the H∞ and H2 norms of a first-order system, the resonance peak of a second-order system, the singular values of a
   matrix, the relative error of a dead time, the nominal gain of an uncertain gain, the small-gain theorem,
   Kharitonov's theorem, Bode's sensitivity integral, the limit of an unstable zero, the relative gain array, the
   weight of the sensitivity, the Hankel singular value of a first-order controller, and discretization by Tustin's
-  method. The entries are checked, the answer and the steps shown, and "Try it in the simulator" puts the problem in
+  method; and for the second textbook the stability margin of an uncertain gain, an LMI of two variables, the Kalman
+  filter and the LQR of a first-order plant, discretization by the zero-order hold and the gain limit of a sampled
+  loop. The entries are checked, the answer and the steps shown, and "Try it in the simulator" puts the problem in
   the settings.
 - **Design tasks**: a first-order lag with a dead time, an unstable first-order system, a mass-spring-damper system and
   the two-inertia system, each number with its own plant, set of plants and specifications on the worst plant of the
@@ -475,7 +477,7 @@ checker and the tests name what is missing.
 | a panel | an entry of `PANELS` (`057-panels.ts`: its name, its group in Plots to show or `analysis`), its section `id="panel-<id>"` in `src/index.html` with an empty `<h3></h3>` and its drawing, `addView('<id>', …)` in a file of the views (`423`–`449`); `tests/panels.test.ts` checks the three |
 | a section of the settings | an entry of `CARD_NAMES` (`059-kinds.ts`, in the order of the menu System setup) and its card `<section class="scard" data-card="<key>">` with an empty `<h2></h2>` in `src/index.html`; its numbers in `NUMBERS` (`422-settings-events.ts`) |
 | a kind of reference or disturbance | `REF_NAMES` or `DIST_NAMES` (`056-signal-kinds.ts`) and its generator in `GENERATORS` (`072-signals.ts`) |
-| a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts` or `075-quiz-design.ts`, and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
+| a kind of self-check exercise | `QUIZ_NAMES` (`052-quiz-kinds.ts`), its entry in `074-quiz-loops.ts`, `075-quiz-design.ts` or `076-quiz-robust2.ts` (the second textbook), and its topic in `EXER_TOPICS` (`059-kinds.ts`) |
 | a kind of design task | `TASK_KINDS` (`059-kinds.ts`) and its entry of `TASKS` (`092-task.ts`) |
 | a setting | its field in `State` and its default (`060-state.ts`), and its entry of `SETTING_FIELDS` (`061-read-state.ts`: its kind and limits, the values of a choice with their names, or a list of items; a saved state and a link are read by it); its input on the page `fieldNumber`, `fieldSelect`, `fieldCheck`, `fieldList` or `fieldItem` and the options of a select `fieldOptions` (`419-setting-inputs.ts`) with its path, which take the limits, the values and their names from the same entry (`tests/settings-read.test.ts` checks that every setting has one) |
 | an export | an entry of `EXPORTS` (`448-export.ts`); a text made from the results in `095-export.ts` |

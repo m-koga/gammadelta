@@ -2,8 +2,8 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The kinds of self-check exercise and their names =================
    The kinds of the menu Exercises under the headings of the topics (059-kinds.ts), in the order of the chapters of the
-   textbook. Each makes a problem from its number, small whole numbers chosen so that it is solved by hand, checks the
-   entries and shows the steps of the solution (073–076). A new kind is an entry of QUIZ_NAMES, of QUIZZES (076) and of
+   textbooks. Each makes a problem from its number, small whole numbers chosen so that it is solved by hand, checks the
+   entries and shows the steps of the solution (073–077). A new kind is an entry of QUIZ_NAMES, of QUIZZES (077) and of
    a topic (059); the type checker and tests/quiz.test.ts ask for them. */
 
 // T: Sensitivity of a first-order loop
@@ -21,6 +21,12 @@
 // T: Weight of the sensitivity
 // T: Hankel singular value of a first-order controller
 // T: Discretization by Tustin's method
+// T: Stability margin of an uncertain gain
+// T: An LMI of two variables
+// T: Kalman filter of a first-order plant
+// T: LQR of a first-order plant
+// T: Discretization by the zero-order hold
+// T: Gain limit of a sampled loop
 /** The kinds of self-check exercise and their names */
 export const QUIZ_NAMES = {
   sens1: 'Sensitivity of a first-order loop',
@@ -38,6 +44,13 @@ export const QUIZ_NAMES = {
   ws: 'Weight of the sensitivity',
   hankel: 'Hankel singular value of a first-order controller',
   tustin: "Discretization by Tustin's method",
+  // the second textbook (076-quiz-robust2.ts)
+  mukm: 'Stability margin of an uncertain gain',
+  lmischur: 'An LMI of two variables',
+  kalman1: 'Kalman filter of a first-order plant',
+  lqr1: 'LQR of a first-order plant',
+  zoh: 'Discretization by the zero-order hold',
+  sdgain: 'Gain limit of a sampled loop',
 } as const;
 export type QuizType = keyof typeof QUIZ_NAMES;
 /** The kinds of self-check exercise ('none': no exercise) */

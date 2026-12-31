@@ -10,8 +10,14 @@ import { EXER_TOPICS } from '../src/ts/059-kinds.ts';
 import { S } from '../src/ts/060-state.ts';
 import { readState } from '../src/ts/061-read-state.ts';
 import { parseEntry, quizOk } from '../src/ts/073-quiz-base.ts';
-import { QUIZZES, quizProblem, quizSettings } from '../src/ts/076-quiz.ts';
+import { QUIZZES, quizProblem, quizSettings } from '../src/ts/077-quiz.ts';
 import { analyze, type Result } from '../src/ts/090-analysis.ts';
+import { plantSys } from '../src/ts/051-entered-plant.ts';
+import { lmiSolve } from '../src/ts/055-lmi-plane.ts';
+import type { State } from '../src/ts/060-state.ts';
+import { muPanel, ustructure, type UStructure } from '../src/ts/099-structured.ts';
+import { h2Panel, lqrGain } from '../src/ts/102-h2-kalman.ts';
+import { settingsLoops } from '../src/ts/103-lqg-ltr.ts';
 
 const KINDS = Object.keys(QUIZ_NAMES) as QuizType[];
 // the true answers of a problem as single numbers
@@ -40,8 +46,9 @@ test('the same number gives the same problem, other numbers other problems; ever
   }
 });
 
-// what the simulator shows for each kind, in the order of its answers (NaN: not shown by the simulator)
-const SHOWN: Record<QuizType, (r: Result) => number[]> = {
+// what the simulator shows for each kind, in the order of its answers (NaN: not shown by the simulator): from the
+// results, or as the panel of the kind computes it from the settings
+const SHOWN: Record<QuizType, (r: Result, st: State) => number[]> = {
   sens1: r => [r.step!.r.at(-1)! - r.step!.y.at(-1)!, NaN, r.norms.S],
   margins: r => [r.margins!.wgc, r.margins!.pm],
   norm1: r => [r.norm.hinf, r.norm.h2],
@@ -60,6 +67,25 @@ const SHOWN: Record<QuizType, (r: Result) => number[]> = {
   ws: r => [r.gain.invWS[0], NaN, NaN],
   hankel: r => [r.red!.hsv[0], NaN],
   tustin: r => [r.disc!.Kd.A[0][0], NaN],
+  mukm: (r, st) => {
+    const d = muPanel(st, ustructure(st, r.K) as UStructure, r.K, r.w[0], r.w[r.w.length - 1]);
+    return [d.mu.margin.margin, d.worst.K];
+  },
+  lmischur: (_r, st) => {
+    const s = lmiSolve(st.lmi);
+    return [s.x[0], s.x[1], s.cost];
+  },
+  kalman1: (_r, st) => {
+    const k = h2Panel(plantSys(st), st.h2kf)!.kal;
+    return [k.P[0][0], k.L[0][0], k.poles[0].re];
+  },
+  lqr1: (_r, st) => {
+    const g = lqrGain(plantSys(st), st.h2kf.rho)!;
+    return [g.K[0][0], g.poles[0].re, settingsLoops(st)!.lqr.m.pm];
+  },
+  zoh: r => [r.disc!.Kd.A[0][0], r.disc!.Kd.B[0][0] * r.disc!.Kd.C[0][0]],
+  // the panel shows the spectral radius |z| of the loop
+  sdgain: r => [r.disc!.rho, NaN],
 };
 
 test('the answers agree with the simulator for the settings of Try it in the simulator', () => {
@@ -69,9 +95,11 @@ test('the answers agree with the simulator for the settings of Try it in the sim
       // only the panel of the exercise and those where its answer is read
       assert.ok(st.panels.includes(panel) && st.panels.includes('quiz'), kind);
       assert.ok(st.panels.length <= 4, `${kind}: ${st.panels}`);
-      const r = analyze(readState(JSON.parse(JSON.stringify(st)))),
-        want = values(kind, n),
-        got = SHOWN[kind](r);
+      const st1 = readState(JSON.parse(JSON.stringify(st))),
+        r = analyze(st1),
+        // (the gain limit of a sampled loop: the panel shows |z|)
+        want = values(kind, n).map((v, i) => (kind === 'sdgain' && i === 0 ? Math.abs(v) : v)),
+        got = SHOWN[kind](r, st1);
       assert.equal(got.length, want.length, kind);
       got.forEach((g, i) => {
         if (!Number.isNaN(g)) assert.ok(near(g, want[i], 0.02), `${kind} ${n} answer ${i}: ${g} vs ${want[i]}`);

@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.72.10** (2026-12-31)
+**Versión 0.73.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -448,6 +448,10 @@ Un ejercicio de autoevaluación es un problema pequeño que se resuelve a mano. 
 | Varias entradas y salidas | **Matriz de ganancias relativas** |
 | Diseño | **Ponderación de la sensibilidad** |
 | Reducción de modelos y control digital | **Valor singular de Hankel de un controlador de primer orden**, **Discretización por el método de Tustin** |
+| Incertidumbre estructurada y μ | **Margen de estabilidad de una ganancia incierta** |
+| Desigualdades matriciales lineales | **Una LMI de dos variables** |
+| Control H2 y LQG | **Filtro de Kalman de una planta de primer orden**, **LQR de una planta de primer orden** |
+| Control de datos muestreados | **Discretización por retenedor de orden cero**, **Límite de ganancia de un lazo muestreado** |
 
 <!-- shot: quiz -->
 ![Un ejercicio de autoevaluación sobre el teorema de la ganancia pequeña, con sus primeros pasos](img/quiz.es.png)

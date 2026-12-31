@@ -19,7 +19,7 @@ flowchart TD
   startup["start-up 990–999"]
   model -->|10| basics
   computing -->|103| basics
-  computing -->|50| model
+  computing -->|51| model
   pagebasics -->|8| basics
   pagebasics -->|4| computing
   pagebasics -->|5| model
@@ -68,11 +68,11 @@ flowchart TD
 |---|---|---|---|---|
 | `050-models.ts` | Example plants, controllers and weights | 034 | 14 | 16 files |
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 061 088 090 092 094 101 103 420 422 426 442 |
-| `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 061 074 075 076 429 492 |
+| `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 061 074 075 076 077 429 492 |
 | `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
 | `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 7 | 060 061 425 |
 | `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 |
-| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 076 408 440 487 490 492 494 |
+| `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 077 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
 | `059-kinds.ts` | The kinds of the settings | 052 | 15 | 17 files |
 | `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 11 | 52 files |
@@ -84,11 +84,12 @@ flowchart TD
 |---|---|---|---|---|
 | `070-response.ts` | Time response | 030 034 | 3 | 072 086 101 |
 | `071-discrete.ts` | Discrete-time systems | 030 031 034 | 7 | 090 106 107 |
-| `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 6 | 076 088 090 092 102 430 |
-| `073-quiz-base.ts` | Self-check exercises: what a kind is made of, and the checking of an entry | 057 060 | 14 | 074 075 076 429 |
-| `074-quiz-loops.ts` | Self-check exercises: sensitivity, margins, norms, uncertainty and robust stability | 020 052 073 | 1 | 076 |
-| `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 076 |
-| `076-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 | 4 | 429 |
+| `072-signals.ts` | The reference, the disturbance and the measurement noise, and the time response | 030 034 056 070 | 6 | 077 088 090 092 102 430 |
+| `073-quiz-base.ts` | Self-check exercises: what a kind is made of, and the checking of an entry | 057 060 | 14 | 074 075 076 077 429 |
+| `074-quiz-loops.ts` | Self-check exercises: sensitivity, margins, norms, uncertainty and robust stability | 020 052 073 | 1 | 077 |
+| `075-quiz-design.ts` | Self-check exercises: Kharitonov, the limits, several loops, weights, reduction and sampling | 020 052 073 | 1 | 077 |
+| `076-quiz-robust2.ts` | Self-check exercises of the second textbook | 052 073 | 1 | 077 |
+| `077-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 076 | 4 | 429 |
 | `080-scenario.ts` | Scenarios and links | 020 060 061 | 2 | 450 990 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 099 103 107 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
@@ -147,7 +148,7 @@ flowchart TD
 | `426-ulft-views.ts` | The panels Structure of the uncertainty and Parameter plane | 020 051 060 090 099 400 402 407 408 410 412 419 | 2 | 427 428 447 |
 | `427-mu-view.ts` | The panel Structured singular value μ | 020 060 090 099 400 402 408 410 412 419 426 | 0 |  |
 | `428-dk-view.ts` | The panel D–K iteration | 020 049 060 090 099 108 400 408 410 412 419 426 | 1 | 445 |
-| `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |
+| `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 077 400 408 420 | 0 |  |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 412 419 | 0 |  |
 | `431-norm-views.ts` | The panel Norms and singular values | 020 032 060 090 400 402 408 410 412 419 | 0 |  |
 | `432-ss-views.ts` | The panels of the models in state space | 020 034 060 090 093 400 407 408 412 | 0 |  |

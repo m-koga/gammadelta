@@ -67,6 +67,10 @@ export type TaskKind = (typeof TASK_KINDS)[number];
 // T: Several inputs and outputs
 // T: Design
 // T: Model reduction and digital control
+// T: Structured uncertainty and μ
+// T: Linear matrix inequalities
+// T: H2 control and LQG
+// T: Sampled-data control
 // T: Design tasks
 /** The topics of the menu Exercises, in the order of the chapters of the textbook: their headings */
 export const TOPIC_NAMES = {
@@ -78,6 +82,10 @@ export const TOPIC_NAMES = {
   mimo: 'Several inputs and outputs',
   design: 'Design',
   impl: 'Model reduction and digital control',
+  mu: 'Structured uncertainty and μ',
+  lmi: 'Linear matrix inequalities',
+  h2: 'H2 control and LQG',
+  sd: 'Sampled-data control',
   task: 'Design tasks',
 } as const;
 /** The topics and their self-check exercises (052) or design tasks (092): each kind in exactly one topic
@@ -95,6 +103,11 @@ export const EXER_TOPICS: {
   { topic: 'mimo', quiz: ['rga'] },
   { topic: 'design', quiz: ['ws'] },
   { topic: 'impl', quiz: ['hankel', 'tustin'] },
+  // the second textbook
+  { topic: 'mu', quiz: ['mukm'] },
+  { topic: 'lmi', quiz: ['lmischur'] },
+  { topic: 'h2', quiz: ['kalman1', 'lqr1'] },
+  { topic: 'sd', quiz: ['zoh', 'sdgain'] },
   { topic: 'task', task: ['lagdelay', 'upole', 'msd', 'twoinertia', 'digital'] },
 ];
 /** What the page knows of a kind of controller */

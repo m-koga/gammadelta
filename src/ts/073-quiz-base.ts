@@ -4,7 +4,7 @@
    A kind (052-quiz-kinds.ts) makes its problem from random numbers seeded by the number of the exercise (the same
    number, the same problem): the lines of its statement and its values. It says what is asked, gives the true answers
    with how close an entry must be, the steps of the solution, and the settings that put the problem in the simulator
-   with the panel that shows its answer. The kinds: 074-quiz-loops.ts and 075-quiz-design.ts; their table: 076-quiz.ts.
+   with the panel that shows its answer. The kinds: 074-quiz-loops.ts, 075-quiz-design.ts and 076-quiz-robust2.ts; their table: 077-quiz.ts.
    The texts are English keys of the dictionary with their values ({name}). */
 import type { PanelId } from './057-panels.ts';
 import type { State } from './060-state.ts';

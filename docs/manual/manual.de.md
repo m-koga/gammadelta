@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.72.10** (2026-12-31)
+**Version 0.73.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -448,6 +448,10 @@ Eine Selbsttest-Übung ist eine kleine Aufgabe, die von Hand gelöst wird. Die W
 | Mehrere Ein- und Ausgänge | **Relative-Gain-Array** |
 | Entwurf | **Gewicht der Empfindlichkeit** |
 | Modellreduktion und digitale Regelung | **Hankel-Singulärwert eines Reglers erster Ordnung**, **Diskretisierung mit dem Tustin-Verfahren** |
+| Strukturierte Unsicherheit und μ | **Stabilitätsreserve einer unsicheren Verstärkung** |
+| Lineare Matrixungleichungen | **Eine LMI mit zwei Variablen** |
+| H2-Regelung und LQG | **Kalman-Filter einer Strecke erster Ordnung**, **LQR einer Strecke erster Ordnung** |
+| Abtastregelung | **Diskretisierung mit Halteglied nullter Ordnung**, **Verstärkungsgrenze einer abgetasteten Schleife** |
 
 <!-- shot: quiz -->
 ![Eine Selbsttest-Übung zum Small-Gain-Theorem mit ihren ersten Schritten](img/quiz.de.png)
