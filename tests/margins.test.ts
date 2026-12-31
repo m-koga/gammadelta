@@ -29,6 +29,18 @@ test('L = 4/(s + 1)^3: gain margin 2 at sqrt(3), phase margin and vector margin'
   assert.ok(Math.abs(m.vm - best) < 1e-8, `${m.vm} vs ${best}`);
 });
 
+test('a pole at zero sets the upper or lower gain limit even outside the positive frequency grid', () => {
+  for (const [L, k] of [
+    [tf([-1], [1, 2]), 2],
+    [tf([2], [1, -1]), 0.5],
+  ] as const) {
+    const m = margins(L);
+    assert.equal(m.wpc, 0);
+    assert.equal(m.gm, k);
+    assert.equal(m.gmDb, 20 * Math.log10(k));
+  }
+});
+
 test('L = 1/s: phase margin 90 at 1, no gain margin', () => {
   const m = margins(tf([1], [1, 0]));
   assert.equal(m.gm, Infinity);

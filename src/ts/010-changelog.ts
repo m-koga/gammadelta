@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.75.1',
+    d: '2027-01-01',
+    en: [
+      'Gain margins now include the zero-frequency stability boundary in Doyle’s LQG example and other loops. The LQG panel shows open gain intervals with seven significant digits.',
+    ],
+    ja: [
+      'Doyle の LQG の例などで、周波数 0 での安定限界をゲイン余裕の計算に含めるよう修正。LQG パネルでは安定なゲインの範囲を開区間で示し、端点を有効数字 7 桁で表示。',
+    ],
+  },
+  {
     v: '0.75.0',
     d: '2026-12-31',
     en: [

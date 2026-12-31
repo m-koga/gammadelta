@@ -18,7 +18,7 @@ flowchart TD
   page["page 420–989"]
   startup["start-up 990–999"]
   model -->|10| basics
-  computing -->|103| basics
+  computing -->|104| basics
   computing -->|51| model
   pagebasics -->|8| basics
   pagebasics -->|4| computing
@@ -41,7 +41,7 @@ flowchart TD
 | `010-changelog.ts` | Change log |  | 1 | 095 482 |
 | `015-languages.ts` | Languages: the languages of the page |  | 1 | 020 410 460 |
 | `020-i18n.ts` | Internationalization: the dictionary and T() | 015 | 7 | 46 files |
-| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 42 files |
+| `030-matrix.ts` | Matrices: arithmetic, linear equations, the matrix exponential and eigenvalues |  | 20 | 43 files |
 | `031-complex.ts` | Complex matrices | 030 | 14 | 032 034 035 045 071 083 089 |
 | `032-svd.ts` | The singular value decomposition | 030 031 | 6 | 035 038 043 048 082 083 084 090 099 105 431 |
 | `033-riccati.ts` | Lyapunov and Riccati equations | 030 | 10 | 035 036 037 038 082 100 102 103 105 |
@@ -94,7 +94,7 @@ flowchart TD
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 099 103 107 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
-| `085-margins.ts` | Stability margins of a SISO loop | 034 | 3 | 090 103 |
+| `085-margins.ts` | Stability margins of a SISO loop | 030 034 | 4 | 090 103 |
 | `086-specs.ts` | Design specifications | 034 035 070 | 7 | 090 092 099 105 106 107 |
 | `087-uncertainty.ts` | Models of uncertainty: a set of plants and the weight that covers it | 034 | 9 | 088 090 093 099 422 |
 | `088-robust.ts` | Robust stability and the plants of the set | 030 034 035 051 056 060 072 087 | 7 | 090 092 |

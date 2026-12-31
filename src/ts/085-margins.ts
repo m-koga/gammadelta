@@ -8,7 +8,8 @@
    - phase margin: at each gain crossover (|L| = 1), 180° − |∠L| (∠L the principal value in (−180°, 180°]); the
      smallest one;
    - vector margin (modulus margin): the distance of the Nyquist plot from −1, min |1 + L| = 1/‖S‖∞.
-   The crossings are found on a fine logarithmic grid and refined by bisection. */
+   Check DC separately. Positive-frequency crossings are refined by bisection on a logarithmic grid. */
+import { solve } from './030-matrix.ts';
 import { freq, type SS } from './034-ss.ts';
 
 export interface Margins {
@@ -52,19 +53,40 @@ type Point = { re: number; im: number };
 function gainMargin(L: SS, ws: number[], vs: Point[]) {
   let gm = Infinity,
     gmDb = Infinity,
-    wpc = NaN;
+    wpc = NaN,
+    low = 0,
+    high = Infinity;
+  function consider(g: number, w: number) {
+    if (g < 1) low = Math.max(low, g);
+    if (g > 1) high = Math.min(high, g);
+    const db = 20 * Math.log10(g);
+    if (Math.abs(db) < Math.abs(gmDb)) [gm, gmDb, wpc] = [g, db, w];
+  }
+  // At DC, 1 + k L(0) = 0 can put a closed-loop pole at the origin (Doyle's example).
+  // An open-loop integrator makes the DC solve singular; keep scanning positive frequencies.
+  try {
+    const x = L.n ? solve(L.A, L.B) : [];
+    let dc = L.D[0][0],
+      scale = Math.abs(dc);
+    for (let i = 0; i < L.n; i++) {
+      const term = L.C[0][i] * x[i][0];
+      dc -= term;
+      scale += Math.abs(term);
+    }
+    // Ignore cancellation noise in D - C A⁻¹ B (e.g. Doyle's LQR), not small gains in general.
+    if (dc < -1e-12 * scale) consider(-1 / dc, 0);
+  } catch (err) {
+    if (!(err instanceof Error && err.message === 'singular matrix')) throw err;
+  }
   for (let i = 1; i < ws.length; i++) {
     const a = vs[i - 1],
       b = vs[i];
     if (!(a.im * b.im <= 0 && (a.re < 0 || b.re < 0) && !(a.im === 0 && b.im === 0))) continue;
     const w = refine(x => value(L, x).im, ws[i - 1], ws[i]),
       v = value(L, w);
-    if (v.re >= 0) continue;
-    const g = 1 / Math.hypot(v.re, v.im),
-      db = 20 * Math.log10(g);
-    if (Math.abs(db) < Math.abs(gmDb)) [gm, gmDb, wpc] = [g, db, w];
+    if (v.re < 0) consider(1 / Math.hypot(v.re, v.im), w);
   }
-  return { gm, gmDb, wpc };
+  return { gm, gmDb, wpc, low, high };
 }
 
 // the phase margin: at each gain crossover (|L| − 1 changes sign) 180° − |∠L|, the smallest
@@ -114,12 +136,22 @@ function vectorMargin(L: SS, ws: number[], vs: Point[], step: number) {
   return dist(lw) < vm ? { vm: dist(lw), wvm: 10 ** lw } : { vm, wvm };
 }
 
-/** The margins of the loop L (SISO) over the frequencies 10^lo … 10^hi */
+/** The margins of the loop L (SISO) over 10^lo … 10^hi, including DC for the gain margin */
 export function margins(L: SS, lo = -4, hi = 6, n = 3000): Margins {
+  return marginsWithInterval(L, lo, hi, n).margins;
+}
+
+/** Use the same critical gains for the nearest margin in dB and the interval around unit gain. */
+export function marginsWithInterval(L: SS, lo: number, hi: number, n: number) {
   if (L.m !== 1 || L.p !== 1) throw new Error('margins: the loop must be SISO');
   const ws = Array.from({ length: n }, (_, i) => 10 ** (lo + ((hi - lo) * i) / (n - 1))),
     vs = ws.map(w => value(L, w));
-  return { ...gainMargin(L, ws, vs), ...phaseMargin(L, ws, vs), ...vectorMargin(L, ws, vs, (hi - lo) / (n - 1)) };
+  const { low, high, ...gain } = gainMargin(L, ws, vs);
+  return {
+    low,
+    high,
+    margins: { ...gain, ...phaseMargin(L, ws, vs), ...vectorMargin(L, ws, vs, (hi - lo) / (n - 1)) },
+  };
 }
 
 /** The phase of L in degrees on the frequencies w, unwrapped (continuous from the first frequency) */

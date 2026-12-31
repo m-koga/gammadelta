@@ -11,7 +11,7 @@
 import { eig, inv, type Mat, mul, sub, transpose } from './030-matrix.ts';
 import { care } from './033-riccati.ts';
 import { freq, series, ss, type SS } from './034-ss.ts';
-import { margins } from './085-margins.ts';
+import { marginsWithInterval } from './085-margins.ts';
 import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
 import { logspace } from './082-controller.ts';
@@ -42,42 +42,8 @@ export function lqgGeneral(sys: { A: Mat; B: Mat; C: Mat }, o: { Q: Mat; R: Mat;
  *  that keep kL stable from the crossings of the negative real axis (0 and ∞ when there are none on that side), the
  *  phase margin in degrees and the least |1 + L| */
 export function loopMargins(L: SS, lo = -3, hi = 6, n = 4000) {
-  const m = margins(L, lo, hi, n),
-    ws = Array.from({ length: n }, (_, i) => 10 ** (lo + ((hi - lo) * i) / (n - 1))),
-    val = (w: number) => {
-      const F = freq(L, w);
-      return { re: F.re[0][0], im: F.im[0][0] };
-    },
-    vs = ws.map(val),
-    crit: number[] = [];
-  for (let i = 1; i < n; i++) {
-    const a = vs[i - 1],
-      b = vs[i];
-    if (a.im * b.im > 0 || (a.re >= 0 && b.re >= 0)) continue;
-    // the crossing by linear interpolation of Im between the two points, refined by bisection
-    let w0 = ws[i - 1],
-      w1 = ws[i],
-      f0 = a.im;
-    for (let k = 0; k < 50; k++) {
-      const wm = Math.sqrt(w0 * w1),
-        fm = val(wm).im;
-      if (f0 * fm <= 0) w1 = wm;
-      else {
-        w0 = wm;
-        f0 = fm;
-      }
-    }
-    const x = val(Math.sqrt(w0 * w1)).re;
-    if (x < 0) crit.push(1 / -x);
-  }
-  const below = crit.filter(k => k < 1),
-    above = crit.filter(k => k > 1);
-  return {
-    low: below.length ? Math.max(...below) : 0,
-    high: above.length ? Math.min(...above) : Infinity,
-    pm: m.pm,
-    vm: m.vm,
-  };
+  const { low, high, margins: m } = marginsWithInterval(L, lo, hi, n);
+  return { low, high, pm: m.pm, vm: m.vm };
 }
 /** The settings of the panel LQG and loop transfer recovery: the intensities W and V, the weight ρ of u, and the
  *  recovery parameters q (the filter of the process noise W + q²) */

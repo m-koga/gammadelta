@@ -26,7 +26,12 @@ test("Doyle's example: the gains of its closed form, and margins that vanish as 
     C = [[1, 0]],
     G = ss(A, B, C, [[0]]);
   let prevPm = Infinity;
-  for (const q of [0, 100, 10000]) {
+  // Lower endpoints from an independent sweep of the closed-loop poles.
+  for (const [q, low] of [
+    [0, 0.924306090567],
+    [100, 0.938071771925],
+    [10000, 0.990486218881],
+  ]) {
     const d = lqgGeneral(
         { A, B, C },
         {
@@ -46,7 +51,10 @@ test("Doyle's example: the gains of its closed form, and margins that vanish as 
     const lqr = loopMargins(ss(A, B, d.K, [[0]])),
       lqg = loopMargins(series(G, d.ctrl));
     assert.ok(lqr.low <= 0.5 + 1e-9 && lqr.high === Infinity && lqr.pm >= 60 - 1e-6 && lqr.vm >= 1 - 1e-6);
-    assert.ok(lqg.pm < prevPm && lqg.low > 0.9);
+    assert.ok(lqg.pm < prevPm);
+    assert.ok(Math.abs(lqg.low - low) < 1e-9, `q=${q}: low ${lqg.low}`);
+    // det(-Acl(k)) = 1 + (1 - k) f². The opposite boundary is a nonzero-frequency crossing.
+    assert.ok(Math.abs(lqg.high - (1 + 1 / f ** 2)) < 1e-10, `q=${q}: high ${lqg.high}`);
     prevPm = lqg.pm;
   }
   assert.ok(prevPm < 0.1);

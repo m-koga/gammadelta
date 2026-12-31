@@ -142,7 +142,7 @@ function marginTable(r: Result, d: Loops, km: (number | null)[] | null) {
     const tr = el('tr');
     tr.append(
       el('td', '', name),
-      el('td', 'v', m ? `[${num(m.low)}, ${m.high === Infinity ? '∞)' : num(m.high) + ']'}` : '—'),
+      el('td', 'v', m ? `(${num(m.low, 7)}, ${num(m.high, 7)})` : '—'),
       el('td', 'v', m ? num(m.pm) : '—'),
       el('td', 'v', m ? num(m.vm) : '—'),
       el('td', 'v', k),
