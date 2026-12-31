@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.74.0** (2026-12-31)
+**Version 0.75.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -440,18 +440,11 @@ A self-check exercise is a small problem solved by hand. Choosing a kind shows o
 
 | Topic | Kinds |
 |---|---|
-| Sensitivity and margins | **Sensitivity of a first-order loop**, **Gain crossover and phase margin** |
-| Norms and singular values | **H∞ and H2 norms of a first-order system**, **Resonance peak of a second-order system**, **Singular values of a matrix** |
-| Models of uncertainty | **Relative error of a dead time**, **Nominal gain of an uncertain gain** |
-| Robust stability | **Small-gain theorem**, **Kharitonov's theorem** |
-| Robust performance and the limits | **Bode's sensitivity integral**, **Limit of an unstable zero** |
-| Several inputs and outputs | **Relative gain array** |
-| Design | **Weight of the sensitivity** |
-| Model reduction and digital control | **Hankel singular value of a first-order controller**, **Discretization by Tustin's method** |
-| Structured uncertainty and μ | **Stability margin of an uncertain gain** |
-| Linear matrix inequalities | **An LMI of two variables** |
-| H2 control and LQG | **Kalman filter of a first-order plant**, **LQR of a first-order plant** |
-| Sampled-data control | **Discretization by the zero-order hold**, **Gain limit of a sampled loop** |
+| Sensitivity, norms and uncertainty | **Sensitivity of a first-order loop**, **Gain crossover and phase margin**, **H∞ and H2 norms of a first-order system**, **Resonance peak of a second-order system**, **Singular values of a matrix**, **Relative error of a dead time**, **Nominal gain of an uncertain gain** |
+| Robust stability and performance | **Small-gain theorem**, **Kharitonov's theorem**, **Bode's sensitivity integral**, **Limit of an unstable zero**, **Relative gain array** |
+| Design and implementation | **Weight of the sensitivity**, **Hankel singular value of a first-order controller**, **Discretization by Tustin's method** |
+| μ and LMIs | **Stability margin of an uncertain gain**, **An LMI of two variables** |
+| H2 control, LQG and sampled data | **Kalman filter of a first-order plant**, **LQR of a first-order plant**, **Discretization by the zero-order hold**, **Gain limit of a sampled loop** |
 
 <!-- shot: quiz -->
 ![A self-check exercise on the small-gain theorem, with its first steps](img/quiz.en.png)

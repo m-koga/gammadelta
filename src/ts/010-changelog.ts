@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.75.0',
+    d: '2026-12-31',
+    en: [
+      'The menu Exercises puts its 26 exercises under six topics instead of thirteen, in the order of the two textbooks: sensitivity, norms and uncertainty; robust stability and performance; design and implementation; μ and LMIs; H2 control, LQG and sampled data; design tasks.',
+      'Development: the manuals name every topic of the menu Exercises (tests/manual.test.ts).',
+    ],
+    ja: [
+      'メニュー「演習」の 26 の演習を、13 の話題から 6 つの話題にまとめた（2 冊の教科書の順）：感度関数・ノルム・不確かさ、ロバスト安定と性能、設計と実装、μ と LMI、H2 制御・LQG・サンプル値、設計課題。',
+      '開発：マニュアルが「演習」のすべての話題を挙げることを tests/manual.test.ts が確かめる。',
+    ],
+  },
+  {
     v: '0.74.0',
     d: '2026-12-31',
     en: [

@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.74.0** (2026-12-31)
+**Version 0.75.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -440,18 +440,11 @@ Eine Selbsttest-Übung ist eine kleine Aufgabe, die von Hand gelöst wird. Die W
 
 | Thema | Arten |
 |---|---|
-| Empfindlichkeit und Reserven | **Empfindlichkeit eines Kreises erster Ordnung**, **Durchtrittsfrequenz und Phasenreserve** |
-| Normen und Singulärwerte | **H∞- und H2-Norm eines Systems erster Ordnung**, **Resonanzüberhöhung eines Systems zweiter Ordnung**, **Singulärwerte einer Matrix** |
-| Modelle der Unsicherheit | **Relativer Fehler einer Totzeit**, **Nennverstärkung einer unsicheren Verstärkung** |
-| Robuste Stabilität | **Small-Gain-Theorem**, **Satz von Kharitonov** |
-| Robuste Güte und Grenzen | **Bodesches Empfindlichkeitsintegral**, **Grenze durch eine instabile Nullstelle** |
-| Mehrere Ein- und Ausgänge | **Relative-Gain-Array** |
-| Entwurf | **Gewicht der Empfindlichkeit** |
-| Modellreduktion und digitale Regelung | **Hankel-Singulärwert eines Reglers erster Ordnung**, **Diskretisierung mit dem Tustin-Verfahren** |
-| Strukturierte Unsicherheit und μ | **Stabilitätsreserve einer unsicheren Verstärkung** |
-| Lineare Matrixungleichungen | **Eine LMI mit zwei Variablen** |
-| H2-Regelung und LQG | **Kalman-Filter einer Strecke erster Ordnung**, **LQR einer Strecke erster Ordnung** |
-| Abtastregelung | **Diskretisierung mit Halteglied nullter Ordnung**, **Verstärkungsgrenze einer abgetasteten Schleife** |
+| Empfindlichkeit, Normen und Unsicherheit | **Empfindlichkeit eines Kreises erster Ordnung**, **Durchtrittsfrequenz und Phasenreserve**, **H∞- und H2-Norm eines Systems erster Ordnung**, **Resonanzüberhöhung eines Systems zweiter Ordnung**, **Singulärwerte einer Matrix**, **Relativer Fehler einer Totzeit**, **Nennverstärkung einer unsicheren Verstärkung** |
+| Robuste Stabilität und Güte | **Small-Gain-Theorem**, **Satz von Kharitonov**, **Bodesches Empfindlichkeitsintegral**, **Grenze durch eine instabile Nullstelle**, **Relative-Gain-Array** |
+| Entwurf und Umsetzung | **Gewicht der Empfindlichkeit**, **Hankel-Singulärwert eines Reglers erster Ordnung**, **Diskretisierung mit dem Tustin-Verfahren** |
+| μ und LMIs | **Stabilitätsreserve einer unsicheren Verstärkung**, **Eine LMI mit zwei Variablen** |
+| H2-Regelung, LQG und Abtastregelung | **Kalman-Filter einer Strecke erster Ordnung**, **LQR einer Strecke erster Ordnung**, **Diskretisierung mit Halteglied nullter Ordnung**, **Verstärkungsgrenze einer abgetasteten Schleife** |
 
 <!-- shot: quiz -->
 ![Eine Selbsttest-Übung zum Small-Gain-Theorem mit ihren ersten Schritten](img/quiz.de.png)

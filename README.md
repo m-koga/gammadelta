@@ -135,7 +135,9 @@ the sources in `src/`.
 
 ### Exercises
 
-The menu **Exercises** lists every kind of exercise by topic, in the order of the textbook; choosing one opens its
+The menu **Exercises** lists every kind of exercise under six topics, in the order of the textbooks (sensitivity, norms
+and uncertainty; robust stability and performance; design and implementation; μ and LMIs; H2 control, LQG and sampled
+data; design tasks); choosing one opens its
 panel with the panels it needs and closes the others. Every exercise is made from an exercise number (the same number
 gives the same problem).
 

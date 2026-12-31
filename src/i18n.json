@@ -5279,39 +5279,6 @@
   "pt": "Exercício de autoavaliação",
   "ru": "Упражнение для самопроверки"
  },
- "Sensitivity and margins": {
-  "ja": "感度関数と安定余裕",
-  "zh": "灵敏度函数与稳定裕度",
-  "ko": "감도 함수와 안정 여유",
-  "th": "ความไวและส่วนเผื่อ",
-  "fr": "Sensibilité et marges",
-  "de": "Empfindlichkeit und Reserven",
-  "es": "Sensibilidad y márgenes",
-  "pt": "Sensibilidade e margens",
-  "ru": "Чувствительность и запасы"
- },
- "Models of uncertainty": {
-  "ja": "不確かさのモデル",
-  "zh": "不确定性的模型",
-  "ko": "불확실성의 모델",
-  "th": "แบบจำลองความไม่แน่นอน",
-  "fr": "Modèles d’incertitude",
-  "de": "Modelle der Unsicherheit",
-  "es": "Modelos de incertidumbre",
-  "pt": "Modelos de incerteza",
-  "ru": "Модели неопределённости"
- },
- "Several inputs and outputs": {
-  "ja": "多入出力系",
-  "zh": "多输入多输出",
-  "ko": "다입력 다출력",
-  "th": "หลายอินพุตหลายเอาต์พุต",
-  "fr": "Plusieurs entrées et sorties",
-  "de": "Mehrere Ein- und Ausgänge",
-  "es": "Varias entradas y salidas",
-  "pt": "Várias entradas e saídas",
-  "ru": "Несколько входов и выходов"
- },
  "Model reduction and digital control": {
   "ja": "低次元化とディジタル制御",
   "zh": "降阶与数字控制",
@@ -10757,17 +10724,6 @@
   "pt": "Desigualdades matriciais lineares",
   "ru": "Линейные матричные неравенства"
  },
- "H2 control and LQG": {
-  "ja": "H2 制御と LQG",
-  "zh": "H2 控制与 LQG",
-  "ko": "H2 제어와 LQG",
-  "th": "การควบคุม H2 และ LQG",
-  "fr": "Commande H2 et LQG",
-  "de": "H2-Regelung und LQG",
-  "es": "Control H2 y LQG",
-  "pt": "Controle H2 e LQG",
-  "ru": "H2-управление и LQG"
- },
  "Robustness analysis": {
   "ja": "ロバスト性の解析",
   "zh": "鲁棒性分析",
@@ -10811,5 +10767,60 @@
   "es": "Evaluación y comparación",
   "pt": "Avaliação e comparação",
   "ru": "Оценка и сравнение"
+ },
+ "Sensitivity, norms and uncertainty": {
+  "ja": "感度関数・ノルム・不確かさ",
+  "zh": "灵敏度函数、范数与不确定性",
+  "ko": "감도 함수·노름·불확실성",
+  "th": "ความไว นอร์ม และความไม่แน่นอน",
+  "fr": "Sensibilité, normes et incertitude",
+  "de": "Empfindlichkeit, Normen und Unsicherheit",
+  "es": "Sensibilidad, normas e incertidumbre",
+  "pt": "Sensibilidade, normas e incerteza",
+  "ru": "Чувствительность, нормы и неопределённость"
+ },
+ "Robust stability and performance": {
+  "ja": "ロバスト安定と性能",
+  "zh": "鲁棒稳定性与性能",
+  "ko": "강인 안정성과 성능",
+  "th": "เสถียรภาพและสมรรถนะแบบคงทน",
+  "fr": "Stabilité et performance robustes",
+  "de": "Robuste Stabilität und Güte",
+  "es": "Estabilidad y desempeño robustos",
+  "pt": "Estabilidade e desempenho robustos",
+  "ru": "Робастная устойчивость и качество"
+ },
+ "Design and implementation": {
+  "ja": "設計と実装",
+  "zh": "设计与实现",
+  "ko": "설계와 구현",
+  "th": "การออกแบบและการนำไปใช้",
+  "fr": "Conception et mise en œuvre",
+  "de": "Entwurf und Umsetzung",
+  "es": "Diseño e implementación",
+  "pt": "Projeto e implementação",
+  "ru": "Синтез и реализация"
+ },
+ "μ and LMIs": {
+  "ja": "μ と LMI",
+  "zh": "μ 与 LMI",
+  "ko": "μ와 LMI",
+  "th": "μ และ LMI",
+  "fr": "μ et LMI",
+  "de": "μ und LMIs",
+  "es": "μ y LMI",
+  "pt": "μ e LMIs",
+  "ru": "μ и ЛМН"
+ },
+ "H2 control, LQG and sampled data": {
+  "ja": "H2 制御・LQG・サンプル値",
+  "zh": "H2 控制、LQG 与采样控制",
+  "ko": "H2 제어·LQG·샘플값 제어",
+  "th": "การควบคุม H2, LQG และแบบข้อมูลชักตัวอย่าง",
+  "fr": "Commande H2, LQG et échantillonnée",
+  "de": "H2-Regelung, LQG und Abtastregelung",
+  "es": "Control H2, LQG y datos muestreados",
+  "pt": "Controle H2, LQG e amostrado",
+  "ru": "H2-управление, LQG и выборка"
  }
 }

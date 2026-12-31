@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.74.0** (2026-12-31)
+**Versão 0.75.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -440,18 +440,11 @@ Um exercício de autoavaliação é um problema pequeno resolvido à mão. Escol
 
 | Tema | Tipos |
 |---|---|
-| Sensibilidade e margens | **Sensibilidade de uma malha de primeira ordem**, **Frequência de cruzamento de ganho e margem de fase** |
-| Normas e valores singulares | **Normas H∞ e H2 de um sistema de primeira ordem**, **Pico de ressonância de um sistema de segunda ordem**, **Valores singulares de uma matriz** |
-| Modelos de incerteza | **Erro relativo de um tempo morto**, **Ganho nominal de um ganho incerto** |
-| Estabilidade robusta | **Teorema do pequeno ganho**, **Teorema de Kharitonov** |
-| Desempenho robusto e limites | **Integral de sensibilidade de Bode**, **Limite devido a um zero instável** |
-| Várias entradas e saídas | **Matriz de ganhos relativos** |
-| Projeto | **Ponderação da sensibilidade** |
-| Redução de modelos e controle digital | **Valor singular de Hankel de um controlador de primeira ordem**, **Discretização pelo método de Tustin** |
-| Incerteza estruturada e μ | **Margem de estabilidade de um ganho incerto** |
-| Desigualdades matriciais lineares | **Uma LMI de duas variáveis** |
-| Controle H2 e LQG | **Filtro de Kalman de uma planta de primeira ordem**, **LQR de uma planta de primeira ordem** |
-| Controle amostrado | **Discretização por segurador de ordem zero**, **Limite de ganho de uma malha amostrada** |
+| Sensibilidade, normas e incerteza | **Sensibilidade de uma malha de primeira ordem**, **Frequência de cruzamento de ganho e margem de fase**, **Normas H∞ e H2 de um sistema de primeira ordem**, **Pico de ressonância de um sistema de segunda ordem**, **Valores singulares de uma matriz**, **Erro relativo de um tempo morto**, **Ganho nominal de um ganho incerto** |
+| Estabilidade e desempenho robustos | **Teorema do pequeno ganho**, **Teorema de Kharitonov**, **Integral de sensibilidade de Bode**, **Limite devido a um zero instável**, **Matriz de ganhos relativos** |
+| Projeto e implementação | **Ponderação da sensibilidade**, **Valor singular de Hankel de um controlador de primeira ordem**, **Discretização pelo método de Tustin** |
+| μ e LMIs | **Margem de estabilidade de um ganho incerto**, **Uma LMI de duas variáveis** |
+| Controle H2, LQG e amostrado | **Filtro de Kalman de uma planta de primeira ordem**, **LQR de uma planta de primeira ordem**, **Discretização por segurador de ordem zero**, **Limite de ganho de uma malha amostrada** |
 
 <!-- shot: quiz -->
 ![Um exercício de autoavaliação sobre o teorema do pequeno ganho, com seus primeiros passos](img/quiz.pt.png)

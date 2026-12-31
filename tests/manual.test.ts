@@ -47,7 +47,7 @@ test('every link to a section reaches a heading, and the page has the manual of 
 test('the manuals name every plant, panel, section of the settings, controller, exercise, export and menu', async () => {
   const { MODELS } = await import('../src/ts/050-models.ts'),
     { ANALYSIS_TOPICS, PANEL_IDS, panelName, PLOT_GROUPS } = await import('../src/ts/057-panels.ts'),
-    { CARD_NAMES, CONTROLLERS } = await import('../src/ts/059-kinds.ts'),
+    { CARD_NAMES, CONTROLLERS, TOPIC_NAMES } = await import('../src/ts/059-kinds.ts'),
     { TASKS } = await import('../src/ts/092-task.ts'),
     { QUIZ_NAMES } = await import('../src/ts/052-quiz-kinds.ts'),
     dict = JSON.parse(fs.readFileSync(new URL('../src/i18n.json', import.meta.url), 'utf8')) as Record<
@@ -64,6 +64,7 @@ test('the manuals name every plant, panel, section of the settings, controller, 
       ...PANEL_IDS.map((id): [string, string] => ['panel', panelName(id)]),
       ...Object.values(PLOT_GROUPS).map((n): [string, string] => ['group of Plots to show', n]),
       ...Object.values(ANALYSIS_TOPICS).map((n): [string, string] => ['topic of Analysis and design', n]),
+      ...Object.values(TOPIC_NAMES).map((n): [string, string] => ['topic of Exercises', n]),
       ...Object.values(CARD_NAMES).map((n): [string, string] => ['section', n]),
       ...Object.values(CONTROLLERS).map((c): [string, string] => ['controller', c.name]),
       ...Object.values(QUIZ_NAMES).map((n): [string, string] => ['self-check exercise', n]),

@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.74.0** (2026-12-31)
+**Versión 0.75.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -440,18 +440,11 @@ Un ejercicio de autoevaluación es un problema pequeño que se resuelve a mano. 
 
 | Tema | Tipos |
 |---|---|
-| Sensibilidad y márgenes | **Sensibilidad de un lazo de primer orden**, **Frecuencia de cruce de ganancia y margen de fase** |
-| Normas y valores singulares | **Normas H∞ y H2 de un sistema de primer orden**, **Pico de resonancia de un sistema de segundo orden**, **Valores singulares de una matriz** |
-| Modelos de incertidumbre | **Error relativo de un tiempo muerto**, **Ganancia nominal de una ganancia incierta** |
-| Estabilidad robusta | **Teorema de la ganancia pequeña**, **Teorema de Kharitonov** |
-| Desempeño robusto y límites | **Integral de sensibilidad de Bode**, **Límite por un cero inestable** |
-| Varias entradas y salidas | **Matriz de ganancias relativas** |
-| Diseño | **Ponderación de la sensibilidad** |
-| Reducción de modelos y control digital | **Valor singular de Hankel de un controlador de primer orden**, **Discretización por el método de Tustin** |
-| Incertidumbre estructurada y μ | **Margen de estabilidad de una ganancia incierta** |
-| Desigualdades matriciales lineales | **Una LMI de dos variables** |
-| Control H2 y LQG | **Filtro de Kalman de una planta de primer orden**, **LQR de una planta de primer orden** |
-| Control de datos muestreados | **Discretización por retenedor de orden cero**, **Límite de ganancia de un lazo muestreado** |
+| Sensibilidad, normas e incertidumbre | **Sensibilidad de un lazo de primer orden**, **Frecuencia de cruce de ganancia y margen de fase**, **Normas H∞ y H2 de un sistema de primer orden**, **Pico de resonancia de un sistema de segundo orden**, **Valores singulares de una matriz**, **Error relativo de un tiempo muerto**, **Ganancia nominal de una ganancia incierta** |
+| Estabilidad y desempeño robustos | **Teorema de la ganancia pequeña**, **Teorema de Kharitonov**, **Integral de sensibilidad de Bode**, **Límite por un cero inestable**, **Matriz de ganancias relativas** |
+| Diseño e implementación | **Ponderación de la sensibilidad**, **Valor singular de Hankel de un controlador de primer orden**, **Discretización por el método de Tustin** |
+| μ y LMI | **Margen de estabilidad de una ganancia incierta**, **Una LMI de dos variables** |
+| Control H2, LQG y datos muestreados | **Filtro de Kalman de una planta de primer orden**, **LQR de una planta de primer orden**, **Discretización por retenedor de orden cero**, **Límite de ganancia de un lazo muestreado** |
 
 <!-- shot: quiz -->
 ![Un ejercicio de autoevaluación sobre el teorema de la ganancia pequeña, con sus primeros pasos](img/quiz.es.png)

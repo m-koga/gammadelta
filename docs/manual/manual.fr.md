@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.74.0** (2026-12-31)
+**Version 0.75.0** (2026-12-31)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -440,18 +440,11 @@ Un exercice d’autoévaluation est un petit problème à résoudre à la main. 
 
 | Thème | Types |
 |---|---|
-| Sensibilité et marges | **Sensibilité d’une boucle du premier ordre**, **Pulsation de coupure et marge de phase** |
-| Normes et valeurs singulières | **Normes H∞ et H2 d’un système du premier ordre**, **Pic de résonance d’un système du second ordre**, **Valeurs singulières d’une matrice** |
-| Modèles d’incertitude | **Erreur relative d’un retard pur**, **Gain nominal d’un gain incertain** |
-| Stabilité robuste | **Théorème du petit gain**, **Théorème de Kharitonov** |
-| Performance robuste et limites | **Intégrale de sensibilité de Bode**, **Limite due à un zéro instable** |
-| Plusieurs entrées et sorties | **Matrice des gains relatifs** |
-| Conception | **Pondération de la sensibilité** |
-| Réduction de modèle et commande numérique | **Valeur singulière de Hankel d’un correcteur du premier ordre**, **Discrétisation par la méthode de Tustin** |
-| Incertitude structurée et μ | **Marge de stabilité d’un gain incertain** |
-| Inégalités matricielles linéaires | **Une LMI à deux variables** |
-| Commande H2 et LQG | **Filtre de Kalman d’un système du premier ordre**, **LQR d’un système du premier ordre** |
-| Commande échantillonnée | **Discrétisation par bloqueur d’ordre zéro**, **Limite de gain d’une boucle échantillonnée** |
+| Sensibilité, normes et incertitude | **Sensibilité d’une boucle du premier ordre**, **Pulsation de coupure et marge de phase**, **Normes H∞ et H2 d’un système du premier ordre**, **Pic de résonance d’un système du second ordre**, **Valeurs singulières d’une matrice**, **Erreur relative d’un retard pur**, **Gain nominal d’un gain incertain** |
+| Stabilité et performance robustes | **Théorème du petit gain**, **Théorème de Kharitonov**, **Intégrale de sensibilité de Bode**, **Limite due à un zéro instable**, **Matrice des gains relatifs** |
+| Conception et mise en œuvre | **Pondération de la sensibilité**, **Valeur singulière de Hankel d’un correcteur du premier ordre**, **Discrétisation par la méthode de Tustin** |
+| μ et LMI | **Marge de stabilité d’un gain incertain**, **Une LMI à deux variables** |
+| Commande H2, LQG et échantillonnée | **Filtre de Kalman d’un système du premier ordre**, **LQR d’un système du premier ordre**, **Discrétisation par bloqueur d’ordre zéro**, **Limite de gain d’une boucle échantillonnée** |
 
 <!-- shot: quiz -->
 ![Un exercice d’autoévaluation sur le théorème du petit gain, avec ses premières étapes](img/quiz.fr.png)

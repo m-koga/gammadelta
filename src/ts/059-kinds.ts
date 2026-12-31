@@ -59,33 +59,19 @@ export type NormSys = keyof typeof NORM_NAMES;
 export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay', 'upole', 'msd', 'digital'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
 
-// T: Sensitivity and margins
-// T: Norms and singular values
-// T: Models of uncertainty
-// T: Robust stability
-// T: Robust performance and the limits
-// T: Several inputs and outputs
-// T: Design
-// T: Model reduction and digital control
-// T: Structured uncertainty and μ
-// T: Linear matrix inequalities
-// T: H2 control and LQG
-// T: Sampled-data control
+// T: Sensitivity, norms and uncertainty
+// T: Robust stability and performance
+// T: Design and implementation
+// T: μ and LMIs
+// T: H2 control, LQG and sampled data
 // T: Design tasks
-/** The topics of the menu Exercises, in the order of the chapters of the textbook: their headings */
+/** The topics of the menu Exercises, in the order of the chapters of the textbooks: their headings */
 export const TOPIC_NAMES = {
-  st: 'Sensitivity and margins',
-  norms: 'Norms and singular values',
-  unc: 'Models of uncertainty',
-  rs: 'Robust stability',
-  rp: 'Robust performance and the limits',
-  mimo: 'Several inputs and outputs',
-  design: 'Design',
-  impl: 'Model reduction and digital control',
-  mu: 'Structured uncertainty and μ',
-  lmi: 'Linear matrix inequalities',
-  h2: 'H2 control and LQG',
-  sd: 'Sampled-data control',
+  basics: 'Sensitivity, norms and uncertainty',
+  robust: 'Robust stability and performance',
+  design: 'Design and implementation',
+  mulmi: 'μ and LMIs',
+  h2sd: 'H2 control, LQG and sampled data',
   task: 'Design tasks',
 } as const;
 /** The topics and their self-check exercises (052) or design tasks (092): each kind in exactly one topic
@@ -95,19 +81,13 @@ export const EXER_TOPICS: {
   quiz?: QuizType[];
   task?: Exclude<TaskKind, 'none'>[];
 }[] = [
-  { topic: 'st', quiz: ['sens1', 'margins'] },
-  { topic: 'norms', quiz: ['norm1', 'peak2', 'svd'] },
-  { topic: 'unc', quiz: ['delay', 'gainunc'] },
-  { topic: 'rs', quiz: ['smallgain', 'kharitonov'] },
-  { topic: 'rp', quiz: ['bode', 'rhpzero'] },
-  { topic: 'mimo', quiz: ['rga'] },
-  { topic: 'design', quiz: ['ws'] },
-  { topic: 'impl', quiz: ['hankel', 'tustin'] },
-  // the second textbook
-  { topic: 'mu', quiz: ['mukm'] },
-  { topic: 'lmi', quiz: ['lmischur'] },
-  { topic: 'h2', quiz: ['kalman1', 'lqr1'] },
-  { topic: 'sd', quiz: ['zoh', 'sdgain'] },
+  // the first textbook: chapters 2 to 4, 5 to 7, 9 to 14
+  { topic: 'basics', quiz: ['sens1', 'margins', 'norm1', 'peak2', 'svd', 'delay', 'gainunc'] },
+  { topic: 'robust', quiz: ['smallgain', 'kharitonov', 'bode', 'rhpzero', 'rga'] },
+  { topic: 'design', quiz: ['ws', 'hankel', 'tustin'] },
+  // the second textbook: parts I and II, parts III and IV
+  { topic: 'mulmi', quiz: ['mukm', 'lmischur'] },
+  { topic: 'h2sd', quiz: ['kalman1', 'lqr1', 'zoh', 'sdgain'] },
   { topic: 'task', task: ['lagdelay', 'upole', 'msd', 'twoinertia', 'digital'] },
 ];
 /** What the page knows of a kind of controller */
