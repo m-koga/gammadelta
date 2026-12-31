@@ -3,7 +3,7 @@
 // The parser of expressions and matrices
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evalExpr, InputError, matrixText, parseMatrix, TextReader } from '../src/ts/040-parser.ts';
+import { evalExpr, InputError, matrixRows, matrixText, parseMatrix, TextReader } from '../src/ts/040-parser.ts';
 
 test('expressions', () => {
   assert.equal(evalExpr('1 + 2*3'), 7);
@@ -29,6 +29,13 @@ test('the reader of a text: the next character after spaces, numbers and names',
   assert.throws(() => r.name(), /Cannot read/);
   r.skip();
   assert.equal(r.peek(), undefined);
+});
+
+test('the rows of the text of a matrix: brackets taken off, rows by ; or a new line, empty rows left out', () => {
+  assert.deepEqual(matrixRows(' [1, 2; 3 4]'), ['1, 2', '3 4']);
+  assert.deepEqual(matrixRows('a\n\n b ;'), ['a', 'b']);
+  assert.deepEqual(matrixRows('[]'), []);
+  assert.throws(() => matrixRows('[1 2'), /"]" is missing/);
 });
 
 test('matrices: rows, elements and the spaces around signs (as MATLAB)', () => {

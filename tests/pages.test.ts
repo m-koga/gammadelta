@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from '../scripts/build.ts';
 import { MANIFEST, pagesFiles } from '../scripts/pages.ts';
+import { APP } from '../scripts/app.ts';
 
 const pngSize = (b: Buffer) => [b.readUInt32BE(16), b.readUInt32BE(20)];
 
@@ -21,8 +22,8 @@ test('pages: index.html is the build with the manifest link and the theme colour
 test('pages: the manifest names the app and its icons, and every icon is there with its size', () => {
   const files = pagesFiles(),
     m = JSON.parse(files[MANIFEST] as string);
-  assert.equal(m.short_name, 'GammaDelta');
-  assert.match(m.name, /^GammaDelta/);
+  assert.equal(m.short_name, APP.name);
+  assert.ok(m.name.startsWith(APP.name));
   assert.equal(m.display, 'standalone');
   assert.equal(m.start_url, './');
   for (const c of [m.theme_color, m.background_color]) assert.match(c, /^#[0-9a-f]{6}$/);
@@ -47,9 +48,9 @@ test('release notes: the newest version of the change log in both languages, wit
   const top = CHANGELOG[0],
     notes = releaseNotes();
   assert.equal(notes, releaseNotes(`v${top.v}`));
-  assert.ok(notes.startsWith(`GammaDelta — Robust Control Simulator v${top.v} (${top.d})`));
+  assert.ok(notes.startsWith(`${APP.title} v${top.v} (${top.d})`));
   for (const i of [...top.en, ...top.ja]) assert.ok(notes.includes(`- ${i}`));
-  for (const f of ['index.html', 'gammadelta-core.js', `gammadelta-site-v${top.v}.zip`])
+  for (const f of ['index.html', `${APP.core.file}.js`, `${APP.name.toLowerCase()}-site-v${top.v}.zip`])
     assert.ok(notes.includes(f), f);
   assert.throws(() => releaseNotes('0.0.0'));
 });

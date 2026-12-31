@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.10',
+    d: '2026-12-31',
+    en: [
+      'Development: the public API of the core (scripts/core-api.ts) has what each panel shows (muPanel, lmiDesignSteps, ltrCurves, sdController, weightsOf, dkRun and the others), the table of the settings (SETTING_FIELDS, takes) and closeAt, so that a page (the Web edition of the textbooks) can draw what the panels draw without the page of GammaDelta.',
+      "Development: more files are the same as LambdaPhi's (scripts/shared.ts): the dialog of the user manual (480) and its script of generated parts, the handles of the panels (488), the site for GitHub Pages with its icons and its test (its names from scripts/app.ts), and the coverage of the tests. The rows of the text of a matrix are read by one function of the shared parser (matrixRows of 040-parser.ts), for the matrices of numbers and of transfer functions alike.",
+    ],
+    ja: [
+      '開発：コアの公開 API（scripts/core-api.ts）に、各パネルが示すもの（muPanel、lmiDesignSteps、ltrCurves、sdController、weightsOf、dkRun ほか）、設定の表（SETTING_FIELDS、takes）と closeAt を加えた。ほかのページ（教科書の Web 版）が、GammaDelta のページなしでパネルと同じものを描ける。',
+      '開発：LambdaPhi と同じファイルを増やした（scripts/shared.ts）：利用者マニュアルのダイアログ（480）と生成部分のスクリプト、パネルの取っ手（488）、GitHub Pages のサイトとアイコンとそのテスト（名前は scripts/app.ts から）、テストの網羅率。行列の文字列の行は共有の構文解析の 1 つの関数（040-parser.ts の matrixRows）で読み、数の行列と伝達関数の行列の両方に使う。',
+    ],
+  },
+  {
     v: '0.72.9',
     d: '2026-12-31',
     en: [

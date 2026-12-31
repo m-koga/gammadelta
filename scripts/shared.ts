@@ -25,10 +25,20 @@ export const SHARED = [
   // the core: its build and its test (shared by LambdaPhi with SigmaOmega too)
   'scripts/build-core.ts',
   'tests/core-api.test.ts',
-  // the user manual: where it is, its HTML for the page, and the browser of its screenshots
+  // the user manual: where it is, its HTML for the page, the browser of its screenshots, its generated parts, and its
+  // dialog on the page
   'scripts/manual-paths.ts',
   'scripts/manual-html.ts',
   'scripts/browser.ts',
+  'scripts/manual.ts',
+  'src/ts/480-manual.ts',
+  // the handles that move and size the panels
+  'src/ts/488-panel-handles.ts',
+  // the site for GitHub Pages, its icons and its test; the coverage of the tests
+  'scripts/pages.ts',
+  'scripts/icon-png.ts',
+  'tests/pages.test.ts',
+  'scripts/coverage.ts',
 ];
 
 /** The folder of the sister app, or null when it is not cloned next to this one */

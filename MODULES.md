@@ -51,7 +51,7 @@ flowchart TD
 | `037-loopshaping.ts` | H∞ loop shaping (Glover and McFarlane) | 030 033 034 | 3 | 082 093 |
 | `038-balred.ts` | Balanced truncation | 030 032 033 034 035 036 | 6 | 048 082 100 101 105 |
 | `039-kharitonov.ts` | Parametric uncertainty: Kharitonov's theorem | 030 | 7 | 089 090 091 |
-| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 6 | 041 051 055 425 |
+| `040-parser.ts` | Parser: numbers, expressions with parameters, and matrices | 030 | 7 | 041 051 055 425 |
 | `041-rational.ts` | Transfer functions written as expressions in s | 030 040 | 4 | 051 |
 | `042-tex.ts` | The format and the TeX of numbers and polynomials |  | 4 | 407 412 |
 | `043-ulft.ts` | Uncertain matrices and systems as LFTs | 030 032 034 | 14 | 045 046 049 054 099 |

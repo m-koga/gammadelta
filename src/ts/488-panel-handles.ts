@@ -3,7 +3,7 @@
 /* ================= The handles of the panels: dragged with the pointer, stepped with the arrow keys =================
    The handle ⠿ and the edges of the panels and of the settings (490-panel-layout.ts uses them): a drag reports how
    far the pointer moved and can be cancelled with Esc; the arrow keys step it; the smallest width of a panel is
-   measured on the page. Nothing here knows the layout. As LambdaPhi. */
+   measured on the page. Nothing here knows the layout. */
 
 // the names of the handles (the title and the label of each)
 // T: Move the panel (drag, or the arrow keys)

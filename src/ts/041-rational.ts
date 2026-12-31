@@ -9,7 +9,7 @@
    of numbers (040-parser.ts), but with its entries separated by commas only (a space belongs to the expression):
    [12.8/(16.7 s + 1), -18.9/(21 s + 1); 6.6/(10.9 s + 1), -19.4/(14.4 s + 1)]. */
 import { eig, zeros, type Complex } from './030-matrix.ts';
-import { InputError, TextReader } from './040-parser.ts';
+import { InputError, matrixRows, TextReader } from './040-parser.ts';
 
 /** A ratio of polynomials num(s)/den(s), coefficients by decreasing powers */
 export interface Rational {
@@ -181,15 +181,7 @@ export function lowestTerms(r: Rational): Rational {
 
 /** The entries of a matrix of transfer functions: rows separated by ';' or a new line, entries by commas */
 export function parseTfMatrix(text: string): Rational[][] {
-  let t = text.trim();
-  if (t.startsWith('[')) {
-    if (!t.endsWith(']')) throw new InputError('A "]" is missing');
-    t = t.slice(1, -1);
-  }
-  const lines = t
-    .split(/[;\n]/)
-    .map(r => r.trim())
-    .filter(r => r);
+  const lines = matrixRows(text);
   if (!lines.length) throw new InputError('Enter a transfer function');
   const M = lines.map(r => r.split(',').map(e => lowestTerms(evalRational(e))));
   if (M.some(r => r.length !== M[0].length)) throw new InputError('Every row must have the same number of elements');

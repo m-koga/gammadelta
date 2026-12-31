@@ -9,7 +9,7 @@
 /** The names of the core (also globals of the page), by topic */
 export const CORE_API = {
   about: ['version', 'LANGUAGES', 'MODELS', 'T'],
-  settings: ['S', 'defaultState', 'readState'],
+  settings: ['S', 'defaultState', 'readState', 'SETTING_FIELDS', 'takes'],
   run: ['analyze', 'controllerOf', 'taskOf'],
   systems: ['eig', 'ss', 'tf', 'freq', 'series', 'parallel', 'scaled', 'tfEntry', 'margins'],
   norms: ['hinfnorm', 'balred', 'hankelSV'],
@@ -104,6 +104,27 @@ export const CORE_API = {
     'rpPlant',
     'rpAnalysis',
     'dkSteps',
+    'closeAt',
+  ],
+  // what the panels of the second textbook show, for the plots of its Web edition (each from the settings and their
+  // results, as the panel computes it)
+  panels: [
+    'muPanel',
+    'muFreqs',
+    'rpOfSettings',
+    'dkRun',
+    'fitLog10',
+    'lmiDesignSteps',
+    'settingsLoops',
+    'ltrCurves',
+    'paramMarginOf',
+    'reductionCurves',
+    'reducedMu',
+    'sdController',
+    'weightsOf',
+    'RED_NAMES',
+    'NORM_NAMES',
+    'LMI_EXAMPLES',
   ],
   // the self-check exercises: a problem of a kind and a number, its answers, and the check of an entry
   exercises: ['QUIZ_NAMES', 'quizProblem', 'quizAnswers', 'quizOk'],

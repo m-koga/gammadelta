@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-// Test coverage of the script of the page (src/ts/*.ts), as LambdaPhi
+// Test coverage of the script of the page (src/ts/*.ts)
 //   npm run coverage            unit tests and browser tests
 //   npm run coverage -- --unit  unit tests only (no browser needed)
 // The unit tests import the computing layers directly and run with V8 coverage (NODE_V8_COVERAGE): Node strips the
 // types by putting blanks in their place, so the offsets of the coverage are those of the source files. The browser
-// tests write Playwright's JavaScript coverage of the page (COV_DIR, see ui/page.spec.ts), whose offsets are those of
+// tests write Playwright's JavaScript coverage of the page (COV_DIR, see ui/fixtures.ts), whose offsets are those of
 // the bundle (scripts/build.ts: pageScript) and are taken back to the source files with its source map.
 // Both are measured on the same places: the places of the source map, each a piece of code in a source file (line,
 // column). A place ran if the innermost function or block range of V8 that holds it ran at least once; a code line

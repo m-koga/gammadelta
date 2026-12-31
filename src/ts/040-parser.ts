@@ -182,19 +182,24 @@ function splitRow(row: string): string[] {
   return out.map(s => s.trim());
 }
 
-/** A matrix from its text; vars gives the values of the parameters. An empty text (or []) is a matrix with no
- *  elements, given the size rows × cols when they are given */
-export function parseMatrix(text: string, vars: Record<string, number> = {}): Mat {
+/** The rows of the text of a matrix (the brackets, if any, taken off; rows separated by ';' or a new line; empty rows
+ *  left out): also for matrices of other entries, as transfer functions */
+export function matrixRows(text: string): string[] {
   let t = text.trim();
   if (t.startsWith('[')) {
     if (!t.endsWith(']')) throw new InputError('A "]" is missing');
     t = t.slice(1, -1);
   }
-  const lines = t
+  return t
     .split(/[;\n]/)
     .map(r => r.trim())
     .filter(r => r);
-  const M = lines.map(r => splitRow(r).map(e => evalExpr(e, vars)));
+}
+
+/** A matrix from its text; vars gives the values of the parameters. An empty text (or []) is a matrix with no
+ *  elements, given the size rows × cols when they are given */
+export function parseMatrix(text: string, vars: Record<string, number> = {}): Mat {
+  const M = matrixRows(text).map(r => splitRow(r).map(e => evalExpr(e, vars)));
   if (M.some(r => r.length !== M[0].length)) throw new InputError('Every row must have the same number of elements');
   return M;
 }
