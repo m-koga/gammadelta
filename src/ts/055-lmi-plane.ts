@@ -13,7 +13,16 @@ import { add, eig, type Mat, mul, rows, scale, transpose } from './030-matrix.ts
 import { InputError, parseMatrix } from './040-parser.ts';
 import { lmi, sdp, symEigs } from './044-sdp.ts';
 
-export type LmiExample = 'schur' | 'lyap' | 'custom';
+// T: Schur complement [[x₁, 1], [1, x₂]] ⪰ 0
+// T: Lyapunov inequality of A (X₂₂ = 1)
+// T: F₀ + x₁F₁ + x₂F₂ ⪰ 0 (entered)
+/** The examples of the panel Linear matrix inequalities, with their names */
+export const LMI_EXAMPLES = {
+  schur: 'Schur complement [[x₁, 1], [1, x₂]] ⪰ 0',
+  lyap: 'Lyapunov inequality of A (X₂₂ = 1)',
+  custom: 'F₀ + x₁F₁ + x₂F₂ ⪰ 0 (entered)',
+};
+export type LmiExample = keyof typeof LMI_EXAMPLES;
 /** The settings of an LMI of two variables: the example, A of the Lyapunov inequality, F₀, F₁, F₂ of the custom LMI
  *  (texts of matrices), the cost c and the range of the plane [x₁ low, x₁ high, x₂ low, x₂ high] */
 export interface LmiSettings {

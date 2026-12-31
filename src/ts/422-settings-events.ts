@@ -7,28 +7,14 @@
    set of plants and the fit of its weight. The inputs of the panels are set up by their views (408-panel-views.ts). */
 import { T } from './020-i18n.ts';
 import { enteredPlant, type EnteredTexts, isPlant } from './051-entered-plant.ts';
-import { MAX_FACTORS, MAX_RANGES } from './059-kinds.ts';
-import { MAX_COEFFS, S } from './060-state.ts';
-import { type FieldKind, putAt, SETTING_FIELDS, type SettingPath, takes } from './061-read-state.ts';
+import { MAX_RANGES } from './059-kinds.ts';
+import { S } from './060-state.ts';
+import { type FieldKind, putAt, SETTING_FIELDS, type SettingPath, takes, valueAt } from './061-read-state.ts';
 import { fitWeightI } from './087-uncertainty.ts';
 import { $, hooks, liveNumber } from './400-dom.ts';
 import { initViews } from './408-panel-views.ts';
 import { initCtrlTabs } from './418-ctrl-tabs.ts';
 import { buildEntered, buildSettings, buildSignals, buildUncertainty, SPEC_CHECKS } from './420-settings.ts';
-
-/** The factors written in a text (numbers separated by commas or spaces, each > 0, at most MAX_FACTORS), or null */
-function parseFactors(text: string): number[] | null {
-  const parts = text.split(/[\s,]+/).filter(Boolean),
-    f = parts.map(Number);
-  return f.length && f.length <= MAX_FACTORS && f.every(x => Number.isFinite(x) && x > 0 && x <= 1e6) ? f : null;
-}
-
-/** The coefficients written in a text (numbers separated by commas or spaces, 2 to MAX_COEFFS of them), or null */
-function parseCoeffs(text: string): number[] | null {
-  const parts = text.split(/[\s,]+/).filter(Boolean),
-    a = parts.map(Number);
-  return a.length >= 2 && a.length <= MAX_COEFFS && a.every(x => Number.isFinite(x) && Math.abs(x) <= 1e9) ? a : null;
-}
 
 // the ranges of the card Uncertainty as written (a row with no parameter or with a wrong factor is left out)
 function readRanges() {
@@ -57,11 +43,6 @@ const NUMBERS: [id: string, path: SettingPath][] = [
   ['specTs', 'spec.ts'],
   ['specU', 'spec.umax'],
 ];
-/** A number input: written by set when within [lo, hi] (as it is typed, or when it changes), marked otherwise (for
- *  the inputs that are not a setting of their own, as the entries of a list) */
-export function numberInput(id: string, lo: number, hi: number, set: (v: number) => void) {
-  liveNumber($<HTMLInputElement>(id), v => v >= lo && v <= hi, set);
-}
 /** A select or a checkbox: its element given to set, then the results updated (also for the inputs of the panels) */
 export function onChange<E extends HTMLInputElement | HTMLSelectElement>(id: string, set: (el: E) => void) {
   $<E>(id).addEventListener('change', e => {
@@ -93,6 +74,34 @@ export function fieldSelect(id: string, path: SettingPath, after?: () => void) {
     after?.();
   });
 }
+/** A number input of the item i of a list setting: written when the kind of its items takes it (what the whole list
+ *  must meet, as the order of a range, is shown where it is used) */
+export function fieldItem(id: string, path: SettingPath, i: number) {
+  const f: FieldKind = SETTING_FIELDS[path];
+  if (f.kind !== 'list') throw new Error(`${path} is not a list`);
+  liveNumber(
+    $<HTMLInputElement>(id),
+    v => takes(f.item, v),
+    v => ((valueAt(S, path) as number[])[i] = v),
+  );
+}
+// the numbers written in an input (separated by commas or spaces) when the field of a list setting takes them, or null
+function listOf(id: string, path: SettingPath): number[] | null {
+  const a = $<HTMLInputElement>(id)
+    .value.split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number);
+  return takes(SETTING_FIELDS[path], a) ? a : null;
+}
+/** A text input of a list setting of numbers (separated by commas or spaces): written when its field takes them, marked
+ *  otherwise */
+export function fieldList(id: string, path: SettingPath) {
+  listInput(
+    id,
+    () => listOf(id, path),
+    v => putAt(S, path, v),
+  );
+}
 /** A checkbox of a setting (on/off), then after (if given) */
 export function fieldCheck(id: string, path: SettingPath, after?: () => void) {
   onChange<HTMLInputElement>(id, c => {
@@ -111,16 +120,6 @@ function listInput(id: string, parse: (text: string) => number[] | null, set: (v
       hooks.update();
     }
   });
-}
-/** The gain errors written in a text (1 to 4 numbers, each > −1), or null */
-function parseErrors(text: string): number[] | null {
-  const parts = text
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .map(Number);
-  return parts.length >= 1 && parts.length <= 4 && parts.every(x => Number.isFinite(x) && x > -1 && x <= 100)
-    ? parts
-    : null;
 }
 
 // the cards Reference, Disturbance, Measurement noise and Actuator saturation: a kind or the place built again (the inputs it shows, its channels)
@@ -195,10 +194,10 @@ function initUncertainty() {
 function initSimulation() {
   fieldCheck('varyOn', 'vary.on', () => ($('varyBox').hidden = !S.vary.on));
   fieldSelect('varyKey', 'vary.key');
-  listInput('varyFactors', parseFactors, f => (S.vary.factors = f));
+  fieldList('varyFactors', 'vary.factors');
   fieldCheck('gerrOn', 'gerr.on', () => ($('gerrBox').hidden = !S.gerr.on));
   fieldSelect('gerrWhere', 'gerr.where');
-  listInput('gerrE', parseErrors, e => (S.gerr.e = e));
+  fieldList('gerrE', 'gerr.e');
 }
 // the checks of the specifications, and the bounds of the interval polynomial (used when both are valid and of the
 // same length)
@@ -206,8 +205,8 @@ function initSpecs() {
   for (const [id, k] of SPEC_CHECKS) fieldCheck(id, `spec.${k}`);
   for (const id of ['khLo', 'khHi'])
     $<HTMLInputElement>(id).addEventListener('change', () => {
-      const lo = parseCoeffs($<HTMLInputElement>('khLo').value),
-        hi = parseCoeffs($<HTMLInputElement>('khHi').value),
+      const lo = listOf('khLo', 'kh.lo'),
+        hi = listOf('khHi', 'kh.hi'),
         ok = !!lo && !!hi && lo.length === hi.length;
       $('khLo').classList.toggle('bad', !lo || !ok);
       $('khHi').classList.toggle('bad', !hi || !ok);

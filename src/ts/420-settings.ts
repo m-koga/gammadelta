@@ -7,9 +7,9 @@
 import { T } from './020-i18n.ts';
 import { MODELS, PID_PARAMS, SHAPE_PARAMS, statesOf, WEIGHT_PARAMS, type Param } from './050-models.ts';
 import { ENTERED, enteredPlant, plantParams, plantSys } from './051-entered-plant.ts';
-import { DIST_NAMES, DIST_PLACES, REF_NAMES } from './056-signal-kinds.ts';
-import { CTRL_KINDS, ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
+import { ctrlDef, MAX_RANGES, type CtrlKind } from './059-kinds.ts';
 import { S } from './060-state.ts';
+import { type FieldKind, SETTING_FIELDS, type SettingPath, valueAt } from './061-read-state.ts';
 import { hasUModel } from './054-umodels.ts';
 import { plantSketch } from './415-plant-sketch.ts';
 import { buildCtrlTabs } from './418-ctrl-tabs.ts';
@@ -138,6 +138,18 @@ export function options(id: string, items: [string, string][], value: string) {
   );
   sel.value = value;
 }
+/** The options of a select of a setting from its field (SETTING_FIELDS of 061-read-state.ts): the values of a choice
+ *  with their names (translated), or the whole numbers of its range; the setting's value chosen */
+export function fieldOptions(id: string, path: SettingPath) {
+  const f: FieldKind = SETTING_FIELDS[path],
+    items: [string, string][] =
+      f.kind === 'choice'
+        ? Object.entries(f.names).map(([k, n]) => [k, T(n)])
+        : f.kind === 'whole'
+          ? Array.from({ length: f.hi - f.lo + 1 }, (_, i) => [String(f.lo + i), String(f.lo + i)])
+          : [];
+  options(id, items, String(valueAt(S, path)));
+}
 // the frame H∞ design of the card Controller: after the weights for mixed sensitivity, which they define, else after
 // the compensator; its γ and the norm γ bounds, as a displayed formula under its sentence
 function buildHinfBox(kind: ReturnType<typeof ctrlDef>) {
@@ -175,11 +187,7 @@ function buildPlantAndController() {
   if (S.plant in MODELS) sketch.setAttribute('aria-label', T(MODELS[S.plant as keyof typeof MODELS].name));
   paramRows($('plantParams'), plantParams(S.plant), () => S.p[S.plant]);
   buildEntered();
-  options(
-    'ctrlSel',
-    CTRL_KINDS.map(k => [k, ctrlName(k)]),
-    S.ctrl,
-  );
+  fieldOptions('ctrlSel', 'ctrl');
   paramRows($('pidParams'), PID_PARAMS, () => S.pid);
   paramRows($('shapeParams'), SHAPE_PARAMS, () => S.shape);
   // the inputs the kind of controller uses (059-kinds.ts), each transfer function in its own box with its formula
@@ -220,7 +228,7 @@ function buildPlantAndController() {
   buildHinfBox(kind);
   $<HTMLInputElement>('gammaFactor').value = String(S.gammaFactor);
   $<HTMLInputElement>('preWf').value = String(S.pre.wf);
-  $<HTMLSelectElement>('preOrder').value = String(S.pre.order);
+  fieldOptions('preOrder', 'pre.order');
   buildCtrlTabs(S.ctrl);
 }
 /** The texts of the entered plant (the one chosen shown), and the size of the plant */
@@ -238,21 +246,9 @@ export function buildEntered(texts = S.entered) {
 }
 /** The cards Reference, Disturbance, Measurement noise and Actuator saturation: the kinds, the channels of the plant, the values */
 export function buildSignals() {
-  options(
-    'refKind',
-    Object.entries(REF_NAMES).map(([k, v]) => [k, T(v)]),
-    S.ref.kind,
-  );
-  options(
-    'distKind',
-    Object.entries(DIST_NAMES).map(([k, v]) => [k, T(v)]),
-    S.dist.kind,
-  );
-  options(
-    'distWhere',
-    Object.entries(DIST_PLACES).map(([k, v]) => [k, T(v)]),
-    S.dist.where,
-  );
+  fieldOptions('refKind', 'ref.kind');
+  fieldOptions('distKind', 'dist.kind');
+  fieldOptions('distWhere', 'dist.where');
   // the channels: the inputs of the plant, or its outputs
   const G = plantSys(S),
     k = S.dist.where === 'input' ? G.m : G.p;
@@ -296,11 +292,7 @@ function buildSimulation() {
   $('varyBox').hidden = !S.vary.on || !ps.length;
   $<HTMLInputElement>('gerrOn').checked = S.gerr.on;
   $('gerrBox').hidden = !S.gerr.on;
-  options(
-    'gerrWhere',
-    (['input', 'output'] as const).map(k => [k, T(GERR_WHERE[k])]),
-    S.gerr.where,
-  );
+  fieldOptions('gerrWhere', 'gerr.where');
   $<HTMLInputElement>('gerrE').value = S.gerr.e.join(', ');
 }
 // the cards Design specifications and Interval polynomial
@@ -337,14 +329,7 @@ export const SPEC_CHECKS = [
   ['specRp', 'rp'],
 ] as const;
 
-// T: At the input G(I + E)
-// T: At the output (I + E)G
-const GERR_WHERE = { input: 'At the input G(I + E)', output: 'At the output (I + E)G' } as const;
-
-// T: Relative (multiplicative)
-// T: Additive
 // T: (none)
-const UNC_MODES = { mult: 'Relative (multiplicative)', add: 'Additive' } as const;
 
 /** The card Uncertainty from S.unc (the parameters of the plant in the selects of the ranges) */
 // T: The uncertain parameters are for the two-inertia systems, the mass-spring-damper and the first-order lag.
@@ -377,11 +362,7 @@ export function buildUncertainty() {
     ps = plantParams(S.plant);
   $<HTMLInputElement>('uncOn').checked = u.on;
   $('uncBox').hidden = !u.on;
-  options(
-    'uncMode',
-    Object.entries(UNC_MODES).map(([k, v]) => [k, T(v)]),
-    u.mode,
-  );
+  fieldOptions('uncMode', 'unc.mode');
   for (let i = 0; i < MAX_RANGES; i++) {
     const sel = $<HTMLSelectElement>(`uncKey${i}`),
       r = u.ranges[i];

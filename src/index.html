@@ -148,7 +148,7 @@ window.MathJax = {
         <p class="note formula"><span class="tex" data-tex="F(s) = \dfrac{1}{(s/\omega_F + 1)^n}">F(s) = 1/(s/ω_F + 1)ⁿ</span></p>
         <p class="note" data-i18n>Two degrees of freedom: F shapes the response to the reference without changing the loop; ω_F = 0: none.</p>
         <label class="row"><span><span data-i18n>Bandwidth of the prefilter</span><span class="sym">ω_F</span></span><input type="number" id="preWf" step="any" min="0"></label>
-        <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"><option value="1">1</option><option value="2">2</option></select></label>
+        <label class="row"><span><span data-i18n>Order of the prefilter</span><span class="sym">n</span></span><select id="preOrder"></select></label>
       </div>
     </section>
     <section class="scard" id="refCard" data-card="reference">
@@ -275,7 +275,7 @@ window.MathJax = {
     <section class="panel card" id="panel-block">
       <h3></h3>
       <div class="panel-controls">
-        <label><span data-i18n>Show</span> <select id="blockMode"><option value="loop" data-i18n>Control system</option><option value="plant" data-i18n>Generalized plant</option></select></label>
+        <label><span data-i18n>Show</span> <select id="blockMode"></select></label>
       </div>
       <div id="blockBox" class="diagram" role="group"></div>
     </section>
@@ -386,7 +386,7 @@ window.MathJax = {
     <section class="panel card" id="panel-dk">
       <h3></h3>
       <div class="panel-controls">
-        <label><span data-i18n>Order of the fits of D</span> <select id="dkOrder"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+        <label><span data-i18n>Order of the fits of D</span> <select id="dkOrder"></select></label>
         <label><span data-i18n>Most iterations</span> <input type="number" id="dkIter" step="1" min="1" max="8"></label>
         <button type="button" id="dkNext" class="btn" data-i18n>Next iteration</button>
         <button type="button" id="dkAll" class="btn" data-i18n>Run D–K iteration</button>
@@ -424,7 +424,7 @@ window.MathJax = {
     <section class="panel card" id="panel-lmides">
       <h3></h3>
       <div class="panel-controls">
-        <label><span data-i18n>Objective</span> <select id="ldObj"><option value="h2">H2</option><option value="hinf">H∞</option></select></label>
+        <label><span data-i18n>Objective</span> <select id="ldObj"></select></label>
         <label><span data-i18n>Weight of u ρ</span> <input type="number" id="ldRho" step="any" min="0"></label>
         <label><span data-i18n>Decay rate α</span> <input type="number" id="ldAlpha" step="any" min="0"></label>
         <label><span data-i18n>Damping ζ</span> <input type="number" id="ldZeta" step="0.05" min="0" max="0.99"></label>
@@ -440,7 +440,7 @@ window.MathJax = {
         <label><span data-i18n>Process noise W</span> <input type="number" id="h2W" step="any" min="0"></label>
         <label><span data-i18n>Measurement noise V</span> <input type="number" id="h2V" step="any" min="0"></label>
         <label><span data-i18n>Weight of u ρ</span> <input type="number" id="h2Rho" step="any" min="0"></label>
-        <label><span data-i18n>Loop</span> <select id="h2Loop"><option value="est" data-i18n>Estimation (u a unit step)</option><option value="lqg" data-i18n>LQG (H2) control</option></select></label>
+        <label><span data-i18n>Loop</span> <select id="h2Loop"></select></label>
         <label><span data-i18n>State shown</span> <select id="h2State"></select></label>
         <label><span data-i18n>Seed of the noises</span> <input type="number" id="h2Seed" step="1" min="0"></label>
       </div>
@@ -477,7 +477,7 @@ window.MathJax = {
     <section class="panel card" id="panel-kred">
       <h3></h3>
       <div class="panel-controls">
-        <label><span data-i18n>Controller</span> <select id="kredSource"><option value="ctrl" data-i18n>Of the settings</option><option value="dk" data-i18n>Best of D–K iteration</option></select></label>
+        <label><span data-i18n>Controller</span> <select id="kredSource"></select></label>
         <label><span data-i18n>Method</span> <select id="kredMethod"></select></label>
         <label><span data-i18n>Order r</span> <input type="number" id="kredOrder" step="1" min="1" max="100"></label>
       </div>
@@ -551,7 +551,7 @@ window.MathJax = {
       <h3></h3>
       <div class="toolbar-row">
         <label class="row"><span data-i18n>Sampling period Ts (0: none)</span><input type="number" id="discTs" step="any" min="0"></label>
-        <label class="row"><span data-i18n>Discretization</span><select id="discMethod"><option value="tustin" data-i18n>Tustin</option><option value="zoh" data-i18n>Zero-order hold</option></select></label>
+        <label class="row"><span data-i18n>Discretization</span><select id="discMethod"></select></label>
       </div>
       <canvas id="discStepPlot" class="short"></canvas>
       <div id="discInfo" class="results"></div>

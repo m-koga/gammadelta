@@ -17,6 +17,7 @@ import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, later, num, VARY_COLORS } from './412-view-kit.ts';
 import { fieldCheck, fieldNumber, fieldSelect } from './422-settings-events.ts';
+import { fieldOptions } from './420-settings.ts';
 
 type Design = NonNullable<ReturnType<typeof lmiDesign>>;
 // the comparison of the H∞ output feedback, kept by the plant and the weights (it takes some seconds)
@@ -179,7 +180,7 @@ addView('lmides', {
   draw: drawLmides,
   build: () => {
     const d = S.lmides;
-    $<HTMLSelectElement>('ldObj').value = d.obj;
+    fieldOptions('ldObj', 'lmides.obj');
     $<HTMLInputElement>('ldRho').value = String(d.rho);
     $<HTMLInputElement>('ldAlpha').value = String(d.alpha);
     $<HTMLInputElement>('ldZeta').value = String(d.zeta);

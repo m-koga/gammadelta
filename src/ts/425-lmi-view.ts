@@ -15,17 +15,9 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, complexText, num } from './412-view-kit.ts';
-import { options } from './420-settings.ts';
-import { fieldSelect, numberInput, onChange } from './422-settings-events.ts';
+import { fieldOptions } from './420-settings.ts';
+import { fieldItem, fieldSelect, onChange } from './422-settings-events.ts';
 
-// T: Schur complement [[x₁, 1], [1, x₂]] ⪰ 0
-// T: Lyapunov inequality of A (X₂₂ = 1)
-// T: F₀ + x₁F₁ + x₂F₂ ⪰ 0 (entered)
-const EXAMPLES: [LmiExample, string][] = [
-  ['schur', 'Schur complement [[x₁, 1], [1, x₂]] ⪰ 0'],
-  ['lyap', 'Lyapunov inequality of A (X₂₂ = 1)'],
-  ['custom', 'F₀ + x₁F₁ + x₂F₂ ⪰ 0 (entered)'],
-];
 // the solution and the plane of the settings of the last drawing
 let kept: { key: string; sol: ReturnType<typeof lmiSolve>; plane: ReturnType<typeof lmiPlane> } | null = null;
 
@@ -179,24 +171,22 @@ function showRows(ex: LmiExample) {
   $('lmiARow').hidden = ex !== 'lyap';
   $('lmiFRow').hidden = ex !== 'custom';
 }
-const INPUTS: [string, (v: number) => void, () => number][] = [
-  ['lmiC1', v => (S.lmi.c[0] = v), () => S.lmi.c[0]],
-  ['lmiC2', v => (S.lmi.c[1] = v), () => S.lmi.c[1]],
-  ['lmiX0', v => (S.lmi.range[0] = v), () => S.lmi.range[0]],
-  ['lmiX1', v => (S.lmi.range[1] = v), () => S.lmi.range[1]],
-  ['lmiY0', v => (S.lmi.range[2] = v), () => S.lmi.range[2]],
-  ['lmiY1', v => (S.lmi.range[3] = v), () => S.lmi.range[3]],
+// the inputs of the cost and of the range of the plane: each an item of a list setting
+const INPUTS: [id: string, path: 'lmi.c' | 'lmi.range', i: number][] = [
+  ['lmiC1', 'lmi.c', 0],
+  ['lmiC2', 'lmi.c', 1],
+  ['lmiX0', 'lmi.range', 0],
+  ['lmiX1', 'lmi.range', 1],
+  ['lmiY0', 'lmi.range', 2],
+  ['lmiY1', 'lmi.range', 3],
 ];
 /** The inputs of the panel from the settings */
 function buildLmi() {
-  options(
-    'lmiEx',
-    EXAMPLES.map(([k, n]): [string, string] => [k, T(n)]),
-    S.lmi.ex,
-  );
+  fieldOptions('lmiEx', 'lmi.ex');
   $<HTMLInputElement>('lmiA').value = S.lmi.A;
   S.lmi.F.forEach((t, i) => ($<HTMLInputElement>(`lmiF${i}`).value = t));
-  for (const [id, , get] of INPUTS) $<HTMLInputElement>(id).value = String(get());
+  for (const [id, path, i] of INPUTS)
+    $<HTMLInputElement>(id).value = String(S.lmi[path === 'lmi.c' ? 'c' : 'range'][i]);
   showRows(S.lmi.ex);
 }
 function initLmi() {
@@ -208,7 +198,7 @@ function initLmi() {
   });
   onChange<HTMLInputElement>('lmiA', i => (S.lmi.A = i.value));
   [0, 1, 2].forEach(k => onChange<HTMLInputElement>(`lmiF${k}`, i => (S.lmi.F[k] = i.value)));
-  for (const [id, set] of INPUTS) numberInput(id, -1e6, 1e6, set);
+  for (const [id, path, i] of INPUTS) fieldItem(id, path, i);
 }
 
 addView('lmi', { draw: drawLmi, build: buildLmi, init: initLmi });

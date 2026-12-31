@@ -6,33 +6,15 @@
    the direction θ). */
 import { T } from './020-i18n.ts';
 import type { CVec } from './032-svd.ts';
-import { NORM_SYSTEMS, type NormSys } from './059-kinds.ts';
 import { S } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { $ } from './400-dom.ts';
 import { keyValueTable } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { options } from './420-settings.ts';
+import { fieldOptions } from './420-settings.ts';
 import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { COLORS, num, VARY_COLORS } from './412-view-kit.ts';
-
-// T: Plant G
-// T: Loop L = GK
-// T: Sensitivity S
-// T: Complementary sensitivity T
-// T: KS (r to u)
-// T: Input sensitivity S_I = (I + KG)⁻¹
-// T: Input complementary sensitivity T_I = KG(I + KG)⁻¹
-const NORM_NAMES: Record<NormSys, string> = {
-  G: 'Plant G',
-  L: 'Loop L = GK',
-  S: 'Sensitivity S',
-  T: 'Complementary sensitivity T',
-  KS: 'KS (r to u)',
-  SI: 'Input sensitivity S_I = (I + KG)⁻¹',
-  TI: 'Input complementary sensitivity T_I = KG(I + KG)⁻¹',
-};
 
 /** The panel Norms and singular values: the singular values of the chosen system over frequency (dB), its H∞ norm
  *  at its frequency and the frequency of the SVD; the table of the norms, the SVD and the gain in a direction */
@@ -128,11 +110,7 @@ function normTable(n: Result['norm']) {
 addView('norms', {
   draw: drawNorms,
   build: () => {
-    options(
-      'normSys',
-      NORM_SYSTEMS.map(k => [k, T(NORM_NAMES[k])]),
-      S.norm.sys,
-    );
+    fieldOptions('normSys', 'norm.sys');
     $<HTMLInputElement>('normW0').value = String(S.norm.w0);
     $<HTMLInputElement>('normTheta').value = String(S.norm.theta);
   },

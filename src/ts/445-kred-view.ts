@@ -9,7 +9,7 @@
    uncertain parameters ‖T − T_r‖∞. The table gives for each order the value truncated, the bound, the errors and μ. */
 import { T } from './020-i18n.ts';
 import { type SS } from './034-ss.ts';
-import { RED_METHODS, S, type RedMethod, type State } from './060-state.ts';
+import { RED_NAMES, S, type RedMethod, type State } from './060-state.ts';
 import { muFreqs, ustructure, type UStructure } from './099-structured.ts';
 import type { Result } from './090-analysis.ts';
 import { type Reduced, reduceController, reducedMu, reductionCurves, reductionError } from './105-reduction.ts';
@@ -20,17 +20,7 @@ import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
 import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { dkBest } from './428-dk-view.ts';
-
-// T: Balanced truncation
-// T: Hankel norm approximation
-// T: Coprime factors
-// T: Weighted by the closed loop
-const METHOD_NAMES: Record<RedMethod, string> = {
-  balanced: 'Balanced truncation',
-  hankel: 'Hankel norm approximation',
-  coprime: 'Coprime factors',
-  weighted: 'Weighted by the closed loop',
-};
+import { fieldOptions } from './420-settings.ts';
 
 interface OrderRow {
   r: number;
@@ -250,7 +240,7 @@ function orderTable(c: NonNullable<typeof cache>, method: RedMethod) {
 /** The lines below the table */
 function summary(K: SS, c: NonNullable<typeof cache>, shown: OrderRow, method: RedMethod): Row[] {
   const rows: Row[] = [
-    [T('Method'), T(METHOD_NAMES[method])],
+    [T('Method'), T(RED_NAMES[method])],
     [T('Order of the controller'), String(K.n)],
   ];
   if (method !== 'coprime') rows.push([T('States of its unstable part (kept)'), String(shown.red?.kept ?? 0)]);
@@ -265,14 +255,11 @@ function summary(K: SS, c: NonNullable<typeof cache>, shown: OrderRow, method: R
 addView('kred', {
   draw: drawKred,
   build: () => {
-    $<HTMLSelectElement>('kredSource').value = S.kred.source;
-    $<HTMLSelectElement>('kredMethod').value = S.kred.method;
+    fieldOptions('kredSource', 'kred.source');
+    fieldOptions('kredMethod', 'kred.method');
     $<HTMLInputElement>('kredOrder').value = String(S.kred.order);
   },
   init: () => {
-    const m = $<HTMLSelectElement>('kredMethod');
-    if (!m.options.length)
-      m.replaceChildren(...RED_METHODS.map(k => Object.assign(el('option', '', T(METHOD_NAMES[k])), { value: k })));
     fieldSelect('kredSource', 'kred.source');
     fieldSelect('kredMethod', 'kred.method');
     fieldNumber('kredOrder', 'kred.order');

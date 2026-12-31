@@ -13,12 +13,12 @@ import { logspace } from './082-controller.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { loopMargins, ltrLoops, paramMarginOf, settingsLoops } from './103-lqg-ltr.ts';
-import { $, el, hooks } from './400-dom.ts';
+import { $, el } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { ctrlName } from './420-settings.ts';
 import { clearPlot, dB, later, num, VARY_COLORS } from './412-view-kit.ts';
-import { fieldNumber } from './422-settings-events.ts';
+import { fieldList, fieldNumber } from './422-settings-events.ts';
 
 type Loops = NonNullable<ReturnType<typeof ltrLoops>>;
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar, st.lqg, st.ctrl]);
@@ -156,14 +156,6 @@ function marginTable(r: Result, d: Loops, km: (number | null)[] | null) {
 }
 
 // a list of recovery parameters q ≥ 0 (one to five), or null
-const parseQ = (text: string): number[] | null => {
-  const v = text
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .map(Number);
-  return v.length >= 1 && v.length <= 5 && v.every(x => Number.isFinite(x) && x >= 0 && x <= 1e8) ? v : null;
-};
-
 addView('lqg', {
   draw: drawLqg,
   build: () => {
@@ -177,14 +169,6 @@ addView('lqg', {
     fieldNumber('lqgW', 'lqg.W');
     fieldNumber('lqgV', 'lqg.V');
     fieldNumber('lqgRho', 'lqg.rho');
-    $<HTMLInputElement>('lqgQ').addEventListener('change', e => {
-      const inp = e.target as HTMLInputElement,
-        v = parseQ(inp.value);
-      inp.classList.toggle('bad', !v);
-      if (v) {
-        S.lqg.q = v;
-        hooks.update();
-      }
-    });
+    fieldList('lqgQ', 'lqg.q');
   },
 });

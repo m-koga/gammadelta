@@ -24,7 +24,7 @@ flowchart TD
   pagebasics -->|4| computing
   pagebasics -->|3| model
   page -->|48| basics
-  page -->|62| model
+  page -->|61| model
   page -->|142| pagebasics
   page -->|57| computing
   startup -->|1| basics
@@ -70,13 +70,13 @@ flowchart TD
 | `051-entered-plant.ts` | A plant entered by the user, and the plant of the settings | 030 034 040 041 050 | 10 | 060 061 088 090 092 094 101 103 420 422 426 442 |
 | `052-quiz-kinds.ts` | The kinds of self-check exercise and their names |  | 4 | 059 060 061 074 075 076 429 492 |
 | `054-umodels.ts` | The example plants with uncertain real parameters (LFTs) | 034 043 | 2 | 099 420 |
-| `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 6 | 060 425 |
-| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 420 |
+| `055-lmi-plane.ts` | LMIs of two variables | 030 040 044 | 7 | 060 061 425 |
+| `056-signal-kinds.ts` | The kinds of the reference, of the disturbance and of the noise |  | 6 | 060 061 072 088 |
 | `057-panels.ts` | The panels of the views: one table |  | 12 | 058 060 061 073 076 408 440 487 490 492 494 |
 | `058-layout.ts` | The layout of the panels: rows of panels, their widths and heights, the width of the settings | 057 | 17 | 487 490 |
-| `059-kinds.ts` | The kinds of the settings | 052 | 15 | 17 files |
-| `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 10 | 50 files |
-| `061-read-state.ts` | The fields of the settings, and reading a saved or linked state | 050 051 052 056 057 059 060 | 8 | 080 422 440 450 |
+| `059-kinds.ts` | The kinds of the settings | 052 | 15 | 16 files |
+| `060-state.ts` | The settings S | 050 051 052 055 056 057 059 | 11 | 50 files |
+| `061-read-state.ts` | The fields of the settings, and reading a saved or linked state | 050 051 052 055 056 057 059 060 | 8 | 080 420 422 440 450 |
 
 ## computing (070–399)
 
@@ -137,31 +137,31 @@ flowchart TD
 
 | File | What it holds | Imports from | Exports | Used by |
 |---|---|---|---|---|
-| `420-settings.ts` | The settings panel | 020 050 051 054 056 059 060 400 407 408 415 418 | 7 | 422 423 425 426 429 431 434 439 443 450 460 990 |
-| `422-settings-events.ts` | The events of the settings panel | 020 051 059 060 061 087 400 408 418 420 | 6 | 17 files |
+| `420-settings.ts` | The settings panel | 020 050 051 054 059 060 061 400 407 408 415 418 | 8 | 18 files |
+| `422-settings-events.ts` | The events of the settings panel | 020 051 059 060 061 087 400 408 418 420 | 7 | 17 files |
 | `423-lmi-analysis-view.ts` | The panel Analysis with LMIs | 020 034 060 090 100 400 402 408 410 412 420 422 | 0 |  |
 | `424-settings-cards.ts` | The menu "System setup": the sections of the settings, one shown at a time | 059 060 400 405 | 3 | 433 440 490 494 |
 | `425-lmi-view.ts` | The panel Linear matrix inequalities | 020 040 055 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `426-ulft-views.ts` | The panels Structure of the uncertainty and Parameter plane | 020 051 060 090 099 400 402 407 408 410 412 420 422 | 2 | 427 428 447 |
 | `427-mu-view.ts` | The panel Structured singular value μ | 020 050 060 082 090 099 400 402 408 410 412 422 426 | 0 |  |
-| `428-dk-view.ts` | The panel D–K iteration | 020 049 060 090 099 400 408 410 412 422 426 | 1 | 445 |
+| `428-dk-view.ts` | The panel D–K iteration | 020 049 060 090 099 400 408 410 412 420 422 426 | 1 | 445 |
 | `429-quiz-view.ts` | The panel Self-check exercise: the problem, the entries, the check, the steps | 020 052 060 073 076 400 408 420 | 0 |  |
 | `430-views.ts` | The panels: plots and the table of results | 020 060 072 090 400 402 408 410 412 422 | 0 |  |
-| `431-norm-views.ts` | The panel Norms and singular values | 020 032 059 060 090 400 402 408 410 412 420 422 | 0 |  |
+| `431-norm-views.ts` | The panel Norms and singular values | 020 032 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `432-ss-views.ts` | The panels of the models in state space | 020 034 060 090 093 400 407 408 412 | 0 |  |
-| `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 422 424 | 0 |  |
+| `433-block-view.ts` | The panel Block diagram | 020 060 094 098 400 408 420 422 424 | 0 |  |
 | `434-task-views.ts` | The panel Design task | 020 059 060 090 092 400 408 412 420 | 0 |  |
 | `435-robust-views.ts` | The panels Robust stability, Robust performance and Interval polynomial | 020 060 090 400 402 408 410 412 | 0 |  |
-| `436-red-disc-views.ts` | The panels Model reduction and Digital control | 020 060 090 400 402 408 410 412 422 | 0 |  |
+| `436-red-disc-views.ts` | The panels Model reduction and Digital control | 020 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `437-hinf-views.ts` | The panel H∞ design | 020 090 400 402 408 410 412 | 0 |  |
 | `438-mix-views.ts` | The panel Mixed-sensitivity design | 020 084 090 400 402 408 410 412 | 0 |  |
 | `439-hls-views.ts` | The panels H∞ loop shaping and Comparison of designs | 020 060 090 400 402 408 410 412 420 422 | 0 |  |
 | `440-update.ts` | update(): the results of S on the page | 057 060 061 090 400 401 408 424 | 4 | 450 460 990 |
-| `441-lmi-design-view.ts` | The panel Design with LMIs | 020 060 070 090 101 400 402 408 410 412 422 | 0 |  |
-| `442-h2-kalman-view.ts` | The panel H2 control and the Kalman filter | 020 030 050 051 060 090 102 400 402 408 410 412 422 | 0 |  |
+| `441-lmi-design-view.ts` | The panel Design with LMIs | 020 060 070 090 101 400 402 408 410 412 420 422 | 0 |  |
+| `442-h2-kalman-view.ts` | The panel H2 control and the Kalman filter | 020 030 050 051 060 090 102 400 402 408 410 412 420 422 | 0 |  |
 | `443-lqg-view.ts` | The panel LQG and loop transfer recovery | 020 034 060 082 090 103 400 408 410 412 420 422 | 0 |  |
 | `444-lpv-view.ts` | The panel Gain scheduling and LPV | 020 030 050 060 090 104 400 402 408 410 412 422 | 0 |  |
-| `445-kred-view.ts` | The panel Controller reduction | 020 034 060 090 099 105 400 402 408 410 412 422 428 | 0 |  |
+| `445-kred-view.ts` | The panel Controller reduction | 020 034 060 090 099 105 400 402 408 410 412 420 422 428 | 0 |  |
 | `446-sdata-view.ts` | The panel Sampled-data control | 020 034 060 071 090 106 400 408 410 412 422 | 0 |  |
 | `447-robcomp-view.ts` | The panel Comparison of the robust designs | 020 034 060 090 107 400 408 410 412 426 | 0 |  |
 | `448-export.ts` | Saving files, and the export of the results | 020 060 090 093 094 095 098 400 | 3 | 450 |

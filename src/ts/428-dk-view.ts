@@ -18,6 +18,7 @@ import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
 import { fieldNumber, fieldSelect } from './422-settings-events.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
+import { fieldOptions } from './420-settings.ts';
 
 // the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
 let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean } | null = null;
@@ -243,7 +244,7 @@ function status(cur: NonNullable<typeof run>) {
 addView('dk', {
   draw: drawDk,
   build: () => {
-    $<HTMLSelectElement>('dkOrder').value = String(S.upar.dk.order);
+    fieldOptions('dkOrder', 'upar.dk.order');
     $<HTMLInputElement>('dkIter').value = String(S.upar.dk.iter);
   },
   init: () => {

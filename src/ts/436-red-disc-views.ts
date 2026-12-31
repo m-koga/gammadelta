@@ -15,6 +15,7 @@ import { drawPlot } from './410-plot.ts';
 import { clearPlot, COLORS, num } from './412-view-kit.ts';
 import { addView } from './408-panel-views.ts';
 import { fieldNumber, fieldSelect } from './422-settings-events.ts';
+import { fieldOptions } from './420-settings.ts';
 
 // a matrix as text, one row per line
 const matText = (name: string, M: number[][]) =>
@@ -116,7 +117,7 @@ addView('disc', {
   draw: drawDisc,
   build: () => {
     $<HTMLInputElement>('discTs').value = String(S.disc.Ts);
-    $<HTMLSelectElement>('discMethod').value = S.disc.method;
+    fieldOptions('discMethod', 'disc.method');
   },
   init: () => {
     fieldNumber('discTs', 'disc.Ts');

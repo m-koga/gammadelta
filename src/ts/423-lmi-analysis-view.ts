@@ -17,7 +17,7 @@ import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { clearPlot, isRunning, later, num, stepLater } from './412-view-kit.ts';
-import { options } from './420-settings.ts';
+import { fieldOptions } from './420-settings.ts';
 import { fieldSelect } from './422-settings-events.ts';
 
 type Box = NonNullable<ReturnType<typeof boxLmi>>;
@@ -195,22 +195,9 @@ function rowsOf(d: Done): Row[] {
   return rows;
 }
 
-// T: complementary sensitivity T
-// T: sensitivity S
-// T: KS (from r to u)
-const SYSTEMS: [string, string][] = [
-  ['T', 'complementary sensitivity T'],
-  ['S', 'sensitivity S'],
-  ['KS', 'KS (from r to u)'],
-];
 addView('lmian', {
   draw: drawLmian,
-  build: () =>
-    options(
-      'lmianSys',
-      SYSTEMS.map(([k, n]): [string, string] => [k, T(n)]),
-      S.lmian.sys,
-    ),
+  build: () => fieldOptions('lmianSys', 'lmian.sys'),
   init: () => {
     fieldSelect('lmianSys', 'lmian.sys');
     $('lmianPd').addEventListener('click', stepPd);

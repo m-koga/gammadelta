@@ -12,9 +12,19 @@ import { type QuizKind } from './052-quiz-kinds.ts';
 import { type Signals } from './056-signal-kinds.ts';
 import { LMI_RANGES, type LmiSettings } from './055-lmi-plane.ts';
 
-/** The methods of controller reduction (105-reduction.ts) */
-export const RED_METHODS = ['balanced', 'hankel', 'coprime', 'weighted'] as const;
-export type RedMethod = (typeof RED_METHODS)[number];
+// T: Balanced truncation
+// T: Hankel norm approximation
+// T: Coprime factors
+// T: Weighted by the closed loop
+/** The methods of controller reduction (105-reduction.ts), with their names */
+export const RED_NAMES = {
+  balanced: 'Balanced truncation',
+  hankel: 'Hankel norm approximation',
+  coprime: 'Coprime factors',
+  weighted: 'Weighted by the closed loop',
+};
+export type RedMethod = keyof typeof RED_NAMES;
+export const RED_METHODS = Object.keys(RED_NAMES) as RedMethod[];
 
 export interface State {
   /** the plant: an example (050) or one entered as a state-space model or as transfer functions (051) */

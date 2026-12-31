@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.72.8',
+    d: '2026-12-31',
+    en: [
+      'Development: the choices of SETTING_FIELDS (061-read-state.ts) carry the names of their values, and the selects of the settings take their options from them (fieldOptions of 420-settings.ts): the names written in the page (src/index.html), in the panels and in other tables are gone (the names of the reduction methods, the norms and the examples of the LMI panel are tables of their kinds: RED_NAMES, NORM_NAMES, LMI_EXAMPLES). A select of a whole number (the order of the prefilter, the order of the fits of D) takes its options from the limits of its field.',
+      'Development: the lists of numbers are fields too (the factors of the varied parameter, the cost and the range of the LMI plane, q of loop transfer recovery, the gain errors, the bounds of the interval polynomial, read together), with their inputs fieldList and fieldItem (422-settings-events.ts) in place of four parsers that repeated their limits. tests/settings-read.test.ts checks the lists too.',
+    ],
+    ja: [
+      '開発：SETTING_FIELDS（061-read-state.ts）の選択肢がその値の名前を持ち、設定の選択欄はその選択肢をここから取るようにした（420-settings.ts の fieldOptions）。ページ（src/index.html）やパネル、ほかの表に書いていた名前はなくなった（低次元化の方法、ノルムの系、LMI の例の名前はそれぞれの種類の表 RED_NAMES・NORM_NAMES・LMI_EXAMPLES に）。整数の選択欄（前置補償器の次数、D の当てはめの次数）は項目の範囲から選択肢を作る。',
+      '開発：数のリストも項目にした（変える倍率、LMI 平面のコストと範囲、ループ伝達回復の q、ゲインの誤差、区間多項式の上下限（一緒に読む））。入力は 422-settings-events.ts の fieldList・fieldItem で、範囲を繰り返していた 4 つの読み取りの関数はなくなった。tests/settings-read.test.ts がリストも確かめる。',
+    ],
+  },
+  {
     v: '0.72.7',
     d: '2026-12-31',
     en: [

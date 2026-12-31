@@ -53,25 +53,53 @@ function other(f: FieldKind, now: unknown): [unknown, unknown] {
     case 'flag':
       return [!now, 'yes'];
     case 'choice':
-      return [f.values.find(v => v !== now) ?? now, 'toString'];
+      return [Object.keys(f.names).find(v => v !== now) ?? now, 'toString'];
     case 'name':
       return [now === 'abc' ? 'xyz' : 'abc', 'a b'];
     case 'text':
       return ['a text', 'x'.repeat(f.max + 1)];
+    case 'list': {
+      // the last item changed to another the items take; one item too many
+      const a = (now as unknown[]).slice(),
+        [item] = other(f.item, a[a.length - 1]);
+      a[a.length - 1] = item;
+      // (a lenient list keeps its valid items: refused when none is valid)
+      return [a, f.lenient ? [other(f.item, a[0])[1]] : Array.from({ length: f.max + 1 }, () => a[0])];
+    }
   }
 }
-// an object with the value v at the path
-function at(path: string, v: unknown): Record<string, unknown> {
-  return path.split('.').reduceRight<unknown>((inner, k) => ({ [k]: inner }), v) as Record<string, unknown>;
+// the default state with the value v at the path
+function withValue(path: string, v: unknown): Record<string, unknown> {
+  const st = structuredClone(defaultState()) as unknown as Record<string, unknown>,
+    ks = path.split('.'),
+    last = ks.pop()!;
+  let o = st;
+  for (const k of ks) o = o[k] as Record<string, unknown>;
+  o[last] = v;
+  return st;
 }
 
 test('each field is read when its field takes the value, and keeps its default otherwise', () => {
   const st = defaultState();
   for (const [path, f] of FIELDS) {
     const [good, bad] = other(f, valueAt(st, path));
-    assert.deepEqual(valueAt(readState(at(path, good)), path), good, `${path} takes ${String(good)}`);
-    assert.deepEqual(valueAt(readState(at(path, bad)), path), valueAt(st, path), `${path} refuses ${String(bad)}`);
+    assert.ok(takes(f, good), `${path} takes ${JSON.stringify(good)}`);
+    assert.deepEqual(valueAt(readState(withValue(path, good)), path), good, `${path} reads ${JSON.stringify(good)}`);
+    assert.deepEqual(
+      valueAt(readState(withValue(path, bad)), path),
+      valueAt(st, path),
+      `${path} refuses ${String(bad)}`,
+    );
   }
+});
+
+test('the lists: a saved list of factors keeps its valid items, the bounds of the polynomial are read together', () => {
+  assert.deepEqual(readState({ vary: { factors: [2, -1, 'x', 3] } }).vary.factors, [2, 3]);
+  assert.deepEqual(readState({ vary: { factors: [-1] } }).vary.factors, defaultState().vary.factors);
+  assert.deepEqual(readState({ kh: { lo: [1, 2], hi: [3, 4] } }).kh, { ...defaultState().kh, lo: [1, 2], hi: [3, 4] });
+  assert.deepEqual(readState({ kh: { lo: [1, 2], hi: [3, 4, 5] } }).kh, defaultState().kh);
+  assert.deepEqual(readState({ kh: { lo: [1, 2, 3, 4] } }).kh, defaultState().kh);
+  assert.deepEqual(readState({ lmi: { range: [1, 0, 0, 1] } }).lmi.range, defaultState().lmi.range);
 });
 
 test('the limits of the fields: a positive number excludes 0, a whole number refuses a fraction', () => {

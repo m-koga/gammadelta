@@ -37,9 +37,24 @@ export const CARD_NAMES = {
 } as const;
 export type CardKey = keyof typeof CARD_NAMES;
 export const CARD_KEYS = Object.keys(CARD_NAMES) as CardKey[];
-/** The systems whose norms the panel Norms and singular values shows */
-export const NORM_SYSTEMS = ['G', 'L', 'S', 'T', 'KS', 'SI', 'TI'] as const;
-export type NormSys = (typeof NORM_SYSTEMS)[number];
+// T: Plant G
+// T: Loop L = GK
+// T: Sensitivity S
+// T: Complementary sensitivity T
+// T: KS (r to u)
+// T: Input sensitivity S_I = (I + KG)⁻¹
+// T: Input complementary sensitivity T_I = KG(I + KG)⁻¹
+/** The systems whose norms the panel Norms and singular values shows, with their names */
+export const NORM_NAMES = {
+  G: 'Plant G',
+  L: 'Loop L = GK',
+  S: 'Sensitivity S',
+  T: 'Complementary sensitivity T',
+  KS: 'KS (r to u)',
+  SI: 'Input sensitivity S_I = (I + KG)⁻¹',
+  TI: 'Input complementary sensitivity T_I = KG(I + KG)⁻¹',
+};
+export type NormSys = keyof typeof NORM_NAMES;
 /** The kinds of design task (060 keeps the kind and number; 092 makes the task) */
 export const TASK_KINDS = ['none', 'twoinertia', 'lagdelay', 'upole', 'msd', 'digital'] as const;
 export type TaskKind = (typeof TASK_KINDS)[number];
