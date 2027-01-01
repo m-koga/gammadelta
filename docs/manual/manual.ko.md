@@ -5,7 +5,7 @@
 강인 제어 시뮬레이터
 
 <!-- BEGIN:version -->
-**버전 0.75.1** (2027-01-01)
+**버전 0.75.2** (2027-01-01)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology

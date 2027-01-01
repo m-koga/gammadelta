@@ -15,7 +15,7 @@ import { marginsWithInterval } from './085-margins.ts';
 import { plantSys } from './051-entered-plant.ts';
 import type { State } from './060-state.ts';
 import { logspace } from './082-controller.ts';
-import { muAnalysis, ustructure } from './099-structured.ts';
+import { marginGrid, ustructure } from './099-structured.ts';
 import { h2Control, lqrGain } from './102-h2-kalman.ts';
 
 /** The LQG controller of (A, B, C) for the LQR weights Q, R and the noises B_w w (intensity W) and v (intensity V):
@@ -100,5 +100,5 @@ export function settingsLoops(st: State) {
 export function paramMarginOf(st: State, K: SS | null): number | null {
   if (!K) return null;
   const us = ustructure(st, K);
-  return 'M' in us && us.stable ? muAnalysis(us, logspace(-1, 4, 30)).margin.margin : null;
+  return 'M' in us && us.stable ? marginGrid(us, []).margin.margin : null;
 }

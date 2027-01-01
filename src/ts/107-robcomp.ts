@@ -20,7 +20,7 @@ import { c2d, spectralRadius } from './071-discrete.ts';
 import { controllerOf, logspace } from './082-controller.ts';
 import { loopStep, worstOf } from './086-specs.ts';
 import {
-  muAnalysis,
+  marginGrid,
   muFreqs,
   rpAnalysis,
   rpOfSettings,
@@ -88,8 +88,8 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     const uk = ustructure(st, K);
     if (!('why' in uk)) {
       // the frequencies of μ with those near the pole that the worst parameters put on the axis, where μ of real
-      // parameters peaks sharply between the points of a grid (as muAnalysis)
-      const ma = muAnalysis(uk, w);
+      // parameters peaks sharply between the points of a grid (as muAnalysis, without its sweep of μ)
+      const ma = marginGrid(uk, w);
       km = ma.margin.margin;
       muFreqs = ma.w;
       const v = vertexSteps(st, uk, K, null, 600),

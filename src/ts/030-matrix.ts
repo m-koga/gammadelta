@@ -16,16 +16,59 @@ export interface Complex {
   im: number;
 }
 
-export const zeros = (r: number, c: number): Mat => Array.from({ length: r }, () => new Array<number>(c).fill(0));
-export const eye = (n: number): Mat =>
-  Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+// the small helpers below are written as plain loops: they run in the innermost steps of the solvers, where
+// Array.from with a callback and chains of map cost more than the arithmetic
+export function zeros(r: number, c: number): Mat {
+  const A: Mat = new Array<number[]>(r);
+  for (let i = 0; i < r; i++) A[i] = new Array<number>(c).fill(0);
+  return A;
+}
+export function eye(n: number): Mat {
+  const A = zeros(n, n);
+  for (let i = 0; i < n; i++) A[i][i] = 1;
+  return A;
+}
 export const clone = (A: Mat): Mat => A.map(r => r.slice());
 export const rows = (A: Mat): number => A.length;
 export const cols = (A: Mat): number => (A.length ? A[0].length : 0);
-export const add = (A: Mat, B: Mat): Mat => A.map((r, i) => r.map((x, j) => x + B[i][j]));
-export const sub = (A: Mat, B: Mat): Mat => A.map((r, i) => r.map((x, j) => x - B[i][j]));
-export const scale = (A: Mat, k: number): Mat => A.map(r => r.map(x => x * k));
-export const transpose = (A: Mat): Mat => Array.from({ length: cols(A) }, (_, j) => A.map(r => r[j]));
+// an entrywise combination a·A + b·B (a new matrix)
+function combine2(A: Mat, B: Mat, a: number, b: number): Mat {
+  const n = A.length,
+    C: Mat = new Array<number[]>(n);
+  for (let i = 0; i < n; i++) {
+    const x = A[i],
+      y = B[i],
+      m = x.length,
+      z = new Array<number>(m);
+    for (let j = 0; j < m; j++) z[j] = a * x[j] + b * y[j];
+    C[i] = z;
+  }
+  return C;
+}
+export const add = (A: Mat, B: Mat): Mat => combine2(A, B, 1, 1);
+export const sub = (A: Mat, B: Mat): Mat => combine2(A, B, 1, -1);
+export function scale(A: Mat, k: number): Mat {
+  const n = A.length,
+    C: Mat = new Array<number[]>(n);
+  for (let i = 0; i < n; i++) {
+    const x = A[i],
+      m = x.length,
+      z = new Array<number>(m);
+    for (let j = 0; j < m; j++) z[j] = x[j] * k;
+    C[i] = z;
+  }
+  return C;
+}
+export function transpose(A: Mat): Mat {
+  const n = rows(A),
+    m = cols(A),
+    T = zeros(m, n);
+  for (let i = 0; i < n; i++) {
+    const r = A[i];
+    for (let j = 0; j < m; j++) T[j][i] = r[j];
+  }
+  return T;
+}
 export function mul(A: Mat, B: Mat): Mat {
   const n = rows(A),
     m = cols(B),

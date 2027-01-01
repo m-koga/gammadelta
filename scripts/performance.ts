@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
 // Time efficiency of GammaDelta (see PERFORMANCE.md): measures in a real browser how long the page takes to start, to
-// compute and draw everything again after a change (update) and to change the language, for typical and for the
-// heaviest settings, at the normal speed of this computer and with the processor slowed down 4 times (like a slower
+// compute and draw everything again after a change (update), how long the panels that compute after the page is
+// drawn take to show their results, and to change the language, for typical and for the heaviest settings, at the normal speed of this computer and with the processor slowed down 4 times (like a slower
 // laptop or a phone); and, in Node, how long the computation alone (analyze) takes. Prints the tables of
 // PERFORMANCE.md (or, with --lang=ja, of PERFORMANCE.ja.md) as Markdown. Made as LambdaPhi's scripts/performance.ts.
-// Usage: npm run performance [-- --lang=ja]   (about three minutes)
+// Usage: npm run performance [-- --lang=ja]   (about ten minutes)
 // Uses CHROME_PATH, or /usr/bin/google-chrome. The web fonts are not loaded, so the network is not measured.
 import type { Page } from '@playwright/test';
 import { launchBrowser } from './browser.ts';
@@ -186,6 +186,71 @@ async function updateRows(): Promise<string[][]> {
   return rows;
 }
 
+/** The panels that compute their results after the page is drawn (μ, the LMIs, the margins of LQG, LPV, the reduced
+ *  controllers): each shows "Computing…" first, then its result */
+const LATER: { id: string; en: string; ja: string }[] = [
+  {
+    id: 'mu',
+    en: 'Structured singular value μ (μ over frequency, the margin k_m)',
+    ja: '構造化特異値 μ（周波数ごとの μ，余裕 k_m）',
+  },
+  { id: 'lqg', en: 'LQG and LTR (the margins k_m of three controllers)', ja: 'LQG と LTR（3 つの制御器の余裕 k_m）' },
+  { id: 'lmides', en: 'Design with LMIs', ja: 'LMI による設計' },
+  { id: 'lpv', en: 'Gain scheduling and LPV', ja: 'ゲインスケジューリングと LPV' },
+  {
+    id: 'lmian',
+    en: 'Analysis with LMIs (norms, quadratic stability of the box)',
+    ja: 'LMI による解析（ノルム，箱の 2 次安定）',
+  },
+  { id: 'kred', en: 'Controller reduction (μ of every order)', ja: '制御器の低次元化（すべての次数の μ）' },
+];
+/** The time from the change that shows a panel to the end of its last computation: the end of the last long task
+ *  (over 50 ms) of the page, once none has come for 1.5 s (a fresh page for each, so that nothing is kept) */
+async function doneTime(id: string): Promise<number> {
+  const page = await openPage(1);
+  await page.goto(`${PAGE}#lang=ja`);
+  await ready(page);
+  await page.waitForTimeout(500);
+  const t = await page.evaluate(async id => {
+    const g = globalThis as unknown as {
+      setState: (st: unknown) => void;
+      readState: (s: unknown) => unknown;
+      buildSettings: () => void;
+      update: () => void;
+    };
+    let last = 0;
+    const obs = new PerformanceObserver(l => {
+      for (const e of l.getEntries()) last = Math.max(last, e.startTime + e.duration);
+    });
+    obs.observe({ type: 'longtask' });
+    await new Promise(r => requestAnimationFrame(() => r(null)));
+    const t0 = performance.now();
+    g.setState(g.readState({ panels: [id] }));
+    g.buildSettings();
+    g.update();
+    void document.body.offsetHeight;
+    const t1 = performance.now();
+    for (;;) {
+      await new Promise(r => setTimeout(r, 250));
+      if (performance.now() - Math.max(last, t1) > 1500) break;
+    }
+    obs.disconnect();
+    return Math.max(last, t1) - t0;
+  }, id);
+  await page.close();
+  return t;
+}
+
+// the panels computed after the drawing: the median of three runs each
+async function laterRows() {
+  const rows: string[][] = [];
+  for (const p of LATER) {
+    const ts = [await doneTime(p.id), await doneTime(p.id), await doneTime(p.id)];
+    rows.push([ja ? p.ja : p.en, `${ms(median(ts))} ms`]);
+  }
+  return rows;
+}
+
 let browser: Awaited<ReturnType<typeof launchBrowser>>;
 async function main() {
   browser = await launchBrowser();
@@ -232,6 +297,14 @@ async function main() {
       tr(`update, processor ${SLOW}× slower`, `update，処理速度 ${SLOW} 分の 1`),
     ],
     rows,
+  );
+  table(
+    tr(
+      'Panels computed after the page is drawn: from the change to the result shown (this computer)',
+      '描いた後に計算する区画：変更から結果が出るまで（この計算機）',
+    ),
+    [tr('Panel (shown alone)', '区画（それだけを表示）'), tr('Time', '時間')],
+    await laterRows(),
   );
   // the language
   const la = await openPage(1),

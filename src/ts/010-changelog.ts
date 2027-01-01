@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.75.2',
+    d: '2027-01-01',
+    en: [
+      'Faster, with the same results (this computer; PERFORMANCE.md): computing and drawing every panel again after a change takes 0.15 s instead of 0.6 s, changing the language 0.1 s instead of 0.5 s, and the panels computed after the page is drawn show their results sooner: μ 1.9 s → 0.9 s, LQG and LTR 5.3 s → 0.5 s, Design with LMIs 1.5 s → 0.7 s, Analysis with LMIs 7.8 s → 3.3 s, Controller reduction 7.0 s → 3.1 s.',
+      'How: the Schur complement of the LMI solver is computed from the nonzero entries of the constraint matrices; the margins k_m of LQG and of the comparison of designs no longer compute μ over frequency; the frequency response of a system reuses its work arrays at every frequency; the matrix helpers are plain loops.',
+      'The panel Gain scheduling and LPV computes its LMIs after the page is drawn (“Computing the LMIs…”), so it no longer holds up the other panels.',
+      'Development: npm run performance also measures the panels computed after the page is drawn.',
+    ],
+    ja: [
+      '結果を変えずに速くした（この計算機。PERFORMANCE.ja.md）：変更のあとにすべての区画を計算して描き直す時間が 0.6 s から 0.15 s に、言語の切り替えが 0.5 s から 0.1 s になり、描いた後に計算する区画の結果が早く出る：μ 1.9 s → 0.9 s、LQG と LTR 5.3 s → 0.5 s、LMI による設計 1.5 s → 0.7 s、LMI による解析 7.8 s → 3.3 s、制御器の低次元化 7.0 s → 3.1 s。',
+      '方法：LMI のソルバーのシューア補行列を制約の行列の非零の要素だけから計算する。LQG と設計の比較の余裕 k_m では周波数ごとの μ を計算しない。系の周波数応答は作業用の配列をすべての周波数で使い回す。行列の基本の関数を単純なループにした。',
+      '区画「ゲインスケジューリングと LPV」は LMI を描いた後に計算し（「LMI を計算中…」）、ほかの区画の描画を止めないようにした。',
+      '開発：npm run performance が描いた後に計算する区画の時間も測る。',
+    ],
+  },
+  {
     v: '0.75.1',
     d: '2027-01-01',
     en: [

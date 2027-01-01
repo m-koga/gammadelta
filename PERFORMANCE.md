@@ -4,17 +4,18 @@
 
 English | [日本語](PERFORMANCE.ja.md)
 
-GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.52.0. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
+GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.75.2. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
 
 ## Summary
 
 | Action | Time (this computer / processor 4× slower) | Rating by the guides below |
 | --- | --- | --- |
-| Opening the page | drawn and usable after about 0.45 s / 1.6 s, plus the download (one file of 641 KB, 182 KB with gzip) | fast on this computer; a little over 1.5 s at the slow speed; about 1 s more for the first download on a slow mobile network |
-| Changing a setting (entering a value, choosing in a menu) | 70–190 ms / 0.2–0.7 s to compute and draw everything again | "immediate" to "good" (within 0.2 s) on this computer; a noticeable wait at the slow speed, over 0.5 s for the heaviest settings (a set of plants, reduction with digital implementation) |
-| Changing the language | 40 ms / 0.15 s | immediate on this computer, good at the slow speed |
+| Opening the page | drawn and usable after about 0.4 s / 1.6 s, plus the download (one file of 2.1 MB, 0.6 MB with gzip, with the user manual and the dictionaries of eight languages) | fast on this computer; a little over 1.5 s at the slow speed; a few seconds more for the first download on a slow mobile network |
+| Changing a setting (entering a value, choosing in a menu) | 60–200 ms / 0.25–0.7 s to compute and draw everything again | "immediate" to "good" (within 0.2 s) on this computer; a noticeable wait at the slow speed, over 0.5 s with every panel shown |
+| The results of the panels of μ, LMIs and reduction | 0.35–0.9 s (μ, LQG, Design with LMIs, LPV), about 3 s (Analysis with LMIs, reduction) / about 4 times that | the page is drawn first; the panel shows "Computing…" and then its result, and the page can be used meanwhile |
+| Changing the language | 0.1 s / 0.5 s | immediate on this computer, a noticeable wait at the slow speed |
 
-Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs many analyses together at every change (the H∞ design, the stability margins, robust performance, the sensitivity integral, …), so most of the time is computation (drawing takes 20–50 ms). See [Limits](#limits) for what to watch for.
+Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs many analyses together at every change (the H∞ design, the stability margins, robust performance, the sensitivity integral, …), so most of the time is computation; with many panels shown, drawing takes about 0.1 s. See [Limits](#limits) for what to watch for.
 
 ## What is computed, and its bounds
 
@@ -24,6 +25,7 @@ Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs
 - **Frequency responses**: 400 frequencies for the Bode diagrams and singular values, 2000 for the Nyquist plot, a grid of 2000 and a golden-section search for the peak of robust performance, adaptive Simpson's rule for Bode's sensitivity integral (mostly 1000–2000 frequencies).
 - **Time responses**: about 500 recorded times. A linear system is solved exactly at the sample times by one matrix exponential (no time step), so the cost hardly depends on the final time.
 - **A set of plants**: the responses, frequency responses and robust stability for each value of the parameter (the number of values × the costs above).
+- **Panels computed after the page is drawn**: the structured singular value μ (the upper bound at each frequency by bisection on LMIs, the lower bound by power iteration), the LMIs (primal–dual interior-point method), the margins k_m of LQG, LPV and μ of every reduced order take 0.3 s to a few seconds each, so they are computed after the page is drawn, and the panel is drawn again when they are done. Their results are kept while their inputs stay the same.
 - **The language**: a change rewrites every text of the page and draws the panels again. The dictionary is in the page, so nothing is loaded.
 
 ## How it is measured
@@ -36,6 +38,7 @@ Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs
 | Network | left out: the web fonts are not loaded; the download is estimated from the size of the file |
 | Settings | the start-up settings (two-inertia system with H∞ mixed sensitivity), with the first panels and with every panel; a PID controller; H∞ loop shaping; a set of plants with 5 values of J_L and robust stability; a comparison with two designs; a reduced controller implemented digitally; the four-tank system (2 inputs, 2 outputs) |
 | Panels | every panel shown unless the table says otherwise (the heaviest case) |
+| Panels computed after the drawing | a change of the settings on a fresh page showing that panel alone, timed until no long task of computation has come for 1.5 s (median of 3 runs) |
 | Times | medians of 7 runs, measured in the page with `performance.now()` around `update()` and the update of the style and layout of the page (the next frame is drawn after that); the computation alone (`analyze()`) measured in Node |
 
 The results are rated by Google's [RAIL model](https://web.dev/articles/rail) and [Interaction to Next Paint (INP)](https://web.dev/articles/inp):
@@ -49,38 +52,74 @@ The results are rated by Google's [RAIL model](https://web.dev/articles/rail) an
 
 | Form | Size |
 | --- | --- |
-| As it is | 641 KB |
-| gzip | 182 KB |
-| Brotli | 140 KB |
+| As it is | 2130 KB |
+| gzip | 604 KB |
+| Brotli | 432 KB |
 
 ### Start-up (without the network): to the first drawing
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 428 ms | 1637 ms |
+| 394 ms | 1608 ms |
 
 ### Computing and drawing everything again after a change (update)
 
 | Settings | Computation alone (Node) | update, this computer | update, processor 4× slower |
 | --- | --- | --- | --- |
-| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 123 ms | 118 ms | 433 ms |
-| Start-up settings, every panel | 85 ms | 129 ms | 431 ms |
-| Two-inertia system, PID controller | 30 ms | 65 ms | 201 ms |
-| Two-inertia system, H∞ loop shaping | 52 ms | 96 ms | 306 ms |
-| Set of plants (5 values of J_L) and robust stability | 103 ms | 164 ms | 554 ms |
-| Comparison with two designs (PID, H∞ loop shaping) | 92 ms | 152 ms | 501 ms |
-| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 142 ms | 200 ms | 673 ms |
-| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 122 ms | 164 ms | 551 ms |
+| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 60 ms | 62 ms | 250 ms |
+| Start-up settings, every panel | 47 ms | 124 ms | 538 ms |
+| Two-inertia system, PID controller | 39 ms | 86 ms | 366 ms |
+| Two-inertia system, H∞ loop shaping | 40 ms | 126 ms | 428 ms |
+| Set of plants (5 values of J_L) and robust stability | 99 ms | 129 ms | 592 ms |
+| Comparison with two designs (PID, H∞ loop shaping) | 53 ms | 139 ms | 554 ms |
+| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 114 ms | 204 ms | 666 ms |
+| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 88 ms | 150 ms | 468 ms |
+
+### Panels computed after the page is drawn: from the change to the result shown (this computer)
+
+| Panel (shown alone) | Time |
+| --- | --- |
+| Structured singular value μ (μ over frequency, the margin k_m) | 898 ms |
+| LQG and LTR (the margins k_m of three controllers) | 515 ms |
+| Design with LMIs | 685 ms |
+| Gain scheduling and LPV | 357 ms |
+| Analysis with LMIs (norms, quadratic stability of the box) | 3364 ms |
+| Controller reduction (μ of every order) | 3112 ms |
 
 ### Changing the language (every panel shown)
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 39 ms | 177 ms |
+| 100 ms | 505 ms |
 
 Measured on Intel(R) Xeon(R) Processor @ 2.30GHz (2 cores), Chrome 159.0.8154.112.
 
 ## What this evaluation fixed
+
+Version 0.75.2 measured the panels added after version 0.52.0 (μ, LMIs, H2 and LQG, LPV, reduction, sampled data) and made these changes, without changing the results (the tables of [numerical accuracy](ACCURACY.md) and the numbers of the textbook are the same):
+
+- the Schur complement of the LMI solver (`044-sdp.ts`) is computed from the nonzero entries of the constraint matrices (the sums in the same order as before), and blocks of size 1 with no inverse or eigenvalues;
+- the margins k_m of LQG and of the comparison of designs compute the margin alone, not μ over frequency (`marginGrid` of `099-structured.ts`);
+- the frequency response of a system (`freq` of `034-ss.ts`) uses one function made once for the system, which reuses its work arrays;
+- the matrix helpers (`zeros`, `add`, `transpose`, …; `030-matrix.ts`, the same file as LambdaPhi's) are plain loops;
+- the LMIs of the panel Gain scheduling and LPV are computed after the page is drawn, as the other heavy panels.
+
+Compared with version 0.75.1 by the same script (this computer):
+
+| | Version 0.75.1 | Version 0.75.2 |
+| --- | --- | --- |
+| Computing and drawing every panel again after a change (start-up settings) | 567 ms (2363 ms with the processor 4× slower) | 144 ms (528 ms) |
+| Changing the language | 526 ms (2056 ms) | 95 ms (479 ms) |
+| Structured singular value μ | 1887 ms | 853 ms |
+| LQG and LTR | 5297 ms | 503 ms |
+| Design with LMIs | 1476 ms | 666 ms |
+| Gain scheduling and LPV | 541 ms (holding up the page) | 336 ms (after the drawing) |
+| Analysis with LMIs | 7756 ms | 3309 ms |
+| Controller reduction | 7028 ms | 3131 ms |
+
+Most of the time left is the quadratic stability of the box in Analysis with LMIs (an LMI at each vertex) and μ of every reduced order (bisection on LMIs).
+
+Earlier evaluations:
 
 When this evaluation began (version 0.50.0), the computation alone of the same settings took 0.3–1.1 s (measured with the same script: start-up settings 1.0 s, PID 0.38 s, set of plants 1.06 s, four-tank system 0.29 s). Over 80 % of it was the frequency response G(jω), and half of that the 20 001 frequencies of Bode's sensitivity integral. Version 0.51.0 made three changes, which make the computation 3–9 times faster without changing its results (the tables of [numerical accuracy](ACCURACY.md) and the numbers of the textbook are the same):
 
@@ -94,7 +133,8 @@ Also, the name `performance` of the function of robust performance hid the page'
 
 ## Limits
 
-- **The time is computation.** Showing fewer panels does not shorten the computation (the first panels and every panel differ by 0–20 ms of drawing).
+- **The time is computation and the drawing of many panels.** The computation of `analyze()` does not depend on the panels shown, but with every panel shown the drawing takes about 0.1 s (0.3 s at the slow speed).
+- **The heavy panels** (μ, LMIs, reduction) are computed after the page is drawn; the page can be used meanwhile, and a result computed for settings that have since changed is not used. Analysis with LMIs and reduction take over 10 s on a slow phone.
 - **The heaviest settings** are a set of plants (in proportion to the number of values), the comparison of designs (to the number of designs), and a reduced controller implemented digitally. On a slow phone a change takes 0.5–0.7 s.
 - **The H∞ design** solves Riccati equations at every step of the bisection on γ; weights of higher order (more states in the generalized plant) take longer.
 - **Large systems.** The cost of the matrix computations grows as the cube of the number of states. The examples have a few to a dozen states; systems of more than 20 states take much longer.
@@ -104,7 +144,7 @@ Also, the name `performance` of the function of robust performance hid the page'
 
 ```bash
 npm run build
-npm run performance               # the tables of this document (about a minute)
+npm run performance               # the tables of this document (about ten minutes)
 npm run performance -- --lang=ja  # the tables of PERFORMANCE.ja.md (Japanese)
 node --test tests/timing.test.ts
 ```

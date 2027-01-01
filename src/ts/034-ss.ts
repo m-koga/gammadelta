@@ -153,8 +153,15 @@ export function tfMatrix(entries: [number[], number[]][][]): SS {
 /** The system scaled by k (the output) */
 export const scaled = (G: SS, k: number): SS => ({ ...G, C: scale(G.C, k), D: scale(G.D, k) });
 
+// the frequency function of each system, made at its first use: its work arrays are then reused at every frequency
+// (a system is never changed after it is made)
+const freqFns = new WeakMap<SS, (w: number) => CMat>();
 /** The frequency response G(jω) (p × m) */
-export const freq = (G: SS, w: number): CMat => freqFn(G.A, G.B, G.C, G.D)(w);
+export function freq(G: SS, w: number): CMat {
+  let f = freqFns.get(G);
+  if (!f) freqFns.set(G, (f = freqFn(G.A, G.B, G.C, G.D)));
+  return f(w);
+}
 
 /** A generalized plant: a system whose last nu inputs are the controller's output u and last ny outputs are the
  *  measurements y (the first inputs are w, the first outputs z) */

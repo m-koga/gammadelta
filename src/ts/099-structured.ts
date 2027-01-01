@@ -161,16 +161,22 @@ function loopAbscissa(us: UStructure, d: Record<string, number>): number {
   return cl.n ? Math.max(...eig(cl.A).map(z => z.re)) : -Infinity;
 }
 
-/** μ of the loop M–Δ over the frequencies w, the margin of the real parameters, and the small-gain bound */
-export function muAnalysis(us: UStructure, w: number[]) {
-  // the frequency where the worst parameters put a pole on the axis is added to the grid: μ of real parameters peaks
-  // sharply there, between the points of a grid
+/** The margin of the real parameters, and the frequencies w with those near the pole that the worst parameters put
+ *  on the axis, where μ of real parameters peaks sharply, between the points of a grid (what muAnalysis computes
+ *  first: the panels that need no more than these take them without the sweep of μ) */
+export function marginGrid(us: UStructure, w: number[]) {
   const margin = realMargin(us),
     wc = margin.freq,
     w1 =
       Number.isFinite(margin.margin) && wc > 0 && Number.isFinite(wc)
         ? [...w, ...[0.9, 0.97, 0.99, 1, 1.01, 1.03, 1.1].map(f => f * wc)].sort((a, b) => a - b)
-        : w,
+        : w;
+  return { margin, w: w1 };
+}
+
+/** μ of the loop M–Δ over the frequencies w, the margin of the real parameters, and the small-gain bound */
+export function muAnalysis(us: UStructure, w: number[]) {
+  const { margin, w: w1 } = marginGrid(us, w),
     mu = muFreq(us.M, us.blocks, w1),
     hn = hinfnorm(us.M);
   return {

@@ -108,7 +108,7 @@ flowchart TD
 | `096-diagram-controller.ts` | The block diagram of the controller | 020 059 094 | 3 | 098 |
 | `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 059 094 | 1 | 098 |
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
-| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 082 086 087 | 15 | 100 103 105 107 108 426 427 428 445 |
+| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 082 086 087 | 16 | 100 103 105 107 108 426 427 428 445 |
 | `100-lmi-analysis.ts` | Analysis with LMIs | 030 033 034 035 036 038 044 046 060 090 099 | 10 | 423 |
 | `101-lmi-design.ts` | Design with LMIs | 030 034 035 036 038 044 048 050 051 060 070 | 6 | 104 441 |
 | `102-h2-kalman.ts` | H2 control and the Kalman filter | 030 033 034 035 072 | 8 | 103 107 442 |

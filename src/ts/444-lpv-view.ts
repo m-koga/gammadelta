@@ -17,10 +17,16 @@ import { $, el } from './400-dom.ts';
 import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num } from './412-view-kit.ts';
+import { clearPlot, later, num } from './412-view-kit.ts';
 import { fieldNumber, fieldSelect } from './419-setting-inputs.ts';
 
 const list = (K: Mat) => `[${K[0].map(v => num(v)).join(', ')}]`;
+type Design = ReturnType<typeof lpvDesign>;
+// the design for the inputs of the page, computed after the page is drawn (the LMIs take a few tenths of a second)
+// and kept while the plant and the settings of the panel stay the same
+const design = later<Design>((_r: Result, st: State) => JSON.stringify([st.plant, st.p[st.plant], st.lpv]));
+// the simulation of each design (made for the same settings, so it is kept with it)
+const runs = new WeakMap<object, ReturnType<typeof lpvRun>>();
 
 // keeps the options of a select in step with a list of [value, label]
 function fill(id: string, opts: [string, string][], value: string) {
@@ -69,9 +75,29 @@ function fillSelects(st: State) {
 // T: Norm ‖T_zw‖∞ with θ frozen
 // T: Response y to a unit step of w
 // T: Parameter θ(t)
+// T: Computing the LMIs…
 /** The panel Gain scheduling and LPV */
-function drawLpv(_r: Result, st: State) {
+function drawLpv(r: Result, st: State) {
   if (!st.panels.includes('lpv')) return;
+  fillSelects(st);
+  const d = design.get(r, st);
+  if (d !== undefined) return show(st, d);
+  clearPlot($<HTMLCanvasElement>('lpvFrozen'), T('Computing the LMIs…'));
+  clearPlot($<HTMLCanvasElement>('lpvTime'), '');
+  clearPlot($<HTMLCanvasElement>('lpvTheta'), '');
+  $('lpvInfo').replaceChildren();
+  design.run(
+    r,
+    st,
+    () => lpvDesign(st, st.lpv),
+    v => {
+      if (S.panels.includes('lpv')) show(S, v);
+    },
+  );
+}
+
+/** The plots and the table of a design */
+function show(st: State, d: Design) {
   const cf = $<HTMLCanvasElement>('lpvFrozen'),
     ct = $<HTMLCanvasElement>('lpvTime'),
     cth = $<HTMLCanvasElement>('lpvTheta'),
@@ -81,8 +107,6 @@ function drawLpv(_r: Result, st: State) {
       clearPlot(cth, '');
       $('lpvInfo').replaceChildren();
     };
-  fillSelects(st);
-  const d = lpvDesign(st, st.lpv);
   if (!d) return fail(T('For an example system whose parameters can vary'));
   if (!d.poly.same) return fail(T('B or C changes with this parameter: choose another (the LMIs need them fixed)'));
   if (!d.fixed || !d.lpv || !d.frozen) return fail(T('The LMIs could not be solved'));
@@ -104,8 +128,8 @@ function drawLpv(_r: Result, st: State) {
       { x: vs, y: flat(d.frozen.bound), color: '#22a06b', label: T('γ (frozen)'), width: 1, dash: [2, 3] },
     ],
   });
-  const tEnd = 2 * st.lpv.period,
-    run = lpvRun(d.poly, st.lpv, [() => d.fixed!.K, d.lpv.gainAt], tEnd);
+  let run = runs.get(d);
+  if (!run) runs.set(d, (run = lpvRun(d.poly, st.lpv, [() => d.fixed!.K, d.lpv.gainAt], 2 * st.lpv.period)));
   drawPlot(ct, {
     xlabel: T('Time t (s)'),
     ylabel: T('Response y to a unit step of w'),

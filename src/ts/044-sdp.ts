@@ -55,7 +55,18 @@ const trSym = (A: Mat, B: Mat): number => {
   }
   return s;
 };
-const symm = (M: Mat): Mat => M.map((r, i) => r.map((x, j) => (x + M[j][i]) / 2));
+// (M + Mᵀ)/2, as a plain loop (it runs at every step of the solver)
+function symm(M: Mat): Mat {
+  const n = M.length,
+    S: Mat = new Array<number[]>(n);
+  for (let i = 0; i < n; i++) {
+    const r = M[i],
+      o = new Array<number>(n);
+    for (let j = 0; j < n; j++) o[j] = (r[j] + M[j][i]) / 2;
+    S[i] = o;
+  }
+  return S;
+}
 const norm = (M: Mat): number => Math.sqrt(trProd(M, transpose(M)));
 /** The lower Cholesky factor of a symmetric matrix, or null when it is not positive definite: unlike that of the
  *  H∞ design it takes any positive pivot, for the iterates near the boundary of the cone are nearly singular */
@@ -77,6 +88,13 @@ function cholPD(M: Mat): Mat | null {
 }
 /** The inverse of a symmetric positive definite matrix from its Cholesky factor: (L⁻¹)ᵀL⁻¹ */
 function invPD(M: Mat): Mat {
+  // a block of size 1 (most blocks of the LMIs of μ and of the design bounds): the same arithmetic without arrays
+  if (M.length === 1) {
+    const d = M[0][0];
+    if (!(d > 0)) throw new Error('not positive definite');
+    const li = 1 / Math.sqrt(d);
+    return [[li * li]];
+  }
   const L = cholPD(M);
   if (!L) throw new Error('not positive definite');
   const Li = lowerInv(L);
@@ -146,6 +164,14 @@ export function maxGenEig(H: Mat, D: Mat): number {
 
 /** The largest step α ≤ 1 with X + α dX ⪰ 0 (X ≻ 0): from the least eigenvalue of L⁻¹ dX L⁻ᵀ, X = L Lᵀ */
 function maxStep(X: Mat, dX: Mat): number {
+  // a block of size 1: the same arithmetic as below (L = √X, E = L⁻¹ dX L⁻ᵀ) without arrays
+  if (X.length === 1) {
+    const d = X[0][0];
+    if (!(d > 0)) return 0;
+    const li = 1 / Math.sqrt(d),
+      e = li * dX[0][0] * li;
+    return e >= 0 ? Infinity : -1 / e;
+  }
   const L = cholPD(X);
   if (!L) return 0;
   const Li = lowerInv(L),
@@ -219,6 +245,14 @@ function direction(
 ) {
   const // R_b = σμ X⁻¹ − Z − X⁻¹ R_p Z − X⁻¹ dXa dZa: then dZ = R − X⁻¹ (Σ dx_j F_j) Z
     R = P.blocks.map((_, b) => {
+      // a block of size 1: the same arithmetic on numbers
+      if (st.Xi[b].length === 1) {
+        const x = st.Xi[b][0][0],
+          z = st.Z[b][0][0];
+        let v = x * target - z - x * st.Rp[b][0][0] * z;
+        if (corr) v -= x * corr.dX[b][0][0] * corr.dZ[b][0][0];
+        return [[v]];
+      }
       let M = sub(scale(st.Xi[b], target), st.Z[b]);
       M = sub(M, mul(mul(st.Xi[b], st.Rp[b]), st.Z[b]));
       if (corr) M = sub(M, mul(mul(st.Xi[b], corr.dX[b]), corr.dZ[b]));
@@ -230,21 +264,96 @@ function direction(
   });
   const dx = solvePD(st.H, rhs),
     dX = P.blocks.map((blk, b) => combine(st.Rp[b], blk.F, st.nonzero[b], dx)),
-    dZ = P.blocks.map((_, b) => symm(sub(R[b], mul(mul(st.Xi[b], dX[b]), st.Z[b]))));
+    dZ = P.blocks.map((_, b) =>
+      st.Xi[b].length === 1
+        ? [[R[b][0][0] - st.Xi[b][0][0] * dX[b][0][0] * st.Z[b][0][0]]]
+        : symm(sub(R[b], mul(mul(st.Xi[b], dX[b]), st.Z[b]))),
+    );
   return { dx, dX, dZ };
+}
+
+/** The entries of a matrix that are not zero, row by row: their flat indices (row · n + column) and values */
+interface Sparse {
+  at: Int32Array;
+  v: Float64Array;
+}
+function sparseOf(F: Mat): Sparse {
+  const n = F.length,
+    at: number[] = [],
+    v: number[] = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (F[i][j] !== 0) (at.push(i * n + j), v.push(F[i][j]));
+  return { at: Int32Array.from(at), v: Float64Array.from(v) };
+}
+// the nonzero entries of the matrices F_i of each block of a problem, found once for all its steps
+const sparseCache = new WeakMap<SDP, Sparse[][]>();
+const sparseBlocks = (P: SDP): Sparse[][] => {
+  let sp = sparseCache.get(P);
+  if (!sp) sparseCache.set(P, (sp = P.blocks.map(b => b.F.map(sparseOf))));
+  return sp;
+};
+const flat = (A: Mat): Float64Array => {
+  const n = A.length,
+    f = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) f[i * n + j] = A[i][j];
+  return f;
+};
+/** Σ_j tr(F_i X⁻¹ F_j Z) of one block of size n > 1 added to H, with flat arrays and the nonzero entries of the F:
+ *  the products and sums of mul and trSym in the same order (the entries skipped add only zeros), so the same
+ *  numbers, at a fraction of the time */
+function schurBlock(H: Mat, Xi: Mat, Z: Mat, sp: Sparse[], used: number[]) {
+  const n = Xi.length,
+    xi = flat(Xi),
+    z = flat(Z),
+    T = new Float64Array(n * n),
+    G = new Float64Array(n * n);
+  for (const j of used) {
+    // T = X⁻¹ F_j (column c of F_j's entry (k, c) gets X⁻¹[:, k] times it, k increasing for each entry of T)
+    T.fill(0);
+    const Fj = sp[j];
+    for (let e = 0; e < Fj.at.length; e++) {
+      const k = (Fj.at[e] / n) | 0,
+        c = Fj.at[e] - k * n,
+        v = Fj.v[e];
+      for (let i = 0; i < n; i++) {
+        const a = xi[i * n + k];
+        if (a !== 0) T[i * n + c] += a * v;
+      }
+    }
+    // G = T Z, as mul
+    G.fill(0);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < n; k++) {
+        const a = T[i * n + k];
+        if (a !== 0) for (let c = 0; c < n; c++) G[i * n + c] += a * z[k * n + c];
+      }
+    for (const i of used) {
+      const Fi = sp[i];
+      let t = 0;
+      for (let e = 0; e < Fi.at.length; e++) t += Fi.v[e] * G[Fi.at[e]];
+      H[i][j] += t;
+    }
+  }
 }
 
 /** The Schur complement H_ij = Σ_b tr(F_bi X_b⁻¹ F_bj Z_b), over the variables that each block holds (most blocks
  *  hold few) */
 function schur(P: SDP, Xi: Mat[], Z: Mat[], nonzero: number[][]): Mat {
   const k = P.c.length,
-    H = Array.from({ length: k }, () => new Array<number>(k).fill(0));
+    H = zeros(k, k),
+    sp = sparseBlocks(P);
   P.blocks.forEach((blk, b) => {
     const used = nonzero[b];
-    for (const j of used) {
-      const Gj = mul(mul(Xi[b], blk.F[j]), Z[b]);
-      for (const i of used) H[i][j] += trSym(blk.F[i], Gj);
+    // a block of size 1: the same products on numbers
+    if (Xi[b].length === 1) {
+      const x = Xi[b][0][0],
+        z = Z[b][0][0];
+      for (const j of used) {
+        const g = x * blk.F[j][0][0] * z;
+        for (const i of used) H[i][j] += blk.F[i][0][0] * g;
+      }
+      return;
     }
+    schurBlock(H, Xi[b], Z[b], sp[b], used);
   });
   return symm(H);
 }
