@@ -3,25 +3,35 @@
 /* ================= The panel D–K iteration =================
    μ synthesis for robust performance (049-dk.ts) on the generalized plant of the uncertain parameters with the weights
    W_S and W_u of the card Controller (099-structured.ts, rpOfSettings): each iteration is run on a press of a button, one
-   at a time or all of them, after the page is drawn (an iteration takes some seconds), and kept while the settings it
-   depends on stay the same. The panel shows the upper bound of μ of each iteration, the scalings d_i(ω) of the last
-   D step with their fits, the record of the iterations, and the step responses of the best controller at the
-   vertices of the box with the nominal response of the controller of the settings. */
+   at a time or all of them, in a worker after the page is drawn (an iteration takes some seconds; a button stops
+   them), and kept while the settings it depends on stay the same. The panel shows the upper bound of μ of each
+   iteration, the scalings d_i(ω) of the last D step with their fits, the record of the iterations, and the step
+   responses of the best controller at the vertices of the box with the nominal response of the controller of the
+   settings. */
 import { T } from './020-i18n.ts';
 import type { DKStep } from './049-dk.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
 import { ustructure, vertexSteps } from './099-structured.ts';
-import { dkRun, fitLog10 } from './108-dk-run.ts';
+import { fitLog10 } from './108-dk-run.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, isRunning, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
+import { isStopped, workSteps } from './411-worker.ts';
+import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { busyLine, haltSteps, isRunning, stepLater } from './413-later.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 import { fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 // the run of the settings of its key: its steps and the iterations still to come (isRunning: one is being computed)
-let run: { key: string; gen: Generator<DKStep, void>; steps: DKStep[]; over: boolean } | null = null;
+// (halted: stopped by its button, its worker ended)
+let run: {
+  key: string;
+  gen: { next(): Promise<IteratorResult<DKStep, void>> };
+  steps: DKStep[];
+  over: boolean;
+  halted?: boolean;
+} | null = null;
 
 /** The settings D–K iteration depends on */
 const keyOf = (r: Result, st: State) =>
@@ -33,7 +43,7 @@ function start(r: Result, st: State) {
   if (typeof us === 'string') return null;
   return {
     key: keyOf(r, st),
-    gen: dkRun(st, us, r.w[0], r.w[r.w.length - 1]),
+    gen: workSteps<'dkRun', DKStep>('dk', 'dkRun', st, us, r.w[0], r.w[r.w.length - 1]),
     steps: [],
     over: false,
   };
@@ -47,12 +57,13 @@ function step(all: boolean) {
   const cur = run;
   stepLater(
     cur,
-    () => {
+    async () => {
       try {
-        const n = cur.gen.next();
+        const n = await cur.gen.next();
         if (n.done) cur.over = true;
         else cur.steps.push(n.value);
-      } catch {
+      } catch (e) {
+        if (isStopped(e)) throw e;
         cur.over = true;
       }
       return all && !cur.over;
@@ -60,6 +71,13 @@ function step(all: boolean) {
     () => run,
   );
   hooks.update();
+}
+
+// T: Stopped after iteration {n}.
+/** Stops a run of D–K (its worker ends, so a press of a button starts a new run) */
+function halt(cur: NonNullable<typeof run>) {
+  cur.over = cur.halted = true;
+  haltSteps(cur, 'dk');
 }
 
 /** The step of the least peak of μ of the run of D–K for the page's settings (null before a run): the controller
@@ -88,14 +106,19 @@ function drawDk(r: Result, st: State) {
       info.replaceChildren();
     };
   if (typeof us === 'string') return note(us);
-  if (!fresh || !fresh.steps.length)
-    return note(
+  if (!fresh || !fresh.steps.length) {
+    note(
       fresh && isRunning(fresh)
         ? T('Iteration {n}…').replace('{n}', '1')
-        : fresh?.over
-          ? T('The first controller does not stabilize the loop')
-          : T('Press Run D–K iteration (each iteration takes some seconds)'),
+        : fresh?.halted
+          ? T('Stopped')
+          : fresh?.over
+            ? T('The first controller does not stabilize the loop')
+            : T('Press Run D–K iteration (each iteration takes some seconds)'),
     );
+    if (fresh && isRunning(fresh)) info.replaceChildren(busyLine('', () => halt(fresh)));
+    return;
+  }
   drawMuSteps(cv, fresh.steps);
   drawScalings(
     cd,
@@ -224,8 +247,16 @@ function recordTable(steps: DKStep[], best: DKStep) {
 function status(cur: NonNullable<typeof run>) {
   return [
     el('p', 'note', T('★ the iteration with the least peak of μ; the first iteration is the H∞ design with D = I.')),
-    ...(isRunning(cur) ? [el('p', 'note', T('Iteration {n}…').replace('{n}', String(cur.steps.length + 1)))] : []),
-    ...(cur.over
+    ...(isRunning(cur)
+      ? [
+          el('p', 'note', T('Iteration {n}…').replace('{n}', String(cur.steps.length + 1))),
+          busyLine('', () => halt(cur)),
+        ]
+      : []),
+    ...(cur.halted
+      ? [el('p', 'note', T('Stopped after iteration {n}.').replace('{n}', String(cur.steps.length)))]
+      : []),
+    ...(cur.over && !cur.halted
       ? [
           el(
             'p',

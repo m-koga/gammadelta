@@ -7,6 +7,8 @@
 //   src/css/*.css    the style sheet, one file for each part of the page, joined in the order of their numbers
 //   src/i18n.json    the dictionary (keys are the English strings), put at '@@I18N@@' of 020-i18n.ts
 //   docs/manual/manual.<lang>.md  the user manual, as HTML (scripts/manual-html.ts) at '@@MANUAL@@' of 480-manual.ts
+//   src/ts/109-work.ts  the heavy computations, bundled alone as the script of the Web Worker at '@@WORKER@@' of
+//                    411-worker.ts (the texts in English; the page sends the worker those of its language)
 //   src/ts/*.ts      the script: ES modules bundled by esbuild in file-name order (each file imports only files with a
 //                    lower number; tests/modules.test.ts checks). The files below 400 are the computing layer (no
 //                    page): the unit tests import them and scripts/build-core.ts bundles them for other pages. The
@@ -24,6 +26,7 @@ const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'index.html');
 export const I18N_MARK = '"@@I18N@@"';
 export const MANUAL_MARK = '"@@MANUAL@@"';
+export const WORKER_MARK = '"@@WORKER@@"';
 /** The user manual (docs/manual/manual.<lang>.md) as HTML for the page, by language */
 export function manualHtml(): Record<string, string> {
   const dir = path.join(ROOT, 'docs', 'manual');
@@ -121,7 +124,13 @@ export function bundle(
   return js.replace(I18N_MARK, () => dictionaryText(dictionary));
 }
 
-/** The script of the page: the bundle of every file with the dictionary and the manual put at their placeholders.
+/** The script of the Web Worker that runs the heavy computations (109-work.ts): the bundle of what they need alone,
+ *  with the texts in English (the page sends the worker those of its language) */
+export const workerScript = (): string =>
+  bundle(`import { serveWork } from './109-work.ts';\nserveWork(self);\n`, { dictionary: false });
+
+/** The script of the page: the bundle of every file with the dictionary, the manual and the script of the worker put
+ *  at their placeholders.
  *  With sourceMap, also the bundle before that (raw), its source map, and where the data were put (for the coverage
  *  of the browser tests, scripts/coverage.ts) */
 export function pageScript({ sourceMap = false } = {}): {
@@ -134,6 +143,8 @@ export function pageScript({ sourceMap = false } = {}): {
     data: [string, string][] = [
       [I18N_MARK, dictionaryText()],
       [MANUAL_MARK, JSON.stringify(manualHtml())],
+      // a string in the script of the page: no </script> in it
+      [WORKER_MARK, JSON.stringify(workerScript()).replace(/</g, '\\u003c')],
     ];
   for (const [mark] of data)
     if (raw.split(mark).length !== 2) throw new Error(`the placeholder ${mark} must appear exactly once`);

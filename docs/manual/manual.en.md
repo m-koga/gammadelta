@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.75.2** (2027-01-01)
+**Version 0.76.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -312,6 +312,8 @@ The uncertain parameters of 4.9, pulled out of the plant and closed by the contr
 **Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown.
 
 With **Robust performance (W_S S and W_u KS of the card Controller)** ticked, the panel also computes μ of robust performance by the main loop theorem: a full block of performance from [W_S e; W_u u] (the weights of the card Controller) to the reference is added to Δ, and μ < 1 means that every plant of the box meets the performance.
+
+The computations that take a second or more (μ here; in chapter 7 the LMIs, the margins of LQG, LPV, D–K iteration, the reduction, the sampled-data designs and the comparison of the designs) run in the background, in Web Workers: the page answers while they run, and their panel shows the button **Stop**. A computation stopped is taken up again by **Compute again**, or by **Continue** for one made step by step.
 
 ## 7. Designing robust control
 

@@ -219,3 +219,29 @@ export function lpvRun(poly: Polytope, spec: LpvSpec, gains: ((l: number) => Mat
     t = Array.from({ length: N + 1 }, (_, k) => (k * tEnd) / N);
   return { t, theta: t.map(tt => thetaAt(poly, spec, tt)), ys };
 }
+
+/** What the panel Gain scheduling and LPV shows, as data (no functions, so that a worker can compute it): the design
+ *  with the polytope (its parameter, range and the fixed B and C) and the bounds, the simulation of the two gains
+ *  while θ varies over two periods, and the LPV gain at the ends of the range; null for a plant with no parameter */
+export function lpvPanel(st: State, spec: LpvSpec) {
+  const d = lpvDesign(st, spec);
+  if (!d) return null;
+  const { at: _at, lOf, ...poly } = d.poly,
+    base = {
+      poly,
+      nu: d.nu,
+      grid: d.grid,
+      residual: d.residual,
+      fixed: d.fixed,
+      frozen: d.frozen && { bound: d.frozen.bound },
+    };
+  if (!d.fixed || !d.lpv || !d.frozen) return { ...base, lpv: null, run: null, ends: null };
+  const K = d.fixed.K,
+    gainAt = d.lpv.gainAt;
+  return {
+    ...base,
+    lpv: { bound: d.lpv.bound },
+    run: lpvRun(d.poly, spec, [() => K, gainAt], 2 * spec.period),
+    ends: [gainAt(lOf(d.poly.lo)), gainAt(lOf(d.poly.hi))],
+  };
+}

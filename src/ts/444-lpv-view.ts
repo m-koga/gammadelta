@@ -12,21 +12,21 @@ import type { Mat } from './030-matrix.ts';
 import { MODELS, isModel, type Param, statesOf } from './050-models.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { lpvDesign, lpvRun } from './104-lpv.ts';
+import type { lpvPanel } from './104-lpv.ts';
 import { $, el } from './400-dom.ts';
 import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, later, num } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, num } from './412-view-kit.ts';
+import { busyLine, later, stoppedLine } from './413-later.ts';
 import { fieldNumber, fieldSelect } from './419-setting-inputs.ts';
 
 const list = (K: Mat) => `[${K[0].map(v => num(v)).join(', ')}]`;
-type Design = ReturnType<typeof lpvDesign>;
+type Design = ReturnType<typeof lpvPanel>;
 // the design for the inputs of the page, computed after the page is drawn (the LMIs take a few tenths of a second)
 // and kept while the plant and the settings of the panel stay the same
-const design = later<Design>((_r: Result, st: State) => JSON.stringify([st.plant, st.p[st.plant], st.lpv]));
-// the simulation of each design (made for the same settings, so it is kept with it)
-const runs = new WeakMap<object, ReturnType<typeof lpvRun>>();
+const design = later<Design>('lpv', (_r: Result, st: State) => JSON.stringify([st.plant, st.p[st.plant], st.lpv]));
 
 // keeps the options of a select in step with a list of [value, label]
 function fill(id: string, opts: [string, string][], value: string) {
@@ -82,14 +82,16 @@ function drawLpv(r: Result, st: State) {
   fillSelects(st);
   const d = design.get(r, st);
   if (d !== undefined) return show(st, d);
-  clearPlot($<HTMLCanvasElement>('lpvFrozen'), T('Computing the LMIs…'));
+  const stopped = design.stopped(r, st);
+  clearPlot($<HTMLCanvasElement>('lpvFrozen'), stopped ? T('Stopped') : T('Computing the LMIs…'));
   clearPlot($<HTMLCanvasElement>('lpvTime'), '');
   clearPlot($<HTMLCanvasElement>('lpvTheta'), '');
-  $('lpvInfo').replaceChildren();
+  if (stopped) return $('lpvInfo').replaceChildren(stoppedLine(() => design.again()));
+  $('lpvInfo').replaceChildren(busyLine('', () => design.stop()));
   design.run(
     r,
     st,
-    () => lpvDesign(st, st.lpv),
+    () => work('lpv', 'lpvPanel', st, st.lpv),
     v => {
       if (S.panels.includes('lpv')) show(S, v);
     },
@@ -109,7 +111,7 @@ function show(st: State, d: Design) {
     };
   if (!d) return fail(T('For an example system whose parameters can vary'));
   if (!d.poly.same) return fail(T('B or C changes with this parameter: choose another (the LMIs need them fixed)'));
-  if (!d.fixed || !d.lpv || !d.frozen) return fail(T('The LMIs could not be solved'));
+  if (!d.fixed || !d.lpv || !d.frozen || !d.run || !d.ends) return fail(T('The LMIs could not be solved'));
   const par: Param = d.poly.params.find(p => p.key === st.lpv.key)!,
     axis = par.unit ? `${par.sym} (${par.unit})` : par.sym,
     vs = d.grid.map(g => g.v),
@@ -128,8 +130,7 @@ function show(st: State, d: Design) {
       { x: vs, y: flat(d.frozen.bound), color: '#22a06b', label: T('γ (frozen)'), width: 1, dash: [2, 3] },
     ],
   });
-  let run = runs.get(d);
-  if (!run) runs.set(d, (run = lpvRun(d.poly, st.lpv, [() => d.fixed!.K, d.lpv.gainAt], 2 * st.lpv.period)));
+  const run = d.run;
   drawPlot(ct, {
     xlabel: T('Time t (s)'),
     ylabel: T('Response y to a unit step of w'),
@@ -157,7 +158,7 @@ function show(st: State, d: Design) {
 // T: Peak |y| in the simulation: fixed, LPV
 // T: Distance of the plants from the polytope (relative)
 /** The rows of the table */
-function rows(d: NonNullable<ReturnType<typeof lpvDesign>>, pf: number, pl: number): Row[] {
+function rows(d: NonNullable<Design>, pf: number, pl: number): Row[] {
   const worst = (k: 'fixed' | 'lpv') => Math.max(...d.grid.map(g => g[k]));
   return [
     [T('Largest rate |dl/dt| of the variation (l from −1 to 1 over the range)'), num(d.nu)],
@@ -166,10 +167,7 @@ function rows(d: NonNullable<ReturnType<typeof lpvDesign>>, pf: number, pl: numb
     [T('Bound γ with θ frozen (rate 0)'), num(d.frozen!.bound)],
     [T('Largest norm with θ frozen: fixed, LPV'), `${num(worst('fixed'))}, ${num(worst('lpv'))}`],
     [T('Fixed gain K'), list(d.fixed!.K)],
-    [
-      T('LPV gain at the ends K(θ_min), K(θ_max)'),
-      `${list(d.lpv!.gainAt(d.poly.lOf(d.poly.lo)))} ${list(d.lpv!.gainAt(d.poly.lOf(d.poly.hi)))}`,
-    ],
+    [T('LPV gain at the ends K(θ_min), K(θ_max)'), `${list(d.ends![0])} ${list(d.ends![1])}`],
     [T('Peak |y| in the simulation: fixed, LPV'), `${num(pf)}, ${num(pl)}`],
     [T('Distance of the plants from the polytope (relative)'), num(d.residual)],
   ];

@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.75.2** (2027-01-01)
+**Version 0.76.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -312,6 +312,8 @@ Die unsicheren Parameter aus 4.9, aus der Strecke herausgezogen und mit dem Regl
 **Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird.
 
 Mit **Robuste Güte (W_S S und W_u KS der Karte Regler)** berechnet das Feld auch μ der robusten Güte nach dem Hauptschleifensatz: Ein voller Block der Güte von [W_S e; W_u u] (die Gewichte der Karte Regler) zur Führungsgröße wird zu Δ hinzugefügt, und μ < 1 bedeutet, dass jede Strecke des Quaders die Güte erfüllt.
+
+Berechnungen, die eine Sekunde oder länger dauern (hier μ; in Kapitel 7 die LMIs, die Reserven von LQG, LPV, die D–K-Iteration, die Reduktion, die Abtastsystem-Entwürfe und der Vergleich der Entwürfe), laufen im Hintergrund in Web Workern: Die Seite reagiert währenddessen, und ihr Panel zeigt die Schaltfläche **Anhalten**. Eine angehaltene Berechnung wird mit **Erneut berechnen** wieder aufgenommen, eine schrittweise mit **Fortsetzen**.
 
 ## 7. Robuste Regelung entwerfen
 

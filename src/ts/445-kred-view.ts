@@ -5,21 +5,25 @@
    run of D–K iteration, reduced to each order by the method chosen (balanced truncation, optimal Hankel norm
    approximation, the coprime factors, or the weights of the closed loop). The first plot shows the gains of K, of K_r
    of the order shown and of their difference; the second the step responses of the two loops; the third the peak of μ
-   of robust performance against the order (computed after the page is drawn, one order at a time), or without
+   of robust performance against the order (computed in a worker, one order at a time; a button stops it), or without
    uncertain parameters ‖T − T_r‖∞. The table gives for each order the value truncated, the bound, the errors and μ. */
 import { T } from './020-i18n.ts';
-import { type SS } from './034-ss.ts';
 import { RED_NAMES, S, type RedMethod, type State } from './060-state.ts';
 import { muFreqs, ustructure, type UStructure } from './099-structured.ts';
 import type { Result } from './090-analysis.ts';
-import { type Reduced, reduceController, reducedMu, reductionCurves, reductionError } from './105-reduction.ts';
+import { type Reduced, reduceController, reductionCurves, reductionError } from './105-reduction.ts';
 import { $, el } from './400-dom.ts';
 import { table, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, COLORS, num } from './412-view-kit.ts';
+import { busyLine, goOn, haltSteps, isHalted, stepLater, stoppedLine } from './413-later.ts';
 import { dkBest } from './428-dk-view.ts';
 import { fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
+
+/** A system of the state space (the plant and the controllers) */
+type SS = Result['K'];
 
 interface OrderRow {
   r: number;
@@ -70,10 +74,10 @@ function muNext() {
   if (c.muFull !== undefined && !todo) return;
   stepLater(
     c,
-    () => {
-      const mu = (K: SS) => (c.us ? reducedMu(c.us, S.w, K, c.w) : NaN);
-      if (!todo) c.muFull = mu(c.K);
-      else todo.mu = todo.err?.stable && todo.red ? mu(todo.red.K) : NaN;
+    async () => {
+      const mu = (K: SS) => (c.us ? work('kred', 'reducedMu', c.us, S.w, K, c.w) : NaN);
+      if (!todo) c.muFull = await mu(c.K);
+      else todo.mu = todo.err?.stable && todo.red ? await mu(todo.red.K) : NaN;
       return false;
     },
     () => cache,
@@ -115,7 +119,16 @@ function drawKred(r: Result, st: State) {
   if (!shown?.red) return note(T('The controller could not be reduced by this method'));
   drawCurves(cg, cs, r, st, K, shown.red.K, shown.r);
   drawOrders(cm, c);
-  info.replaceChildren(orderTable(c, st.kred.method), table(summary(K, c, shown, st.kred.method)));
+  const todo = c.us && (c.muFull === undefined || c.rows.some(x => x.mu === undefined));
+  info.replaceChildren(
+    orderTable(c, st.kred.method),
+    table(summary(K, c, shown, st.kred.method)),
+    ...(todo && isHalted(c)
+      ? [stoppedLine(() => goOn(c), T('Stopped'), T('Continue'))]
+      : todo
+        ? [busyLine('', () => haltSteps(c, 'kred'))]
+        : []),
+  );
   muNext();
 }
 
@@ -224,7 +237,8 @@ function orderTable(c: NonNullable<typeof cache>, method: RedMethod) {
     else cell(num(e.eK));
     if (!cop) cell(Number.isFinite(e.eSG) ? num(e.eSG) : '—', e.eSG < 1 ? 'ok' : '');
     cell(e.stable ? num(e.eT) : T('unstable'), e.stable ? '' : 'err');
-    if (c.us) cell(o.mu === undefined ? T('(computing)') : Number.isFinite(o.mu) ? num(o.mu, 3) : '—');
+    if (c.us)
+      cell(o.mu === undefined ? (isHalted(c) ? '—' : T('(computing)')) : Number.isFinite(o.mu) ? num(o.mu, 3) : '—');
     t.append(tr);
   }
   return t;
@@ -245,7 +259,10 @@ function summary(K: SS, c: NonNullable<typeof cache>, shown: OrderRow, method: R
   if (method !== 'coprime') rows.push([T('States of its unstable part (kept)'), String(shown.red?.kept ?? 0)]);
   if (method === 'coprime' && shown.err) rows.push([T('Stability margin b(G, K)'), num(shown.err.b)]);
   if (c.us)
-    rows.push([T('Peak of μ of the full controller'), c.muFull === undefined ? T('(computing)') : num(c.muFull, 3)]);
+    rows.push([
+      T('Peak of μ of the full controller'),
+      c.muFull === undefined ? (isHalted(c) ? '—' : T('(computing)')) : num(c.muFull, 3),
+    ]);
   if (method !== 'coprime' && shown.err && Number.isFinite(shown.err.hankel))
     rows.push([T('Hankel norm of the error ‖K − K_r‖_H (r = {r})', { r: shown.r }), num(shown.err.hankel)]);
   return rows;

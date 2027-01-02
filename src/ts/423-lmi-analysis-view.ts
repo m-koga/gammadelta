@@ -6,17 +6,18 @@
    uncertain parameters by LMIs at its vertices: quadratic stability at the box and the largest scaling k_Q of the box
    with it, against the exact margin k_m, computed after the page is drawn; on a press of a button, the same with a
    parameter-dependent Lyapunov matrix (stability at the box and the largest scaling k_P), one LMI at a time (each
-   takes up to some seconds). A chart compares the scalings with the box of the settings (scaling 1). */
+   takes up to some seconds). The LMIs are solved in a worker; a button stops them. A chart compares the scalings with the box of the settings (scaling 1). */
 import { T } from './020-i18n.ts';
-import type { SS } from './034-ss.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { boxLmi, brlNorm, h2Lmi, lmiLoop, pdStab, provenAt } from './100-lmi-analysis.ts';
+import type { boxLmi, brlNorm, h2Lmi, lmiLoop } from './100-lmi-analysis.ts';
 import { $, hooks } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, isRunning, later, num, stepLater } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, num } from './412-view-kit.ts';
+import { busyLine, goOn, haltSteps, isHalted, isRunning, later, stepLater, stoppedLine } from './413-later.ts';
 import { fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 type Box = NonNullable<ReturnType<typeof boxLmi>>;
@@ -32,8 +33,7 @@ interface Done {
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([st.plant, st.p[st.plant], st.upar.pct[st.plant], r.G, r.K, st.lmian.sys]);
 // the LMIs for the page's settings, computed after the page is drawn
-const result = later<Done>(keyOf);
-const sysOf = (loop: ReturnType<typeof lmiLoop>['loop'], k: string): SS => loop[k as 'T'];
+const result = later<Done>('lmian', keyOf);
 
 // T: Computing the LMIs…
 // T: The nominal closed loop is unstable: the LMIs need a stable loop
@@ -49,23 +49,11 @@ function drawLmian(r: Result, st: State) {
     info.replaceChildren();
     return;
   }
-  clearPlot(cv, T('Computing the LMIs…'));
-  info.replaceChildren();
-  result.run(
-    r,
-    st,
-    () => {
-      const loop = lmiLoop(st, r),
-        G = sysOf(loop.loop, st.lmian.sys);
-      return {
-        loop,
-        norms: G.n ? { brl: brlNorm(G), h2: h2Lmi(G) } : null,
-        box: loop.us ? boxLmi(loop.us) : null,
-        pd: null,
-      };
-    },
-    show,
-  );
+  const stopped = result.stopped(r, st);
+  clearPlot(cv, stopped ? T('Stopped') : T('Computing the LMIs…'));
+  if (stopped) return info.replaceChildren(stoppedLine(() => result.again()));
+  info.replaceChildren(busyLine('', () => result.stop()));
+  result.run(r, st, async () => ({ ...(await work('lmian', 'lmiAnalysis', st, r.G, r.K, !!r.error)), pd: null }), show);
 }
 
 /** The result of the LMIs for the page's settings now (null while it is computed) */
@@ -79,14 +67,15 @@ function current(): Done | null {
 function stepPd() {
   const d = current();
   if (!d?.box || !d.loop.us || isRunning(d) || d.pd?.over) return;
-  const job = () => {
+  if (isHalted(d)) goOn(d);
+  const job = async () => {
     const us = d.loop.us!,
       box = d.box!,
-      proven = (f: number) => provenAt(us, pdStab, f);
-    if (!d.pd) d.pd = { at1: proven(1) === 1, lo: box.kQ, hi: box.hi, over: false };
+      proven = (f: number) => work('lmian', 'lmiPd', us, f);
+    if (!d.pd) d.pd = { at1: (await proven(1)) === 1, lo: box.kQ, hi: box.hi, over: false };
     else {
       const mid = (d.pd.lo + d.pd.hi) / 2;
-      const g = proven(mid);
+      const g = await proven(mid);
       if (g) d.pd.lo = g;
       else d.pd.hi = mid;
     }
@@ -125,7 +114,11 @@ function show(d: Done) {
       ],
     });
   } else clearPlot(cv, T('Set some parameters uncertain in the card Uncertain parameters'));
-  info.replaceChildren(table(rowsOf(d)));
+  info.replaceChildren(
+    table(rowsOf(d)),
+    ...(isRunning(d) ? [busyLine('', () => haltSteps(d, 'lmian'))] : []),
+    ...(isHalted(d) && !d.pd?.over ? [stoppedLine(stepPd, T('Stopped'), T('Continue'))] : []),
+  );
 }
 
 // T: Controller of the LMIs

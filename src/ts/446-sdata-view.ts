@@ -5,7 +5,8 @@
    (input held, output sampled), for the problem of mixed sensitivity whose reference comes through a low-pass of
    bandwidth ω_r. Three controllers: the controller of the settings discretized by Tustin, the discrete H∞ design at
    the samples (N = 1) and the sampled-data H∞ design (lifting with N fast samples); the two designs take some seconds
-   each and are computed after the page is drawn, once Run the designs is pressed, as the sweep of the period. The first plot shows the step responses
+   each and are computed in a worker, once Run the designs is pressed, as the sweep of the period (a button stops
+   them). The first plot shows the step responses
    between the samples (the samples as dots) with the continuous loop; the second the sampled-data norms against the
    period; the table the norms at the samples and between them, the spectral radius and the peaks. */
 import { T } from './020-i18n.ts';
@@ -16,7 +17,9 @@ import { sdContinuous, sdController, sdEvaluate, sdPeriods, sdProblem } from './
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, COLORS, num, stepLater } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, COLORS, num } from './412-view-kit.ts';
+import { busyLine, goOn, haltSteps, isHalted, stepLater, stoppedLine } from './413-later.ts';
 import { fieldCheck, fieldNumber } from './419-setting-inputs.ts';
 
 interface Run {
@@ -42,26 +45,22 @@ function next(r: Result, st: State) {
   if (!c || !wanted) return;
   const P = sdProblem(r.G, st.w, st.sdata.wr),
     { h, N } = st.sdata;
-  let job: (() => void) | null = null;
-  if (c.B === undefined) job = () => (c.B = sdController(P, r.K, h, 'discrete', N));
-  else if (c.C === undefined) job = () => (c.C = sdController(P, r.K, h, 'sampled', N));
+  let job: (() => Promise<unknown>) | null = null;
+  if (c.B === undefined) job = async () => (c.B = await work('sdata', 'sdController', P, r.K, h, 'discrete', N));
+  else if (c.C === undefined) job = async () => (c.C = await work('sdata', 'sdController', P, r.K, h, 'sampled', N));
   else if (st.sdata.sweep) {
     const pt = c.sweep.find(x => x.v.some(v => v === undefined));
     if (pt) {
-      const i = pt.v.findIndex(v => v === undefined),
-        K = () => sdController(P, r.K, pt.h, KINDS[i], N);
-      job = () => {
-        const Ki = K();
-        pt.v[i] = Ki ? sdEvaluate(P, r.G, Ki, pt.h, 0).sd : NaN;
-      };
+      const i = pt.v.findIndex(v => v === undefined);
+      job = async () => (pt.v[i] = await work('sdata', 'sweepPoint', P, r.G, r.K, pt.h, KINDS[i], N));
     }
   }
   if (!job) return;
   const run1 = job;
   stepLater(
     c,
-    () => {
-      run1();
+    async () => {
+      await run1();
       return false;
     },
     () => run,
@@ -143,11 +142,17 @@ function drawSdata(r: Result, st: State) {
   drawSweep(cw, c, h, short, colors, st.sdata.sweep);
   const done = c.sweep.reduce((k, p) => k + p.v.filter(v => v !== undefined).length, 0),
     all = 3 * c.sweep.length;
+  const todo = c.B === undefined || c.C === undefined || (st.sdata.sweep && done < all);
   info.replaceChildren(
     resultTable(names, c, ev, cont.norm),
-    ...(st.sdata.sweep && done < all
+    ...(st.sdata.sweep && done < all && !isHalted(c)
       ? [el('p', 'note', T('Sweep of the period (computing): {k} of {n}', { k: done, n: all }))]
       : []),
+    ...(todo && isHalted(c)
+      ? [stoppedLine(() => goOn(c), T('Stopped'), T('Continue'))]
+      : todo
+        ? [busyLine('', () => haltSteps(c, 'sdata'))]
+        : []),
   );
   next(r, st);
 }
@@ -201,7 +206,7 @@ function resultTable(names: string[], c: Run, ev: (ReturnType<typeof sdEvaluate>
       d = designs[i];
     cell(names[i]);
     if (!e) {
-      for (let k = 0; k < 5; k++) cell(k === 0 && d === undefined ? T('(computing)') : '—');
+      for (let k = 0; k < 5; k++) cell(k === 0 && d === undefined && !isHalted(c) ? T('(computing)') : '—');
     } else {
       cell(e.stable ? num(e.n1, 4) : T('unstable'), e.stable ? '' : 'err');
       cell(e.stable ? num(e.sd, 4) : '—');
@@ -232,6 +237,7 @@ addView('sdata', {
     fieldCheck('sdSweep', 'sdata.sweep');
     $('sdRun').addEventListener('click', () => {
       wanted = true;
+      if (run) goOn(run);
       hooks.update();
     });
   },

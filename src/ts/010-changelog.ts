@@ -12,6 +12,22 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.76.0',
+    d: '2027-01-02',
+    en: [
+      'The heavy computations of the panels (μ, Analysis and Design with LMIs, the margins of LQG, LPV, D–K iteration, Controller reduction, Sampled-data control and Comparison of the robust designs) run in Web Workers: the page stays responsive while they run (its longest task about 0.1 s instead of up to some seconds), and at most one computation fewer than the processors runs at once.',
+      'A button Stop in the panel stops its computation at once; Compute again (or Continue for the computations made step by step) takes it up again. A new computation of a panel for other settings stops the one running.',
+      'Where workers cannot be made, the page computes as before. The results are the same; in a worker a computation takes about a third longer, and the page is about 190 KB larger (the script of the workers).',
+      'Development: 109-work.ts (the computations by name, and the worker that answers the page), 411-worker.ts (the workers of the page), 413-later.ts (the computations after drawing, with their buttons); the panel LPV takes its simulation from the worker (lpvPanel); npm run performance measures the time to the result and the longest task of the page.',
+    ],
+    ja: [
+      '区画の重い計算（μ，LMI による解析と設計，LQG の余裕，LPV，D–K 反復，制御器の低次元化，サンプル値制御，ロバスト設計の比較）を Web Worker で行うようにした。計算の間もページは操作に応え（ページの最長のタスクは最大数秒から約 0.1 s に），同時に動かす計算はプロセッサの数より 1 つ少ない数まで。',
+      '区画のボタン「中止」で計算をすぐ止め，「もう一度計算」（段階ごとに進む計算は「続ける」）で再開する。区画が別の設定の計算を始めると，動いている計算を止める。',
+      'ワーカーを作れない環境では，これまでどおりページが計算する。結果は同じ。ワーカーでは計算に 3 割ほど長くかかり，ページは約 190 KB 大きくなった（ワーカーのスクリプト）。',
+      '開発：109-work.ts（名前で呼ぶ計算と，ページに答えるワーカー），411-worker.ts（ページのワーカー），413-later.ts（描いた後の計算とそのボタン）。区画 LPV はシミュレーションもワーカーから受け取る（lpvPanel）。npm run performance は結果までの時間とページの最長のタスクを測る。',
+    ],
+  },
+  {
     v: '0.75.2',
     d: '2027-01-01',
     en: [

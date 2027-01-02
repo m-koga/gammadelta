@@ -4,8 +4,8 @@
    μ of the loop M–Δ of the uncertain parameters over the frequencies (upper and lower bounds) with σ̄(M), the bound of
    one full block; the verdicts of robust stability by μ and by the small-gain theorem, the margin k_m of the real
    parameters and their worst combination; and the step responses of the plants at the vertices of the box, the one in
-   the worst direction in bold. μ takes a few seconds: it is computed after the page is drawn (a note says so
-   meanwhile), only when the panel is shown, and kept while its inputs stay the same. */
+   the worst direction in bold. μ takes a second or more: it is computed in a worker after the page is drawn (a note
+   and a button that stops it meanwhile), only when the panel is shown, and kept while its inputs stay the same. */
 import { T } from './020-i18n.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
@@ -14,7 +14,9 @@ import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, later, num } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, num } from './412-view-kit.ts';
+import { busyLine, later, stoppedLine } from './413-later.ts';
 import { paramLabel, structureOrNote } from './426-ulft-views.ts';
 import { fieldCheck } from './419-setting-inputs.ts';
 
@@ -32,7 +34,7 @@ const keyOf = (r: Result, st: State) =>
     st.upar.rp && st.w,
   ]);
 // μ for the inputs of the page, computed after the page is drawn (it takes a few seconds)
-const result = later<Done>(keyOf);
+const result = later<Done>('mu', keyOf);
 
 // T: Computing μ…
 // T: The nominal closed loop is unstable: μ needs a stable loop
@@ -51,13 +53,15 @@ function drawMu(r: Result, st: State) {
   }
   const d = result.get(r, st);
   if (d) return show(st, d);
-  clearPlot(cv, T('Computing μ…'));
+  const stopped = result.stopped(r, st);
+  clearPlot(cv, stopped ? T('Stopped') : T('Computing μ…'));
   clearPlot(cs, '');
-  info.replaceChildren();
+  if (stopped) return info.replaceChildren(stoppedLine(() => result.again()));
+  info.replaceChildren(busyLine('', () => result.stop()));
   result.run(
     r,
     st,
-    () => muPanel(st, us, r.K, r.w[0], r.w[r.w.length - 1]),
+    () => work('mu', 'mu', st, us, r.K, r.w[0], r.w[r.w.length - 1]),
     v => show(st, v),
   );
 }

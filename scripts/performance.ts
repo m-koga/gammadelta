@@ -117,6 +117,20 @@ async function setCase(page: Page, k: Case) {
   });
   if (!ok) throw new Error(`the settings of "${k.name}" have an error`);
 }
+/** Waits until the computations of the panels in workers are over (the page draws their results), so that the times
+ *  measured next are those of the page alone: the workers use other processors, but on a computer with two of them
+ *  they slow the page down while they run */
+async function settled(page: Page) {
+  await page.waitForFunction(
+    () => {
+      const g = globalThis as unknown as { workBusy: () => number };
+      return g.workBusy() === 0 && !document.querySelector('.work-stop');
+    },
+    null,
+    { timeout: 120000, polling: 100 },
+  );
+  await page.waitForTimeout(300);
+}
 /** The time of update(): everything computed and drawn, with the style and the layout of the page brought up to date
  *  (median of RUNS; between two runs the page waits for a frame) */
 async function updateTime(page: Page): Promise<number> {
@@ -174,6 +188,7 @@ async function updateRows(): Promise<string[][]> {
       await ready(p);
       await setCase(p, k);
     }
+    for (const p of [a, b]) await settled(p);
     rows.push([
       ja ? k.ja : k.name,
       `${ms(computeTime(k))} ms`,
@@ -186,8 +201,8 @@ async function updateRows(): Promise<string[][]> {
   return rows;
 }
 
-/** The panels that compute their results after the page is drawn (μ, the LMIs, the margins of LQG, LPV, the reduced
- *  controllers): each shows "Computing…" first, then its result */
+/** The panels that compute their results after the page is drawn, in workers (μ, the LMIs, the margins of LQG, LPV,
+ *  the reduced controllers): each shows "Computing…" and the button Stop first, then its result */
 const LATER: { id: string; en: string; ja: string }[] = [
   {
     id: 'mu',
@@ -204,9 +219,10 @@ const LATER: { id: string; en: string; ja: string }[] = [
   },
   { id: 'kred', en: 'Controller reduction (μ of every order)', ja: '制御器の低次元化（すべての次数の μ）' },
 ];
-/** The time from the change that shows a panel to the end of its last computation: the end of the last long task
- *  (over 50 ms) of the page, once none has come for 1.5 s (a fresh page for each, so that nothing is kept) */
-async function doneTime(id: string): Promise<number> {
+/** The time from the change that shows a panel to its result (the computations run in workers: done when the panel
+ *  has shown no button Stop for 0.5 s), and the longest task of the page meanwhile (its answer to the user: the
+ *  drawing and what the page itself computes); a fresh page for each, so that nothing is kept */
+async function doneTime(id: string): Promise<{ t: number; longest: number }> {
   const page = await openPage(1);
   await page.goto(`${PAGE}#lang=ja`);
   await ready(page);
@@ -218,9 +234,9 @@ async function doneTime(id: string): Promise<number> {
       buildSettings: () => void;
       update: () => void;
     };
-    let last = 0;
+    let longest = 0;
     const obs = new PerformanceObserver(l => {
-      for (const e of l.getEntries()) last = Math.max(last, e.startTime + e.duration);
+      for (const e of l.getEntries()) longest = Math.max(longest, e.duration);
     });
     obs.observe({ type: 'longtask' });
     await new Promise(r => requestAnimationFrame(() => r(null)));
@@ -229,13 +245,15 @@ async function doneTime(id: string): Promise<number> {
     g.buildSettings();
     g.update();
     void document.body.offsetHeight;
-    const t1 = performance.now();
+    let done = performance.now();
     for (;;) {
-      await new Promise(r => setTimeout(r, 250));
-      if (performance.now() - Math.max(last, t1) > 1500) break;
+      await new Promise(r => setTimeout(r, 25));
+      if (document.querySelector(`#panel-${id} .work-stop`)) done = 0;
+      else if (!done) done = performance.now();
+      else if (performance.now() - done > 500) break;
     }
     obs.disconnect();
-    return Math.max(last, t1) - t0;
+    return { t: done - t0, longest };
   }, id);
   await page.close();
   return t;
@@ -246,9 +264,19 @@ async function laterRows() {
   const rows: string[][] = [];
   for (const p of LATER) {
     const ts = [await doneTime(p.id), await doneTime(p.id), await doneTime(p.id)];
-    rows.push([ja ? p.ja : p.en, `${ms(median(ts))} ms`]);
+    rows.push([ja ? p.ja : p.en, `${ms(median(ts.map(x => x.t)))} ms`, `${ms(median(ts.map(x => x.longest)))} ms`]);
   }
   return rows;
+}
+
+// a page at a speed with the settings of every panel shown (CASES[1]), once its workers are idle
+async function casePage(speed: number): Promise<Page> {
+  const p = await openPage(speed);
+  await p.goto(`${PAGE}#lang=ja`);
+  await ready(p);
+  await setCase(p, CASES[1]);
+  await settled(p);
+  return p;
 }
 
 let browser: Awaited<ReturnType<typeof launchBrowser>>;
@@ -303,17 +331,15 @@ async function main() {
       'Panels computed after the page is drawn: from the change to the result shown (this computer)',
       '描いた後に計算する区画：変更から結果が出るまで（この計算機）',
     ),
-    [tr('Panel (shown alone)', '区画（それだけを表示）'), tr('Time', '時間')],
+    [
+      tr('Panel (shown alone)', '区画（それだけを表示）'),
+      tr('Time to the result (in a worker)', '結果までの時間（ワーカーで計算）'),
+      tr('Longest task of the page meanwhile', 'その間のページの最長のタスク'),
+    ],
     await laterRows(),
   );
   // the language
-  const la = await openPage(1),
-    lb = await openPage(SLOW);
-  for (const p of [la, lb]) {
-    await p.goto(`${PAGE}#lang=ja`);
-    await ready(p);
-    await setCase(p, CASES[1]);
-  }
+  const [la, lb] = await Promise.all([casePage(1), casePage(SLOW)]);
   table(
     tr('Changing the language (every panel shown)', '言語の切り替え（すべての区画を表示）'),
     [tr('This computer', 'この計算機'), tr(`Processor ${SLOW}× slower`, `処理速度 ${SLOW} 分の 1`)],

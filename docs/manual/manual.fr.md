@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.75.2** (2027-01-01)
+**Version 0.76.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -312,6 +312,8 @@ Les paramètres incertains de 4.9, extraits de l’installation et bouclés par 
 **Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché.
 
 Avec **Performance robuste (W_S S et W_u KS de la carte Correcteur)** coché, le panneau calcule aussi μ de performance robuste par le théorème de la boucle principale : un bloc plein de performance de [W_S e; W_u u] (les pondérations de la carte Correcteur) vers la consigne est ajouté à Δ, et μ < 1 signifie que toute installation de la boîte satisfait la performance.
+
+Les calculs qui prennent une seconde ou plus (ici μ ; au chapitre 7 les LMI, les marges de la LQG, la LPV, l’itération D–K, la réduction, les conceptions échantillonnées et la comparaison des conceptions) s’exécutent en arrière-plan, dans des Web Workers : la page répond pendant qu’ils tournent, et leur panneau montre le bouton **Arrêter**. Un calcul arrêté reprend avec **Recalculer**, ou avec **Continuer** pour un calcul fait pas à pas.
 
 ## 7. Concevoir une commande robuste
 

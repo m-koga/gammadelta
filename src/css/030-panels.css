@@ -162,3 +162,7 @@
   margin: 2px 0 8px 24px;
   color: var(--ink);
 }
+/* The line of a panel that computes in a worker: the button that stops it, or that computes again once stopped */
+.work-line { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; color: var(--muted); }
+.work-line:has(> span:empty) { gap: 0; }
+.work-line .btn { padding: 2px 12px; font-size: 12px; }

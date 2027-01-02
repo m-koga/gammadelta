@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.75.2** (2027-01-01)
+**Versión 0.76.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -312,6 +312,8 @@ Los parámetros inciertos de 4.9, extraídos de la planta y cerrados por el cont
 **Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible.
 
 Con **Desempeño robusto (W_S S y W_u KS de la tarjeta Controlador)** marcado, el panel calcula también μ de desempeño robusto por el teorema del lazo principal: se añade a Δ un bloque completo de desempeño de [W_S e; W_u u] (las ponderaciones de la tarjeta Controlador) a la referencia, y μ < 1 significa que toda planta de la caja cumple el desempeño.
+
+Los cálculos que tardan un segundo o más (aquí μ; en el capítulo 7 las LMI, los márgenes de LQG, LPV, la iteración D–K, la reducción, los diseños de datos muestreados y la comparación de los diseños) se ejecutan en segundo plano, en Web Workers: la página responde mientras se ejecutan y su panel muestra el botón **Detener**. Un cálculo detenido se reanuda con **Calcular de nuevo**, o con **Continuar** si se hace paso a paso.
 
 ## 7. Diseñar control robusto
 

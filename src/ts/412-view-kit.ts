@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Masanobu Koga
-/* ================= The toolkit of the views: colours, numbers, ranges of dB, empty plots, work after drawing =================
+/* ================= The toolkit of the views: colours, numbers, ranges of dB, empty plots =================
    What every file of the views (423–449) shares: the colours of the curves, how the panels write a number and a
    complex number, gains in dB and their range, a plot cleared with a short note (a panel with nothing to draw), and
-   the notes under a panel, and the heavy computations of a panel, run after the page is drawn so that the page answers at once: a result kept
-   for the settings it was computed for (later), and a long computation run one step at a time (stepLater). */
+   the notes under a panel (the heavy computations of a panel, after the page is drawn, are in 413-later.ts). */
 import { fmtNum } from './042-tex.ts';
-import { S, type State } from './060-state.ts';
-import type { Result } from './090-analysis.ts';
-import { el, hooks } from './400-dom.ts';
+import { el } from './400-dom.ts';
 import { fitCanvas } from './410-plot.ts';
 
 export const dB = (v: number[]) => v.map(x => 20 * Math.log10(x));
@@ -64,51 +61,4 @@ export function clearPlot(cv: HTMLCanvasElement, note: string) {
   g.font = `14px ${getComputedStyle(document.body).fontFamily}`;
   g.textAlign = 'center';
   g.fillText(note, W / 2, H / 2);
-}
-
-/** How long a computation waits after the page is asked to draw (ms): long enough for the page to be drawn first */
-const AFTER_DRAW = 20;
-/** The settings a panel's result depends on, as a key */
-type KeyOf = (r: Result, st: State) => string;
-
-/** A result of a panel computed after the page is drawn and kept for the settings it was computed for (its key by
- *  keyOf): get gives it for the settings of a drawing, or undefined; run computes it once, after the page is drawn,
- *  unless the settings of the page have changed meanwhile (their drawing then asks for their own), and gives it to
- *  then. A second run for the same settings before the first is done does nothing. */
-export function later<V>(keyOf: KeyOf) {
-  let done: { key: string; v: V } | null = null,
-    pending = '';
-  return {
-    get: (r: Result, st: State): V | undefined => (done?.key === keyOf(r, st) ? done.v : undefined),
-    run(r: Result, st: State, compute: () => V, then: (v: V) => void) {
-      const key = keyOf(r, st);
-      if (pending === key) return;
-      pending = key;
-      setTimeout(() => {
-        const now = hooks.result();
-        if (pending !== key || !now || keyOf(now, S) !== key) return;
-        pending = '';
-        done = { key, v: compute() };
-        then(done.v);
-      }, AFTER_DRAW);
-    },
-  };
-}
-
-// the runs with a step being computed
-const running = new WeakSet<object>();
-/** Whether a step of a run of a panel is being computed (its drawing says so) */
-export const isRunning = (run: object) => running.has(run);
-/** One step of a long computation of a panel (its run, an object) after the page is drawn, at most one step of a run
- *  at a time: job computes the step and says whether another follows at once. The page is then drawn again (with the
- *  next step, if any, already running). A run that is no longer the panel's (current) computes nothing more. */
-export function stepLater(run: object, job: () => boolean, current: () => object | null) {
-  if (running.has(run)) return;
-  running.add(run);
-  setTimeout(() => {
-    running.delete(run);
-    if (current() !== run) return;
-    if (job() && current() === run) stepLater(run, job, current);
-    hooks.update();
-  }, AFTER_DRAW);
 }

@@ -9,12 +9,14 @@
 import { T } from './020-i18n.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { lmiDesign, lmiDesignSteps, ofbCompare } from './101-lmi-design.ts';
+import { type lmiDesign, lmiDesignSteps, type ofbCompare } from './101-lmi-design.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, later, num, VARY_COLORS } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { busyLine, later, stoppedLine } from './413-later.ts';
 import { fieldCheck, fieldNumber, fieldOptions, fieldSelect } from './419-setting-inputs.ts';
 
 type Design = NonNullable<ReturnType<typeof lmiDesign>>;
@@ -23,7 +25,7 @@ let ofb: { key: string; v: ReturnType<typeof ofbCompare> } | null = null;
 const keyOf = (r: Result, st: State) =>
   JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar.pct[st.plant], st.w, st.lmides]);
 // the design for the inputs of the page (null for a plant that is not a single loop), computed after the page is drawn
-const result = later<Design | null>(keyOf);
+const result = later<Design | null>('lmides', keyOf);
 
 // T: Computing the LMIs…
 // T: For a single loop only (one input and one output)
@@ -32,16 +34,18 @@ function drawLmides(r: Result, st: State) {
   if (!st.panels.includes('lmides')) return;
   const d = result.get(r, st);
   if (d !== undefined) return show(d);
-  clearPlot($<HTMLCanvasElement>('ldPoles'), T('Computing the LMIs…'));
+  const stopped = result.stopped(r, st);
+  clearPlot($<HTMLCanvasElement>('ldPoles'), stopped ? T('Stopped') : T('Computing the LMIs…'));
   clearPlot($<HTMLCanvasElement>('ldStep'), '');
-  $('ldInfo').replaceChildren();
+  if (stopped) return $('ldInfo').replaceChildren(stoppedLine(() => result.again()));
+  $('ldInfo').replaceChildren(busyLine('', () => result.stop()));
   result.run(
     r,
     st,
-    () => {
+    async () => {
       const okey = JSON.stringify([r.G, st.w]);
-      if (ofb?.key !== okey) ofb = { key: okey, v: ofbCompare(r.G, st.w) };
-      return lmiDesign(st, r.G);
+      if (ofb?.key !== okey) ofb = { key: okey, v: await work('lmides', 'ofbCompare', r.G, st.w) };
+      return work('lmides', 'lmiDesign', st, r.G);
     },
     show,
   );

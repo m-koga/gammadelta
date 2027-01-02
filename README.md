@@ -106,6 +106,10 @@ the sources in `src/`.
 - **Analysis with LMIs**: the H∞ norm by the bounded real lemma and the H2 norm by its LMI against the Hamiltonian
   bisection and the Gramian; quadratic stability and a parameter-dependent Lyapunov matrix at the vertices of the box of
   the uncertain parameters, each as the largest scaling of the box, against the exact margin.
+- **Heavy computations in workers**: μ, the LMIs, the margins of LQG, LPV, D–K iteration, the reduction, the
+  sampled-data designs and the comparison of the designs are computed in Web Workers (one less at once than the
+  processors), so that the page answers while they run; a button Stop in the panel stops them, and Compute again or
+  Continue takes them up again. Where workers cannot be made, the page computes them itself.
 - **Linear matrix inequalities**: the feasible set of an LMI in two variables (a Schur complement, the Lyapunov
   inequality of a 2 × 2 matrix, or an entered one) and the semidefinite program min cᵀx over it by the interior-point
   method: the path of the iterates, the gap and the residual, the primal and dual costs.
@@ -324,6 +328,7 @@ They check the following (`tests/` folder).
 | `modules.test.ts` | The modules: one topic each, at most 600 lines a file and 80 a function, at most 14 imports and 16 exports, every export used outside its file, no name exported twice; `MODULES.md` and `CITATION.cff` up to date |
 | `pages.test.ts` | The GitHub Pages files (`scripts/pages.ts`): the page differs from `index.html` only by the manifest link and the theme colour, the manifest names the app and icons that exist with the right sizes; the release notes from the change log |
 | `tex.test.ts` | The TeX of the formulas (`042-tex.ts`): numbers as the panels write them, polynomials and fractions |
+| `work.test.ts` | The heavy computations in workers: what they take and give can be sent between threads, the worker answers calls, the steps of a generator and errors, and its script (built alone) runs with no page |
 | `timing.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case measured there stays far below the time of an interaction |
 
 ### Browser tests
@@ -385,8 +390,8 @@ Do not edit `index.html` directly.
 | `src/index.html` | The page template, with placeholders for the version, the copyright, the icon, the style sheet and the script, and the sections of the settings and the panels |
 | `src/css/NNN-*.css` | The style sheet, one file for each part of the page (base, layout, menus, menu bar, panels, handles, the settings panel, the sizes of the panels, the manual, and last the rules for narrow screens), joined in the order of their numbers |
 | `src/i18n.json` | The dictionary (keys are the English strings) |
-| `src/ts/010–399` | The computing layers (no page): change log, languages, translation, matrices, complex matrices, singular values, Lyapunov and Riccati equations, state-space models and LFT, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov's theorem, the parser, uncertain matrices and systems as LFTs, semidefinite programs (LMIs), the structured singular value μ, the stability margin of real parameters, the fit of the scalings, H∞ control by LMIs, D–K iteration, the models and the entered plant, the kinds of the settings, settings, responses, signals, self-check exercises, scenarios, the controller of the settings, margins, specifications, uncertainty, robust stability and performance, the results (`analyze()`), transfer functions, design tasks, the generalized plant, the block diagram and the texts of the exports |
-| `src/ts/400–990` | The page: elements, hooks, tables, menus, windows, the views of the panels, plots, the sketches of the plants, the tabs of the card Controller, the settings panel, the views of each panel, `update()`, export, files, language, the manual, the change log, the handles, the phone bar, the layout, separate windows, start-up |
+| `src/ts/010–399` | The computing layers (no page): change log, languages, translation, matrices, complex matrices, singular values, Lyapunov and Riccati equations, state-space models and LFT, norms, H∞ synthesis, H∞ loop shaping, balanced truncation, Kharitonov's theorem, the parser, uncertain matrices and systems as LFTs, semidefinite programs (LMIs), the structured singular value μ, the stability margin of real parameters, the fit of the scalings, H∞ control by LMIs, D–K iteration, the heavy computations of the panels and the worker that runs them, the models and the entered plant, the kinds of the settings, settings, responses, signals, self-check exercises, scenarios, the controller of the settings, margins, specifications, uncertainty, robust stability and performance, the results (`analyze()`), transfer functions, design tasks, the generalized plant, the block diagram and the texts of the exports |
+| `src/ts/400–990` | The page: elements, hooks, tables, menus, windows, the views of the panels, plots, the Web Workers of the heavy computations and the computations after drawing, the sketches of the plants, the tabs of the card Controller, the settings panel, the views of each panel, `update()`, export, files, language, the manual, the change log, the handles, the phone bar, the layout, separate windows, start-up |
 | `src/icon.svg` | The icon (γ and Δ over a gain curve under its bound); the build puts it into the header and uses it as the favicon |
 | `src/icon-180.png` | The home-screen icon (apple-touch-icon, 180×180, without rounded corners), made from `src/icon.svg` by `npm run icon` (`scripts/icon-png.ts`) |
 | `src/icon-192.png`, `src/icon-512.png`, `src/icon-maskable-512.png` | Icons of the web app manifest (with rounded corners; the maskable one full-bleed with the drawing at 80 % for Android), also made by `npm run icon` |

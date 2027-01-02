@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readState } from '../src/ts/061-read-state.ts';
-import { lpvDesign, lpvPolytope, lpvRun, pdlfDesign, rateOf } from '../src/ts/104-lpv.ts';
+import { lpvDesign, lpvPanel, lpvPolytope, lpvRun, pdlfDesign, rateOf } from '../src/ts/104-lpv.ts';
 
 const st = readState({ plant: 'twoMotor' }),
   spec = { key: 'JL', r: 80, rho: 1, w: 1, period: 1 };
@@ -41,4 +41,15 @@ test('the responses to a step of the disturbance stay bounded while the load ine
   assert.equal(run.t.length, run.ys[0].length);
   for (const y of run.ys) assert.ok(y.every(Number.isFinite) && Math.max(...y.map(Math.abs)) < 1);
   assert.ok(Math.min(...run.theta) >= d.poly.lo - 1e-12 && Math.max(...run.theta) <= d.poly.hi + 1e-12);
+});
+
+test('lpvPanel: the design, the simulation over two periods and the gains at the ends, as data', () => {
+  const d = lpvDesign(st, spec)!,
+    p = lpvPanel(st, spec)!;
+  assert.deepEqual(structuredClone(p), p);
+  assert.equal(p.lpv!.bound, d.lpv!.bound);
+  assert.equal(p.frozen!.bound, d.frozen!.bound);
+  assert.deepEqual(p.ends, [d.lpv!.gainAt(d.poly.lOf(d.poly.lo)), d.lpv!.gainAt(d.poly.lOf(d.poly.hi))]);
+  assert.deepEqual(p.run, lpvRun(d.poly, spec, [() => d.fixed!.K, d.lpv!.gainAt], 2 * spec.period));
+  assert.equal(p.poly.lo, d.poly.lo);
 });

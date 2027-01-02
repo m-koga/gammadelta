@@ -542,3 +542,46 @@ test('the panel Comparison of the robust designs: nothing before Run the designs
   // the mixed-sensitivity design: its order once made
   await expect(rows.nth(1).locator('td').nth(1)).toHaveText(/^\d+$/, { timeout: 150000 });
 });
+
+test('the heavy computations run in workers, and their button stops them: μ, then the comparison of the designs', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const workers = () => page.evaluate(() => (globalThis as unknown as { workerCount: () => number }).workerCount());
+  const sc = { format: 1, plant: 'twoMotor', ctrl: 'mixsyn', panels: ['mu', 'robcomp'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url'));
+  // μ: stopped at once, then computed again (in its worker)
+  await page.click('#muInfo .work-stop');
+  await expect(page.locator('#muInfo .work-again')).toHaveCount(1);
+  await page.click('#muInfo .work-again');
+  await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 30000 });
+  expect(await workers()).toBeGreaterThan(0);
+  // the comparison: stopped while it makes the designs, then it goes on
+  await page.click('#rcRun');
+  await page.click('#rcInfo .work-stop', { timeout: 30000 });
+  await expect(page.locator('#rcInfo .work-again')).toHaveCount(1);
+  await expect(page.locator('#rcInfo p.note')).toHaveCount(0);
+  await page.click('#rcInfo .work-again');
+  await expect(page.locator('#rcInfo p.note')).toContainText('1 ', { timeout: 60000 });
+});
+
+test('D–K iteration stopped during an iteration starts again; without workers the page computes on its own', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const sc = { format: 1, plant: 'lag', panels: ['dk', 'mu'], upar: { dk: { order: 1, iter: 2 } } };
+  const link = '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url');
+  await open(page, link);
+  await page.click('#dkAll');
+  await page.click('#dkInfo .work-stop', { timeout: 30000 });
+  await expect(page.locator('#dkInfo .work-stop')).toHaveCount(0);
+  await page.click('#dkNext');
+  await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 60000 });
+  // the same page with no Web Workers: μ and D–K computed by the page itself
+  await page.addInitScript(() => delete (globalThis as { Worker?: unknown }).Worker);
+  await page.reload();
+  await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 30000 });
+  await page.click('#dkNext');
+  await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 60000 });
+  expect(await page.evaluate(() => (globalThis as unknown as { workerCount: () => number }).workerCount())).toBe(0);
+});

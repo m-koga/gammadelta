@@ -6,22 +6,24 @@
    recovery at the input), as Nyquist plots near −1 with the circle |1 + L| = 1 that the LQR never enters, and as gains;
    a table of their margins (the interval of gains, the phase margin, the least |1 + L|) with the margin k_m of the
    uncertain parameters for each controller and for the controller of the settings (H2 against H∞). The margins k_m
-   are computed after the page is drawn, and kept while the inputs stay the same. */
+   are computed in a worker after the page is drawn (a button stops them), and kept while the inputs stay the same. */
 import { T } from './020-i18n.ts';
 import { S, type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import { loopMargins, ltrCurves, ltrLoops, paramMarginOf, settingsLoops } from './103-lqg-ltr.ts';
+import { loopMargins, ltrCurves, ltrLoops, settingsLoops } from './103-lqg-ltr.ts';
 import { $, el } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
 import { ctrlName } from './420-settings.ts';
-import { clearPlot, dB, later, num, VARY_COLORS } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, dB, num, VARY_COLORS } from './412-view-kit.ts';
+import { busyLine, later, stoppedLine } from './413-later.ts';
 import { fieldList, fieldNumber } from './419-setting-inputs.ts';
 
 type Loops = NonNullable<ReturnType<typeof ltrLoops>>;
 const keyOf = (r: Result, st: State) => JSON.stringify([r.G, st.plant, st.p[st.plant], st.upar, st.lqg, st.ctrl]);
 // the margins k_m of the controllers for the inputs of the page (computed after the page is drawn)
-const kms = later<(number | null)[]>(keyOf);
+const kms = later<(number | null)[]>('lqg', keyOf);
 
 // T: For a single loop only (one input and one output)
 /** The panel LQG and loop transfer recovery */
@@ -93,13 +95,17 @@ function drawLqg(r: Result, st: State) {
 
 // the table of the margins, with k_m when computed (else computed after the page is drawn)
 function showTable(r: Result, st: State, d: Loops) {
-  const v = kms.get(r, st);
-  $('lqgInfo').replaceChildren(marginTable(r, d, v ?? null));
-  if (v) return;
+  const v = kms.get(r, st),
+    stopped = !v && kms.stopped(r, st);
+  $('lqgInfo').replaceChildren(
+    marginTable(r, d, v ?? null, stopped),
+    ...(v ? [] : [stopped ? stoppedLine(() => kms.again()) : busyLine('', () => kms.stop())]),
+  );
+  if (v || stopped) return;
   kms.run(
     r,
     st,
-    () => [...d.lqg.map(l => paramMarginOf(st, l.ctrl)), paramMarginOf(st, r.K)],
+    () => work('lqg', 'paramMargins', st, [...d.lqg.map(l => l.ctrl), r.K]),
     v1 => {
       if (S.panels.includes('lqg')) $('lqgInfo').replaceChildren(marginTable(r, d, v1));
     },
@@ -115,7 +121,7 @@ function showTable(r: Result, st: State, d: Loops) {
 // T: Margin k_m of the parameters
 // T: (computing)
 /** The margins of the loops and of the controller of the settings */
-function marginTable(r: Result, d: Loops, km: (number | null)[] | null) {
+function marginTable(r: Result, d: Loops, km: (number | null)[] | null, stopped = false) {
   const t = el('table', 'variants'),
     head = el('tr');
   for (const h of [
@@ -127,7 +133,7 @@ function marginTable(r: Result, d: Loops, km: (number | null)[] | null) {
   ])
     head.append(el('th', '', h));
   t.append(head);
-  const kmText = (i: number) => (km ? (km[i] === null ? '—' : num(km[i]!)) : T('(computing)')),
+  const kmText = (i: number) => (km ? (km[i] === null ? '—' : num(km[i]!)) : stopped ? '—' : T('(computing)')),
     own = r.G.m === 1 && r.G.p === 1 && r.K.m === 1 ? loopMargins(r.L) : null,
     rows: [string, ReturnType<typeof loopMargins> | null, string][] = [
       [T('LQR (state feedback)'), d.lqr.m, '—'],

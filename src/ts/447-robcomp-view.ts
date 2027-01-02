@@ -2,27 +2,21 @@
 // Copyright 2026 Masanobu Koga
 /* ================= The panel Comparison of the robust designs =================
    The second textbook, chapter 14 (107-robcomp.ts): after Run the designs is pressed, the designs of the two books are
-   made one at a time for the loop of the uncertain parameters of the settings (μ synthesis by D–K iteration takes
-   some tens of seconds) and measured the same way. The first plot shows their nominal step responses, the second the
+   made one at a time in a worker for the loop of the uncertain parameters of the settings (μ synthesis by D–K
+   iteration takes some tens of seconds; a button stops them) and measured the same way. The first plot shows their nominal step responses, the second the
    upper bounds of μ of robust performance against frequency; the table gives for each the order, μ, k_m, the
    responses (nominal and worst vertex), the largest period of a Tustin implementation and the time of the design. */
 import { T } from './020-i18n.ts';
 import { type SS } from './034-ss.ts';
 import { type State } from './060-state.ts';
 import type { Result } from './090-analysis.ts';
-import {
-  designMetrics,
-  type DesignMetrics,
-  ROB_DESIGNS,
-  type RobDesign,
-  robFreqs,
-  robustDesign,
-  ROB_REDUCED_ORDER,
-} from './107-robcomp.ts';
+import { type DesignMetrics, ROB_DESIGNS, type RobDesign, robFreqs, ROB_REDUCED_ORDER } from './107-robcomp.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
 import { drawPlot } from './410-plot.ts';
-import { clearPlot, num, stepLater, VARY_COLORS } from './412-view-kit.ts';
+import { work } from './411-worker.ts';
+import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
+import { busyLine, goOn, haltSteps, isHalted, stepLater, stoppedLine } from './413-later.ts';
 import { structureOrNote } from './426-ulft-views.ts';
 
 // T: H∞ mixed sensitivity
@@ -56,18 +50,18 @@ function next(r: Result, st: State, w: number[]) {
   if (!c || !wanted) return;
   const d = ROB_DESIGNS.find(x => !c.rows[x]);
   if (!d) return;
-  const job = () => {
-    const t0 = performance.now(),
-      K = robustDesign(d, st, r.G, w, c.rows.mu?.K ?? null),
-      ms = performance.now() - t0,
-      us = structureOrNote(r, st);
-    let m: DesignMetrics | null = null;
-    try {
-      m = K ? designMetrics(st, r.G, K, typeof us === 'string' ? null : us, w) : null;
-    } catch {
-      m = null;
-    }
-    c.rows[d] = { K, ms, m };
+  const job = async () => {
+    const us = structureOrNote(r, st);
+    c.rows[d] = await work(
+      'robcomp',
+      'robustRow',
+      d,
+      st,
+      r.G,
+      w,
+      c.rows.mu?.K ?? null,
+      typeof us === 'string' ? null : us,
+    );
     return false;
   };
   stepLater(c, job, () => run);
@@ -125,11 +119,17 @@ function drawRobcomp(r: Result, st: State) {
       ],
     });
   else clearPlot(cm, typeof structureOrNote(r, st) === 'string' ? String(structureOrNote(r, st)) : '');
+  const todo = done.length < ROB_DESIGNS.length;
   info.replaceChildren(
     resultTable(c),
-    ...(done.length < ROB_DESIGNS.length
+    ...(todo && !isHalted(c)
       ? [el('p', 'note', T('Making the designs: {k} of {n}', { k: done.length, n: ROB_DESIGNS.length }))]
       : []),
+    ...(todo && isHalted(c)
+      ? [stoppedLine(() => goOn(c), T('Stopped'), T('Continue'))]
+      : todo
+        ? [busyLine('', () => haltSteps(c, 'robcomp'))]
+        : []),
   );
   next(r, st, w);
 }
@@ -169,7 +169,7 @@ function resultTable(c: NonNullable<typeof run>) {
       row = c.rows[d],
       cell = (x: string, cls = '') => tr.append(el('td', cls, x));
     cell(nameOf(d));
-    if (!row) cell(T('(computing)'));
+    if (!row) cell(isHalted(c) ? '—' : T('(computing)'));
     else if (!row.m) cell('—');
     else if (!row.m.stable) cell(T('unstable'), 'err');
     else {
@@ -194,6 +194,7 @@ addView('robcomp', {
   init: () =>
     $('rcRun').addEventListener('click', () => {
       wanted = true;
+      if (run) goOn(run);
       hooks.update();
     }),
 });

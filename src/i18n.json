@@ -10822,5 +10822,60 @@
   "es": "Control H2, LQG y datos muestreados",
   "pt": "Controle H2, LQG e amostrado",
   "ru": "H2-управление, LQG и выборка"
+ },
+ "Stop": {
+  "ja": "中止",
+  "zh": "停止",
+  "ko": "중지",
+  "th": "หยุด",
+  "fr": "Arrêter",
+  "de": "Anhalten",
+  "es": "Detener",
+  "pt": "Parar",
+  "ru": "Остановить"
+ },
+ "Stopped": {
+  "ja": "中止した",
+  "zh": "已停止",
+  "ko": "중지됨",
+  "th": "หยุดแล้ว",
+  "fr": "Arrêté",
+  "de": "Angehalten",
+  "es": "Detenido",
+  "pt": "Parado",
+  "ru": "Остановлено"
+ },
+ "Compute again": {
+  "ja": "もう一度計算",
+  "zh": "重新计算",
+  "ko": "다시 계산",
+  "th": "คำนวณอีกครั้ง",
+  "fr": "Recalculer",
+  "de": "Erneut berechnen",
+  "es": "Calcular de nuevo",
+  "pt": "Calcular de novo",
+  "ru": "Вычислить снова"
+ },
+ "Continue": {
+  "ja": "続ける",
+  "zh": "继续",
+  "ko": "계속",
+  "th": "ทำต่อ",
+  "fr": "Continuer",
+  "de": "Fortsetzen",
+  "es": "Continuar",
+  "pt": "Continuar",
+  "ru": "Продолжить"
+ },
+ "Stopped after iteration {n}.": {
+  "ja": "反復 {n} のあとで中止した。",
+  "zh": "在第 {n} 次迭代后停止。",
+  "ko": "반복 {n} 이후 중지했습니다.",
+  "th": "หยุดหลังรอบที่ {n}",
+  "fr": "Arrêté après l’itération {n}.",
+  "de": "Nach Iteration {n} angehalten.",
+  "es": "Detenido tras la iteración {n}.",
+  "pt": "Parado após a iteração {n}.",
+  "ru": "Остановлено после итерации {n}."
  }
 }
