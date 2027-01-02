@@ -150,6 +150,7 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 - **Semidefinite programs**: a primal–dual interior-point method (HKM direction, Mehrotra's predictor–corrector), on the problem scaled block by block and variable by variable; Cholesky factors for the inverses and the Schur complement, and the Jacobi method when the QR iteration does not converge for the step length.
 - **Upper bound of μ**: D and G scalings (Fan, Tits and Doyle). Each LMI is solved on M balanced by the best scalings so far, M̃ = L_z*ML_w⁻* with D = LL*, and every scaling found gives the bound √λmax of a Hermitian pencil, so the bound is always that of an explicit scaling.
 - **Lower bound of μ**: the power iteration of Packard and Doyle for the complex blocks, the vertices and sweeps of the real parameters; the worst Δ found is returned with I − MΔ singular.
+- **Over frequencies** (version 0.77): the grid is refined around the largest peaks of the upper bound, round by round, with the midpoints of the intervals on both sides and the top of the parabola through three points of −1/μ² in log ω (where a lightly damped resonance has its peak), until the peak changes by less than 10⁻⁴; the upper bound at the peak is computed again to 10⁻⁴. A sharp peak of real parameters where μ jumps (as at the critical frequency of the margin) is not found this way: the frequencies near the pole that the worst parameters put on the axis are added to the grid.
 - **Stability margin of real parameters**: for each direction of the parameters the least scaling at which a pole of the closed loop reaches the axis (or the loop stops being well posed) is found by a scan and bisection.
 
 ### D–K iteration (`047-dfit.ts`, `048-hinflmi.ts`, `049-dk.ts`)
@@ -245,6 +246,8 @@ GammaDelta uses no numerical library: every computation is its own TypeScript co
 | one repeated complex scalar: ρ(M) | 2.48533 | 2.48533 | 2.48533 | 3.1e-14 |
 | three complex scalars (upper bound = μ) | 3.69728 | 3.69728 | 3.69728 | 1.2e-11 |
 | k/(s + 1)³, k = 1 ± 0.5, gain 4: peak at √3 | 0.500000 | 0.500000 | 0.500000 | 1.1e-15 |
+| resonance ζ = 0.001, 20 frequencies: peak on the grid alone | 4.00431 | 4.00431 | 328.086 | 9.9e-1 |
+| resonance ζ = 0.001: peak with the grid refined (14 more) | 327.688 | 327.688 | 328.086 | 1.2e-3 |
 
 ### The parts of D–K iteration: the fit of a scaling and H∞ control by LMIs
 

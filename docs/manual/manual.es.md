@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.76.1** (2027-01-02)
+**Versión 0.77.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Los parámetros inciertos de 4.9, extraídos de la planta y cerrados por el cont
 
 **Plano de parámetros** muestra la estabilidad del lazo en una rejilla de dos parámetros (elegidos encima de la gráfica; los demás nominales), con la caja de los intervalos, la mayor caja en la que todo lazo es estable (el margen k_m de los parámetros reales) y la caja que garantiza el teorema de pequeña ganancia con un bloque completo (1/‖M‖∞).
 
-**Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible.
+**Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible. Las frecuencias son las de una rejilla, refinada alrededor de los picos de μ (el μ de parámetros reales tiene picos agudos entre los puntos de una rejilla).
 
 Con **Desempeño robusto (W_S S y W_u KS de la tarjeta Controlador)** marcado, el panel calcula también μ de desempeño robusto por el teorema del lazo principal: se añade a Δ un bloque completo de desempeño de [W_S e; W_u u] (las ponderaciones de la tarjeta Controlador) a la referencia, y μ < 1 significa que toda planta de la caja cumple el desempeño.
 

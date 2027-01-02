@@ -434,7 +434,25 @@ table(
     I = uss(U, 3),
     Mlag = lft({ sys: I.sys, nu: 1, ny: 1 }, scaled(tf([4], [1]), -1)),
     pm = paramMargin(Mlag, I.blocks),
-    mf = muFreq(Mlag, I.blocks, [Math.sqrt(3)]);
+    mf = muFreq(Mlag, I.blocks, [Math.sqrt(3)]),
+    // a lightly damped resonance, 1/(s² + 2ζω₀s + ω₀²), ζ = 0.001, on 20 frequencies from 0.1 to 10: its peak
+    // 1/(2ζω₀²√(1 − ζ²)) lies between two of them
+    zr = 0.001,
+    w0 = 1.2345,
+    Gr = ss(
+      [
+        [0, 1],
+        [-w0 * w0, -2 * zr * w0],
+      ],
+      [[0], [1]],
+      [[1, 0]],
+      [[0]],
+    ),
+    wr = Array.from({ length: 20 }, (_, i) => 10 ** (-1 + (2 * i) / 19)),
+    fb = [{ name: 'F', kind: 'full' as const, rows: 1, cols: 1 }],
+    resGrid = muFreq(Gr, fb, wr),
+    resFine = muFreq(Gr, fb, wr, { refine: true }),
+    resPeak = 1 / (2 * zr * w0 * w0 * Math.sqrt(1 - zr * zr));
   const row = (name: string, lo: number, up: number, exact: number) => [
     name,
     lo.toPrecision(6),
@@ -474,6 +492,24 @@ table(
         pm.muLower,
         mf.peakUpper.value,
         0.5,
+      ),
+      row(
+        tr(
+          'resonance ζ = 0.001, 20 frequencies: peak on the grid alone',
+          '共振 ζ = 0.001、周波数 20 点：格子だけでの山',
+        ),
+        resGrid.peakLower.value,
+        resGrid.peakUpper.value,
+        resPeak,
+      ),
+      row(
+        tr(
+          `resonance ζ = 0.001: peak with the grid refined (${resFine.w.length - wr.length} more)`,
+          `共振 ζ = 0.001：格子を細かくしたときの山（${resFine.w.length - wr.length} 点追加）`,
+        ),
+        resFine.peakLower.value,
+        resFine.peakUpper.value,
+        resPeak,
       ),
     ],
   );

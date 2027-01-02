@@ -174,10 +174,12 @@ export function marginGrid(us: UStructure, w: number[]) {
   return { margin, w: w1 };
 }
 
-/** μ of the loop M–Δ over the frequencies w, the margin of the real parameters, and the small-gain bound */
-export function muAnalysis(us: UStructure, w: number[]) {
-  const { margin, w: w1 } = marginGrid(us, w),
-    mu = muFreq(us.M, us.blocks, w1),
+/** μ of the loop M–Δ over the frequencies w (with those near the critical frequency of the real parameters, and, unless
+ *  refine is false, those added around the peaks of μ), the margin of the real parameters, and the small-gain bound */
+export function muAnalysis(us: UStructure, w: number[], opts: { refine?: boolean } = {}) {
+  const { margin, w: w0 } = marginGrid(us, w),
+    mu = muFreq(us.M, us.blocks, w0, { refine: opts.refine ?? true }),
+    w1 = mu.w,
     hn = hinfnorm(us.M);
   return {
     w: w1,
@@ -304,13 +306,13 @@ export function rpPlant(us: UStructure, WS: SS, wu: number): { P: Plant; blocks:
 /** The generalized plant of robust performance with the weights W_S and W_u of the settings */
 export const rpOfSettings = (us: UStructure, st: State) => rpPlant(us, weightS(st.w), st.w.wu);
 
-/** μ of robust performance of the controller K (u = K e) over the frequencies w: its bounds and peak, and the
- *  nominal performance ‖[W_S S; W_u KS]‖∞ */
-export function rpAnalysis(us: UStructure, WS: SS, wu: number, K: SS, w: number[]) {
+/** μ of robust performance of the controller K (u = K e) over the frequencies w (and, unless refine is false, those
+ *  added around the peaks of μ): the frequencies, its bounds and peak, and the nominal performance ‖[W_S S; W_u KS]‖∞ */
+export function rpAnalysis(us: UStructure, WS: SS, wu: number, K: SS, w: number[], opts: { refine?: boolean } = {}) {
   const rp = rpPlant(us, WS, wu),
     M = lft(rp.P, K),
     q = M.p - 2,
     Mp: SS = { ...M, B: M.B.map(r => r.slice(q)), C: M.C.slice(q), D: M.D.slice(q).map(r => r.slice(q)), m: 1, p: 2 },
-    mu = muFreq(M, rp.blocks, w);
-  return { upper: mu.upper, lower: mu.lower, peak: mu.peakUpper, nominal: hinfnorm(Mp).norm };
+    mu = muFreq(M, rp.blocks, w, { refine: opts.refine ?? true });
+  return { w: mu.w, upper: mu.upper, lower: mu.lower, peak: mu.peakUpper, nominal: hinfnorm(Mp).norm };
 }

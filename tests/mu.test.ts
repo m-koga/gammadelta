@@ -108,3 +108,31 @@ test('over frequencies: for one full block the peak of mu is the H-infinity norm
   // the worst Δ at the peak makes I − M(jω)Δ singular
   void csolve;
 });
+
+test('over frequencies: refining the grid finds the sharp peak of a lightly damped resonance between its points', () => {
+  const z = 0.001,
+    w0 = 1.2345,
+    G = ss(
+      [
+        [0, 1],
+        [-w0 * w0, -2 * z * w0],
+      ],
+      [[0], [1]],
+      [[1, 0]],
+      [[0]],
+    ),
+    w = Array.from({ length: 20 }, (_, i) => 10 ** (-1 + (2 * i) / 19)),
+    grid = muFreq(G, [full(1, 1)], w),
+    fine = muFreq(G, [full(1, 1)], w, { refine: true }),
+    h = hinfnorm(G).norm;
+  // on the grid alone the peak is missed by far; refined, it is within 0.5 % of ‖G‖∞
+  assert.ok(grid.peakUpper.value < 0.05 * h, `${grid.peakUpper.value}`);
+  assert.ok(fine.peakUpper.value <= h * (1 + 1e-6) && fine.peakUpper.value > 0.995 * h, `${fine.peakUpper.value} ${h}`);
+  assert.ok(Math.abs(fine.peakUpper.freq / w0 - 1) < 1e-3);
+  // the frequencies of the grid are kept, in order, with at most 8 rounds of 6 more
+  assert.ok(w.every(om => fine.w.includes(om)) && fine.w.every((om, i) => i === 0 || om > fine.w[i - 1]));
+  assert.ok(fine.w.length <= w.length + 48 && fine.upper.length === fine.w.length);
+  // a smooth peak needs few points
+  const smooth = muFreq(ss([[-1]], [[1]], [[1]], [[0]]), [full(1, 1)], w, { refine: true });
+  assert.ok(smooth.w.length <= w.length + 2);
+});

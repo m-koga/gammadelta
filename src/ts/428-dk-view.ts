@@ -155,7 +155,7 @@ function drawMuSteps(cv: HTMLCanvasElement, steps: DKStep[]) {
 // T: Scaling d (log₁₀)
 /** The scalings d_i(ω) of the D step of the last iteration (dots) and their fits |D_i(jω)| (lines), in log₁₀ */
 function drawScalings(cv: HTMLCanvasElement, st: State, s: DKStep, names: string[]) {
-  const w = s.mu.w;
+  const w = s.dw;
   drawPlot(cv, {
     xlog: true,
     xlabel: T('Frequency ω (rad/s)'),

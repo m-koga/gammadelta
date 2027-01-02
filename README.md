@@ -78,7 +78,7 @@ the sources in `src/`.
 - **Interval polynomials**: Kharitonov's four polynomials and their stability, and the value sets with the origin.
 - **Structured uncertainty and μ**: the structure of Δ of the uncertain parameters and the check of its LFT; the
   stability on the plane of two parameters with the boxes guaranteed by the margin k_m and by the small-gain theorem;
-  the upper and lower bounds of μ over frequency, robust stability with μ, the margin and the worst combination of
+  the upper and lower bounds of μ over frequency (the grid refined around its peaks), robust stability with μ, the margin and the worst combination of
   the parameters, and the step responses at the vertices of the box; robust performance with μ (main loop theorem).
 - **D–K iteration**: μ synthesis for robust performance with the uncertain parameters, one iteration at a time or to
   the end: μ of each iteration, the scalings and their fits, the record, and the best controller at the vertices.
@@ -285,7 +285,7 @@ They check the following (`tests/` folder).
 | `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the stability margins, the step response, discretization and balanced truncation against python-control, with bounds far above the errors measured |
 | `hinf.test.ts` | H∞ synthesis, mixed sensitivity, H∞ loop shaping and Kharitonov's theorem, checked by what they must guarantee |
 | `sdp.test.ts` | Semidefinite programs (LMIs) against solutions known otherwise: a linear program, the largest eigenvalue, the Lyapunov equation, the H∞ norm by the bounded real lemma and the H2 norm |
-| `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies |
+| `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies and its grid refined around the peaks (a resonance with ζ = 0.001) |
 | `lmi-design.test.ts` | Design with LMIs: the H2 state feedback against the LQR of the same weights, the LMI region of the poles, the robust state feedback at the vertices, the design of a state, the H∞ output feedback by LMIs against the Riccati equations |
 | `h2-kalman.test.ts` | H2 control and the Kalman filter: the filter and the LQR of a first-order plant against their closed forms, the H2 norm of the LQG loop against its two parts, the separation of the poles, the simulation against the steady covariance |
 | `lqg-ltr.test.ts` | LQG and loop transfer recovery: the margins of a known loop, Doyle's example against its closed form and its vanishing margins, the guaranteed margins of the LQR, the recovery as q grows |

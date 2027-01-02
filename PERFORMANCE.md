@@ -4,7 +4,7 @@
 
 English | [日本語](PERFORMANCE.ja.md)
 
-GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.75.2. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
+GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.77.0. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
 
 ## Summary
 
@@ -12,7 +12,7 @@ GammaDelta computes everything in the browser, again at every change of the sett
 | --- | --- | --- |
 | Opening the page | drawn and usable after about 0.4 s / 1.4 s, plus the download (one file of 2.3 MB, 0.66 MB with gzip, with the user manual, the dictionaries of eight languages and the script of the workers) | fast on this computer; a little over 1.5 s at the slow speed; a few seconds more for the first download on a slow mobile network |
 | Changing a setting (entering a value, choosing in a menu) | 60–200 ms / 0.25–0.7 s to compute and draw everything again | "immediate" to "good" (within 0.2 s) on this computer; a noticeable wait at the slow speed, over 0.5 s with every panel shown |
-| The results of the panels of μ, LMIs and reduction | 0.35–1 s (μ, LQG, Design with LMIs, LPV), about 4.5 s (Analysis with LMIs, reduction) / about 4 times that | computed in Web Workers: the page is drawn first and stays responsive (its longest task meanwhile about 0.1 s); the panel shows "Computing…" and the button Stop, then its result |
+| The results of the panels of μ, LMIs and reduction | 0.35–1.1 s (μ, LQG, Design with LMIs, LPV), 4.5–5.3 s (Analysis with LMIs, reduction) / about 4 times that | computed in Web Workers: the page is drawn first and stays responsive (its longest task meanwhile about 0.1 s); the panel shows "Computing…" and the button Stop, then its result |
 | Changing the language | 0.1 s / 0.5 s | immediate on this computer, a noticeable wait at the slow speed |
 
 Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs many analyses together at every change (the H∞ design, the stability margins, robust performance, the sensitivity integral, …), so most of the time is computation; with many panels shown, drawing takes about 0.1 s. See [Limits](#limits) for what to watch for.
@@ -53,45 +53,45 @@ The results are rated by Google's [RAIL model](https://web.dev/articles/rail) an
 
 | Form | Size |
 | --- | --- |
-| As it is | 2327 KB |
-| gzip | 658 KB |
-| Brotli | 447 KB |
+| As it is | 2344 KB |
+| gzip | 664 KB |
+| Brotli | 451 KB |
 
 ### Start-up (without the network): to the first drawing
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 373 ms | 1430 ms |
+| 389 ms | 1472 ms |
 
 ### Computing and drawing everything again after a change (update)
 
 | Settings | Computation alone (Node) | update, this computer | update, processor 4× slower |
 | --- | --- | --- | --- |
-| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 62 ms | 63 ms | 212 ms |
-| Start-up settings, every panel | 45 ms | 121 ms | 478 ms |
-| Two-inertia system, PID controller | 16 ms | 90 ms | 303 ms |
-| Two-inertia system, H∞ loop shaping | 33 ms | 92 ms | 365 ms |
-| Set of plants (5 values of J_L) and robust stability | 57 ms | 127 ms | 532 ms |
-| Comparison with two designs (PID, H∞ loop shaping) | 49 ms | 136 ms | 501 ms |
-| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 65 ms | 152 ms | 570 ms |
-| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 63 ms | 106 ms | 372 ms |
+| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 63 ms | 61 ms | 212 ms |
+| Start-up settings, every panel | 51 ms | 118 ms | 483 ms |
+| Two-inertia system, PID controller | 16 ms | 86 ms | 319 ms |
+| Two-inertia system, H∞ loop shaping | 38 ms | 92 ms | 357 ms |
+| Set of plants (5 values of J_L) and robust stability | 66 ms | 141 ms | 527 ms |
+| Comparison with two designs (PID, H∞ loop shaping) | 53 ms | 126 ms | 524 ms |
+| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 67 ms | 168 ms | 598 ms |
+| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 67 ms | 105 ms | 396 ms |
 
 ### Panels computed after the page is drawn: from the change to the result shown (this computer)
 
 | Panel (shown alone) | Time to the result (in a worker) | Longest task of the page meanwhile |
 | --- | --- | --- |
-| Structured singular value μ (μ over frequency, the margin k_m) | 999 ms | 78 ms |
-| LQG and LTR (the margins k_m of three controllers) | 520 ms | 124 ms |
-| Design with LMIs | 659 ms | 79 ms |
-| Gain scheduling and LPV | 360 ms | 81 ms |
-| Analysis with LMIs (norms, quadratic stability of the box) | 4453 ms | 74 ms |
-| Controller reduction (μ of every order) | 4073 ms | 105 ms |
+| Structured singular value μ (μ over frequency, the margin k_m) | 1121 ms | 84 ms |
+| LQG and LTR (the margins k_m of three controllers) | 519 ms | 125 ms |
+| Design with LMIs | 688 ms | 83 ms |
+| Gain scheduling and LPV | 371 ms | 88 ms |
+| Analysis with LMIs (norms, quadratic stability of the box) | 4507 ms | 77 ms |
+| Controller reduction (μ of every order) | 5340 ms | 109 ms |
 
 ### Changing the language (every panel shown)
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 108 ms | 418 ms |
+| 97 ms | 427 ms |
 
 Measured on Intel(R) Xeon(R) Processor (2 cores), Chrome 158.0.8127.107.
 
@@ -137,7 +137,7 @@ Also, the name `performance` of the function of robust performance hid the page'
 ## Limits
 
 - **The time is computation and the drawing of many panels.** The computation of `analyze()` does not depend on the panels shown, but with every panel shown the drawing takes about 0.1 s (0.3 s at the slow speed).
-- **The heavy panels** (μ, LMIs, reduction, D–K iteration, sampled data, the comparison) are computed in Web Workers; the page can be used meanwhile, a computation for settings that have since changed is stopped, and the button Stop stops one. In a worker they take about a third longer than on the page (on this computer: Analysis with LMIs 4.5 s against 3.3 s, reduction 4.1 s against 3.1 s), and on a computer with two processors the page answers more slowly while they run (update of every panel about 0.25 s instead of 0.12 s). Analysis with LMIs and reduction take over 10 s on a slow phone.
+- **The heavy panels** (μ, LMIs, reduction, D–K iteration, sampled data, the comparison) are computed in Web Workers; the page can be used meanwhile, a computation for settings that have since changed is stopped, and the button Stop stops one. In a worker they take about a third longer than on the page (on this computer, version 0.76: Analysis with LMIs 4.5 s against 3.3 s, reduction 4.1 s against 3.1 s; since version 0.77 the grid of μ refined around its peaks adds about 10 % to μ and 30 % to the reduction), and on a computer with two processors the page answers more slowly while they run (update of every panel about 0.25 s instead of 0.12 s). Analysis with LMIs and reduction take over 10 s on a slow phone.
 - **The heaviest settings** are a set of plants (in proportion to the number of values), the comparison of designs (to the number of designs), and a reduced controller implemented digitally. On a slow phone a change takes 0.5–0.7 s.
 - **The H∞ design** solves Riccati equations at every step of the bisection on γ; weights of higher order (more states in the generalized plant) take longer.
 - **Large systems.** The cost of the matrix computations grows as the cube of the number of states. The examples have a few to a dozen states; systems of more than 20 states take much longer.

@@ -444,33 +444,90 @@ export function mu(
   return { lower: lower.value, upper: upper.value, delta: lower.delta, params: lower.params, scalings: upper.scal };
 }
 
+/** The refinement of the grid of frequencies around the peaks of the upper bound of μ: the most rounds of it, the peaks
+ *  refined in each (the largest local maxima, those above a share of the largest), and the ratio of two frequencies
+ *  below which an interval is not divided any more */
+const REFINE = { rounds: 8, peaks: 2, share: 0.5, closest: 1.0002 };
+
+// the frequencies to add in a round of refinement: around each of the largest local maxima of the upper bound, the
+// geometric midpoints of the intervals on both sides and the top of the parabola through the three points of −1/μ²
+// in log ω (exact for the peak of a lightly damped resonance, where 1/|M|² is nearly a parabola), when it falls inside
+// them (none where the grid is already that fine)
+function refinePoints(w: number[], upper: number[]): number[] {
+  const top = Math.max(...upper),
+    peaks = upper
+      .map((u, i) => ({ u, i }))
+      .filter(
+        ({ u, i }) =>
+          u >= REFINE.share * top && (i === 0 || u >= upper[i - 1]) && (i === w.length - 1 || u >= upper[i + 1]),
+      )
+      .sort((a, b) => b.u - a.u)
+      .slice(0, REFINE.peaks),
+    out: number[] = [],
+    wide = (a: number, b: number) => Math.max(a, b) / Math.min(a, b) > REFINE.closest;
+  for (const { i } of peaks) {
+    for (const j of [i - 1, i + 1]) if (j >= 0 && j < w.length && wide(w[i], w[j])) out.push(Math.sqrt(w[i] * w[j]));
+    if (i > 0 && i < w.length - 1) {
+      const [x0, x1, x2] = [w[i - 1], w[i], w[i + 1]].map(Math.log),
+        [y0, y1, y2] = [upper[i - 1], upper[i], upper[i + 1]].map(u => -1 / (u * u)),
+        den = (x1 - x0) * (y1 - y2) - (x1 - x2) * (y1 - y0),
+        x = x1 - ((x1 - x0) ** 2 * (y1 - y2) - (x1 - x2) ** 2 * (y1 - y0)) / (2 * den);
+      if (den !== 0 && x > x0 && x < x2 && wide(Math.exp(x), w[i])) out.push(Math.exp(x));
+    }
+  }
+  return out;
+}
+
 /** The bounds of μ of a stable system M(s) (inputs w, outputs z) over frequencies: each bound at each frequency
  *  (to a relative tolerance of 10⁻³, each starting from the scalings and the worst Δ of the frequency before), their
  *  peaks over the frequencies and ω = ∞ (value, frequency; the upper peak computed again to 10⁻⁴), and the worst Δ
- *  at the peak of the lower bound */
-export function muFreq(M: SS, blocks: UBlock[], w: number[]) {
-  const lower: number[] = [],
-    upper: number[] = [];
-  let start: DeltaParam[] | undefined,
-    scal: { Dz: CMat; Dw: CMat; G: CMat } | undefined,
-    peakL = { value: 0, freq: 0, delta: null as CMat | null },
-    peakU = { value: 0, freq: 0, scal: undefined as { Dz: CMat; Dw: CMat; G: CMat } | undefined };
-  for (const om of w) {
-    const Mj = freq(M, om),
-      r = mu(Mj, blocks, { start, scalings: scal, tol: 1e-3 });
-    start = r.params;
-    scal = r.scalings;
-    lower.push(r.lower);
-    upper.push(r.upper);
-    if (r.lower > peakL.value) peakL = { value: r.lower, freq: om, delta: r.delta };
-    if (r.upper > peakU.value) peakU = { value: r.upper, freq: om, scal: r.scalings };
+ *  at the peak of the lower bound. With refine, frequencies are added around the largest peaks of the upper bound,
+ *  by halving the interval (in log ω) on each side of the peak, round by round, until the peak changes by less than
+ *  10⁻⁴ (relative) or the intervals are narrower than 0.05 %: μ of real parameters peaks sharply, between the points
+ *  of a grid. The frequencies w returned are then those of the grid and the ones added, in order. */
+export function muFreq(M: SS, blocks: UBlock[], w: number[], opts: { refine?: boolean } = {}) {
+  type Scal = { Dz: CMat; Dw: CMat; G: CMat };
+  const pts: { om: number; lower: number; upper: number; delta: CMat | null; params: DeltaParam[]; scal: Scal }[] = [];
+  // μ at a frequency, starting from the scalings and the worst Δ of a point near it
+  const at = (om: number, near?: (typeof pts)[number]) => {
+    const r = mu(freq(M, om), blocks, { start: near?.params, scalings: near?.scal, tol: 1e-3 });
+    return { om, lower: r.lower, upper: r.upper, delta: r.delta, params: r.params, scal: r.scalings };
+  };
+  for (const om of w) pts.push(at(om, pts[pts.length - 1]));
+  if (opts.refine && pts.length > 1)
+    for (let round = 0; round < REFINE.rounds; round++) {
+      const before = Math.max(...pts.map(p => p.upper)),
+        add = refinePoints(
+          pts.map(p => p.om),
+          pts.map(p => p.upper),
+        );
+      if (!add.length) break;
+      for (const om of add) {
+        const near = pts.reduce((a, b) => (Math.abs(Math.log(b.om / om)) < Math.abs(Math.log(a.om / om)) ? b : a));
+        pts.push(at(om, near));
+      }
+      pts.sort((a, b) => a.om - b.om);
+      if (Math.max(...pts.map(p => p.upper)) <= before * (1 + 1e-4) && round > 0) break;
+    }
+  let peakL = { value: 0, freq: 0, delta: null as CMat | null },
+    peakU = { value: 0, freq: 0, scal: undefined as Scal | undefined };
+  for (const p of pts) {
+    if (p.lower > peakL.value) peakL = { value: p.lower, freq: p.om, delta: p.delta };
+    if (p.upper > peakU.value) peakU = { value: p.upper, freq: p.om, scal: p.scal };
   }
   if (peakU.scal) peakU.value = muUpper(freq(M, peakU.freq), blocks, { lower: peakL.value, start: peakU.scal }).value;
   // at ω → ∞, M(jω) → D: a peak there (as when a parameter in a denominator can reach zero) is shown at Infinity
-  const atInf = mu(cmat(M.D), blocks, { start, scalings: scal });
+  const last = pts[pts.length - 1],
+    atInf = mu(cmat(M.D), blocks, { start: last?.params, scalings: last?.scal });
   if (atInf.upper > peakU.value) peakU = { value: atInf.upper, freq: Infinity, scal: atInf.scalings };
   if (atInf.lower > peakL.value) peakL = { value: atInf.lower, freq: Infinity, delta: atInf.delta };
-  return { w, lower, upper, peakLower: peakL, peakUpper: { value: peakU.value, freq: peakU.freq } };
+  return {
+    w: pts.map(p => p.om),
+    lower: pts.map(p => p.lower),
+    upper: pts.map(p => p.upper),
+    peakLower: peakL,
+    peakUpper: { value: peakU.value, freq: peakU.freq },
+  };
 }
 
 /** The scalings of the D step of D–K iteration at one frequency: the upper bound of μ with every block taken as

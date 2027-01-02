@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.77.0',
+    d: '2027-01-02',
+    en: [
+      'The grid of frequencies of μ is refined around its peaks: μ of real parameters, and of a lightly damped resonance, peaks sharply between the points of a grid, whose largest value may then be far below the peak. Around the largest local maxima of the upper bound (at most two, above half of the largest), the midpoints of the intervals on both sides and the top of the parabola through the three points of −1/μ² (in log ω) are added, round by round, until the peak changes by less than 10⁻⁴ or the intervals are narrower than 0.02 % (at most eight rounds). In the panels Structured singular value μ (robust stability and robust performance), D–K iteration (the μ of each iteration; the scalings keep their grid), Controller reduction and Comparison of the robust designs. A resonance with ζ = 0.001 on 20 frequencies: the peak found goes from 1.2 % of the true value to 99.9 % (ACCURACY.md).',
+      'Development: muFreq(M, blocks, w, { refine }) refines the grid; muAnalysis and rpAnalysis refine unless { refine: false } (rpAnalysis now returns its frequencies w); the steps of D–K iteration give the frequencies of their D step (dw).',
+    ],
+    ja: [
+      'μ の周波数の格子を山のまわりで自動で細かくする：実パラメータの μ や減衰の小さい共振は格子の点の間で鋭い山をもち，格子の点での最大値は山よりずっと小さいことがある。上界の大きい極大（多くて 2 つ，最大の半分以上）のまわりに，両側の区間の中点と，−1/μ² の 3 点を通る放物線（log ω について）の頂点を加え，山の変化が 10⁻⁴ 未満か区間が 0.02 % より狭くなるまで繰り返す（多くて 8 回）。パネル「構造化特異値 μ」（ロバスト安定とロバスト性能），「D–K 反復」（各反復の μ。スケーリングは元の格子），「制御器の低次元化」，「ロバスト設計の比較」で使う。ζ = 0.001 の共振を 20 点の周波数で：見つかる山は真の値の 1.2 % から 99.9 % になった（ACCURACY.md）。',
+      '開発：muFreq(M, blocks, w, { refine }) が格子を細かくする。muAnalysis と rpAnalysis は { refine: false } でなければ細かくする（rpAnalysis は周波数 w も返す）。D–K 反復の各段は D ステップの周波数（dw）を返す。',
+    ],
+  },
+  {
     v: '0.76.1',
     d: '2027-01-02',
     en: [

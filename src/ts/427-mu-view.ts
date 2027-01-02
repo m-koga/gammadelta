@@ -94,7 +94,7 @@ function show(st: State, d: Done) {
       { x: m.w, y: m.sigma, color: '#b0368f', label: 'σ̄(M)', dash: [2, 3] },
       { x: m.w, y: m.upper, color: '#1f1a2b', label: T('upper bound of μ'), width: 2.2 },
       { x: m.w, y: m.lower, color: '#2a6fdb', label: T('lower bound of μ'), dash: [6, 4] },
-      ...(d.rp ? [{ x: m.w, y: d.rp.upper, color: '#e08a1e', label: T('μ of robust performance'), width: 2 }] : []),
+      ...(d.rp ? [{ x: d.rp.w, y: d.rp.upper, color: '#e08a1e', label: T('μ of robust performance'), width: 2 }] : []),
       { x: m.w, y: m.w.map(() => 1), color: '#b9b0c9', label: '1', width: 1 },
     ],
   });

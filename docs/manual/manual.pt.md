@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.76.1** (2027-01-02)
+**Versão 0.77.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Os parâmetros incertos de 4.9, extraídos da planta e fechados pelo controlador
 
 **Plano dos parâmetros** mostra a estabilidade da malha numa grade de dois parâmetros (escolhidos acima do gráfico; os demais nominais), com a caixa dos intervalos, a maior caixa em que toda malha é estável (a margem k_m dos parâmetros reais) e a caixa que o teorema do pequeno ganho com um bloco cheio garante (1/‖M‖∞).
 
-**Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível.
+**Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível. As frequências são as de uma grade, refinada em torno dos picos de μ (o μ de parâmetros reais tem picos agudos entre os pontos de uma grade).
 
 Com **Desempenho robusto (W_S S e W_u KS do cartão Controlador)** marcado, o painel calcula também μ de desempenho robusto pelo teorema da malha principal: um bloco cheio de desempenho de [W_S e; W_u u] (as ponderações do cartão Controlador) para a referência é acrescentado a Δ, e μ < 1 significa que toda planta da caixa atende o desempenho.
 

@@ -16,9 +16,9 @@ export function dkRun(st: State, us: UStructure, lo: number, hi: number): Genera
   return dkSteps(rp.P, rp.blocks, { w: muFreqs(lo, hi), order: st.upar.dk.order, maxIter: st.upar.dk.iter });
 }
 
-/** The gains of the fit of the uncertainty block k of a step, log₁₀|D_k(jω)|, at the frequencies of its μ */
+/** The gains of the fit of the uncertainty block k of a step, log₁₀|D_k(jω)|, at the frequencies of its D step */
 export const fitLog10 = (s: DKStep, k: number): number[] =>
-  s.mu.w.map(om => {
+  s.dw.map(om => {
     const F = freq(s.fits[k].sys, om);
     return Math.log10(Math.hypot(F.re[0][0], F.im[0][0]));
   });

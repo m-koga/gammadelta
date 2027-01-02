@@ -88,7 +88,8 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     const uk = ustructure(st, K);
     if (!('why' in uk)) {
       // the frequencies of μ with those near the pole that the worst parameters put on the axis, where μ of real
-      // parameters peaks sharply between the points of a grid (as muAnalysis, without its sweep of μ)
+      // parameters peaks sharply between the points of a grid (as muAnalysis, without its sweep of μ); rpAnalysis adds
+      // more around the peaks of μ
       const ma = marginGrid(uk, w);
       km = ma.margin.margin;
       muFreqs = ma.w;
@@ -100,6 +101,7 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
       const a = rpAnalysis(us, weightS(st.w), st.w.wu, K, muFreqs);
       muRP = a.peak.value;
       muCurve = a.upper;
+      muFreqs = a.w;
     } catch {
       muRP = NaN;
     }

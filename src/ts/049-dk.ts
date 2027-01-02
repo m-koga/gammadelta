@@ -35,6 +35,8 @@ interface DKStep {
   muPeakFreq: number;
   muComplexPeak: number;
   mu: { w: number[]; lower: number[]; upper: number[] };
+  /** the frequencies of the D step (of d) */
+  dw: number[];
   d: number[][];
   fits: DFit[];
 }
@@ -97,9 +99,9 @@ export function* dkSteps(
     const c = hinfController(scaledPlant(P, blocks, fits), factor),
       M = lft(P, c.K);
     if (!isStable(M)) return;
-    const real = muFreq(M, blocks, opts.w),
+    const real = muFreq(M, blocks, opts.w, { refine: true }),
       complexPeak = blocks.some(b => b.kind === 'real')
-        ? muFreq(M, cblocks, opts.w).peakUpper.value
+        ? muFreq(M, cblocks, opts.w, { refine: true }).peakUpper.value
         : real.peakUpper.value;
     // the D step: the scalings at each frequency, then their fits
     const d: number[][] = blocks.slice(0, -1).map(() => []),
@@ -125,6 +127,7 @@ export function* dkSteps(
       muPeakFreq: real.peakUpper.freq,
       muComplexPeak: complexPeak,
       mu: { w: real.w, lower: real.lower, upper: real.upper },
+      dw: opts.w,
       d,
       fits,
     };

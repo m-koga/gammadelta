@@ -30,7 +30,7 @@ test('muPanel: μ on 40 frequencies, the responses at the vertices, robust perfo
   assert.equal(d.rp, null);
   assert.deepEqual(Object.keys(d.worst).sort(), Object.keys(st.p.msd).sort());
   const rp = muPanel({ ...st, upar: { ...st.upar, rp: true } }, us, r.K, lo, hi).rp;
-  assert.ok(rp && rp.upper.length === d.mu.w.length);
+  assert.ok(rp && rp.upper.length === rp.w.length && rp.w.length >= d.mu.w.length);
 });
 
 test('lmiDesignSteps: the nominal response first, then one at each vertex, all over the same time', () => {
