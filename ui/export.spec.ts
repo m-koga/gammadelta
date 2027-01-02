@@ -61,3 +61,42 @@ test('the link is copied to the clipboard', async ({ page, context }) => {
   await page.click('#copyLink');
   await expect(page.locator('.toast')).toBeVisible();
 });
+
+test('in the viewer of claude.ai: files saved through it, a refusal said nothing of, an error and no saving reported', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const g = globalThis as unknown as Record<string, unknown>;
+    g.savedFiles = [];
+    g.claude = {
+      use: async () =>
+        (g.noSaving as boolean)
+          ? null
+          : {
+              save: async ({ filename }: { filename: string }) => {
+                if (filename.endsWith('.py')) throw { code: 'declined' };
+                if (filename.endsWith('.svg')) throw new Error('full');
+                (g.savedFiles as string[]).push(filename);
+              },
+            },
+    };
+  });
+  await open(page);
+  const item = async (key: string) => {
+    await page.click('#fileMenuBtn');
+    await page.click(`[data-export="${key}"]`);
+  };
+  await item('step');
+  await expect
+    .poll(() => page.evaluate(() => (globalThis as unknown as { savedFiles: string[] }).savedFiles))
+    .toEqual(['gammadelta_time_response.csv']);
+  await item('python');
+  await item('blockSvg');
+  await expect(page.locator('#toast')).not.toBeEmpty();
+  // a viewer that gives no way of saving
+  await page.addInitScript(() => ((globalThis as unknown as { noSaving: boolean }).noSaving = true));
+  await page.reload();
+  await page.waitForFunction(() => (globalThis as unknown as { lastResult: unknown }).lastResult !== null);
+  await item('step');
+  await expect(page.locator('#toast')).not.toBeEmpty();
+});

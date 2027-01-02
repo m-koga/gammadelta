@@ -575,6 +575,11 @@ test('D–K iteration stopped during an iteration starts again; without workers 
   await page.click('#dkAll');
   await page.click('#dkInfo .work-stop', { timeout: 30000 });
   await expect(page.locator('#dkInfo .work-stop')).toHaveCount(0);
+  // stopped after the first iteration: its record kept, with a note
+  await page.click('#dkAll');
+  await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 60000 });
+  await page.click('#dkInfo .work-stop', { timeout: 30000 });
+  await expect(page.locator('#dkInfo p.note')).toHaveCount(2);
   await page.click('#dkNext');
   await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 60000 });
   // the same page with no Web Workers: μ and D–K computed by the page itself
@@ -584,4 +589,76 @@ test('D–K iteration stopped during an iteration starts again; without workers 
   await page.click('#dkNext');
   await expect(page.locator('#dkInfo table tr')).toHaveCount(2, { timeout: 60000 });
   expect(await page.evaluate(() => (globalThis as unknown as { workerCount: () => number }).workerCount())).toBe(0);
+});
+
+test('the workers when the page cannot use them: a data URL, a worker that does not start, data that cannot be sent', async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  const sc = { format: 1, plant: 'msd', ctrl: 'pid', panels: ['mu', 'lqg'], upar: { pct: { msd: { m: 15, k: 20 } } } };
+  const link = '#s=' + Buffer.from(JSON.stringify(sc)).toString('base64url');
+  type G = { workerCount: () => number; work: (...a: unknown[]) => Promise<unknown>; S: unknown };
+  // no blob URL: the worker from a data URL; the margins k_m of LQG shown when computed
+  await page.addInitScript(() => {
+    URL.createObjectURL = () => {
+      throw new Error('no blob URL');
+    };
+  });
+  await open(page, link);
+  await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 30000 });
+  await expect(page.locator('#lqgInfo')).not.toContainText(/computing|計算中/, { timeout: 30000 });
+  expect(await page.evaluate(() => (globalThis as unknown as G).workerCount())).toBeGreaterThan(0);
+  // data that cannot be sent (a function): computed on the page; an error of the page's computation is reported
+  const v = await page.evaluate(() => {
+    const g = globalThis as unknown as G;
+    return g.work('t', 'paramMargins', g.S, [], () => 0);
+  });
+  expect(v).toEqual([]);
+  const failed = await page.evaluate(() =>
+    (globalThis as unknown as G).work('t', 'lmiPd', null, 1, () => 0).catch(e => String(e)),
+  );
+  expect(failed).toMatch(/Error/);
+  // a worker that fails before it is ready: the page computes on its own from then on
+  await page.addInitScript(() => {
+    class Failing {
+      onerror: ((e: { preventDefault(): void }) => void) | null = null;
+      onmessage: unknown = null;
+      constructor() {
+        setTimeout(() => this.onerror?.({ preventDefault() {} }), 10);
+      }
+      postMessage() {}
+      terminate() {}
+    }
+    (globalThis as unknown as { Worker: unknown }).Worker = Failing;
+  });
+  await page.reload();
+  await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 30000 });
+  expect(await page.evaluate(() => (globalThis as unknown as G).workerCount())).toBe(0);
+});
+
+test('the sweep of the period stopped; reduction without uncertain parameters; a plant of two loops in Design with LMIs', async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  const sd = {
+    format: 1,
+    plant: 'lag',
+    ctrl: 'mixsyn',
+    panels: ['sdata'],
+    sdata: { h: 0.1, N: 1, wr: 10, sweep: true },
+  };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(sd)).toString('base64url'));
+  await page.click('#sdRun');
+  await expect(page.locator('#sdInfo p.note')).toBeVisible({ timeout: 150000 });
+  await page.click('#sdInfo .work-stop');
+  await expect(page.locator('#sdInfo .work-again')).toHaveCount(1);
+  await page.click('#sdInfo .work-again');
+  await expect(page.locator('#sdInfo .work-stop')).toHaveCount(1);
+  const kr = { format: 1, plant: 'upole', ctrl: 'mixsyn', panels: ['kred', 'lmides'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(kr)).toString('base64url'));
+  await expect(page.locator('#kredInfo table.variants tr').first()).toBeVisible();
+  await expect(page.locator('#kredInfo th', { hasText: 'μ' })).toHaveCount(0);
+  const ft = { format: 1, plant: 'fourtank', ctrl: 'mixsyn', panels: ['lmides'] };
+  await open(page, '#s=' + Buffer.from(JSON.stringify(ft)).toString('base64url'));
+  await expect(page.locator('#ldInfo tr')).toHaveCount(0, { timeout: 30000 });
 });

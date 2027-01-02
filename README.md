@@ -328,6 +328,7 @@ They check the following (`tests/` folder).
 | `modules.test.ts` | The modules: one topic each, at most 600 lines a file and 80 a function, at most 14 imports and 16 exports, every export used outside its file, no name exported twice; `MODULES.md` and `CITATION.cff` up to date |
 | `pages.test.ts` | The GitHub Pages files (`scripts/pages.ts`): the page differs from `index.html` only by the manifest link and the theme colour, the manifest names the app and icons that exist with the right sizes; the release notes from the change log |
 | `tex.test.ts` | The TeX of the formulas (`042-tex.ts`): numbers as the panels write them, polynomials and fractions |
+| `edge-cases.test.ts` | The branches the ordinary settings seldom take: matrix helpers, errors of an entered plant, moves of a panel at the edges of the layout, the decoupler of a plant that is not square, a controller with no state, the aligned H∞ loop shaping in the block diagrams, the μ designs of the comparison, the language of the worker, computations that fail |
 | `work.test.ts` | The heavy computations in workers: what they take and give can be sent between threads, the worker answers calls, the steps of a generator and errors, and its script (built alone) runs with no page |
 | `timing.test.ts` | Time efficiency (PERFORMANCE.md): the computation of every case measured there stays far below the time of an interaction |
 
@@ -370,8 +371,9 @@ npm run coverage -- --unit  # unit tests only (no browser needed)
 This runs the tests while recording which parts of `src/ts/*.ts` are executed, and prints a table per file with the
 share of code lines run by the unit tests, the browser tests and both together (`scripts/coverage.ts`, as in
 LambdaPhi). The functions that never ran are listed in `coverage/uncovered.txt`, the lines that never ran in
-`coverage/uncovered-lines.txt`. At version 0.54.0 the tests together run 97.9 % of the code lines (the unit tests
-64.1 %, the browser tests 91.0 %) and 1553 of 1606 functions.
+`coverage/uncovered-lines.txt`. At version 0.76.1 the tests together run 99.2 % of the code lines (the unit tests
+65.9 %, the browser tests 87.2 %) and 2689 of 2737 functions. (The coverage of a page is written before each reload or
+navigation of a test, `ui/fixtures.ts`: it would be lost otherwise.)
 
 After adding or changing features, run `npm test` (and `npm run test:ui` for changes to the page) and make sure all
 tests pass before publishing. On every push to GitHub, GitHub Actions (`.github/workflows/test.yml`) runs the same

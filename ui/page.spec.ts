@@ -250,6 +250,12 @@ test('the design task: start, then the reference design meets it', async ({ page
   await expect(page.locator('#taskInfo .task-verdict.err')).toBeVisible();
   await page.locator('#taskRef').click();
   await expect(page.locator('#taskInfo .task-verdict.ok')).toBeVisible();
+  // no task chosen: none is set
+  await page.selectOption('#taskKind', 'none');
+  await page.click('#taskStart');
+  await expect
+    .poll(() => page.evaluate(() => (globalThis as unknown as { S: { task: { kind: string } } }).S.task.kind))
+    .toBe('none');
 });
 
 test('a self-check exercise: checked, its answer and steps shown, then tried in the simulator', async ({ page }) => {

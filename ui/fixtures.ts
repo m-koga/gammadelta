@@ -13,17 +13,35 @@ export const test = base.extend<{ page: Page }>({
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e)));
     await page.route(/^https?:/, r => r.abort());
-    if (process.env.COV_DIR) await page.coverage.startJSCoverage({ resetOnNavigation: false });
+    const dir = process.env.COV_DIR;
+    if (dir) {
+      await page.coverage.startJSCoverage({ resetOnNavigation: false });
+      // the coverage of a page is lost when it is left: written before each reload or navigation, then measured again
+      const reload = page.reload.bind(page),
+        goto = page.goto.bind(page);
+      page.reload = async o => {
+        await writeCoverage(page, dir, true);
+        return reload(o);
+      };
+      page.goto = async (u, o) => {
+        await writeCoverage(page, dir, true);
+        return goto(u, o);
+      };
+    }
     await use(page);
-    if (process.env.COV_DIR)
-      fs.writeFileSync(
-        path.join(process.env.COV_DIR, `${Date.now()}-${Math.random().toString(36).slice(2)}.json`),
-        JSON.stringify(await page.coverage.stopJSCoverage()),
-      );
+    if (dir) await writeCoverage(page, dir, false);
     expect(errors).toEqual([]);
   },
 });
 export { expect };
+// writes the JavaScript coverage of the page so far (COV_DIR), and measures it again if again
+async function writeCoverage(page: Page, dir: string, again: boolean) {
+  fs.writeFileSync(
+    path.join(dir, `${Date.now()}-${Math.random().toString(36).slice(2)}.json`),
+    JSON.stringify(await page.coverage.stopJSCoverage()),
+  );
+  if (again) await page.coverage.startJSCoverage({ resetOnNavigation: false });
+}
 /** The results of the page (its global lastResult) */
 export const result = (page: Page) =>
   page.evaluate(() => (globalThis as unknown as { lastResult: unknown }).lastResult);

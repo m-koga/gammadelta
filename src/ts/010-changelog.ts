@@ -12,6 +12,16 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.76.1',
+    d: '2027-01-02',
+    en: [
+      'Development: the test coverage measured correctly (the browser tests write the coverage of a page before it is reloaded or left; it was lost, so that the handles of the sizes, for example, looked untested), and tests added for the rarely taken branches: the workers when the page cannot use them (a data URL, a worker that does not start, data that cannot be sent), stopping the sweep of the period and D–K iteration after an iteration, saving files in the viewer of claude.ai, and the computing layers (edge-cases.test.ts). The code lines run by the tests: 97.9 % → 99.2 %; the functions never run: 74 → 48.',
+    ],
+    ja: [
+      '開発：テストの網羅率を正しく測る（ブラウザのテストはページを読み込み直す・移る前にその記録を書き出す。これまでは失われ，たとえば大きさの取っ手が試されていないように見えていた）。あまり通らない分岐のテストを足した：ページがワーカーを使えないとき（data の URL，始まらないワーカー，送れないデータ），周期の掃引と 1 回目の後の D–K 反復の中止，claude.ai のビューアーでのファイルの保存，計算の層（edge-cases.test.ts）。テストで実行するコードの行：97.9 % → 99.2 %，一度も実行しない関数：74 → 48。',
+    ],
+  },
+  {
     v: '0.76.0',
     d: '2027-01-02',
     en: [
