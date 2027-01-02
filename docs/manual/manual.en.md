@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.77.0** (2027-01-02)
+**Version 0.78.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ The uncertain parameters of 4.9, pulled out of the plant and closed by the contr
 
 **Parameter plane** shows the stability of the loop on a grid of two parameters (chosen above the plot; the others nominal), with the box of the ranges, the largest box in which every loop is stable (the margin k_m of the real parameters) and the box that the small-gain theorem with one full block guarantees (1/‖M‖∞).
 
-**Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown. The frequencies are those of a grid, with more added around the peaks of μ (μ of real parameters peaks sharply between the points of a grid).
+**Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown. The frequencies are those of a grid, with more added around the peaks of μ (μ of real parameters peaks sharply between the points of a grid); the frequencies added are the small dots on the curves.
 
 With **Robust performance (W_S S and W_u KS of the card Controller)** ticked, the panel also computes μ of robust performance by the main loop theorem: a full block of performance from [W_S e; W_u u] (the weights of the card Controller) to the reference is added to Δ, and μ < 1 means that every plant of the box meets the performance.
 

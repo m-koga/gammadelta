@@ -10877,5 +10877,16 @@
   "es": "Detenido tras la iteración {n}.",
   "pt": "Parado após a iteração {n}.",
   "ru": "Остановлено после итерации {n}."
+ },
+ "frequencies added around the peaks": {
+  "ja": "山のまわりに加えた周波数",
+  "zh": "峰值附近加密的频率",
+  "ko": "봉우리 주변에 더한 주파수",
+  "th": "ความถี่ที่เพิ่มรอบยอด",
+  "fr": "fréquences ajoutées autour des pics",
+  "de": "um die Spitzen hinzugefügte Frequenzen",
+  "es": "frecuencias añadidas alrededor de los picos",
+  "pt": "frequências adicionadas em torno dos picos",
+  "ru": "частоты, добавленные вокруг пиков"
  }
 }

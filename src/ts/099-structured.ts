@@ -185,6 +185,7 @@ export function muAnalysis(us: UStructure, w: number[], opts: { refine?: boolean
     w: w1,
     upper: mu.upper,
     lower: mu.lower,
+    added: mu.added,
     peakUpper: mu.peakUpper,
     peakLower: mu.peakLower.value,
     sigma: w1.map(om => csigmaMax(freq(us.M, om))),
@@ -314,5 +315,5 @@ export function rpAnalysis(us: UStructure, WS: SS, wu: number, K: SS, w: number[
     q = M.p - 2,
     Mp: SS = { ...M, B: M.B.map(r => r.slice(q)), C: M.C.slice(q), D: M.D.slice(q).map(r => r.slice(q)), m: 1, p: 2 },
     mu = muFreq(M, rp.blocks, w, { refine: opts.refine ?? true });
-  return { w: mu.w, upper: mu.upper, lower: mu.lower, peak: mu.peakUpper, nominal: hinfnorm(Mp).norm };
+  return { w: mu.w, added: mu.added, upper: mu.upper, lower: mu.lower, peak: mu.peakUpper, nominal: hinfnorm(Mp).norm };
 }

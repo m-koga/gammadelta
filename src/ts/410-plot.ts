@@ -15,6 +15,8 @@ interface Series {
   width?: number;
   /** draw a dot at each point (no line) */
   dots?: boolean;
+  /** the radius of the dots (3.5 px) */
+  dotRadius?: number;
 }
 interface PlotOptions {
   series: Series[];
@@ -136,7 +138,7 @@ function seriesLine(g: CanvasRenderingContext2D, s: Series, f: Frame) {
     s.x.forEach((x, i) => {
       if (!Number.isFinite(s.y[i])) return;
       g.beginPath();
-      g.arc(f.px(x), f.py(s.y[i]), 3.5, 0, 2 * Math.PI);
+      g.arc(f.px(x), f.py(s.y[i]), s.dotRadius ?? 3.5, 0, 2 * Math.PI);
       g.fill();
     });
     return;
@@ -165,11 +167,19 @@ function legend(g: CanvasRenderingContext2D, o: PlotOptions, f: Frame) {
     if (!s.label) continue;
     const tw = g.measureText(s.label).width;
     if (lx + 28 + tw > f.L + f.pw) break;
-    g.strokeStyle = s.color;
-    g.lineWidth = s.width ?? 2;
-    g.setLineDash(s.dash ?? []);
-    gridLine(g, lx, ly, lx + 20, ly);
-    g.setLineDash([]);
+    if (s.dots) {
+      // a dot for a series of dots
+      g.fillStyle = s.color;
+      g.beginPath();
+      g.arc(lx + 10, ly, s.dotRadius ?? 3.5, 0, 2 * Math.PI);
+      g.fill();
+    } else {
+      g.strokeStyle = s.color;
+      g.lineWidth = s.width ?? 2;
+      g.setLineDash(s.dash ?? []);
+      gridLine(g, lx, ly, lx + 20, ly);
+      g.setLineDash([]);
+    }
     g.fillStyle = '#1f1a2b';
     g.fillText(s.label, lx + 24, ly);
     lx += 34 + tw;
@@ -209,3 +219,13 @@ export function drawPlot(cv: HTMLCanvasElement, o: PlotOptions) {
   g.setLineDash([]);
   legend(g, o, f);
 }
+
+/** The points of a curve of μ at the frequencies added around its peaks (045-mu.ts, refine), as small dots */
+export const addedDots = (w: number[], y: number[], added: boolean[], color: string, label: string) => ({
+  x: w.filter((_, i) => added[i]),
+  y: y.filter((_, i) => added[i]),
+  color,
+  label,
+  dots: true,
+  dotRadius: 2.2,
+});

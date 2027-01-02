@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.77.0** (2027-01-02)
+**Version 0.78.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Die unsicheren Parameter aus 4.9, aus der Strecke herausgezogen und mit dem Regl
 
 **Parameterebene** zeigt die Stabilität des Kreises auf einem Gitter zweier Parameter (über dem Diagramm gewählt; die anderen nominal), mit dem Quader der Bereiche, dem größten Quader, in dem jeder Kreis stabil ist (die Reserve k_m der reellen Parameter), und dem Quader, den der Small-Gain-Satz mit einem vollen Block garantiert (1/‖M‖∞).
 
-**Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird. Die Frequenzen sind die eines Gitters, um die Spitzen von μ verfeinert (μ reeller Parameter hat zwischen den Gitterpunkten scharfe Spitzen).
+**Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird. Die Frequenzen sind die eines Gitters, um die Spitzen von μ verfeinert (μ reeller Parameter hat zwischen den Gitterpunkten scharfe Spitzen); die hinzugefügten Frequenzen sind die kleinen Punkte auf den Kurven.
 
 Mit **Robuste Güte (W_S S und W_u KS der Karte Regler)** berechnet das Feld auch μ der robusten Güte nach dem Hauptschleifensatz: Ein voller Block der Güte von [W_S e; W_u u] (die Gewichte der Karte Regler) zur Führungsgröße wird zu Δ hinzugefügt, und μ < 1 bedeutet, dass jede Strecke des Quaders die Güte erfüllt.
 

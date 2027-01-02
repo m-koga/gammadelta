@@ -13,7 +13,7 @@ import { muPanel } from './099-structured.ts';
 import { $ } from './400-dom.ts';
 import { table, yesNo, type Row } from './402-tables.ts';
 import { addView } from './408-panel-views.ts';
-import { drawPlot } from './410-plot.ts';
+import { addedDots, drawPlot } from './410-plot.ts';
 import { work } from './411-worker.ts';
 import { clearPlot, num } from './412-view-kit.ts';
 import { busyLine, later, stoppedLine } from './413-later.ts';
@@ -39,6 +39,7 @@ const result = later<Done>('mu', keyOf);
 // T: Computing μ…
 // T: The nominal closed loop is unstable: μ needs a stable loop
 /** The panel Structured singular value μ */
+
 function drawMu(r: Result, st: State) {
   const cv = $<HTMLCanvasElement>('muPlot'),
     cs = $<HTMLCanvasElement>('muStepPlot'),
@@ -96,6 +97,9 @@ function show(st: State, d: Done) {
       { x: m.w, y: m.lower, color: '#2a6fdb', label: T('lower bound of μ'), dash: [6, 4] },
       ...(d.rp ? [{ x: d.rp.w, y: d.rp.upper, color: '#e08a1e', label: T('μ of robust performance'), width: 2 }] : []),
       { x: m.w, y: m.w.map(() => 1), color: '#b9b0c9', label: '1', width: 1 },
+      // the frequencies added around the peaks of μ, as dots on the upper bounds
+      addedDots(m.w, m.upper, m.added, '#1f1a2b', T('frequencies added around the peaks')),
+      ...(d.rp ? [addedDots(d.rp.w, d.rp.upper, d.rp.added, '#e08a1e', '')] : []),
     ],
   });
   drawSteps(st, d);

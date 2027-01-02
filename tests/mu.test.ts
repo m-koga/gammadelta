@@ -132,6 +132,9 @@ test('over frequencies: refining the grid finds the sharp peak of a lightly damp
   // the frequencies of the grid are kept, in order, with at most 8 rounds of 6 more
   assert.ok(w.every(om => fine.w.includes(om)) && fine.w.every((om, i) => i === 0 || om > fine.w[i - 1]));
   assert.ok(fine.w.length <= w.length + 48 && fine.upper.length === fine.w.length);
+  // added marks the frequencies added, and only those
+  assert.equal(fine.added.filter(Boolean).length, fine.w.length - w.length);
+  assert.ok(fine.w.every((om, i) => fine.added[i] === !w.includes(om)) && grid.added.every(x => !x));
   // a smooth peak needs few points
   const smooth = muFreq(ss([[-1]], [[1]], [[1]], [[0]]), [full(1, 1)], w, { refine: true });
   assert.ok(smooth.w.length <= w.length + 2);

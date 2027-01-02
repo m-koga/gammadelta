@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.77.0** (2027-01-02)
+**Version 0.78.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Les paramètres incertains de 4.9, extraits de l’installation et bouclés par 
 
 **Plan des paramètres** montre la stabilité de la boucle sur une grille de deux paramètres (choisis au-dessus du tracé ; les autres nominaux), avec la boîte des plages, la plus grande boîte où toute boucle est stable (la marge k_m des paramètres réels) et la boîte que garantit le théorème du petit gain avec un bloc plein (1/‖M‖∞).
 
-**Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché. Les fréquences sont celles d'une grille, affinée autour des pics de μ (le μ de paramètres réels a des pics aigus entre les points d'une grille).
+**Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché. Les fréquences sont celles d'une grille, affinée autour des pics de μ (le μ de paramètres réels a des pics aigus entre les points d'une grille) ; les fréquences ajoutées sont les petits points sur les courbes.
 
 Avec **Performance robuste (W_S S et W_u KS de la carte Correcteur)** coché, le panneau calcule aussi μ de performance robuste par le théorème de la boucle principale : un bloc plein de performance de [W_S e; W_u u] (les pondérations de la carte Correcteur) vers la consigne est ajouté à Δ, et μ < 1 signifie que toute installation de la boîte satisfait la performance.
 

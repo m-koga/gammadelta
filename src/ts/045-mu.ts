@@ -484,10 +484,18 @@ function refinePoints(w: number[], upper: number[]): number[] {
  *  at the peak of the lower bound. With refine, frequencies are added around the largest peaks of the upper bound,
  *  by halving the interval (in log ω) on each side of the peak, round by round, until the peak changes by less than
  *  10⁻⁴ (relative) or the intervals are narrower than 0.05 %: μ of real parameters peaks sharply, between the points
- *  of a grid. The frequencies w returned are then those of the grid and the ones added, in order. */
+ *  of a grid. The frequencies w returned are then those of the grid and the ones added, in order (added marks these). */
 export function muFreq(M: SS, blocks: UBlock[], w: number[], opts: { refine?: boolean } = {}) {
   type Scal = { Dz: CMat; Dw: CMat; G: CMat };
-  const pts: { om: number; lower: number; upper: number; delta: CMat | null; params: DeltaParam[]; scal: Scal }[] = [];
+  const pts: {
+    om: number;
+    lower: number;
+    upper: number;
+    delta: CMat | null;
+    params: DeltaParam[];
+    scal: Scal;
+    added?: boolean;
+  }[] = [];
   // μ at a frequency, starting from the scalings and the worst Δ of a point near it
   const at = (om: number, near?: (typeof pts)[number]) => {
     const r = mu(freq(M, om), blocks, { start: near?.params, scalings: near?.scal, tol: 1e-3 });
@@ -504,7 +512,7 @@ export function muFreq(M: SS, blocks: UBlock[], w: number[], opts: { refine?: bo
       if (!add.length) break;
       for (const om of add) {
         const near = pts.reduce((a, b) => (Math.abs(Math.log(b.om / om)) < Math.abs(Math.log(a.om / om)) ? b : a));
-        pts.push(at(om, near));
+        pts.push({ ...at(om, near), added: true });
       }
       pts.sort((a, b) => a.om - b.om);
       if (Math.max(...pts.map(p => p.upper)) <= before * (1 + 1e-4) && round > 0) break;
@@ -525,6 +533,8 @@ export function muFreq(M: SS, blocks: UBlock[], w: number[], opts: { refine?: bo
     w: pts.map(p => p.om),
     lower: pts.map(p => p.lower),
     upper: pts.map(p => p.upper),
+    /** whether each frequency was added by the refinement */
+    added: pts.map(p => !!p.added),
     peakLower: peakL,
     peakUpper: { value: peakU.value, freq: peakU.freq },
   };

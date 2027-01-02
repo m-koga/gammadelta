@@ -34,7 +34,7 @@ interface DKStep {
   muPeak: number;
   muPeakFreq: number;
   muComplexPeak: number;
-  mu: { w: number[]; lower: number[]; upper: number[] };
+  mu: { w: number[]; lower: number[]; upper: number[]; added: boolean[] };
   /** the frequencies of the D step (of d) */
   dw: number[];
   d: number[][];
@@ -126,7 +126,7 @@ export function* dkSteps(
       muPeak: real.peakUpper.value,
       muPeakFreq: real.peakUpper.freq,
       muComplexPeak: complexPeak,
-      mu: { w: real.w, lower: real.lower, upper: real.upper },
+      mu: { w: real.w, lower: real.lower, upper: real.upper, added: real.added },
       dw: opts.w,
       d,
       fits,

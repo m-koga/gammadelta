@@ -16,7 +16,7 @@ import { ustructure, vertexSteps } from './099-structured.ts';
 import { fitLog10 } from './108-dk-run.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
-import { drawPlot } from './410-plot.ts';
+import { addedDots, drawPlot } from './410-plot.ts';
 import { isStopped, workSteps } from './411-worker.ts';
 import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
 import { busyLine, haltSteps, isRunning, stepLater } from './413-later.ts';
@@ -148,6 +148,16 @@ function drawMuSteps(cv: HTMLCanvasElement, steps: DKStep[]) {
         width: i === steps.length - 1 ? 2.2 : 1.4,
       })),
       { x: steps[0].mu.w, y: steps[0].mu.w.map(() => 1), color: '#b9b0c9', label: '1', width: 1 },
+      // the frequencies added around the peaks of μ, named once (on the last iteration)
+      ...steps.map((s, i) =>
+        addedDots(
+          s.mu.w,
+          s.mu.upper,
+          s.mu.added,
+          VARY_COLORS[i % VARY_COLORS.length],
+          i === steps.length - 1 ? T('frequencies added around the peaks') : '',
+        ),
+      ),
     ],
   });
 }

@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.78.0',
+    d: '2027-01-02',
+    en: [
+      'The frequencies added around the peaks of μ (version 0.77) are drawn as small dots on the curves of μ, in the panels Structured singular value μ (the upper bound and μ of robust performance), D–K iteration (each iteration) and Comparison of the robust designs (each design), with the legend “frequencies added around the peaks”.',
+      'Development: muFreq, muAnalysis, rpAnalysis and the steps of D–K iteration give which frequencies were added (added); drawPlot draws a dot in the legend of a series of dots, and the size of its dots (dotRadius).',
+    ],
+    ja: [
+      'μ の山のまわりに加えた周波数（版 0.77）を，μ の曲線の上に小さな点で描く。パネル「構造化特異値 μ」（上界とロバスト性能の μ），「D–K 反復」（各反復），「ロバスト設計の比較」（各設計）で，凡例は「山のまわりに加えた周波数」。',
+      '開発：muFreq，muAnalysis，rpAnalysis と D–K 反復の各段は，どの周波数を加えたか（added）を返す。drawPlot は点の系列の凡例を点で描き，点の大きさ（dotRadius）を指定できる。',
+    ],
+  },
+  {
     v: '0.77.0',
     d: '2027-01-02',
     en: [

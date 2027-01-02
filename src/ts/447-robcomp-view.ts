@@ -13,7 +13,7 @@ import type { Result } from './090-analysis.ts';
 import { type DesignMetrics, ROB_DESIGNS, type RobDesign, robFreqs, ROB_REDUCED_ORDER } from './107-robcomp.ts';
 import { $, el, hooks } from './400-dom.ts';
 import { addView } from './408-panel-views.ts';
-import { drawPlot } from './410-plot.ts';
+import { addedDots, drawPlot } from './410-plot.ts';
 import { work } from './411-worker.ts';
 import { clearPlot, num, VARY_COLORS } from './412-view-kit.ts';
 import { busyLine, goOn, haltSteps, isHalted, stepLater, stoppedLine } from './413-later.ts';
@@ -116,6 +116,15 @@ function drawRobcomp(r: Result, st: State) {
           width: 1.6,
         })),
         { x: w, y: w.map(() => 0), color: '#b9b0c9', label: '', width: 1 },
+        ...withMu.map(d =>
+          addedDots(
+            c.rows[d]!.m!.muFreqs,
+            c.rows[d]!.m!.muCurve.map(v => Math.log10(Math.max(v, 1e-6))),
+            c.rows[d]!.m!.muAdded,
+            colors(d),
+            d === withMu[withMu.length - 1] ? T('frequencies added around the peaks') : '',
+          ),
+        ),
       ],
     });
   else clearPlot(cm, typeof structureOrNote(r, st) === 'string' ? String(structureOrNote(r, st)) : '');

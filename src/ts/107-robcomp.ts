@@ -81,6 +81,7 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     stable = Number.isFinite(nom.overshoot);
   let muRP = NaN,
     muCurve: number[] = [],
+    muAdded: boolean[] = [],
     muFreqs = w,
     km = NaN,
     worst = { overshoot: NaN, settling: NaN };
@@ -102,6 +103,7 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
       muRP = a.peak.value;
       muCurve = a.upper;
       muFreqs = a.w;
+      muAdded = a.added;
     } catch {
       muRP = NaN;
     }
@@ -119,6 +121,7 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
     step: { t: step.t, y: step.y },
     muCurve,
     muFreqs,
+    muAdded,
   };
 }
 export type DesignMetrics = ReturnType<typeof designMetrics>;

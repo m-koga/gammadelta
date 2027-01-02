@@ -131,7 +131,7 @@ flowchart TD
 | `406-windows.ts` | The separate windows open now: which panel each holds |  | 4 | 480 487 490 494 |
 | `407-tex.ts` | Formulas typeset in TeX (MathJax), as in LambdaPhi | 042 094 400 | 4 | 420 426 432 449 |
 | `408-panel-views.ts` | The views of the panels: one table they register in | 057 060 090 | 5 | 27 files |
-| `410-plot.ts` | Plots on a canvas | 015 020 | 2 | 20 files |
+| `410-plot.ts` | Plots on a canvas | 015 020 | 3 | 20 files |
 | `411-worker.ts` | The heavy computations in Web Workers | 020 109 401 | 7 | 413 423 427 428 441 443 444 445 446 447 |
 | `412-view-kit.ts` | The toolkit of the views: colours, numbers, ranges of dB, empty plots | 042 400 410 | 10 | 22 files |
 | `413-later.ts` | The heavy computations of a panel, after the page is drawn | 020 060 090 400 411 | 8 | 423 427 428 441 443 444 445 446 447 |
