@@ -4,7 +4,7 @@
 
 English | [日本語](PERFORMANCE.ja.md)
 
-GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.77.0. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
+GammaDelta computes everything in the browser, again at every change of the settings. This document shows how long that takes, how it was measured and its limits, as a guide to what to expect on your computer or phone. It describes version 0.79.0. Every table under [Results](#results) is printed by `npm run performance` (`scripts/performance.ts`, measured as LambdaPhi's), and `tests/timing.test.ts` checks at every change that the computation has not become slow.
 
 ## Summary
 
@@ -12,7 +12,7 @@ GammaDelta computes everything in the browser, again at every change of the sett
 | --- | --- | --- |
 | Opening the page | drawn and usable after about 0.4 s / 1.4 s, plus the download (one file of 2.3 MB, 0.66 MB with gzip, with the user manual, the dictionaries of eight languages and the script of the workers) | fast on this computer; a little over 1.5 s at the slow speed; a few seconds more for the first download on a slow mobile network |
 | Changing a setting (entering a value, choosing in a menu) | 60–200 ms / 0.25–0.7 s to compute and draw everything again | "immediate" to "good" (within 0.2 s) on this computer; a noticeable wait at the slow speed, over 0.5 s with every panel shown |
-| The results of the panels of μ, LMIs and reduction | 0.35–1.1 s (μ, LQG, Design with LMIs, LPV), 4.5–5.3 s (Analysis with LMIs, reduction) / about 4 times that | computed in Web Workers: the page is drawn first and stays responsive (its longest task meanwhile about 0.1 s); the panel shows "Computing…" and the button Stop, then its result |
+| The results of the panels of μ, LMIs and reduction | 0.35–1.2 s (μ, LQG, Design with LMIs, LPV), 4.5–6 s (Analysis with LMIs, reduction) / about 4 times that | computed in Web Workers: the page is drawn first and stays responsive (its longest task meanwhile about 0.1 s); the panel shows "Computing…" and the button Stop, then its result |
 | Changing the language | 0.1 s / 0.5 s | immediate on this computer, a noticeable wait at the slow speed |
 
 Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs many analyses together at every change (the H∞ design, the stability margins, robust performance, the sensitivity integral, …), so most of the time is computation; with many panels shown, drawing takes about 0.1 s. See [Limits](#limits) for what to watch for.
@@ -25,7 +25,7 @@ Unlike LambdaPhi (mostly one simulation of a state-space model), GammaDelta runs
 - **Frequency responses**: 400 frequencies for the Bode diagrams and singular values, 2000 for the Nyquist plot, a grid of 2000 and a golden-section search for the peak of robust performance, adaptive Simpson's rule for Bode's sensitivity integral (mostly 1000–2000 frequencies).
 - **Time responses**: about 500 recorded times. A linear system is solved exactly at the sample times by one matrix exponential (no time step), so the cost hardly depends on the final time.
 - **A set of plants**: the responses, frequency responses and robust stability for each value of the parameter (the number of values × the costs above).
-- **Panels computed after the page is drawn**: the structured singular value μ (the upper bound at each frequency by bisection on LMIs, the lower bound by power iteration), the LMIs (primal–dual interior-point method), the margins k_m of LQG, LPV and μ of every reduced order take 0.3 s to a few seconds each, so they are computed in Web Workers (version 0.76.0; at most the number of processors less one at once), and the panel is drawn again when they are done. Their results are kept while their inputs stay the same; the button Stop of the panel stops them.
+- **Panels computed after the page is drawn**: the structured singular value μ (the upper bound at each frequency by bisection on LMIs, the lower bound by power iteration), the LMIs (primal–dual interior-point method), the margins k_m of LQG, LPV and μ of every reduced order take 0.3 s to a few seconds each, so they are computed in Web Workers (version 0.76.0; at most the number of processors less one at once), and the panel is drawn again when they are done. Their results are kept while their inputs stay the same; the button Stop of the panel stops them. Since version 0.79 the panel of μ and the comparison also search the worst step response inside the box of the parameters (at most 300 step responses, about 0.1 s for the two-inertia system).
 - **The language**: a change rewrites every text of the page and draws the panels again. The dictionary is in the page, so nothing is loaded.
 
 ## How it is measured
@@ -53,45 +53,45 @@ The results are rated by Google's [RAIL model](https://web.dev/articles/rail) an
 
 | Form | Size |
 | --- | --- |
-| As it is | 2344 KB |
-| gzip | 664 KB |
-| Brotli | 451 KB |
+| As it is | 2364 KB |
+| gzip | 670 KB |
+| Brotli | 454 KB |
 
 ### Start-up (without the network): to the first drawing
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 389 ms | 1472 ms |
+| 459 ms | 1666 ms |
 
 ### Computing and drawing everything again after a change (update)
 
 | Settings | Computation alone (Node) | update, this computer | update, processor 4× slower |
 | --- | --- | --- | --- |
-| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 63 ms | 61 ms | 212 ms |
-| Start-up settings, every panel | 51 ms | 118 ms | 483 ms |
-| Two-inertia system, PID controller | 16 ms | 86 ms | 319 ms |
-| Two-inertia system, H∞ loop shaping | 38 ms | 92 ms | 357 ms |
-| Set of plants (5 values of J_L) and robust stability | 66 ms | 141 ms | 527 ms |
-| Comparison with two designs (PID, H∞ loop shaping) | 53 ms | 126 ms | 524 ms |
-| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 67 ms | 168 ms | 598 ms |
-| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 67 ms | 105 ms | 396 ms |
+| Start-up settings (two-inertia system, H∞ mixed sensitivity), the first panels | 70 ms | 68 ms | 222 ms |
+| Start-up settings, every panel | 51 ms | 127 ms | 507 ms |
+| Two-inertia system, PID controller | 17 ms | 99 ms | 330 ms |
+| Two-inertia system, H∞ loop shaping | 47 ms | 99 ms | 385 ms |
+| Set of plants (5 values of J_L) and robust stability | 74 ms | 184 ms | 586 ms |
+| Comparison with two designs (PID, H∞ loop shaping) | 65 ms | 155 ms | 539 ms |
+| Controller reduced to 3 states and implemented digitally (T = 5 ms) | 68 ms | 178 ms | 606 ms |
+| Four-tank system (2 inputs, 2 outputs), H∞ mixed sensitivity | 62 ms | 130 ms | 416 ms |
 
 ### Panels computed after the page is drawn: from the change to the result shown (this computer)
 
 | Panel (shown alone) | Time to the result (in a worker) | Longest task of the page meanwhile |
 | --- | --- | --- |
-| Structured singular value μ (μ over frequency, the margin k_m) | 1121 ms | 84 ms |
-| LQG and LTR (the margins k_m of three controllers) | 519 ms | 125 ms |
-| Design with LMIs | 688 ms | 83 ms |
-| Gain scheduling and LPV | 371 ms | 88 ms |
-| Analysis with LMIs (norms, quadratic stability of the box) | 4507 ms | 77 ms |
-| Controller reduction (μ of every order) | 5340 ms | 109 ms |
+| Structured singular value μ (μ over frequency, the margin k_m) | 1221 ms | 89 ms |
+| LQG and LTR (the margins k_m of three controllers) | 549 ms | 132 ms |
+| Design with LMIs | 742 ms | 87 ms |
+| Gain scheduling and LPV | 390 ms | 91 ms |
+| Analysis with LMIs (norms, quadratic stability of the box) | 4646 ms | 99 ms |
+| Controller reduction (μ of every order) | 6393 ms | 129 ms |
 
 ### Changing the language (every panel shown)
 
 | This computer | Processor 4× slower |
 | --- | --- |
-| 97 ms | 427 ms |
+| 153 ms | 472 ms |
 
 Measured on Intel(R) Xeon(R) Processor (2 cores), Chrome 158.0.8127.107.
 

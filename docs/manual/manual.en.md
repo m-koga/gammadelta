@@ -5,7 +5,7 @@
 Robust Control Simulator
 
 <!-- BEGIN:version -->
-**Version 0.78.0** (2027-01-02)
+**Version 0.79.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ The uncertain parameters of 4.9, pulled out of the plant and closed by the contr
 
 **Parameter plane** shows the stability of the loop on a grid of two parameters (chosen above the plot; the others nominal), with the box of the ranges, the largest box in which every loop is stable (the margin k_m of the real parameters) and the box that the small-gain theorem with one full block guarantees (1/‖M‖∞).
 
-**Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown. The frequencies are those of a grid, with more added around the peaks of μ (μ of real parameters peaks sharply between the points of a grid); the frequencies added are the small dots on the curves.
+**Structured singular value μ** draws the upper and lower bounds of μ(M(jω)) with σ̄(M), and gives the peak of μ, the verdict of robust stability (μ < 1), the margin k_m = 1/μ with the worst combination of the parameters and the frequency of its pole on the imaginary axis, and the verdict of the small-gain theorem; below, the step responses of the plants at the vertices of the box, the one in the worst direction in bold. μ takes a few seconds: it is computed only while the panel is shown. The frequencies are those of a grid, with more added around the peaks of μ (μ of real parameters peaks sharply between the points of a grid); the frequencies added are the small dots on the curves. The table also gives the largest overshoot and the longest settling time over the box, searched inside it too (from the vertices and the worst direction, by a pattern search), and says whether each is at a vertex or inside; the response of the largest overshoot is dashed.
 
 With **Robust performance (W_S S and W_u KS of the card Controller)** ticked, the panel also computes μ of robust performance by the main loop theorem: a full block of performance from [W_S e; W_u u] (the weights of the card Controller) to the reference is added to Δ, and μ < 1 means that every plant of the box meets the performance.
 
@@ -420,7 +420,7 @@ The first plot shows the step responses of the loops between the samples (the sa
 
 **Comparison of the robust designs** makes the designs of the two textbooks for the loop of the uncertain parameters of the settings (a single loop of an example system) and measures them the same way, after **Run the designs** is pressed, one at a time: **H∞ mixed sensitivity** and **H∞ loop shaping** (with the weights and the shaping of the settings), **LQG** (W, V and ρ of **H2 control and the Kalman filter**; no integral action), **μ synthesis (D–K)** (two iterations, fits of order 1, as **D–K iteration**; some tens of seconds) and the μ controller reduced to order 4 by the weights of the closed loop.
 
-The first plot shows the nominal step responses, the second the upper bounds of μ of robust performance (log₁₀). The table gives for each design the order, the peak of μ (green below 1), the margin k_m of the uncertain parameters (the box can grow k_m times; green above 1), the overshoot and the settling time of the nominal response and of the worst vertex of the box, the largest period up to which the loop of the controller discretized by Tustin is stable at the samples, and the time of the design.
+The first plot shows the nominal step responses, the second the upper bounds of μ of robust performance (log₁₀). The table gives for each design the order, the peak of μ (green below 1), the margin k_m of the uncertain parameters (the box can grow k_m times; green above 1), the overshoot and the settling time of the nominal response and the worst over the box (searched inside it too, not only at its vertices), the largest period up to which the loop of the controller discretized by Tustin is stable at the samples, and the time of the design.
 
 ## 8. Writing the inputs: a summary
 

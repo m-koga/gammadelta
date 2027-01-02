@@ -5,7 +5,7 @@
 Simulator für robuste Regelung
 
 <!-- BEGIN:version -->
-**Version 0.78.0** (2027-01-02)
+**Version 0.79.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Die unsicheren Parameter aus 4.9, aus der Strecke herausgezogen und mit dem Regl
 
 **Parameterebene** zeigt die Stabilität des Kreises auf einem Gitter zweier Parameter (über dem Diagramm gewählt; die anderen nominal), mit dem Quader der Bereiche, dem größten Quader, in dem jeder Kreis stabil ist (die Reserve k_m der reellen Parameter), und dem Quader, den der Small-Gain-Satz mit einem vollen Block garantiert (1/‖M‖∞).
 
-**Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird. Die Frequenzen sind die eines Gitters, um die Spitzen von μ verfeinert (μ reeller Parameter hat zwischen den Gitterpunkten scharfe Spitzen); die hinzugefügten Frequenzen sind die kleinen Punkte auf den Kurven.
+**Strukturierter Singulärwert μ** zeichnet die obere und untere Schranke von μ(M(jω)) mit σ̄(M) und gibt die Spitze von μ, das Urteil zur robusten Stabilität (μ < 1), die Reserve k_m = 1/μ mit der ungünstigsten Kombination der Parameter und der Frequenz ihres Pols auf der imaginären Achse sowie das Urteil des Small-Gain-Satzes an; darunter die Sprungantworten der Strecken an den Ecken des Quaders, die der ungünstigsten Richtung fett. μ braucht einige Sekunden: Es wird nur berechnet, während das Feld angezeigt wird. Die Frequenzen sind die eines Gitters, um die Spitzen von μ verfeinert (μ reeller Parameter hat zwischen den Gitterpunkten scharfe Spitzen); die hinzugefügten Frequenzen sind die kleinen Punkte auf den Kurven. Die Tabelle gibt auch das größte Überschwingen und die längste Ausregelzeit im Quader an, auch im Inneren gesucht (Mustersuche von den Ecken und der schlechtesten Richtung aus), und sagt, ob jedes an einer Ecke oder im Inneren liegt; die Antwort des größten Überschwingens ist gestrichelt.
 
 Mit **Robuste Güte (W_S S und W_u KS der Karte Regler)** berechnet das Feld auch μ der robusten Güte nach dem Hauptschleifensatz: Ein voller Block der Güte von [W_S e; W_u u] (die Gewichte der Karte Regler) zur Führungsgröße wird zu Δ hinzugefügt, und μ < 1 bedeutet, dass jede Strecke des Quaders die Güte erfüllt.
 
@@ -420,7 +420,7 @@ Das erste Diagramm zeigt die Sprungantworten der Kreise zwischen den Abtastungen
 
 **Vergleich der robusten Entwürfe** berechnet die Entwürfe der beiden Lehrbücher für den Kreis der unsicheren Parameter der Einstellungen (ein einzelner Kreis eines Beispielsystems) und misst sie gleich, nacheinander, nachdem **Entwürfe berechnen** gedrückt wurde: **H∞ gemischte Empfindlichkeit** und **H∞-Loop-Shaping** (mit den Gewichten und der Formung der Einstellungen), **LQG** (W, V und ρ von **H2-Regelung und Kalman-Filter**; ohne integrierenden Anteil), **μ-Synthese (D–K)** (zwei Iterationen, Anpassungen der Ordnung 1, wie **D–K-Iteration**; einige zehn Sekunden) und den mit den Gewichten des geschlossenen Kreises auf Ordnung 4 reduzierten μ-Regler.
 
-Das erste Diagramm zeigt die nominalen Sprungantworten, das zweite die oberen Schranken von μ der robusten Güte (log₁₀). Die Tabelle gibt für jeden Entwurf die Ordnung, die Spitze von μ (grün unter 1), die Reserve k_m der unsicheren Parameter (der Quader kann k_m-mal wachsen; grün über 1), Überschwingen und Ausregelzeit der nominalen Antwort und der schlechtesten Ecke des Quaders, die größte Periode, bis zu der der Kreis des mit Tustin diskretisierten Reglers an den Abtastzeitpunkten stabil ist, und die Dauer des Entwurfs.
+Das erste Diagramm zeigt die nominalen Sprungantworten, das zweite die oberen Schranken von μ der robusten Güte (log₁₀). Die Tabelle gibt für jeden Entwurf die Ordnung, die Spitze von μ (grün unter 1), die Reserve k_m der unsicheren Parameter (der Quader kann k_m-mal wachsen; grün über 1), Überschwingen und Ausregelzeit der nominalen Antwort und der schlechtesten Antwort im Quader (auch im Inneren gesucht, nicht nur an den Ecken), die größte Periode, bis zu der der Kreis des mit Tustin diskretisierten Reglers an den Abtastzeitpunkten stabil ist, und die Dauer des Entwurfs.
 
 ## 8. Die Eingaben schreiben: Übersicht
 

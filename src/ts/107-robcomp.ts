@@ -9,7 +9,7 @@
    - The measures: the order, the peak of μ of robust performance (the weights W_S and W_u, as D–K iteration, on its
      frequencies and those near the pole the worst parameters put on the axis, where μ peaks between them), the
      margin k_m of the uncertain parameters (robust stability: the box can grow k_m times), the overshoot and the
-     settling time of the nominal step response and of the worst vertex of the box, and the largest period of a
+     settling time of the nominal step response and the worst over the box (searched inside it too, not only at its vertices), and the largest period of a
      digital implementation by Tustin whose loop at the samples is stable (a grid of periods). */
 import { type SS } from './034-ss.ts';
 import { loopFunctions } from './034-ss.ts';
@@ -18,7 +18,7 @@ import { weightS } from './050-models.ts';
 import type { State } from './060-state.ts';
 import { c2d, spectralRadius } from './071-discrete.ts';
 import { controllerOf, logspace } from './082-controller.ts';
-import { loopStep, worstOf } from './086-specs.ts';
+import { loopStep } from './086-specs.ts';
 import {
   marginGrid,
   muFreqs,
@@ -94,9 +94,9 @@ export function designMetrics(st: State, G: SS, K: SS, us: UStructure | null, w:
       const ma = marginGrid(uk, w);
       km = ma.margin.margin;
       muFreqs = ma.w;
-      const v = vertexSteps(st, uk, K, null, 600),
-        ms = v.steps.map(s => ('m' in s ? s.m : { overshoot: Infinity, settling: Infinity, umax: Infinity }));
-      worst = worstOf(ms);
+      // the worst responses over the box, searched inside it too (the vertices among the points searched)
+      const v = vertexSteps(st, uk, K, null, 600, true).inside!;
+      worst = { overshoot: v.overshoot.value, settling: v.settling.value };
     }
     try {
       const a = rpAnalysis(us, weightS(st.w), st.w.wu, K, muFreqs);

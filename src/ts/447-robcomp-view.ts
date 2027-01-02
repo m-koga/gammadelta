@@ -5,7 +5,7 @@
    made one at a time in a worker for the loop of the uncertain parameters of the settings (μ synthesis by D–K
    iteration takes some tens of seconds; a button stops them) and measured the same way. The first plot shows their nominal step responses, the second the
    upper bounds of μ of robust performance against frequency; the table gives for each the order, μ, k_m, the
-   responses (nominal and worst vertex), the largest period of a Tustin implementation and the time of the design. */
+   responses (nominal and the worst over the box), the largest period of a Tustin implementation and the time of the design. */
 import { T } from './020-i18n.ts';
 import { type SS } from './034-ss.ts';
 import { type State } from './060-state.ts';

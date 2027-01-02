@@ -360,7 +360,8 @@ test('the uncertain parameters: the structure of Δ, the parameter plane and μ 
   await expect.poll(async () => (await S(page)).upar.y).toBe('c');
   // μ after the page is drawn, with the margin of the parameters
   await expect(page.locator('#muInfo')).toContainText('k_m', { timeout: 20000 });
-  await expect(page.locator('#muInfo tr')).toHaveCount(11);
+  await expect(page.locator('#muInfo tr')).toHaveCount(13);
+  await expect(page.locator('#muInfo')).toContainText(/Largest overshoot in the box|箱の中の最大の行き過ぎ量/);
   // a plant with no uncertain model: a note in the card and in the panels
   await page.click('#sysMenuBtn');
   await page.click('#sysMenuList [data-card="plant"]');
@@ -378,7 +379,7 @@ test('robust performance with μ, and D–K iteration one step at a time and to 
   for (const id of ['mu', 'dk']) await panel(page, id);
   await page.check('#muRp');
   await expect.poll(async () => (await S(page)).upar.rp).toBe(true);
-  await expect(page.locator('#muInfo tr')).toHaveCount(13, { timeout: 20000 });
+  await expect(page.locator('#muInfo tr')).toHaveCount(15, { timeout: 20000 });
   // D–K: its settings, one iteration, then the rest
   await page.selectOption('#dkOrder', '1');
   await page.fill('#dkIter', '2');

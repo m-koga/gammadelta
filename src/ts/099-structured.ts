@@ -19,6 +19,7 @@ import { paramMargin } from './046-param-margin.ts';
 import { MODELS, weightS } from './050-models.ts';
 import { hasUModel, uplant } from './054-umodels.ts';
 import type { State } from './060-state.ts';
+import { boxWorst, type BoxWorst } from './081-box-search.ts';
 import { logspace } from './082-controller.ts';
 import { loopStep } from './086-specs.ts';
 import { weightISS } from './087-uncertainty.ts';
@@ -213,8 +214,18 @@ export function boxBounds(us: UStructure) {
 }
 
 /** The step responses of the loop at the vertices of the box (stable loops only) and at the vertex in the direction of
- *  the worst combination (signs of the worst δ, or the vertex of the largest real part of the poles) */
-export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<string, number> | null, N: number) {
+ *  the worst combination (signs of the worst δ, or the vertex of the largest real part of the poles). With search, also
+ *  the worst overshoot and the longest settling time over the whole box, searched inside it too (081-box-search.ts,
+ *  from the vertices and the worst direction): for each, the values of δ and of the parameters, the value, whether it
+ *  is at a vertex, and its step response */
+export function vertexSteps(
+  st: State,
+  us: UStructure,
+  K: SS,
+  worst: Record<string, number> | null,
+  N: number,
+  search = false,
+) {
   const vs = vertices(us.blocks),
     abs = vs.map(d => loopAbscissa(us, d)),
     sign = (d: Record<string, number>) =>
@@ -232,7 +243,32 @@ export function vertexSteps(st: State, us: UStructure, K: SS, worst: Record<stri
     worst: k,
     nominal: step({}),
     unstable: abs.filter(a => !(a < 0)).length,
+    inside: search ? worstInBox(st, us, worst, step) : null,
   };
+}
+
+// the worst overshoot and the longest settling time over the box, searched inside it too (see vertexSteps)
+function worstInBox(
+  st: State,
+  us: UStructure,
+  worst: Record<string, number> | null,
+  step: (d: Record<string, number>) => ReturnType<typeof loopStep>,
+) {
+  const names = us.blocks.filter(b => b.kind === 'real').map(b => b.name),
+    rec = (d: number[]) => Object.fromEntries(names.map((n, i) => [n, d[i]])),
+    corners = vertices(us.blocks).map(v => names.map(n => v[n])),
+    // the direction of the worst combination for stability, on the border of the box
+    top = worst ? Math.max(...names.map(n => Math.abs(worst[n] ?? 0))) : 0,
+    dir = top > 0 ? [names.map(n => (worst![n] ?? 0) / top)] : [],
+    found = boxWorst(names.length, d => step(rec(d)).m, [m => m.overshoot, m => m.settling], [...corners, ...dir]);
+  const of = (w: BoxWorst) => ({
+    d: rec(w.d),
+    params: paramsAt(st, us.blocks, rec(w.d)),
+    value: w.value,
+    vertex: w.vertex,
+    ...step(rec(w.d)),
+  });
+  return { overshoot: of(found[0]), settling: of(found[1]) };
 }
 
 /** What the panel Structured singular value μ shows for the loop us of the controller K: μ on 40 frequencies over
@@ -244,7 +280,7 @@ export function muPanel(st: State, us: UStructure, K: SS, lo: number, hi: number
   return {
     us,
     mu,
-    steps: vertexSteps(st, us, K, worst, 600),
+    steps: vertexSteps(st, us, K, worst, 600, true),
     rp: st.upar.rp ? rpAnalysis(us, weightS(st.w), st.w.wu, K, mu.w) : null,
     /** the worst combination of the parameters, as their values */
     worst: paramsAt(st, us.blocks, mu.margin.values),

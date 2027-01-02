@@ -10888,5 +10888,71 @@
   "es": "frecuencias añadidas alrededor de los picos",
   "pt": "frequências adicionadas em torno dos picos",
   "ru": "частоты, добавленные вокруг пиков"
+ },
+ "at a vertex": {
+  "ja": "頂点",
+  "zh": "在顶点",
+  "ko": "꼭짓점",
+  "th": "ที่จุดยอด",
+  "fr": "à un sommet",
+  "de": "an einer Ecke",
+  "es": "en un vértice",
+  "pt": "em um vértice",
+  "ru": "в вершине"
+ },
+ "inside the box": {
+  "ja": "箱の内部",
+  "zh": "在盒子内部",
+  "ko": "상자 내부",
+  "th": "ภายในกล่อง",
+  "fr": "à l’intérieur de la boîte",
+  "de": "im Inneren des Quaders",
+  "es": "dentro de la caja",
+  "pt": "dentro da caixa",
+  "ru": "внутри параллелепипеда"
+ },
+ "unstable loop": {
+  "ja": "ループが不安定",
+  "zh": "回路不稳定",
+  "ko": "루프가 불안정",
+  "th": "ลูปไม่เสถียร",
+  "fr": "boucle instable",
+  "de": "instabiler Regelkreis",
+  "es": "lazo inestable",
+  "pt": "malha instável",
+  "ru": "неустойчивый контур"
+ },
+ "Largest overshoot in the box": {
+  "ja": "箱の中の最大の行き過ぎ量",
+  "zh": "盒子内的最大超调",
+  "ko": "상자 안의 최대 오버슈트",
+  "th": "ค่าพุ่งเกินสูงสุดในกล่อง",
+  "fr": "Plus grand dépassement dans la boîte",
+  "de": "Größtes Überschwingen im Quader",
+  "es": "Mayor sobreimpulso en la caja",
+  "pt": "Maior sobressinal na caixa",
+  "ru": "Наибольшее перерегулирование в параллелепипеде"
+ },
+ "Longest settling time in the box": {
+  "ja": "箱の中の最長の整定時間",
+  "zh": "盒子内的最长调节时间",
+  "ko": "상자 안의 최장 정정 시간",
+  "th": "เวลาเข้าที่นานที่สุดในกล่อง",
+  "fr": "Plus long temps de réponse dans la boîte",
+  "de": "Längste Ausregelzeit im Quader",
+  "es": "Mayor tiempo de establecimiento en la caja",
+  "pt": "Maior tempo de acomodação na caixa",
+  "ru": "Наибольшее время регулирования в параллелепипеде"
+ },
+ "largest overshoot in the box": {
+  "ja": "箱の中の最大の行き過ぎ量",
+  "zh": "盒子内的最大超调",
+  "ko": "상자 안의 최대 오버슈트",
+  "th": "ค่าพุ่งเกินสูงสุดในกล่อง",
+  "fr": "plus grand dépassement dans la boîte",
+  "de": "größtes Überschwingen im Quader",
+  "es": "mayor sobreimpulso en la caja",
+  "pt": "maior sobressinal na caixa",
+  "ru": "наибольшее перерегулирование в параллелепипеде"
  }
 }

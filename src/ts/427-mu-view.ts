@@ -133,6 +133,7 @@ function show(st: State, d: Done) {
         `${d.steps.unstable} / ${d.steps.steps.length}`,
         d.steps.unstable ? 'err' : 'ok',
       ],
+      ...insideRows(d),
       ...(d.rp
         ? [
             [T('Nominal performance ‖[W_S S; W_u KS]‖∞'), num(d.rp.nominal), d.rp.nominal < 1 ? 'ok' : 'err'] as Row,
@@ -144,11 +145,31 @@ function show(st: State, d: Done) {
   $('muInfo').replaceChildren(table(rows));
 }
 
-/** The step responses of the vertices of the box, the worst vertex and the nominal plant */
+// T: at a vertex
+// T: inside the box
+// T: unstable loop
+/** The rows of the worst overshoot and the longest settling time over the box (searched inside it too): the value,
+ *  and whether it is at a vertex or inside the box */
+function insideRows(d: Done): Row[] {
+  const x = d.steps.inside;
+  if (!x) return [];
+  const row = (label: string, w: typeof x.overshoot, unit: string): Row =>
+    Number.isFinite(w.value)
+      ? [label, `${num(w.value)} ${unit} (${T(w.vertex ? 'at a vertex' : 'inside the box')})`]
+      : [label, T('unstable loop'), 'err'];
+  return [
+    row(T('Largest overshoot in the box'), x.overshoot, '%'),
+    row(T('Longest settling time in the box'), x.settling, 's'),
+  ];
+}
+
+/** The step responses of the vertices of the box, the worst vertex, the largest overshoot in the box and the nominal
+ *  plant */
 function drawSteps(st: State, d: Done) {
   const cs = $<HTMLCanvasElement>('muStepPlot'),
     s = d.steps,
-    w = s.steps[s.worst];
+    w = s.steps[s.worst],
+    o = s.inside?.overshoot;
   drawPlot(cs, {
     xlabel: T('Time t (s)'),
     ylabel: 'y',
@@ -162,6 +183,9 @@ function drawSteps(st: State, d: Done) {
         width: 1,
       })),
       ...(w?.t.length ? [{ x: w.t, y: w.y, color: '#d9452b', label: T('worst vertex'), width: 2.2 }] : []),
+      ...(o && Number.isFinite(o.value)
+        ? [{ x: o.t, y: o.y, color: '#7a3fb0', label: T('largest overshoot in the box'), width: 1.8, dash: [6, 3] }]
+        : []),
       { x: s.nominal.t, y: s.nominal.y, color: '#2a6fdb', label: T('nominal'), width: 1.6 },
     ],
   });

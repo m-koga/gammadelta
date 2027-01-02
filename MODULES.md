@@ -91,6 +91,7 @@ flowchart TD
 | `076-quiz-robust2.ts` | Self-check exercises of the second textbook | 052 073 | 1 | 077 |
 | `077-quiz.ts` | Self-check exercises: the table of the kinds | 052 057 060 072 073 074 075 076 | 4 | 429 |
 | `080-scenario.ts` | Scenarios and links | 020 060 061 | 2 | 450 990 |
+| `081-box-search.ts` | The worst point of a box |  | 2 | 099 |
 | `082-controller.ts` | The controller of the settings | 030 032 033 034 035 036 037 038 050 059 060 | 8 | 090 093 099 103 107 |
 | `083-norm-info.ts` | Norms and singular values of a system | 030 031 032 034 035 059 | 2 | 090 |
 | `084-mixed.ts` | The evaluation of a mixed-sensitivity design | 032 034 | 3 | 090 438 |
@@ -108,7 +109,7 @@ flowchart TD
 | `096-diagram-controller.ts` | The block diagram of the controller | 020 059 094 | 3 | 098 |
 | `097-diagram-plant.ts` | The block diagram of the generalized plant | 020 059 094 | 1 | 098 |
 | `098-diagram.ts` | The block diagram of the control system | 020 094 096 097 | 1 | 433 448 |
-| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 082 086 087 | 16 | 100 103 105 107 108 109 426 427 428 445 |
+| `099-structured.ts` | Structured uncertainty: the loop M–Δ of the uncertain real parameters | 030 032 034 035 043 045 046 050 054 060 081 082 086 087 | 16 | 100 103 105 107 108 109 426 427 428 445 |
 | `100-lmi-analysis.ts` | Analysis with LMIs | 030 033 034 035 036 038 044 046 060 090 099 | 10 | 109 423 |
 | `101-lmi-design.ts` | Design with LMIs | 030 034 035 036 038 044 048 050 051 060 070 | 6 | 104 109 441 |
 | `102-h2-kalman.ts` | H2 control and the Kalman filter | 030 033 034 035 072 | 8 | 103 107 442 |

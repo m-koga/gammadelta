@@ -5,7 +5,7 @@
 Simulador de controle robusto
 
 <!-- BEGIN:version -->
-**Versão 0.78.0** (2027-01-02)
+**Versão 0.79.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Os parâmetros incertos de 4.9, extraídos da planta e fechados pelo controlador
 
 **Plano dos parâmetros** mostra a estabilidade da malha numa grade de dois parâmetros (escolhidos acima do gráfico; os demais nominais), com a caixa dos intervalos, a maior caixa em que toda malha é estável (a margem k_m dos parâmetros reais) e a caixa que o teorema do pequeno ganho com um bloco cheio garante (1/‖M‖∞).
 
-**Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível. As frequências são as de uma grade, refinada em torno dos picos de μ (o μ de parâmetros reais tem picos agudos entre os pontos de uma grade); as frequências adicionadas são os pequenos pontos sobre as curvas.
+**Valor singular estruturado μ** traça as limitantes superior e inferior de μ(M(jω)) com σ̄(M), e dá o pico de μ, o veredito de estabilidade robusta (μ < 1), a margem k_m = 1/μ com a pior combinação dos parâmetros e a frequência do seu polo no eixo imaginário, e o veredito do teorema do pequeno ganho; abaixo, as respostas ao degrau das plantas nos vértices da caixa, a da pior direção em negrito. μ leva alguns segundos: só é calculado enquanto o painel está visível. As frequências são as de uma grade, refinada em torno dos picos de μ (o μ de parâmetros reais tem picos agudos entre os pontos de uma grade); as frequências adicionadas são os pequenos pontos sobre as curvas. A tabela dá também o maior sobressinal e o maior tempo de acomodação na caixa, procurados também no interior (busca por padrões a partir dos vértices e da pior direção), e indica se cada um está num vértice ou no interior; a resposta do maior sobressinal é tracejada.
 
 Com **Desempenho robusto (W_S S e W_u KS do cartão Controlador)** marcado, o painel calcula também μ de desempenho robusto pelo teorema da malha principal: um bloco cheio de desempenho de [W_S e; W_u u] (as ponderações do cartão Controlador) para a referência é acrescentado a Δ, e μ < 1 significa que toda planta da caixa atende o desempenho.
 
@@ -420,7 +420,7 @@ O primeiro gráfico mostra as respostas ao degrau das malhas entre as amostras (
 
 **Comparação dos projetos robustos** faz os projetos dos dois livros para a malha dos parâmetros incertos das configurações (uma única malha de um sistema de exemplo) e os mede da mesma forma, um a um depois de pressionar **Executar os projetos**: **Sensibilidade mista H∞** e **Conformação de malha H∞** (com os pesos e a conformação das configurações), **LQG** (W, V e ρ de **Controle H2 e filtro de Kalman**; sem ação integral), **Síntese μ (D–K)** (duas iterações, ajustes de ordem 1, como **Iteração D–K**; algumas dezenas de segundos) e o controlador μ reduzido à ordem 4 pelos pesos da malha fechada.
 
-O primeiro gráfico mostra as respostas ao degrau nominais, o segundo as limitantes superiores de μ do desempenho robusto (log₁₀). A tabela dá para cada projeto a ordem, o pico de μ (em verde abaixo de 1), a margem k_m dos parâmetros incertos (a caixa pode crescer k_m vezes; em verde acima de 1), o sobressinal e o tempo de acomodação da resposta nominal e do pior vértice da caixa, o maior período até o qual a malha do controlador discretizado por Tustin é estável nas amostras, e o tempo do projeto.
+O primeiro gráfico mostra as respostas ao degrau nominais, o segundo as limitantes superiores de μ do desempenho robusto (log₁₀). A tabela dá para cada projeto a ordem, o pico de μ (em verde abaixo de 1), a margem k_m dos parâmetros incertos (a caixa pode crescer k_m vezes; em verde acima de 1), o sobressinal e o tempo de acomodação da resposta nominal e da pior resposta na caixa (procurada também no interior, não só nos vértices), o maior período até o qual a malha do controlador discretizado por Tustin é estável nas amostras, e o tempo do projeto.
 
 ## 8. Como escrever as entradas: resumo
 

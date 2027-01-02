@@ -5,7 +5,7 @@
 Simulateur de commande robuste
 
 <!-- BEGIN:version -->
-**Version 0.78.0** (2027-01-02)
+**Version 0.79.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Les paramètres incertains de 4.9, extraits de l’installation et bouclés par 
 
 **Plan des paramètres** montre la stabilité de la boucle sur une grille de deux paramètres (choisis au-dessus du tracé ; les autres nominaux), avec la boîte des plages, la plus grande boîte où toute boucle est stable (la marge k_m des paramètres réels) et la boîte que garantit le théorème du petit gain avec un bloc plein (1/‖M‖∞).
 
-**Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché. Les fréquences sont celles d'une grille, affinée autour des pics de μ (le μ de paramètres réels a des pics aigus entre les points d'une grille) ; les fréquences ajoutées sont les petits points sur les courbes.
+**Valeur singulière structurée μ** trace les bornes supérieure et inférieure de μ(M(jω)) avec σ̄(M), et donne le pic de μ, le verdict de stabilité robuste (μ < 1), la marge k_m = 1/μ avec la pire combinaison des paramètres et la fréquence de son pôle sur l’axe imaginaire, et le verdict du théorème du petit gain ; en dessous, les réponses indicielles des installations aux sommets de la boîte, celle de la pire direction en gras. Le calcul de μ prend quelques secondes : il n’est fait que lorsque le panneau est affiché. Les fréquences sont celles d'une grille, affinée autour des pics de μ (le μ de paramètres réels a des pics aigus entre les points d'une grille) ; les fréquences ajoutées sont les petits points sur les courbes. Le tableau donne aussi le plus grand dépassement et le plus long temps d'établissement dans la boîte, cherchés aussi à l'intérieur (recherche par motifs depuis les sommets et la pire direction), et indique si chacun est à un sommet ou à l'intérieur ; la réponse du plus grand dépassement est en tirets.
 
 Avec **Performance robuste (W_S S et W_u KS de la carte Correcteur)** coché, le panneau calcule aussi μ de performance robuste par le théorème de la boucle principale : un bloc plein de performance de [W_S e; W_u u] (les pondérations de la carte Correcteur) vers la consigne est ajouté à Δ, et μ < 1 signifie que toute installation de la boîte satisfait la performance.
 
@@ -420,7 +420,7 @@ Le premier graphique montre les réponses indicielles des boucles entre les éch
 
 **Comparaison des conceptions robustes** fait les conceptions des deux manuels pour la boucle des paramètres incertains des réglages (une seule boucle d'un système d'exemple) et les mesure de la même façon, une à une après un appui sur **Lancer les conceptions** : **Sensibilité mixte H∞** et **Façonnage de boucle H∞** (avec les pondérations et la mise en forme des réglages), **LQG** (W, V et ρ de **Commande H2 et filtre de Kalman** ; sans action intégrale), **Synthèse μ (D–K)** (deux itérations, ajustements d'ordre 1, comme **Itération D–K** ; quelques dizaines de secondes) et le correcteur μ réduit à l'ordre 4 par les pondérations de la boucle fermée.
 
-Le premier graphique montre les réponses indicielles nominales, le second les bornes supérieures de μ de la performance robuste (log₁₀). Le tableau donne pour chaque conception l'ordre, le pic de μ (en vert sous 1), la marge k_m des paramètres incertains (la boîte peut croître k_m fois ; en vert au-dessus de 1), le dépassement et le temps d'établissement de la réponse nominale et du pire sommet de la boîte, la plus grande période jusqu'à laquelle la boucle du correcteur discrétisé par Tustin est stable aux échantillons, et la durée de la conception.
+Le premier graphique montre les réponses indicielles nominales, le second les bornes supérieures de μ de la performance robuste (log₁₀). Le tableau donne pour chaque conception l'ordre, le pic de μ (en vert sous 1), la marge k_m des paramètres incertains (la boîte peut croître k_m fois ; en vert au-dessus de 1), le dépassement et le temps d'établissement de la réponse nominale et de la pire réponse dans la boîte (cherchée aussi à l'intérieur, pas seulement aux sommets), la plus grande période jusqu'à laquelle la boucle du correcteur discrétisé par Tustin est stable aux échantillons, et la durée de la conception.
 
 ## 8. Écrire les entrées : résumé
 

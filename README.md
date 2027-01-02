@@ -79,7 +79,7 @@ the sources in `src/`.
 - **Structured uncertainty and μ**: the structure of Δ of the uncertain parameters and the check of its LFT; the
   stability on the plane of two parameters with the boxes guaranteed by the margin k_m and by the small-gain theorem;
   the upper and lower bounds of μ over frequency (the grid refined around its peaks), robust stability with μ, the margin and the worst combination of
-  the parameters, and the step responses at the vertices of the box; robust performance with μ (main loop theorem).
+  the parameters, the step responses at the vertices of the box and the worst overshoot and settling time searched inside it; robust performance with μ (main loop theorem).
 - **D–K iteration**: μ synthesis for robust performance with the uncertain parameters, one iteration at a time or to
   the end: μ of each iteration, the scalings and their fits, the record, and the best controller at the vertices.
 - **Design with LMIs**: a state feedback by LMIs (K = YX⁻¹) for the H2 or H∞ norm with an LMI region of the poles
@@ -285,6 +285,7 @@ They check the following (`tests/` folder).
 | `accuracy.test.ts` | Numerical accuracy (ACCURACY.md): the stability margins, the step response, discretization and balanced truncation against python-control, with bounds far above the errors measured |
 | `hinf.test.ts` | H∞ synthesis, mixed sensitivity, H∞ loop shaping and Kharitonov's theorem, checked by what they must guarantee |
 | `sdp.test.ts` | Semidefinite programs (LMIs) against solutions known otherwise: a linear program, the largest eigenvalue, the Lyapunov equation, the H∞ norm by the bounded real lemma and the H2 norm |
+| `box-search.test.ts` | The worst point of a box: a peak inside the box found, a largest value at a vertex kept, the budget of evaluations, the overshoot of the two-inertia system measured at the load inside the box |
 | `mu.test.ts` | The bounds of μ where μ is known: one full block (σ̄), one repeated complex scalar (ρ), three complex scalars, rank one (real and complex), real and complex repeated scalars, a sweep over frequencies and its grid refined around the peaks (a resonance with ζ = 0.001) |
 | `lmi-design.test.ts` | Design with LMIs: the H2 state feedback against the LQR of the same weights, the LMI region of the poles, the robust state feedback at the vertices, the design of a state, the H∞ output feedback by LMIs against the Riccati equations |
 | `h2-kalman.test.ts` | H2 control and the Kalman filter: the filter and the LQR of a first-order plant against their closed forms, the H2 norm of the LQG loop against its two parts, the separation of the poles, the simulation against the steady covariance |

@@ -12,6 +12,18 @@ interface ChangeEntry {
 // en: English, ja: Japanese (the same number of items in the same order)
 export const CHANGELOG: ChangeEntry[] = [
   {
+    v: '0.79.0',
+    d: '2027-01-02',
+    en: [
+      'The worst step response is searched inside the box of the uncertain parameters too, not only at its vertices: the largest overshoot and the longest settling time need not be at a vertex. From the vertices, the direction of the worst combination, the centre, the centres of the faces and a Halton sequence filling the box, a pattern search climbs from the two largest (at most 300 step responses; an unstable loop ends it). The panel Structured singular value μ gives the two values with whether each is at a vertex or inside the box, and draws the response of the largest overshoot (dashed); the panel Comparison of the robust designs measures the worst overshoot and settling time this way. For the two-inertia system measured at the load with a PID controller, the largest overshoot is 21.6 % inside the box against 21.3 % at the vertices.',
+      'Development: boxWorst (081-box-search.ts), the largest values of measures over a box; vertexSteps(…, search) gives the worst points found (inside); tests box-search.',
+    ],
+    ja: [
+      '最悪のステップ応答を，不確かなパラメータの箱の頂点だけでなく内部でも探す：最大の行き過ぎ量や最長の整定時間は頂点にあるとは限らない。頂点，最悪の組合せの方向，中心，面の中心，箱を埋めるハルトン列の点から始め，大きい 2 点からパターン探索で登る（ステップ応答は多くて 300 回。ループが不安定になれば終わる）。パネル「構造化特異値 μ」はその 2 つの値と，それぞれが頂点か箱の内部かを示し，最大の行き過ぎ量の応答を破線で描く。パネル「ロバスト設計の比較」は最悪の行き過ぎ量と整定時間をこの方法で測る。負荷側で測る 2 慣性系と PID 制御器では，最大の行き過ぎ量は頂点の 21.3 % に対し箱の内部で 21.6 %。',
+      '開発：boxWorst（081-box-search.ts）は箱の上での量の最大を探す。vertexSteps(…, search) は見つけた最悪の点（inside）を返す。テスト box-search。',
+    ],
+  },
+  {
     v: '0.78.0',
     d: '2027-01-02',
     en: [

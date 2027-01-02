@@ -5,7 +5,7 @@
 Simulador de control robusto
 
 <!-- BEGIN:version -->
-**Versión 0.78.0** (2027-01-02)
+**Versión 0.79.0** (2027-01-02)
 <!-- END:version -->
 
 Masanobu Koga, Kyushu Institute of Technology
@@ -309,7 +309,7 @@ Los parámetros inciertos de 4.9, extraídos de la planta y cerrados por el cont
 
 **Plano de parámetros** muestra la estabilidad del lazo en una rejilla de dos parámetros (elegidos encima de la gráfica; los demás nominales), con la caja de los intervalos, la mayor caja en la que todo lazo es estable (el margen k_m de los parámetros reales) y la caja que garantiza el teorema de pequeña ganancia con un bloque completo (1/‖M‖∞).
 
-**Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible. Las frecuencias son las de una rejilla, refinada alrededor de los picos de μ (el μ de parámetros reales tiene picos agudos entre los puntos de una rejilla); las frecuencias añadidas son los puntos pequeños sobre las curvas.
+**Valor singular estructurado μ** dibuja las cotas superior e inferior de μ(M(jω)) con σ̄(M), y da el pico de μ, el veredicto de estabilidad robusta (μ < 1), el margen k_m = 1/μ con la peor combinación de los parámetros y la frecuencia de su polo en el eje imaginario, y el veredicto del teorema de pequeña ganancia; debajo, las respuestas al escalón de las plantas en los vértices de la caja, la de la peor dirección en negrita. μ tarda unos segundos: solo se calcula mientras el panel está visible. Las frecuencias son las de una rejilla, refinada alrededor de los picos de μ (el μ de parámetros reales tiene picos agudos entre los puntos de una rejilla); las frecuencias añadidas son los puntos pequeños sobre las curvas. La tabla da también el mayor sobreimpulso y el mayor tiempo de establecimiento en la caja, buscados también en su interior (búsqueda por patrones desde los vértices y la peor dirección), e indica si cada uno está en un vértice o en el interior; la respuesta del mayor sobreimpulso va a trazos.
 
 Con **Desempeño robusto (W_S S y W_u KS de la tarjeta Controlador)** marcado, el panel calcula también μ de desempeño robusto por el teorema del lazo principal: se añade a Δ un bloque completo de desempeño de [W_S e; W_u u] (las ponderaciones de la tarjeta Controlador) a la referencia, y μ < 1 significa que toda planta de la caja cumple el desempeño.
 
@@ -420,7 +420,7 @@ La primera gráfica muestra las respuestas al escalón de los lazos entre las mu
 
 **Comparación de los diseños robustos** hace los diseños de los dos libros para el lazo de los parámetros inciertos de la configuración (un solo lazo de un sistema de ejemplo) y los mide del mismo modo, uno a uno después de pulsar **Ejecutar los diseños**: **Sensibilidad mixta H∞** y **Conformación de lazo H∞** (con los pesos y la conformación de la configuración), **LQG** (W, V y ρ de **Control H2 y filtro de Kalman**; sin acción integral), **Síntesis μ (D–K)** (dos iteraciones, ajustes de orden 1, como **Iteración D–K**; unas decenas de segundos) y el controlador μ reducido al orden 4 por los pesos del lazo cerrado.
 
-La primera gráfica muestra las respuestas al escalón nominales, la segunda las cotas superiores de μ del desempeño robusto (log₁₀). La tabla da para cada diseño el orden, el pico de μ (en verde por debajo de 1), el margen k_m de los parámetros inciertos (la caja puede crecer k_m veces; en verde por encima de 1), el sobrepaso y el tiempo de establecimiento de la respuesta nominal y del peor vértice de la caja, el mayor periodo hasta el que el lazo del controlador discretizado por Tustin es estable en las muestras, y el tiempo del diseño.
+La primera gráfica muestra las respuestas al escalón nominales, la segunda las cotas superiores de μ del desempeño robusto (log₁₀). La tabla da para cada diseño el orden, el pico de μ (en verde por debajo de 1), el margen k_m de los parámetros inciertos (la caja puede crecer k_m veces; en verde por encima de 1), el sobrepaso y el tiempo de establecimiento de la respuesta nominal y de la peor respuesta en la caja (buscada también en su interior, no solo en los vértices), el mayor periodo hasta el que el lazo del controlador discretizado por Tustin es estable en las muestras, y el tiempo del diseño.
 
 ## 8. Cómo escribir las entradas: resumen
 
